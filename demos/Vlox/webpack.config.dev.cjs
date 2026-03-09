@@ -2,6 +2,12 @@ const path = require("path");
 const webpack = require("webpack");
 const HTMLWebpackPlugin = require("html-webpack-plugin");
 const TsconfigPathsPlugin = require("tsconfig-paths-webpack-plugin");
+
+const vloxDistPath = path.resolve(__dirname, "../../packages/vlox/dist");
+const vloxBabylonDistPath = path.resolve(
+  __dirname,
+  "../../packages/vlox-babylon/dist"
+);
 module.exports = {
   entry: "./src/index.ts",
   mode: "development",
@@ -16,6 +22,10 @@ module.exports = {
     }),
   ],
   resolve: {
+    alias: {
+      "@divinevoxel/vlox": vloxDistPath,
+      "@divinevoxel/vlox-babylon": vloxBabylonDistPath,
+    },
     plugins: [
       new TsconfigPathsPlugin({
         configFile: "./src/tsconfig.json",
@@ -71,13 +81,13 @@ module.exports = {
     historyApiFallback: true,
     port: 9002,
 
-    server: "https",
+    server: "http",
     static: {
       directory: path.join(__dirname, "../../static"),
       publicPath: "/",
     },
     liveReload: true,
-    open: true,
+    open: false,
     hot: true,
     watchFiles: [path.join(__dirname, "src/**/*")],
     headers: {

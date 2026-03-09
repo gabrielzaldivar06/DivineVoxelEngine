@@ -1,4 +1,5 @@
-import InitDVErenderer from "@divinevoxel/vlox-babylon/Init/Classic/InitDVEBRClassic";
+import InitClassicRenderer from "@divinevoxel/vlox-babylon/Init/Classic/InitDVEBRClassic";
+import InitPBRRenderer from "@divinevoxel/vlox-babylon/Init/PBR/InitDVEBRPBR";
 import CreateDisplayIndex from "@divinevoxel/vlox-babylon/Init/CreateDisplayIndex";
 
 import { Engine } from "@babylonjs/core/Engines/engine";
@@ -14,6 +15,26 @@ import { DebugGenMap } from "@divinevoxel/vlox-babylon/Debug/GenMap/DebugGenMap"
 
 import { InitSkybox } from "@divinevoxel/vlox-babylon/Init/Skybox/InitSkybox";
 import { Tools } from "@babylonjs/core/Misc/tools";
+import { EngineSettings } from "@divinevoxel/vlox/Settings/EngineSettings";
+import { getTerrainPhase0SettingsFromURL } from "./TerrainPhase0";
+import { applyTerrainBenchmarkSceneFromURL } from "./TerrainBenchmarkScenes";
+import { mountTerrainBenchmarkHUD } from "./TerrainBenchmarkHUD";
+
+function getNumericParam(
+  params: URLSearchParams,
+  key: string,
+  fallback: number,
+) {
+  const value = params.get(key);
+  if (value == null) return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function clampNumber(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
 export async function Demo() {
   const appContainer = document.createElement("div");
   appContainer.id = "render-canvas-container";
@@ -67,17 +88,92 @@ export async function Demo() {
     dirty = true;
   });
   canvasResized.observe(canvas!);
+  const params = new URLSearchParams(
+    new URL(window.location.href).searchParams
+  );
   const scene = new Scene(engine);
   scene.clearColor.set(1, 1, 1, 0);
   const light = new HemisphericLight("", new Vector3(0, 0, 0), scene);
   light.specular.set(0, 0, 0);
+  const camera = new FreeCamera("", new Vector3(-1, 64, -1), scene);
 
-  const renderer = await InitDVErenderer({
+  camera.setTarget(new Vector3(8, 0, 8));
+  camera.speed = 2;
+  camera.maxZ = 500;
+  camera.minZ = 0.01;
+  camera.attachControl(canvas, true);
+  camera.inertia = 0.2;
+  scene.activeCamera = camera;
+  const terrainPhase0Settings = getTerrainPhase0SettingsFromURL(
+    new URL(window.location.href).searchParams
+  );
+  const defaultTextureUpscale =
+    terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 2 : 1;
+  const textureUpscale = clampNumber(
+    Math.round(
+      getNumericParam(
+        params,
+        "terrain-texture-upscale",
+        defaultTextureUpscale,
+      ),
+    ),
+    1,
+    3,
+  );
+  const textureResolution = [
+    16 * textureUpscale,
+    16 * textureUpscale,
+  ] as [number, number];
+  const cameraFovDegrees = clampNumber(
+    getNumericParam(
+      params,
+      "terrain-camera-fov",
+      terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 58 : 70,
+    ),
+    42,
+    90,
+  );
+  EngineSettings.syncSettings({
+    rendererSettings: {
+      textureSize: textureResolution,
+    },
+    terrain: terrainPhase0Settings,
+  } as any);
+  camera.fov = Tools.ToRadians(cameraFovDegrees);
+
+  const requestedRendererMode = params.get("renderer") === "pbr" ? "pbr" : "classic";
+  const allowExperimentalPBR =
+    params.get("renderer-experimental") === "1" ||
+    params.get("renderer-experimental") === "true";
+  const rendererMode =
+    requestedRendererMode === "pbr" && allowExperimentalPBR ? "pbr" : "classic";
+
+  if (requestedRendererMode === "pbr" && rendererMode !== "pbr") {
+    console.warn(
+      "DVE renderer mode: requested PBR, but falling back to classic. Add renderer-experimental=1 to force the current experimental PBR path."
+    );
+  }
+
+  const renderer = await (rendererMode === "pbr"
+    ? InitPBRRenderer({
+        textureTypes: [],
+        substances: [],
+        scene: scene,
+        textureData: Textures,
+      })
+    : InitClassicRenderer({
+        textureTypes: [],
+        substances: [],
+        scene: scene,
+        textureData: Textures,
+      }));
+
+  /* const renderer = await InitDVErenderer({
     textureTypes: [],
     substances: [],
     scene: scene,
     textureData: Textures,
-  });
+  }); */
 
   renderer.sceneOptions.levels.sunLevel = 1;
 
@@ -90,32 +186,31 @@ export async function Demo() {
     memoryAndCPU: {
       useSharedMemory: false,
     },
+    terrain: terrainPhase0Settings,
   });
+
+  (window as any).__DVE_TERRAIN_PHASE0__ = terrainPhase0Settings;
+  (window as any).__DVE_TEXTURE_UPSCALE__ = textureUpscale;
+  (window as any).__DVE_CAMERA_FOV_DEGREES__ = cameraFovDegrees;
+  (window as any).__DVE_RENDERER_MODE__ = rendererMode;
+  (window as any).__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
+  console.table(terrainPhase0Settings);
+  console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
 
   await CreateDisplayIndex(DVEVoxelData);
 
   InitSkybox({
     renderer,
   });
+  const benchmarkScene = applyTerrainBenchmarkSceneFromURL(params, camera);
 
-  const camera = new FreeCamera("", new Vector3(-1, 64, -1), scene);
-
-  camera.setTarget(new Vector3(8, 0, 8));
-
-  camera.speed = 2;
-  camera.maxZ = 500;
-  camera.minZ = 0.01;
-  camera.fov = Tools.ToRadians(70);
-  camera.attachControl(canvas, true);
-
-  scene.activeCamera = camera;
   scene.collisionsEnabled = false;
-  camera.inertia = 0.2;
-
-  const params = new URLSearchParams(
-    new URL(window.location.href).searchParams
-  );
-  const demo = params.get("demo")!;
+  const benchmarkHUD = mountTerrainBenchmarkHUD(appContainer, engine, scene, {
+    terrainSettings: terrainPhase0Settings,
+    benchmarkScene,
+    rendererMode,
+  });
+  const demo = benchmarkScene.demo;
   if (params.get("debug-map")) {
     DVER.threads.world.runTask("enable-debug-map", []);
     const map = new DebugGenMap(DVER);
@@ -124,6 +219,7 @@ export async function Demo() {
 
   engine.runRenderLoop(() => {
     scene.render();
+    benchmarkHUD.onFrame();
   });
 
   DVER.threads.generators.runTaskForAll("set-gen-type", demo);

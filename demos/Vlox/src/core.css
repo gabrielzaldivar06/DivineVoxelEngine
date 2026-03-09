@@ -64,3 +64,42 @@ body {
   margin: auto;
   width: 80%;
 }
+
+.benchmark-option {
+  background-color: rgb(32, 75, 90);
+}
+
+.benchmark-option:hover {
+  background-color: rgb(45, 110, 132);
+}
+
+.terrain-benchmark-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 320px;
+  padding: 12px 14px;
+  background: rgba(10, 14, 18, 0.84);
+  border: 1px solid rgba(130, 189, 212, 0.35);
+  color: rgb(225, 238, 245);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+.terrain-benchmark-panel h2 {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: rgb(148, 220, 255);
+}
+
+.terrain-benchmark-panel p {
+  margin-bottom: 4px;
+}
+
+.terrain-benchmark-note {
+  margin-top: 8px;
+  color: rgb(172, 191, 201);
+}

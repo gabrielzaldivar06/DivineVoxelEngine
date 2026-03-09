@@ -8,18 +8,37 @@ const distPath = `${libPath}/dist`;
 const scope = process.argv[3];
 console.log(distPath, scope);
 if (!libPath || !scope) {
-  console.error("Usage: npm run init:lib -- <dist-path> <scope>");
+  console.error("Usage: node init-lib.js <lib-path> <scope>");
   process.exit(1);
 }
+
+// 1. Ensure dist path exists
 fs.mkdirSync(distPath, { recursive: true });
 
+// 2. Clean dist directory
 try {
-  execSync(`npm run build`, {
-    cwd: libPath,
+  const files = fs.readdirSync(distPath);
+  for (const file of files) {
+    fs.rmSync(path.join(distPath, file), { recursive: true, force: true });
+  }
+} catch (e) {
+  console.log("Error cleaning dist:", e);
+}
+
+// 3. Copy package.json
+const sourcePkgPath = path.join(libPath, "package.json");
+const distPkgPath = path.join(distPath, "package.json");
+fs.copyFileSync(sourcePkgPath, distPkgPath);
+
+try {
+  // 4. Run TypeScript compiler equivalent to "cd ./src && npx tsc"
+  execSync("npx tsc", {
+    cwd: path.join(libPath, "src"),
     stdio: "inherit",
   });
 } catch (error) {
   console.error(error);
+  process.exit(1);
 }
 
 // Patch package.json

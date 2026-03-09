@@ -2,6 +2,16 @@ type DemoData = {
   id: string;
   title: string;
 };
+
+function preserveRendererMode(params: URLSearchParams) {
+  const rendererMode = params.get("renderer");
+  if (rendererMode === "pbr" || rendererMode === "classic") {
+    params.set("renderer", rendererMode);
+    return;
+  }
+  params.set("renderer", "classic");
+}
+
 const demos: DemoData[] = [
   {
     id: "classic",
@@ -25,11 +35,52 @@ const demos: DemoData[] = [
   },
 ];
 
+type BenchmarkSceneData = {
+  id: string;
+  title: string;
+  demo: string;
+};
+
+const benchmarkScenes: BenchmarkSceneData[] = [
+  {
+    id: "rocky-overview",
+    title: "Benchmark: Rocky Overview",
+    demo: "classic",
+  },
+  {
+    id: "forest-canopy",
+    title: "Benchmark: Forest Canopy",
+    demo: "forest",
+  },
+  {
+    id: "ether-valley",
+    title: "Benchmark: Ether Valley",
+    demo: "dream-ether",
+  },
+];
+
 function DemoOption(data: DemoData, params: URLSearchParams) {
   const div = document.createElement("div");
   div.className = "demo-container";
   div.addEventListener("click", () => {
+    preserveRendererMode(params);
     params.set("demo", data.id);
+    window.location.search = params.toString();
+  });
+  const text = document.createElement("p");
+  text.innerText = data.title;
+  div.append(text);
+  return div;
+}
+
+function BenchmarkOption(data: BenchmarkSceneData, params: URLSearchParams) {
+  const div = document.createElement("div");
+  div.className = "demo-container benchmark-option";
+  div.addEventListener("click", () => {
+    preserveRendererMode(params);
+    params.set("demo", data.demo);
+    params.set("terrain-scene", data.id);
+    params.set("terrain-benchmark", "baseline");
     window.location.search = params.toString();
   });
   const text = document.createElement("p");
@@ -76,7 +127,10 @@ export function DemoSelect() {
 
   const demoConatiner = document.createElement("div");
   demoConatiner.className = "demos";
-    demoConatiner.append(DebugMapCheckbox(params));
+  demoConatiner.append(DebugMapCheckbox(params));
+  for (const benchmark of benchmarkScenes) {
+    demoConatiner.append(BenchmarkOption(benchmark, params));
+  }
   for (const demo of demos) {
     demoConatiner.append(DemoOption(demo, params));
   }
