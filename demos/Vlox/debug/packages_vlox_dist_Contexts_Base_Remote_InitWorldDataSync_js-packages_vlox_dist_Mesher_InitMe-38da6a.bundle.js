@@ -3457,6 +3457,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Common_Faces_CullRulledFace__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Common/Faces/CullRulledFace */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/CullRulledFace.js");
 /* harmony import */ var _Common_Faces_ShadeRulledFace__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../Common/Faces/ShadeRulledFace */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeRulledFace.js");
 /* harmony import */ var _Common_Faces_ShadeRulelessFace__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Common/Faces/ShadeRulelessFace */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeRulelessFace.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+
 
 
 
@@ -3473,24 +3475,28 @@ const transitionFaces = [
         direction: "north",
         offset: [0, 0, 1],
         edge: [0, 1],
+        diagonalOffsets: [[1, 0, 1], [-1, 0, 1]],
     },
     {
         face: 3 /* VoxelFaces.South */,
         direction: "south",
         offset: [0, 0, -1],
         edge: [3, 2],
+        diagonalOffsets: [[1, 0, -1], [-1, 0, -1]],
     },
     {
         face: 4 /* VoxelFaces.East */,
         direction: "east",
         offset: [1, 0, 0],
         edge: [0, 3],
+        diagonalOffsets: [[1, 0, 1], [1, 0, -1]],
     },
     {
         face: 5 /* VoxelFaces.West */,
         direction: "west",
         offset: [-1, 0, 0],
         edge: [1, 2],
+        diagonalOffsets: [[-1, 0, 1], [-1, 0, -1]],
     },
 ];
 const transitionCorners = [
@@ -3572,6 +3578,23 @@ function isOrganicTransitionCandidate(stringId) {
 function isOpenTransitionNeighbor(foundHash) {
     return foundHash < 2;
 }
+function isRenderableTransitionNeighbor(foundHash) {
+    return foundHash >= 2;
+}
+function getNeighborHash(space, nVoxel, position, offset) {
+    return space.getHash(nVoxel, position.x + offset[0], position.y + offset[1], position.z + offset[2]);
+}
+function getNeighborStringId(space, hashed) {
+    const trueVoxelId = space.trueVoxelCache[hashed];
+    if (!trueVoxelId)
+        return "dve_air";
+    return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_9__.VoxelLUT.voxelIds.getStringId(trueVoxelId);
+}
+function isCompatibleTransitionNeighbor(space, hashed, currentStringId) {
+    const neighborStringId = getNeighborStringId(space, hashed);
+    return (isOrganicTransitionCandidate(neighborStringId) &&
+        neighborStringId === currentStringId);
+}
 class QuadVoxelGometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_3__.GeoemtryNode {
     quad;
     vertexWeights;
@@ -3623,7 +3646,7 @@ class QuadVoxelGometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_3__.Ge
             rimB,
             lerpPoint(rimA, rimB, 0.5),
         ]);
-        pocket[1] -= Math.max(0.05, capHeight * 0.65);
+        pocket[1] -= Math.max(0.06, capHeight * 0.82);
         const quad = _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.Create(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.OrderQuadVertices([rimA, innerCorner, rimB, pocket], "up"), _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.FullUVs);
         this.addTransitionQuad(quad, 0 /* VoxelFaces.Up */, texture, true, false);
     }
@@ -3641,7 +3664,7 @@ class QuadVoxelGometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_3__.Ge
         const space = this.builder.space;
         const nVoxel = this.builder.nVoxel;
         const exposedFaces = transitionFaces.filter(({ offset }) => {
-            const hashed = space.getHash(nVoxel, position.x + offset[0], position.y + offset[1], position.z + offset[2]);
+            const hashed = getNeighborHash(space, nVoxel, position, offset);
             return isOpenTransitionNeighbor(space.foundHash[hashed]);
         });
         if (!exposedFaces.length)
@@ -3652,11 +3675,24 @@ class QuadVoxelGometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_3__.Ge
             : exposedFaces.length > 1
                 ? 0.08
                 : 0.06;
-        const capInset = terrainSettings.nearCameraHighDetail ? 0.3 : 0.24;
+        const capInset = terrainSettings.nearCameraHighDetail ? 0.34 : 0.28;
         const topInsetPoints = createInsetPoints(points, capInset, capHeight);
         const capQuad = _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.Create(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.OrderQuadVertices(topInsetPoints, "up"), this.quad.uvs.toVec2Array());
         this.addTransitionQuad(capQuad, 0 /* VoxelFaces.Up */, args[ArgIndexes.Texture], false, false);
         for (const transitionFace of exposedFaces) {
+            const blockedDiagonals = transitionFace.diagonalOffsets.reduce((total, diagonalOffset) => {
+                const hashed = getNeighborHash(space, nVoxel, position, diagonalOffset);
+                const found = space.foundHash[hashed];
+                if (!isRenderableTransitionNeighbor(found)) {
+                    return total;
+                }
+                return isCompatibleTransitionNeighbor(space, hashed, stringId)
+                    ? total
+                    : total + 1;
+            }, 0);
+            if (blockedDiagonals >= transitionFace.diagonalOffsets.length) {
+                continue;
+            }
             const outerA = copyPoint(points[transitionFace.edge[0]]);
             const outerB = copyPoint(points[transitionFace.edge[1]]);
             const topA = copyPoint(topInsetPoints[transitionFace.edge[0]]);
@@ -3668,9 +3704,13 @@ class QuadVoxelGometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_3__.Ge
             if (!exposedFaceSet.has(corner.faceA) || !exposedFaceSet.has(corner.faceB)) {
                 continue;
             }
-            const hashed = space.getHash(nVoxel, position.x + corner.diagonalOffset[0], position.y + corner.diagonalOffset[1], position.z + corner.diagonalOffset[2]);
+            const hashed = getNeighborHash(space, nVoxel, position, corner.diagonalOffset);
             const diagonalFound = space.foundHash[hashed];
             const diagonalExposed = isOpenTransitionNeighbor(diagonalFound);
+            if (isRenderableTransitionNeighbor(diagonalFound) &&
+                !isCompatibleTransitionNeighbor(space, hashed, stringId)) {
+                continue;
+            }
             if (diagonalFound === 3) {
                 continue;
             }

@@ -108,7 +108,7 @@ export async function Demo() {
     new URL(window.location.href).searchParams
   );
   const defaultTextureUpscale =
-    terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 2 : 1;
+    terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 3 : 1;
   const textureUpscale = clampNumber(
     Math.round(
       getNumericParam(
@@ -128,7 +128,7 @@ export async function Demo() {
     getNumericParam(
       params,
       "terrain-camera-fov",
-      terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 58 : 70,
+      terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 62 : 70,
     ),
     42,
     90,

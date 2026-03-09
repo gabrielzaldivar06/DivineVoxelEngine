@@ -200,6 +200,28 @@ async function exists(targetPath) {
 
 async function extractBenchmarkData(page) {
   return page.evaluate(() => {
+    const benchmark = window.__DVE_TERRAIN_BENCHMARK__;
+    if (benchmark) {
+      return {
+        scene: benchmark.scene || "n/a",
+        demo: benchmark.demo || "n/a",
+        renderer: benchmark.renderer || "n/a",
+        label: benchmark.label || "n/a",
+        fps: Number.isFinite(benchmark.fps) ? benchmark.fps.toFixed(2) : "n/a",
+        frameAvg: Number.isFinite(benchmark.frameAvg)
+          ? `${benchmark.frameAvg.toFixed(2)} ms`
+          : "n/a",
+        frameP95: Number.isFinite(benchmark.frameP95)
+          ? `${benchmark.frameP95.toFixed(2)} ms`
+          : "n/a",
+        drawCalls: benchmark.drawCalls ?? "n/a",
+        activeMeshes: benchmark.activeMeshes ?? "n/a",
+        preset: benchmark.preset || "n/a",
+        flags: Array.isArray(benchmark.flags) ? benchmark.flags.join(", ") : "n/a",
+        note: benchmark.notes || "",
+      };
+    }
+
     const panel = Array.from(document.querySelectorAll("aside,section,div")).find(
       (element) => (element.textContent || "").includes("Terrain Benchmark")
     );
@@ -246,6 +268,11 @@ async function extractBenchmarkData(page) {
 
 async function waitForBenchmarkMetrics(page) {
   await page.waitForFunction(() => {
+    const benchmark = window.__DVE_TERRAIN_BENCHMARK__;
+    if (benchmark) {
+      return benchmark.stable === true;
+    }
+
     const panel = Array.from(document.querySelectorAll("aside,section,div")).find(
       (element) => (element.textContent || "").includes("Terrain Benchmark")
     );

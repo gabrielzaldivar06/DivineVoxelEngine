@@ -8,6 +8,24 @@ type BenchmarkHUDOptions = {
   rendererMode?: string;
 };
 
+type TerrainBenchmarkSnapshot = {
+  scene: string;
+  demo: string;
+  renderer: string;
+  label: string;
+  preset: string;
+  fps: number;
+  frameAvg: number;
+  frameP95: number;
+  drawCalls: number | string;
+  activeMeshes: number;
+  flags: string[];
+  notes: string;
+  sampleCount: number;
+  warmupRemaining: number;
+  stable: boolean;
+};
+
 function formatNumber(value: number) {
   return Number.isFinite(value) ? value.toFixed(2) : "n/a";
 }
@@ -25,6 +43,7 @@ export function mountTerrainBenchmarkHUD(
   const frameTimes: number[] = [];
   let lastFrame = performance.now();
   let lastHUDUpdate = 0;
+  let stableFrameCount = 0;
 
   function getP95(values: number[]) {
     if (!values.length) return 0;
@@ -33,7 +52,7 @@ export function mountTerrainBenchmarkHUD(
     return ordered[index];
   }
 
-  function renderHUD() {
+  function getSnapshot(): TerrainBenchmarkSnapshot {
     const fps = engine.getFps();
     const averageFrameTime =
       frameTimes.reduce((total, current) => total + current, 0) /
@@ -41,24 +60,59 @@ export function mountTerrainBenchmarkHUD(
     const p95 = getP95(frameTimes);
     const drawCalls = (engine as any)._drawCalls?.current ?? "n/a";
     const activeMeshes = scene.getActiveMeshes().length;
+    const sampleCount = frameTimes.length;
+    const warmupRemaining = Math.max(0, 180 - sampleCount);
+    const hasStableMetrics =
+      activeMeshes > 0 &&
+      Number.isFinite(Number(drawCalls)) &&
+      Number(drawCalls) > 100 &&
+      sampleCount >= 120;
+
+    stableFrameCount = hasStableMetrics ? stableFrameCount + 1 : 0;
+
+    return {
+      scene: options.benchmarkScene.title,
+      demo: options.benchmarkScene.demo,
+      renderer: options.rendererMode || "classic",
+      label: String(options.terrainSettings.benchmarkLabel || "default"),
+      preset: String(options.terrainSettings.benchmarkPreset || "off"),
+      fps,
+      frameAvg: averageFrameTime,
+      frameP95: p95,
+      drawCalls,
+      activeMeshes,
+      flags: Object.entries(options.terrainSettings)
+        .filter(([, value]) => value === true)
+        .map(([key]) => key),
+      notes: options.benchmarkScene.notes,
+      sampleCount,
+      warmupRemaining,
+      stable: stableFrameCount >= 12,
+    };
+  }
+
+  function renderHUD() {
+    const snapshot = getSnapshot();
+
+    (window as any).__DVE_TERRAIN_BENCHMARK__ = snapshot;
 
     panel.innerHTML = `
       <h2>Terrain Benchmark</h2>
-      <p><strong>Scene:</strong> ${options.benchmarkScene.title}</p>
-      <p><strong>Demo:</strong> ${options.benchmarkScene.demo}</p>
-      <p><strong>Renderer:</strong> ${options.rendererMode || "classic"}</p>
-      <p><strong>Label:</strong> ${String(options.terrainSettings.benchmarkLabel || "default")}</p>
-      <p><strong>FPS:</strong> ${formatNumber(fps)}</p>
-      <p><strong>Frame Avg:</strong> ${formatNumber(averageFrameTime)} ms</p>
-      <p><strong>Frame P95:</strong> ${formatNumber(p95)} ms</p>
-      <p><strong>Draw Calls:</strong> ${drawCalls}</p>
-      <p><strong>Active Meshes:</strong> ${activeMeshes}</p>
-      <p><strong>Preset:</strong> ${String(options.terrainSettings.benchmarkPreset || "off")}</p>
-      <p><strong>Flags:</strong> ${Object.entries(options.terrainSettings)
-        .filter(([, value]) => value === true)
-        .map(([key]) => key)
-        .join(", ") || "none"}</p>
-      <p class="terrain-benchmark-note">${options.benchmarkScene.notes}</p>
+      <p><strong>Scene:</strong> ${snapshot.scene}</p>
+      <p><strong>Demo:</strong> ${snapshot.demo}</p>
+      <p><strong>Renderer:</strong> ${snapshot.renderer}</p>
+      <p><strong>Label:</strong> ${snapshot.label}</p>
+      <p><strong>FPS:</strong> ${formatNumber(snapshot.fps)}</p>
+      <p><strong>Frame Avg:</strong> ${formatNumber(snapshot.frameAvg)} ms</p>
+      <p><strong>Frame P95:</strong> ${formatNumber(snapshot.frameP95)} ms</p>
+      <p><strong>Draw Calls:</strong> ${snapshot.drawCalls}</p>
+      <p><strong>Active Meshes:</strong> ${snapshot.activeMeshes}</p>
+      <p><strong>Samples:</strong> ${snapshot.sampleCount}</p>
+      <p><strong>Warmup:</strong> ${snapshot.warmupRemaining > 0 ? `warming (${snapshot.warmupRemaining})` : "ready"}</p>
+      <p><strong>Stable:</strong> ${snapshot.stable ? "yes" : "no"}</p>
+      <p><strong>Preset:</strong> ${snapshot.preset}</p>
+      <p><strong>Flags:</strong> ${snapshot.flags.join(", ") || "none"}</p>
+      <p class="terrain-benchmark-note">${snapshot.notes}</p>
     `;
   }
 
