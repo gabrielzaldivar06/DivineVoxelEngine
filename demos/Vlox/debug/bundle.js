@@ -825,14 +825,23 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _core_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./core.css */ "./src/core.css");
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const params = new URLSearchParams(new URL(window.location.href).searchParams);
-    if (!params.has("demo")) {
-        const { DemoSelect } = await __webpack_require__.e(/*! import() */ "src_DemoSelect_ts").then(__webpack_require__.bind(__webpack_require__, /*! ./DemoSelect */ "./src/DemoSelect.ts"));
-        document.body.append(DemoSelect());
-    }
-    else {
-        const { Demo: App } = await Promise.all(/*! import() */[__webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_cubemapToSphericalPolynomial_js-nod-e9e15c"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-87cee8"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bakedVertexAnimation_js-node_modul-6efb6f"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bumpFragment_js-node_modules_babyl-34fa1e"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_hdr_js"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Animations_animatable_js-node_modules_babylonjs_core_Came-24fa43"), __webpack_require__.e("libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023"), __webpack_require__.e("packages_vlox_dist_Templates_Full_FullVoxelTemplate_js-packages_vlox_dist_Voxels_index_js"), __webpack_require__.e("packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Mesher_InitMe-38da6a"), __webpack_require__.e("src_Demo_ts")]).then(__webpack_require__.bind(__webpack_require__, /*! ./Demo */ "./src/Demo.ts"));
+    try {
+        const params = new URLSearchParams(new URL(window.location.href).searchParams);
+        if (!params.has("demo")) {
+            const { DemoSelect } = await __webpack_require__.e(/*! import() */ "src_DemoSelect_ts").then(__webpack_require__.bind(__webpack_require__, /*! ./DemoSelect */ "./src/DemoSelect.ts"));
+            document.body.append(DemoSelect());
+            return;
+        }
+        const { Demo: App } = await Promise.all(/*! import() */[__webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_cubemapToSphericalPolynomial_js-nod-e9e15c"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-87cee8"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bakedVertexAnimation_js-node_modul-6efb6f"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bumpFragment_js-node_modules_babyl-34fa1e"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_hdr_js"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Animations_animatable_js-node_modules_babylonjs_core_Came-6f6fb0"), __webpack_require__.e("libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023"), __webpack_require__.e("packages_vlox_dist_Templates_Full_FullVoxelTemplate_js-packages_vlox_dist_Voxels_index_js"), __webpack_require__.e("packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Mesher_InitMe-38da6a"), __webpack_require__.e("src_Demo_ts")]).then(__webpack_require__.bind(__webpack_require__, /*! ./Demo */ "./src/Demo.ts"));
         document.body.append(await App());
+    }
+    catch (error) {
+        window.__DVE_BOOT_ERROR__ = error;
+        console.error("DVE bootstrap failed", error);
+        const errorElement = document.createElement("pre");
+        errorElement.id = "dve-boot-error";
+        errorElement.textContent = String(error instanceof Error ? error.stack || error.message : error);
+        document.body.append(errorElement);
     }
 });
 

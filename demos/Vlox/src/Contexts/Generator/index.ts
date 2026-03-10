@@ -6,6 +6,7 @@ import { DreamEther } from "./Types/DreamEther";
 import { DreadEther } from "./Types/DreadEther";
 import { GenType } from "./Types/GenType.interface";
 import { Classic } from "./Types/Classic";
+import { Beach } from "./Types/Beach";
 import { DreadAndDreamWorld } from "./Types/DreadAndDreamWorld";
 const gen = new WorldGen();
 gen.init();
@@ -28,6 +29,9 @@ Threads.registerTask("set-gen-type", (type) => {
       break;
     case "classic":
       genType = new Classic();
+      break;
+    case "beach":
+      genType = new Beach();
       break;
     default:
       console.error(`Unkown gen type ${type}`);

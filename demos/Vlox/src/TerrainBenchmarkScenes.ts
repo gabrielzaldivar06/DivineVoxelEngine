@@ -4,7 +4,8 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 export type TerrainBenchmarkSceneId =
   | "rocky-overview"
   | "forest-canopy"
-  | "ether-valley";
+  | "ether-valley"
+  | "sunlit-beach";
 
 export type TerrainBenchmarkScene = {
   id: TerrainBenchmarkSceneId;
@@ -28,17 +29,25 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     id: "forest-canopy",
     title: "Forest Canopy",
     demo: "forest",
-    cameraPosition: [42, 102, 42],
-    cameraTarget: [70, 48, 70],
-    notes: "Escena para densidad visual, lectura de vegetacion y variacion de superficie.",
+    cameraPosition: [14, 104, 8],
+    cameraTarget: [52, 34, 52],
+    notes: "Encuadre mas abierto para leer hombros, transiciones y culling sin perder densidad del bosque.",
   },
   "ether-valley": {
     id: "ether-valley",
     title: "Ether Valley",
     demo: "dream-ether",
-    cameraPosition: [-18, 104, 22],
-    cameraTarget: [26, 42, 82],
-    notes: "Escena de contraste fuerte para profundidad, atmosfera y lectura de materiales exoticos.",
+    cameraPosition: [-32, 98, 18],
+    cameraTarget: [40, 35, 100],
+    notes: "Vista cinematica para amplitud, atmosfera y contraste exotico con lectura comercial del prototipo.",
+  },
+  "sunlit-beach": {
+    id: "sunlit-beach",
+    title: "Sunlit Beach",
+    demo: "beach",
+    cameraPosition: [92, 42, 28],
+    cameraTarget: [18, 24, 86],
+    notes: "Costa abierta para validar agua, horizonte, reflejos rasantes y lectura de materiales cerca del shoreline.",
   },
 };
 

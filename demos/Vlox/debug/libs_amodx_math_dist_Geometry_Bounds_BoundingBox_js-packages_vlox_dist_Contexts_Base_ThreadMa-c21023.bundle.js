@@ -3813,6 +3813,10 @@ class TerrainSettingsData {
     transitionMeshes = false;
     transitionMeshMinDistance = 12;
     transitionMeshMaxDistance = 96;
+    viewConeCulling = false;
+    viewConeThreshold = 0.18;
+    horizonCulling = false;
+    horizonExtraHeight = 32;
     nearCameraHighDetail = false;
     microVariation = false;
     benchmarkPreset = "off";

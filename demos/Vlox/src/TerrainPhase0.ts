@@ -3,6 +3,7 @@ type TerrainBenchmarkPreset =
   | "baseline"
   | "material-preview"
   | "phase-3-preview"
+  | "pbr-premium"
   | "phase-4-geometry";
 
 type TerrainPhase0Settings = {
@@ -15,6 +16,10 @@ type TerrainPhase0Settings = {
   transitionMeshes: boolean;
   transitionMeshMinDistance: number;
   transitionMeshMaxDistance: number;
+  viewConeCulling: boolean;
+  viewConeThreshold: number;
+  horizonCulling: boolean;
+  horizonExtraHeight: number;
   nearCameraHighDetail: boolean;
   microVariation: boolean;
   benchmarkPreset: TerrainBenchmarkPreset;
@@ -46,6 +51,24 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     microVariation: true,
     benchmarkLabel: "phase-3-preview",
   },
+  "pbr-premium": {
+    visualV2: true,
+    macroVariation: true,
+    materialTriplanar: true,
+    materialWetness: true,
+    surfaceMetadata: true,
+    surfaceOverlays: true,
+    transitionMeshes: true,
+    transitionMeshMinDistance: 20,
+    transitionMeshMaxDistance: 44,
+    viewConeCulling: true,
+    viewConeThreshold: 0.12,
+    horizonCulling: true,
+    horizonExtraHeight: 48,
+    nearCameraHighDetail: true,
+    microVariation: true,
+    benchmarkLabel: "pbr-premium",
+  },
   "phase-4-geometry": {
     visualV2: true,
     macroVariation: true,
@@ -56,6 +79,10 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     transitionMeshes: true,
     transitionMeshMinDistance: 24,
     transitionMeshMaxDistance: 48,
+    viewConeCulling: true,
+    viewConeThreshold: 0.12,
+    horizonCulling: true,
+    horizonExtraHeight: 48,
     nearCameraHighDetail: true,
     microVariation: true,
     benchmarkLabel: "phase-4-geometry",
@@ -72,6 +99,10 @@ const defaultTerrainPhase0Settings: TerrainPhase0Settings = {
   transitionMeshes: false,
   transitionMeshMinDistance: 16,
   transitionMeshMaxDistance: 96,
+  viewConeCulling: false,
+  viewConeThreshold: 0.18,
+  horizonCulling: false,
+  horizonExtraHeight: 32,
   nearCameraHighDetail: false,
   microVariation: false,
   benchmarkPreset: "off",
@@ -154,6 +185,26 @@ export function getTerrainPhase0SettingsFromURL(
       "terrain-transition-max-distance",
       presetSettings.transitionMeshMaxDistance ??
         defaultTerrainPhase0Settings.transitionMeshMaxDistance
+    ),
+    viewConeCulling: getBooleanParam(
+      params,
+      "terrain-view-cone-culling",
+      presetSettings.viewConeCulling ?? defaultTerrainPhase0Settings.viewConeCulling
+    ),
+    viewConeThreshold: getNumberParam(
+      params,
+      "terrain-view-cone-threshold",
+      presetSettings.viewConeThreshold ?? defaultTerrainPhase0Settings.viewConeThreshold
+    ),
+    horizonCulling: getBooleanParam(
+      params,
+      "terrain-horizon-culling",
+      presetSettings.horizonCulling ?? defaultTerrainPhase0Settings.horizonCulling
+    ),
+    horizonExtraHeight: getNumberParam(
+      params,
+      "terrain-horizon-extra-height",
+      presetSettings.horizonExtraHeight ?? defaultTerrainPhase0Settings.horizonExtraHeight
     ),
     nearCameraHighDetail,
     microVariation: getBooleanParam(

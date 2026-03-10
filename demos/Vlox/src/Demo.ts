@@ -19,6 +19,7 @@ import { EngineSettings } from "@divinevoxel/vlox/Settings/EngineSettings";
 import { getTerrainPhase0SettingsFromURL } from "./TerrainPhase0";
 import { applyTerrainBenchmarkSceneFromURL } from "./TerrainBenchmarkScenes";
 import { mountTerrainBenchmarkHUD } from "./TerrainBenchmarkHUD";
+import { DecorativeFoliageOverlay } from "./DecorativeFoliageOverlay";
 
 function getNumericParam(
   params: URLSearchParams,
@@ -36,6 +37,7 @@ function clampNumber(value: number, min: number, max: number) {
 }
 
 export async function Demo() {
+  (window as any).__DVE_BOOT_STAGE__ = "demo:start";
   const appContainer = document.createElement("div");
   appContainer.id = "render-canvas-container";
   const canvas = document.createElement("canvas");
@@ -108,7 +110,11 @@ export async function Demo() {
     new URL(window.location.href).searchParams
   );
   const defaultTextureUpscale =
-    terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 3 : 1;
+    terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
+      ? 3
+      : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+        ? 3
+        : 1;
   const textureUpscale = clampNumber(
     Math.round(
       getNumericParam(
@@ -128,7 +134,11 @@ export async function Demo() {
     getNumericParam(
       params,
       "terrain-camera-fov",
-      terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 62 : 70,
+      terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
+        ? 62
+        : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+          ? 62
+          : 70,
     ),
     42,
     90,
@@ -141,10 +151,15 @@ export async function Demo() {
   } as any);
   camera.fov = Tools.ToRadians(cameraFovDegrees);
 
-  const requestedRendererMode = params.get("renderer") === "pbr" ? "pbr" : "classic";
+  const requestedRendererMode =
+    params.get("renderer") === "pbr" ||
+    terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+      ? "pbr"
+      : "classic";
   const allowExperimentalPBR =
     params.get("renderer-experimental") === "1" ||
-    params.get("renderer-experimental") === "true";
+    params.get("renderer-experimental") === "true" ||
+    terrainPhase0Settings.benchmarkPreset === "pbr-premium";
   const rendererMode =
     requestedRendererMode === "pbr" && allowExperimentalPBR ? "pbr" : "classic";
 
@@ -167,6 +182,9 @@ export async function Demo() {
         scene: scene,
         textureData: Textures,
       }));
+  (window as any).__DVE_BOOT_STAGE__ = "demo:renderer-ready";
+  (window as any).__DVE_SCENE__ = scene;
+  (window as any).__DVE_BABYLON_RENDERER__ = renderer;
 
   /* const renderer = await InitDVErenderer({
     textureTypes: [],
@@ -186,8 +204,25 @@ export async function Demo() {
     memoryAndCPU: {
       useSharedMemory: false,
     },
-    terrain: terrainPhase0Settings,
+    terrain: terrainPhase0Settings as any,
+    getProgress: (progress) => {
+      progress.onStartTask((task) => {
+        (window as any).__DVE_START_RENDERER_PROGRESS__ = {
+          ...(window as any).__DVE_START_RENDERER_PROGRESS__,
+          task,
+        };
+      });
+      progress.onUpdate((ratio, status) => {
+        (window as any).__DVE_START_RENDERER_PROGRESS__ = {
+          ...(window as any).__DVE_START_RENDERER_PROGRESS__,
+          ratio,
+          completedWorkItems: progress.compltedWorkItems,
+          status,
+        };
+      });
+    },
   });
+  (window as any).__DVE_BOOT_STAGE__ = "demo:start-renderer-ready";
 
   (window as any).__DVE_TERRAIN_PHASE0__ = terrainPhase0Settings;
   (window as any).__DVE_TEXTURE_UPSCALE__ = textureUpscale;
@@ -197,12 +232,19 @@ export async function Demo() {
   console.table(terrainPhase0Settings);
   console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
 
-  await CreateDisplayIndex(DVEVoxelData);
-
-  InitSkybox({
-    renderer,
-  });
+  if (rendererMode !== "pbr") {
+    InitSkybox({
+      renderer,
+    });
+  }
   const benchmarkScene = applyTerrainBenchmarkSceneFromURL(params, camera);
+  const enableDecorativeOverlay =
+    rendererMode === "pbr" && terrainPhase0Settings.benchmarkPreset !== "pbr-premium";
+  await DecorativeFoliageOverlay.init(
+    scene,
+    benchmarkScene,
+    enableDecorativeOverlay
+  );
 
   scene.collisionsEnabled = false;
   const benchmarkHUD = mountTerrainBenchmarkHUD(appContainer, engine, scene, {
@@ -210,6 +252,8 @@ export async function Demo() {
     benchmarkScene,
     rendererMode,
   });
+  applyTerrainBenchmarkSceneFromURL(params, camera);
+  (window as any).__DVE_BOOT_STAGE__ = "demo:hud-mounted";
   const demo = benchmarkScene.demo;
   if (params.get("debug-map")) {
     DVER.threads.world.runTask("enable-debug-map", []);
@@ -225,6 +269,31 @@ export async function Demo() {
   DVER.threads.generators.runTaskForAll("set-gen-type", demo);
 
   DVER.threads.world.runTask("start-world", []);
+  (window as any).__DVE_BOOT_STAGE__ = "demo:world-started";
+
+  void CreateDisplayIndex(DVEVoxelData, (progress) => {
+    progress.onStartTask((task) => {
+      (window as any).__DVE_DISPLAY_INDEX_PROGRESS__ = {
+        ...(window as any).__DVE_DISPLAY_INDEX_PROGRESS__,
+        task,
+      };
+    });
+    progress.onUpdate((ratio, status) => {
+      (window as any).__DVE_DISPLAY_INDEX_PROGRESS__ = {
+        ...(window as any).__DVE_DISPLAY_INDEX_PROGRESS__,
+        ratio,
+        completedWorkItems: progress.compltedWorkItems,
+        status,
+      };
+    });
+  })
+    .then(() => {
+      (window as any).__DVE_BOOT_STAGE__ = "demo:display-index-ready";
+    })
+    .catch((error) => {
+      (window as any).__DVE_DISPLAY_INDEX_ERROR__ = error;
+      console.error("DVE display index failed", error);
+    });
 
   return appContainer;
 }

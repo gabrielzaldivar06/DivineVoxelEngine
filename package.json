@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "main": "index.js",
   "scripts": {
+    "assets:nature-pack": "powershell -ExecutionPolicy Bypass -File ./scripts/generate-nature-pack.ps1",
     "benchmark:baseline": "node ./scripts/benchmark-baseline.mjs",
     "init:amodx:threads": "node ./scripts/init-lib.js ./libs/amodx/threads \"@amodx\"",
     "init:amodx:core": "node ./scripts/init-lib.js ./libs/amodx/core \"@amodx\"",

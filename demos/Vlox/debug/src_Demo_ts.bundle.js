@@ -58,6 +58,7 @@ function clampNumber(value, min, max) {
     return Math.min(max, Math.max(min, value));
 }
 async function Demo() {
+    window.__DVE_BOOT_STAGE__ = "demo:start";
     const appContainer = document.createElement("div");
     appContainer.id = "render-canvas-container";
     const canvas = document.createElement("canvas");
@@ -111,13 +112,21 @@ async function Demo() {
     camera.inertia = 0.2;
     scene.activeCamera = camera;
     const terrainPhase0Settings = (0,_TerrainPhase0__WEBPACK_IMPORTED_MODULE_15__.getTerrainPhase0SettingsFromURL)(new URL(window.location.href).searchParams);
-    const defaultTextureUpscale = terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 3 : 1;
+    const defaultTextureUpscale = terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
+        ? 3
+        : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+            ? 2
+            : 1;
     const textureUpscale = clampNumber(Math.round(getNumericParam(params, "terrain-texture-upscale", defaultTextureUpscale)), 1, 3);
     const textureResolution = [
         16 * textureUpscale,
         16 * textureUpscale,
     ];
-    const cameraFovDegrees = clampNumber(getNumericParam(params, "terrain-camera-fov", terrainPhase0Settings.benchmarkPreset === "phase-4-geometry" ? 62 : 70), 42, 90);
+    const cameraFovDegrees = clampNumber(getNumericParam(params, "terrain-camera-fov", terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
+        ? 62
+        : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+            ? 64
+            : 70), 42, 90);
     _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__.EngineSettings.syncSettings({
         rendererSettings: {
             textureSize: textureResolution,
@@ -125,9 +134,13 @@ async function Demo() {
         terrain: terrainPhase0Settings,
     });
     camera.fov = _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_13__.Tools.ToRadians(cameraFovDegrees);
-    const requestedRendererMode = params.get("renderer") === "pbr" ? "pbr" : "classic";
+    const requestedRendererMode = params.get("renderer") === "pbr" ||
+        terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+        ? "pbr"
+        : "classic";
     const allowExperimentalPBR = params.get("renderer-experimental") === "1" ||
-        params.get("renderer-experimental") === "true";
+        params.get("renderer-experimental") === "true" ||
+        terrainPhase0Settings.benchmarkPreset === "pbr-premium";
     const rendererMode = requestedRendererMode === "pbr" && allowExperimentalPBR ? "pbr" : "classic";
     if (requestedRendererMode === "pbr" && rendererMode !== "pbr") {
         console.warn("DVE renderer mode: requested PBR, but falling back to classic. Add renderer-experimental=1 to force the current experimental PBR path.");
@@ -145,6 +158,9 @@ async function Demo() {
             scene: scene,
             textureData: _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_9__.Textures,
         }));
+    window.__DVE_BOOT_STAGE__ = "demo:renderer-ready";
+    window.__DVE_SCENE__ = scene;
+    window.__DVE_BABYLON_RENDERER__ = renderer;
     /* const renderer = await InitDVErenderer({
       textureTypes: [],
       substances: [],
@@ -162,7 +178,24 @@ async function Demo() {
             useSharedMemory: false,
         },
         terrain: terrainPhase0Settings,
+        getProgress: (progress) => {
+            progress.onStartTask((task) => {
+                window.__DVE_START_RENDERER_PROGRESS__ = {
+                    ...window.__DVE_START_RENDERER_PROGRESS__,
+                    task,
+                };
+            });
+            progress.onUpdate((ratio, status) => {
+                window.__DVE_START_RENDERER_PROGRESS__ = {
+                    ...window.__DVE_START_RENDERER_PROGRESS__,
+                    ratio,
+                    completedWorkItems: progress.compltedWorkItems,
+                    status,
+                };
+            });
+        },
     });
+    window.__DVE_BOOT_STAGE__ = "demo:start-renderer-ready";
     window.__DVE_TERRAIN_PHASE0__ = terrainPhase0Settings;
     window.__DVE_TEXTURE_UPSCALE__ = textureUpscale;
     window.__DVE_CAMERA_FOV_DEGREES__ = cameraFovDegrees;
@@ -170,10 +203,11 @@ async function Demo() {
     window.__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
     console.table(terrainPhase0Settings);
     console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
-    await (0,_divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__["default"])(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_8__.DVEVoxelData);
-    (0,_divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__.InitSkybox)({
-        renderer,
-    });
+    if (rendererMode !== "pbr") {
+        (0,_divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__.InitSkybox)({
+            renderer,
+        });
+    }
     const benchmarkScene = (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__.applyTerrainBenchmarkSceneFromURL)(params, camera);
     scene.collisionsEnabled = false;
     const benchmarkHUD = (0,_TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_17__.mountTerrainBenchmarkHUD)(appContainer, engine, scene, {
@@ -181,6 +215,8 @@ async function Demo() {
         benchmarkScene,
         rendererMode,
     });
+    (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__.applyTerrainBenchmarkSceneFromURL)(params, camera);
+    window.__DVE_BOOT_STAGE__ = "demo:hud-mounted";
     const demo = benchmarkScene.demo;
     if (params.get("debug-map")) {
         DVER.threads.world.runTask("enable-debug-map", []);
@@ -193,6 +229,30 @@ async function Demo() {
     });
     DVER.threads.generators.runTaskForAll("set-gen-type", demo);
     DVER.threads.world.runTask("start-world", []);
+    window.__DVE_BOOT_STAGE__ = "demo:world-started";
+    void (0,_divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__["default"])(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_8__.DVEVoxelData, (progress) => {
+        progress.onStartTask((task) => {
+            window.__DVE_DISPLAY_INDEX_PROGRESS__ = {
+                ...window.__DVE_DISPLAY_INDEX_PROGRESS__,
+                task,
+            };
+        });
+        progress.onUpdate((ratio, status) => {
+            window.__DVE_DISPLAY_INDEX_PROGRESS__ = {
+                ...window.__DVE_DISPLAY_INDEX_PROGRESS__,
+                ratio,
+                completedWorkItems: progress.compltedWorkItems,
+                status,
+            };
+        });
+    })
+        .then(() => {
+        window.__DVE_BOOT_STAGE__ = "demo:display-index-ready";
+    })
+        .catch((error) => {
+        window.__DVE_DISPLAY_INDEX_ERROR__ = error;
+        console.error("DVE display index failed", error);
+    });
     return appContainer;
 }
 
@@ -236,9 +296,9 @@ function mountTerrainBenchmarkHUD(container, engine, scene, options) {
         const activeMeshes = scene.getActiveMeshes().length;
         const sampleCount = frameTimes.length;
         const warmupRemaining = Math.max(0, 180 - sampleCount);
-        const hasStableMetrics = activeMeshes > 100 &&
+        const hasStableMetrics = activeMeshes > 0 &&
             Number.isFinite(Number(drawCalls)) &&
-            Number(drawCalls) > 1000 &&
+            Number(drawCalls) > 100 &&
             sampleCount >= 120;
         stableFrameCount = hasStableMetrics ? stableFrameCount + 1 : 0;
         return {
@@ -398,6 +458,20 @@ const terrainPhase0Presets = {
         microVariation: true,
         benchmarkLabel: "phase-3-preview",
     },
+    "pbr-premium": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceOverlays: true,
+        transitionMeshes: false,
+        viewConeCulling: false,
+        horizonCulling: false,
+        nearCameraHighDetail: false,
+        microVariation: true,
+        benchmarkLabel: "pbr-premium",
+    },
     "phase-4-geometry": {
         visualV2: true,
         macroVariation: true,
@@ -408,6 +482,10 @@ const terrainPhase0Presets = {
         transitionMeshes: true,
         transitionMeshMinDistance: 24,
         transitionMeshMaxDistance: 48,
+        viewConeCulling: true,
+        viewConeThreshold: 0.12,
+        horizonCulling: true,
+        horizonExtraHeight: 48,
         nearCameraHighDetail: true,
         microVariation: true,
         benchmarkLabel: "phase-4-geometry",
@@ -423,6 +501,10 @@ const defaultTerrainPhase0Settings = {
     transitionMeshes: false,
     transitionMeshMinDistance: 16,
     transitionMeshMaxDistance: 96,
+    viewConeCulling: false,
+    viewConeThreshold: 0.18,
+    horizonCulling: false,
+    horizonExtraHeight: 32,
     nearCameraHighDetail: false,
     microVariation: false,
     benchmarkPreset: "off",
@@ -462,6 +544,10 @@ function getTerrainPhase0SettingsFromURL(params) {
             defaultTerrainPhase0Settings.transitionMeshMinDistance),
         transitionMeshMaxDistance: getNumberParam(params, "terrain-transition-max-distance", presetSettings.transitionMeshMaxDistance ??
             defaultTerrainPhase0Settings.transitionMeshMaxDistance),
+        viewConeCulling: getBooleanParam(params, "terrain-view-cone-culling", presetSettings.viewConeCulling ?? defaultTerrainPhase0Settings.viewConeCulling),
+        viewConeThreshold: getNumberParam(params, "terrain-view-cone-threshold", presetSettings.viewConeThreshold ?? defaultTerrainPhase0Settings.viewConeThreshold),
+        horizonCulling: getBooleanParam(params, "terrain-horizon-culling", presetSettings.horizonCulling ?? defaultTerrainPhase0Settings.horizonCulling),
+        horizonExtraHeight: getNumberParam(params, "terrain-horizon-extra-height", presetSettings.horizonExtraHeight ?? defaultTerrainPhase0Settings.horizonExtraHeight),
         nearCameraHighDetail,
         microVariation: getBooleanParam(params, "terrain-micro-variation", presetSettings.microVariation ?? nearCameraHighDetail),
     };
@@ -901,22 +987,24 @@ float dveNearField = dveNearFieldMask(vDistance, 10.0, 56.0);
 float dveCenterBlend = dveCenterMask(iUV);
 float dveMicroNoise = dveFbm3(worldPOS * 0.34 + normalDir * 2.3);
 float dveMicroNoiseFine = dveFbm3(worldPOS * 0.72 + vec3(iUV, dveSurfaceSlope) * 2.8);
-float dveOrganicMaterial = 0.12;
-if (
-  dveMaterialClass == ${TerrainMaterialClass.Soil}.0 ||
-  dveMaterialClass == ${TerrainMaterialClass.Flora}.0 ||
-  dveMaterialClass == ${TerrainMaterialClass.Cultivated}.0
-) {
+float dveOrganicMaterial = 0.08;
+if (dveMaterialClass == ${TerrainMaterialClass.Soil}.0) {
+  dveOrganicMaterial = 0.95;
+}
+if (dveMaterialClass == ${TerrainMaterialClass.Flora}.0) {
   dveOrganicMaterial = 1.0;
 }
+if (dveMaterialClass == ${TerrainMaterialClass.Cultivated}.0) {
+  dveOrganicMaterial = 0.92;
+}
 if (dveMaterialClass == ${TerrainMaterialClass.Wood}.0) {
-  dveOrganicMaterial = 0.62;
+  dveOrganicMaterial = 0.48;
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Exotic}.0) {
-  dveOrganicMaterial = 0.78;
+  dveOrganicMaterial = 0.72;
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Rock}.0) {
-  dveOrganicMaterial = 0.34;
+  dveOrganicMaterial = 0.15;
 }
 `;
     const visualV2Code = terrain.visualV2
@@ -930,35 +1018,41 @@ float dveCavity = ${terrain.surfaceMetadata
             : "dveCavityMask(vAO, worldPOS)"};
 terrainColor = pow(max(terrainColor, vec3(0.0)), vec3(0.9));
 terrainColor = mix(terrainColor, terrainColor * vec3(1.12, 1.1, 1.06), dveTopExposure * 0.18);
-terrainColor = mix(terrainColor, terrainColor * vec3(0.74, 0.72, 0.7), dveCavity * 0.28);
+terrainColor = mix(terrainColor, terrainColor * vec3(0.74, 0.72, 0.7), dveCavity * 0.2);
 terrainColor += vec3(0.045, 0.04, 0.03) * dveEdgeWear * (0.1 + dveCloseBoost * 0.08);
+float dveEdgeRim = dveEdgeWear * (1.0 - abs(normalDir.y));
+terrainColor = mix(terrainColor, terrainColor * vec3(1.06, 1.04, 1.01), dveEdgeRim * 0.08);
 
 if (dveMaterialClass == ${TerrainMaterialClass.Soil}.0) {
-  terrainColor *= vec3(1.08, 0.98, 0.9);
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.04, 0.96), dveTopExposure * 0.18);
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.8, 0.72, 0.66), dveCavity * 0.18);
+  terrainColor *= vec3(1.1, 0.96, 0.86);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.06, 1.02, 0.94), dveTopExposure * 0.2);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.78, 0.68, 0.6), dveCavity * 0.22);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Rock}.0) {
-  terrainColor *= vec3(0.94, 0.98, 1.04);
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.06, 1.03), dveEdgeWear * 0.16);
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.8, 0.84, 0.9), dveCavity * 0.16);
+  terrainColor *= vec3(0.96, 1.0, 1.06);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.1, 1.08, 1.05), dveEdgeWear * 0.18);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.76, 0.8, 0.88), dveCavity * 0.12);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Flora}.0) {
-  terrainColor *= vec3(0.92, 1.08, 0.9);
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.06, 1.08, 0.96), dveTopExposure * 0.16);
+  terrainColor *= vec3(0.9, 1.12, 0.88);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.1, 0.98), dveTopExposure * 0.18);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Wood}.0) {
-  terrainColor *= vec3(1.04, 0.94, 0.86);
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.0, 0.92), dveEdgeWear * 0.14);
+  terrainColor *= vec3(1.06, 0.9, 0.78);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.04, 0.96, 0.88), dveEdgeWear * 0.16);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.72, 0.62, 0.54), dveCavity * 0.2);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Cultivated}.0) {
-  terrainColor *= vec3(1.08, 1.0, 0.88);
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.78, 0.7, 0.62), dveCavity * 0.16);
+  terrainColor *= vec3(1.12, 1.02, 0.9);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.76, 0.68, 0.58), dveCavity * 0.18);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Exotic}.0) {
-  terrainColor *= vec3(0.96, 0.92, 1.08);
-  terrainColor += vec3(0.05, 0.03, 0.07) * dveEdgeWear * 0.18;
+  terrainColor *= vec3(0.94, 0.88, 1.12);
+  terrainColor += vec3(0.06, 0.02, 0.1) * dveEdgeWear * 0.2;
 }
+
+float dveSlopeWearMask = clamp(dveSurfaceSlope * (1.0 - dveSurfaceCavity * 0.5), 0.0, 1.0);
+terrainColor = mix(terrainColor, terrainColor * vec3(0.82, 0.78, 0.74), dveSlopeWearMask * 0.12);
 `
         : "";
     const macroVariationCode = terrain.macroVariation && !isTransparent && !isGlow
@@ -971,23 +1065,23 @@ terrainColor = mix(terrainColor, terrainColor * vec3(0.86, 0.82, 0.78), (1.0 - d
 terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.05, 1.01), dveMacroTintMask * 0.08);
 
 if (dveMaterialClass == ${TerrainMaterialClass.Soil}.0 || dveMaterialClass == ${TerrainMaterialClass.Cultivated}.0) {
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 0.98, 0.9), dveMacroBlend * 0.18);
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.84, 0.76, 0.68), (1.0 - dveMacroTintMask) * 0.14);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.12, 0.98, 0.88), dveMacroBlend * 0.22);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.82, 0.74, 0.66), (1.0 - dveMacroTintMask) * 0.16);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Rock}.0) {
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.88, 0.92, 0.98), dveMacroBlend * 0.16);
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.04, 0.98), dveMacroBands * 0.1);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.86, 0.9, 0.98), dveMacroBlend * 0.2);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.1, 1.06, 1.0), dveMacroBands * 0.12);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Flora}.0) {
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.86, 1.02, 0.84), dveMacroBlend * 0.16);
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.12, 0.96), dveMacroTintMask * 0.1);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.84, 1.04, 0.82), dveMacroBlend * 0.2);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.1, 1.14, 0.98), dveMacroTintMask * 0.12);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Wood}.0) {
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.06, 0.96, 0.88), dveMacroBands * 0.12);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 0.94, 0.82), dveMacroBands * 0.16);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Exotic}.0) {
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.94, 0.88, 1.08), dveMacroBlend * 0.18);
-  terrainColor += vec3(0.035, 0.022, 0.05) * dveMacroTintMask * 0.12;
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.92, 0.84, 1.1), dveMacroBlend * 0.22);
+  terrainColor += vec3(0.04, 0.01, 0.08) * dveMacroTintMask * 0.16;
 }
 `
         : "";
@@ -1000,12 +1094,12 @@ float dveDustMask = clamp(dveSurfaceExposure * 0.3 + (1.0 - dveWetnessBase) * 0.
 float dveCrustMask = clamp(dveSurfaceExposure * 0.18 + dveSurfaceCavity * 0.24 + dveOverlayNoise * 0.18, 0.0, 1.0);
 
 if (dveMaterialClass == ${TerrainMaterialClass.Rock}.0) {
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.74, 0.88, 0.72), dveMossMask * 0.18);
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.08, 1.04, 0.96), dveDepositionMask * 0.14);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.7, 0.9, 0.68), dveMossMask * 0.22);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.1, 1.06, 0.98), dveDepositionMask * 0.16);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Soil}.0 || dveMaterialClass == ${TerrainMaterialClass.Cultivated}.0) {
-  terrainColor = mix(terrainColor, terrainColor * vec3(1.1, 1.05, 0.92), dveDepositionMask * 0.16);
-  terrainColor = mix(terrainColor, terrainColor * vec3(0.7, 0.76, 0.64), dveMossMask * 0.1);
+  terrainColor = mix(terrainColor, terrainColor * vec3(1.12, 1.08, 0.94), dveDepositionMask * 0.18);
+  terrainColor = mix(terrainColor, terrainColor * vec3(0.68, 0.78, 0.62), dveMossMask * 0.12);
 }
 if (dveMaterialClass == ${TerrainMaterialClass.Flora}.0) {
   terrainColor = mix(terrainColor, terrainColor * vec3(1.06, 1.1, 0.96), dveDepositionMask * 0.1);
@@ -1112,7 +1206,7 @@ if (dveMaterialClass == ${TerrainMaterialClass.Flora}.0) {
         ? /* glsl */ `
 terrainColor = mix(terrainColor, terrainColor * vec3(1.06, 1.05, 1.02), dveSurfaceExposure * 0.12);
 terrainColor = mix(terrainColor, terrainColor * vec3(0.76, 0.74, 0.72), dveSurfaceCavity * 0.18);
-terrainColor += vec3(0.035, 0.03, 0.025) * dveSurfaceSlope * (0.1 + dveCloseBoost * 0.18);
+terrainColor += vec3(0.035, 0.03, 0.025) * dveSurfaceSlope * (0.16 + dveCloseBoost * 0.18);
 terrainColor = mix(terrainColor, terrainColor * vec3(1.04, 1.03, 1.0), dveSurfaceTop * 0.08);
 
 if (dveMaterialClass == ${TerrainMaterialClass.Rock}.0) {
@@ -1639,23 +1733,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Meshes_Builders_boxBuilder__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Meshes/Builders/boxBuilder */ "../../node_modules/@babylonjs/core/Meshes/Builders/boxBuilder.js");
 /* harmony import */ var _babylonjs_core_Lights_directionalLight__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Lights/directionalLight */ "../../node_modules/@babylonjs/core/Lights/directionalLight.js");
 /* harmony import */ var _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Lights/hemisphericLight */ "../../node_modules/@babylonjs/core/Lights/hemisphericLight.js");
-/* harmony import */ var _babylonjs_core_Probes_reflectionProbe__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Probes/reflectionProbe */ "../../node_modules/@babylonjs/core/Probes/reflectionProbe.js");
-/* harmony import */ var _babylonjs_core_Lights_Shadows_shadowGenerator__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Lights/Shadows/shadowGenerator */ "../../node_modules/@babylonjs/core/Lights/Shadows/shadowGenerator.js");
-/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
-/* harmony import */ var _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_ssrRenderingPipeline__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssrRenderingPipeline */ "../../node_modules/@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssrRenderingPipeline.js");
-/* harmony import */ var _babylonjs_core_Materials_imageProcessingConfiguration__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @babylonjs/core/Materials/imageProcessingConfiguration */ "../../node_modules/@babylonjs/core/Materials/imageProcessingConfiguration.js");
-/* harmony import */ var _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_defaultRenderingPipeline__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline */ "../../node_modules/@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline.js");
-/* harmony import */ var _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @babylonjs/core/Materials/standardMaterial */ "../../node_modules/@babylonjs/core/Materials/standardMaterial.js");
-/* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
-/* harmony import */ var _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/hdrCubeTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/hdrCubeTexture.js");
-/* harmony import */ var _babylonjs_core_Lights_Shadows_shadowGeneratorSceneComponent__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent */ "../../node_modules/@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent.js");
-/* harmony import */ var _babylonjs_core_Rendering_depthRendererSceneComponent__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @babylonjs/core/Rendering/depthRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/depthRendererSceneComponent.js");
-/* harmony import */ var _babylonjs_core_Rendering_geometryBufferRendererSceneComponent__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @babylonjs/core/Rendering/geometryBufferRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/geometryBufferRendererSceneComponent.js");
-/* harmony import */ var _babylonjs_core_Rendering_prePassRendererSceneComponent__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @babylonjs/core/Rendering/prePassRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/prePassRendererSceneComponent.js");
-/* harmony import */ var _LevelParticles__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./LevelParticles */ "../../packages/vlox-babylon/dist/Init/PBR/LevelParticles.js");
-/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
-
+/* harmony import */ var _babylonjs_core_Lights_Shadows_shadowGenerator__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Lights/Shadows/shadowGenerator */ "../../node_modules/@babylonjs/core/Lights/Shadows/shadowGenerator.js");
+/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
+/* harmony import */ var _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_ssrRenderingPipeline__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssrRenderingPipeline */ "../../node_modules/@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssrRenderingPipeline.js");
+/* harmony import */ var _babylonjs_core_Materials_imageProcessingConfiguration__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @babylonjs/core/Materials/imageProcessingConfiguration */ "../../node_modules/@babylonjs/core/Materials/imageProcessingConfiguration.js");
+/* harmony import */ var _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_defaultRenderingPipeline__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline */ "../../node_modules/@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline.js");
+/* harmony import */ var _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @babylonjs/core/Materials/standardMaterial */ "../../node_modules/@babylonjs/core/Materials/standardMaterial.js");
+/* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
+/* harmony import */ var _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/hdrCubeTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/hdrCubeTexture.js");
+/* harmony import */ var _babylonjs_core_Lights_Shadows_shadowGeneratorSceneComponent__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent */ "../../node_modules/@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent.js");
+/* harmony import */ var _babylonjs_core_Rendering_depthRendererSceneComponent__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @babylonjs/core/Rendering/depthRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/depthRendererSceneComponent.js");
+/* harmony import */ var _babylonjs_core_Rendering_geometryBufferRendererSceneComponent__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @babylonjs/core/Rendering/geometryBufferRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/geometryBufferRendererSceneComponent.js");
+/* harmony import */ var _babylonjs_core_Rendering_prePassRendererSceneComponent__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @babylonjs/core/Rendering/prePassRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/prePassRendererSceneComponent.js");
+/* harmony import */ var _LevelParticles__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./LevelParticles */ "../../packages/vlox-babylon/dist/Init/PBR/LevelParticles.js");
+/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 
 
 
@@ -1677,28 +1769,39 @@ __webpack_require__.r(__webpack_exports__);
 
 
 function applyTerrainPhase1RendererProfile(pipeline, ssr, sunLight) {
-    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_20__.EngineSettings.settings.terrain;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_19__.EngineSettings.settings.terrain;
+    const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
     if (!terrain.visualV2 && !terrain.materialTriplanar && !terrain.materialWetness) {
         return;
     }
     if (terrain.visualV2) {
-        pipeline.imageProcessing.contrast = 1.6;
-        pipeline.imageProcessing.exposure = 1.02;
-        pipeline.bloomThreshold = 0.2;
-        ssr.strength = 0.9;
-        ssr.roughnessFactor = 0.14;
-        sunLight.intensity = 9;
+        pipeline.imageProcessing.contrast = 1.28;
+        pipeline.imageProcessing.exposure = 0.92;
+        pipeline.bloomThreshold = 0.5;
+        ssr.strength = 0.8;
+        ssr.roughnessFactor = 0.18;
+        sunLight.intensity = 7.1;
     }
     if (terrain.materialWetness) {
-        pipeline.imageProcessing.exposure = 0.96;
-        pipeline.bloomThreshold = 0.24;
-        ssr.strength = 1.1;
-        ssr.roughnessFactor = 0.08;
-        sunLight.intensity = 8.5;
+        pipeline.imageProcessing.exposure = 0.88;
+        pipeline.bloomThreshold = 0.56;
+        ssr.strength = 0.92;
+        ssr.roughnessFactor = 0.14;
+        sunLight.intensity = 6.8;
+    }
+    if (isPBRPremium) {
+        pipeline.imageProcessing.contrast = 1.34;
+        pipeline.imageProcessing.exposure = 0.82;
+        pipeline.bloomThreshold = 0.62;
+        ssr.samples = 4;
+        ssr.strength = 0.72;
+        ssr.roughnessFactor = 0.2;
+        sunLight.intensity = 6.1;
     }
 }
 function applyTerrainPhase1MaterialProfile(materials) {
-    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_20__.EngineSettings.settings.terrain;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_19__.EngineSettings.settings.terrain;
+    const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
     if (!terrain.visualV2 && !terrain.materialTriplanar && !terrain.materialWetness) {
         return;
     }
@@ -1710,11 +1813,16 @@ function applyTerrainPhase1MaterialProfile(materials) {
         const isFlora = material.id.includes("flora");
         const isTransparent = material.id.includes("transparent");
         const isGlow = material.id.includes("glow");
+        const isRock = material.id.includes("rock") ||
+            material.id.includes("stone") ||
+            material.id.includes("gravel");
+        const isWood = material.id.includes("wood");
+        const isExotic = material.id.includes("dream") || material.id.includes("dread");
         if (terrain.visualV2) {
-            pbr.environmentIntensity = isLiquid ? 1.35 : 0.8;
-            pbr.directIntensity = isLiquid ? 0.95 : 1.1;
+            pbr.environmentIntensity = isLiquid ? 1.1 : 0.45;
+            pbr.directIntensity = isLiquid ? 0.9 : 1;
             if (!isLiquid) {
-                pbr.roughness = isFlora ? 0.92 : 0.82;
+                pbr.roughness = isFlora ? 0.96 : 0.88;
             }
             if (isGlow) {
                 pbr.emissiveIntensity = 1.2;
@@ -1722,21 +1830,58 @@ function applyTerrainPhase1MaterialProfile(materials) {
         }
         if (terrain.materialTriplanar && !isLiquid && !isTransparent) {
             const currentRoughness = pbr.roughness ?? 0;
-            pbr.roughness = Math.max(currentRoughness, isFlora ? 0.94 : 0.88);
-            pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.9);
+            pbr.roughness = Math.max(currentRoughness, isFlora ? 0.96 : 0.9);
+            pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.48);
         }
         if (terrain.materialWetness) {
             if (isLiquid) {
                 pbr.roughness = 0.02;
                 pbr.alpha = 0.82;
-                pbr.environmentIntensity = 1.65;
+                pbr.environmentIntensity = 1.25;
                 pbr.reflectivityColor.set(0.95, 0.95, 0.95);
             }
             else if (!isTransparent && !isFlora) {
                 const currentRoughness = pbr.roughness ?? 0;
-                pbr.roughness = Math.min(currentRoughness, 0.58);
+                pbr.roughness = Math.min(currentRoughness, 0.72);
                 pbr.metallic = 0.02;
-                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 1.05);
+                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.56);
+            }
+        }
+        if (isPBRPremium) {
+            if (isLiquid) {
+                pbr.roughness = 0.01;
+                pbr.alpha = 0.86;
+                pbr.environmentIntensity = 1.35;
+                pbr.directIntensity = 0.82;
+                pbr.metallic = 0.9;
+                pbr.reflectivityColor.set(0.98, 0.98, 0.98);
+            }
+            else if (!isTransparent) {
+                pbr.directIntensity = 0.96;
+                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.52);
+                if (isRock) {
+                    pbr.roughness = 0.82;
+                    pbr.metallic = 0.02;
+                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.58);
+                }
+                else if (isWood) {
+                    pbr.roughness = 0.84;
+                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.5);
+                }
+                else if (isFlora) {
+                    pbr.roughness = 0.95;
+                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.44);
+                }
+                else if (isExotic) {
+                    pbr.roughness = 0.74;
+                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.64);
+                    if (isGlow) {
+                        pbr.emissiveIntensity = 1.45;
+                    }
+                }
+                else {
+                    pbr.roughness = Math.min(pbr.roughness ?? 1, 0.84);
+                }
             }
         }
         pbr.metadata = {
@@ -1745,61 +1890,67 @@ function applyTerrainPhase1MaterialProfile(materials) {
                 visualV2: terrain.visualV2,
                 materialTriplanar: terrain.materialTriplanar,
                 materialWetness: terrain.materialWetness,
+                pbrPremium: isPBRPremium,
             },
         };
     }
 }
 async function InitDVEPBR(initData) {
     if (initData.textureSize) {
-        _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_20__.EngineSettings.settings.rendererSettings.textureSize = [
+        _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_19__.EngineSettings.settings.rendererSettings.textureSize = [
             ...initData.textureSize,
         ];
     }
-    const progress = new _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_19__.WorkItemProgress();
+    const progress = new _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_18__.WorkItemProgress();
     if (initData.getProgress)
         initData.getProgress(progress);
     progress.startTask("Init PBR Renderer");
     const scene = initData.scene;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_19__.EngineSettings.settings.terrain;
+    const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
     const activeCamera = scene.activeCamera ?? scene.cameras[0];
     if (!activeCamera) {
         throw new Error("InitDVEPBR requires an active camera on the scene before initialization.");
     }
     await (0,_Default_CreateDefaultRenderer__WEBPACK_IMPORTED_MODULE_1__.CreateTextures)(initData.scene, initData.textureData, progress);
-    scene.getEngine().createRenderTargetCubeTexture;
-    const probe = new _babylonjs_core_Probes_reflectionProbe__WEBPACK_IMPORTED_MODULE_5__.ReflectionProbe("", 512, initData.scene);
-    initData.scene.environmentTexture = probe.cubeTexture;
-    initData.scene.environmentIntensity = 1;
-    const pipeline = new _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_defaultRenderingPipeline__WEBPACK_IMPORTED_MODULE_10__.DefaultRenderingPipeline("atom", true, initData.scene, [
+    const hdrTexture = new _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_12__.HDRCubeTexture("assets/skybox.hdr", scene, 512);
+    initData.scene.environmentTexture = hdrTexture;
+    initData.scene.environmentIntensity = isPBRPremium ? 0.58 : 0.42;
+    const pipeline = new _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_defaultRenderingPipeline__WEBPACK_IMPORTED_MODULE_9__.DefaultRenderingPipeline("atom", true, initData.scene, [
         activeCamera,
     ]);
-    const hdrTexture = new _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_13__.HDRCubeTexture("assets/skybox.hdr", scene, 512);
     activeCamera.maxZ = 600;
     const postprocess = pipeline.imageProcessing;
     postprocess.toneMappingEnabled = true;
-    postprocess.toneMappingType = _babylonjs_core_Materials_imageProcessingConfiguration__WEBPACK_IMPORTED_MODULE_9__.ImageProcessingConfiguration.TONEMAPPING_ACES;
-    pipeline.imageProcessing.contrast = 1.5;
-    pipeline.imageProcessing.exposure = 1;
+    postprocess.toneMappingType = _babylonjs_core_Materials_imageProcessingConfiguration__WEBPACK_IMPORTED_MODULE_8__.ImageProcessingConfiguration.TONEMAPPING_ACES;
+    pipeline.imageProcessing.contrast = 1.18;
+    pipeline.imageProcessing.exposure = 0.92;
     pipeline.bloomEnabled = true;
-    pipeline.bloomThreshold = 0.15;
+    pipeline.bloomThreshold = 0.55;
     // pipeline.sharpenEnabled = true;
-    pipeline.depthOfFieldEnabled = true;
-    pipeline.depthOfField.fStop = 50;
-    pipeline.depthOfField.focalLength = 300;
-    pipeline.depthOfField.focusDistance = 1000;
+    pipeline.depthOfFieldEnabled = false;
     pipeline.fxaaEnabled = true;
     pipeline.fxaa.adaptScaleToCurrentViewport = true;
     /*   const glow = new GlowLayer("", scene);
     glow.intensity = 1;
    */
-    _LevelParticles__WEBPACK_IMPORTED_MODULE_18__.LevelParticles.init(scene);
-    const ssr = new _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_ssrRenderingPipeline__WEBPACK_IMPORTED_MODULE_8__.SSRRenderingPipeline("ssr", initData.scene, [
+    _LevelParticles__WEBPACK_IMPORTED_MODULE_17__.LevelParticles.init(scene);
+    const ssr = new _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_ssrRenderingPipeline__WEBPACK_IMPORTED_MODULE_7__.SSRRenderingPipeline("ssr", initData.scene, [
         activeCamera,
     ]);
     // ssr.reflectionSpecularFalloffExponent = 2;
-    ssr.environmentTexture = probe.cubeTexture;
-    ssr.samples = 4;
-    ssr.strength = 1;
-    ssr.roughnessFactor = 0.2;
+    ssr.environmentTexture = hdrTexture;
+    ssr.environmentTextureIsProbe = false;
+    ssr.samples = 2;
+    ssr.strength = 0.8;
+    ssr.roughnessFactor = 0.22;
+    ssr.reflectivityThreshold = 0.12;
+    ssr.selfCollisionNumSkip = 2;
+    ssr.step = 2;
+    ssr.maxSteps = isPBRPremium ? 48 : 64;
+    ssr.maxDistance = isPBRPremium ? 96 : 128;
+    ssr.blurDownsample = 1;
+    ssr.thickness = 0.8;
     /*   ssrPipeline.thickness = 0.1;
     ssrPipeline.selfCollisionNumSkip = 2;
     ssrPipeline.blurDispersionStrength = 0;
@@ -1827,7 +1978,7 @@ async function InitDVEPBR(initData) {
         afterCreate: async (_renderer, materials) => {
             scene.ambientColor.set(1, 1, 1);
             {
-                const hemLight = new _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_4__.HemisphericLight("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_7__.Vector3(0, 0, 0), scene);
+                const hemLight = new _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_4__.HemisphericLight("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_6__.Vector3(0, 0, 0), scene);
                 hemLight.specular.set(0, 0, 0);
                 hemLight.intensity = 0.2;
                 hemLight.diffuse.set(0.5, 0.5, 0.5);
@@ -1841,28 +1992,37 @@ async function InitDVEPBR(initData) {
               hemLight.intensity = 0.1;
             } */
             // probe.renderList = [];
-            const sunLight = new _babylonjs_core_Lights_directionalLight__WEBPACK_IMPORTED_MODULE_3__.DirectionalLight("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_7__.Vector3(-1, -1, -0.5), initData.scene);
+            const sunLight = new _babylonjs_core_Lights_directionalLight__WEBPACK_IMPORTED_MODULE_3__.DirectionalLight("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_6__.Vector3(-1, -1, -0.5), initData.scene);
             sunLight.intensity = 10;
             sunLight.shadowMinZ = 1;
             sunLight.shadowMaxZ = 500;
             sunLight.position.y = 200;
             sunLight.specular.set(0, 0, 0);
-            const shadows = new _babylonjs_core_Lights_Shadows_shadowGenerator__WEBPACK_IMPORTED_MODULE_6__.ShadowGenerator(2048, sunLight);
+            const shadows = new _babylonjs_core_Lights_Shadows_shadowGenerator__WEBPACK_IMPORTED_MODULE_5__.ShadowGenerator(2048, sunLight);
             // this.shadows.usePoissonSampling = true;
             shadows.usePercentageCloserFiltering = true;
             //  shadows.forceBackFacesOnly = true;
             shadows.useContactHardeningShadow = true;
-            //   shadows.contactHardeningLightSizeUVRatio = 0.05;
+            shadows.contactHardeningLightSizeUVRatio = isPBRPremium ? 0.08 : 0.05;
             shadows.setDarkness(0.1);
             // this.shadows.blurScale = 0;
             // initData.scene.useRightHandedSystem = false;
             applyTerrainPhase1RendererProfile(pipeline, ssr, sunLight);
             applyTerrainPhase1MaterialProfile(materials);
             initData.scene.registerBeforeRender(() => {
-                const camera = initData.scene.activeCamera;
-                if (!camera)
-                    return;
-                probe.position.copyFrom(camera.position);
+                for (const material of materials) {
+                    if (!(material instanceof _Matereials_PBR_DVEBRPBRMaterial__WEBPACK_IMPORTED_MODULE_0__.DVEBRPBRMaterial))
+                        continue;
+                    const effect = material._material.getEffect();
+                    if (!effect)
+                        continue;
+                    for (const [samplerId, texture] of material.textures) {
+                        effect.setTexture(samplerId, texture);
+                    }
+                    for (const [uniformId, size] of material.animationSizes) {
+                        effect.setInt(uniformId, size);
+                    }
+                }
             });
             /*
             renderer.observers.meshCreated.subscribe(InitDVEPBR, (mesh) => {
@@ -1886,15 +2046,14 @@ async function InitDVEPBR(initData) {
               (material as DVEBRPBRMaterial)._material.disableLighting = false;
             });
        */
-            initData.scene.ambientColor.set(0, 0, 0);
+            initData.scene.ambientColor.set(0.06, 0.06, 0.07);
             const skybox = (0,_babylonjs_core_Meshes_Builders_boxBuilder__WEBPACK_IMPORTED_MODULE_2__.CreateBox)("skyBox", { size: 300.0 }, initData.scene);
-            const skyboxMaterial = new _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_11__.StandardMaterial("", scene);
+            const skyboxMaterial = new _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_10__.StandardMaterial("", scene);
             skyboxMaterial.backFaceCulling = false;
             skyboxMaterial.reflectionTexture = hdrTexture;
             skyboxMaterial.disableLighting = true;
-            skyboxMaterial.reflectionTexture.coordinatesMode = _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_12__.Texture.SKYBOX_MODE;
+            skyboxMaterial.reflectionTexture.coordinatesMode = _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_11__.Texture.SKYBOX_MODE;
             skybox.material = skyboxMaterial;
-            probe.renderList.push(skybox);
             /*    LevelParticles.start(
               new Color4(0, 1, 1, 1),
               new Color4(0, 1, 1, 0.7),
@@ -2324,6 +2483,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/PBR/pbrMaterial */ "../../node_modules/@babylonjs/core/Materials/PBR/pbrMaterial.js");
 /* harmony import */ var _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Maths/ */ "../../node_modules/@babylonjs/core/Maths/index.js");
 /* harmony import */ var _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./DVEPBRMaterialPlugin */ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEPBRMaterialPlugin.js");
+/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager.js */ "../../packages/vlox/dist/Textures/TextureManager.js");
+
 
 
 
@@ -2336,6 +2497,7 @@ class DVEBRPBRMaterial {
     _material;
     scene;
     plugin;
+    animationSizes = new Map();
     afterCreate = [];
     constructor(options, id, data) {
         this.options = options;
@@ -2349,21 +2511,33 @@ class DVEBRPBRMaterial {
     }
     _create(data) {
         this.scene = data.scene;
-        const material = new _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_1__.PBRMaterial(this.id, data.scene);
-        let synced = false;
-        material.onBind = () => {
-            const effect = this._material.getEffect();
-            /*      if (this?.texture) {
-         
-      
-                effect.setTexture(
-                  this.texture.textureID,
-                  this.texture.shaderTexture!._texture
-                );
-              
+        if (this.data.data.material && this.data.data.textures) {
+            this._material = this.data.data.material;
+            this.textures = this.data.data.textures;
+            this.plugin = this.data.data.plugin;
+            return this._material;
+        }
+        let texture;
+        let animationTexture;
+        if (data.data.textureTypeId) {
+            texture = _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_4__.TextureManager.getTexture(data.data.textureTypeId ? data.data.textureTypeId : this.id);
+            if (!texture && data.data.textureTypeId) {
+                throw new Error(`Could find the texture type for material ${this.id}. Texture typeid:  ${data.data.textureTypeId}`);
             }
-       */
-        };
+            animationTexture = texture.animatedTexture;
+        }
+        const material = new _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_1__.PBRMaterial(this.id, data.scene);
+        material.onBindObservable.add(() => {
+            const effect = this._material.getEffect();
+            if (!effect)
+                return;
+            for (const [samplerId, texture] of this.textures) {
+                effect.setTexture(samplerId, texture);
+            }
+            for (const [uniformId, size] of this.animationSizes) {
+                effect.setInt(uniformId, size);
+            }
+        });
         const pluginId = `${this.id.replace("#", "")}`;
         const pluginBase = _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_3__.DVEPBRMaterialPlugin;
         const newPlugin = new Function("extendedClass", 
@@ -2399,8 +2573,11 @@ class DVEBRPBRMaterial {
         }
         else {
             material.metallic = 0.0;
-            material.roughness = 0;
-            material.reflectionColor.set(0, 0, 0);
+            material.roughness = 0.92;
+            material.reflectionColor.set(0.45, 0.45, 0.45);
+            material.reflectivityColor.set(0.04, 0.04, 0.04);
+            material.environmentIntensity = 0.45;
+            material.directIntensity = 1;
         }
         material.emissiveColor;
         // material.sheen.isEnabled = false;
@@ -2408,6 +2585,11 @@ class DVEBRPBRMaterial {
         //  material.emissiveColor.set(0,0,0);
         // material.ambientColor.set(0,0,0);
         material.anisotropy.dispose();
+        if (texture) {
+            this.textures.set(texture.id, texture.shaderTexture);
+            this.textures.set(`${texture.id}_animation`, animationTexture.shaderTexture);
+            this.animationSizes.set(`${texture.id}_animation_size`, animationTexture._size);
+        }
         //  material.wireframe = true;
         //  material.refraction.set(0.1,0.1,0.1);
         return this._material;
@@ -2417,14 +2599,16 @@ class DVEBRPBRMaterial {
     }
     textures = new Map();
     setTexture(samplerId, sampler) {
-        if (!this.plugin.uniformBuffer)
-            return;
-        this.plugin.uniformBuffer.setTexture(samplerId, sampler);
+        if (this.plugin.uniformBuffer) {
+            this.plugin.uniformBuffer.setTexture(samplerId, sampler);
+        }
         this.textures.set(samplerId, sampler);
     }
     clone(scene) {
-        for (const [textId, texture] of this.textures) {
-            this.plugin.uniformBuffer.setTexture(textId, null);
+        for (const [textId] of this.textures) {
+            if (this.plugin.uniformBuffer) {
+                this.plugin.uniformBuffer.setTexture(textId, null);
+            }
         }
         const pluginId = `${this.id.replace("#", "")}`;
         const pluginBase = _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_3__.DVEPBRMaterialPlugin;
@@ -2442,8 +2626,12 @@ class DVEBRPBRMaterial {
         for (const [textId, texture] of this.textures) {
             const newTexture = texture.clone();
             textures.set(textId, newTexture);
-            plugin.uniformBuffer.setTexture(textId, newTexture);
-            this.plugin.uniformBuffer.setTexture(textId, texture);
+            if (plugin.uniformBuffer) {
+                plugin.uniformBuffer.setTexture(textId, newTexture);
+            }
+            if (this.plugin.uniformBuffer) {
+                this.plugin.uniformBuffer.setTexture(textId, texture);
+            }
         }
         const mat = new DVEBRPBRMaterial(this.options, this.id, {
             ...this.data,
@@ -2457,6 +2645,7 @@ class DVEBRPBRMaterial {
         mat.plugin = plugin;
         mat._material = newMat;
         mat.textures = textures;
+        mat.animationSizes = new Map(this.animationSizes);
         return mat;
     }
     setNumber(uniform, value) {
@@ -2517,7 +2706,7 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
         //  shaders.set(material.id, dveMaterial.shader);
         //  textures.set(material.id, dveMaterial.texture);
         super(material, name, 20, {
-            [`DVE_${name}`]: false,
+            [`DVE_${name}`]: true,
         });
         this.dveMaterial = dveMaterial;
         this.onUBSet = onUBSet;
@@ -2542,20 +2731,12 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
     getClassName() {
         return "DVEPBRMaterialPlugin";
     }
-    /*
-    getSamplers(samplers: string[]) {
-      const shader = this.dveMaterial?.shader || shaders.get(this._material.id)!;
-    
-      samplers.push(...shader.getTextureList());
+    getSamplers(samplers) {
+        samplers.push("dve_voxel", "dve_voxel_animation");
     }
-  
-    getAttributes(attributes: string[]) {
-      const shader = this.dveMaterial?.shader || shaders.get(this._material.id)!;
-      for(const atr of shader.data.mesh.getAttributeList()){
-        if(["position","normal"].includes(atr))continue;
-      }
-      attributes.push(...shader.data.mesh.getAttributeList());
-    } */
+    getAttributes(attributes) {
+        attributes.push("textureIndex");
+    }
     /*   getUniforms() {
       const shader = this.dveMaterial?.shader || shaders.get(this._material.id)!;
       const ubo: {
@@ -2614,6 +2795,15 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
     bindForSubMesh(uniformBuffer, scene, engine) {
         if (!this.uniformBuffer)
             this.uniformBuffer = uniformBuffer;
+        const effect = this._material.getEffect();
+        if (!effect)
+            return;
+        for (const [samplerId, texture] of this.dveMaterial.textures) {
+            effect.setTexture(samplerId, texture);
+        }
+        for (const [uniformId, size] of this.dveMaterial.animationSizes) {
+            effect.setInt(uniformId, size);
+        }
     }
     //@ts-ignore
     getCustomCode(shaderType) {
@@ -2621,16 +2811,51 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
         const isLiquid = this.name.includes("liquid");
         const isTransparent = this.name.includes("transparent");
         const isGlow = this.name.includes("glow");
+        const isRock = this.name.includes("rock") ||
+            this.name.includes("stone") ||
+            this.name.includes("gravel");
+        const isWood = this.name.includes("wood");
+        const isFlora = this.name.includes("flora");
+        const isExotic = this.name.includes("dream") || this.name.includes("dread");
         const enableVisualV2 = terrain.visualV2 && !isLiquid;
         const enableMacroVariation = terrain.macroVariation && !isLiquid && !isTransparent && !isGlow;
         const enableTriplanar = terrain.materialTriplanar && !isLiquid && !isTransparent;
         const enableWetness = terrain.materialWetness && !isLiquid && !isTransparent && !isGlow;
         const enableMicroVariation = terrain.microVariation && !isLiquid && !isTransparent;
-        const textures = "";
-        const varying = "";
-        const attributes = "";
-        const functions = enableVisualV2 || enableTriplanar || enableWetness
+        const enablePBRPremium = terrain.benchmarkPreset === "pbr-premium" && !isLiquid && !isTransparent;
+        const textures = /* glsl */ `
+uniform sampler2DArray dve_voxel;
+uniform highp usampler2D dve_voxel_animation;
+uniform int dve_voxel_animation_size;
+`;
+        const varying = /* glsl */ `
+varying vec2 dveBaseUV;
+varying float dveTextureLayer;
+`;
+        const attributes = /* glsl */ `
+attribute vec3 textureIndex;
+  attribute vec2 uv;
+`;
+        const coreFunctions = /* glsl */ `
+float dveGetTextureIndex(int index) {
+  uint tInt = texelFetch(
+    dve_voxel_animation,
+    ivec2(index % dve_voxel_animation_size, index / dve_voxel_animation_size),
+    0
+  ).r;
+  if (tInt == 0u) return float(index);
+  return float(tInt);
+}
+`;
+        const functions = enableVisualV2 ||
+            enableTriplanar ||
+            enableWetness ||
+            enableMacroVariation ||
+            enableMicroVariation ||
+            enablePBRPremium
             ? /* glsl */ `
+${coreFunctions}
+
 float dveHash13(vec3 p) {
   p = fract(p * 0.1031);
   p += dot(p, p.yzx + 33.33);
@@ -2677,7 +2902,7 @@ vec3 dveBlendWeights(vec3 normalDir) {
 }
 
 vec4 dveProjectedColor(vec2 uv) {
-  return toLinearSpace(getBaseColor(fract(uv)));
+  return texture(dve_voxel, vec3(fract(uv), dveTextureLayer));
 }
 
 float dveComputeWetness(vec3 normalDir, vec3 worldPos) {
@@ -2693,7 +2918,7 @@ float dveEdgeMask(vec2 faceUV) {
   return smoothstep(0.62, 0.96, edge);
 }
 `
-            : "";
+            : coreFunctions;
         if (shaderType === "vertex") {
             return {
                 CUSTOM_VERTEX_DEFINITIONS: /*glsl*/ `
@@ -2706,36 +2931,13 @@ ${varying}
 `,
                 CUSTOM_VERTEX_UPDATE_NORMAL: /*glsl*/ `
 #ifdef  DVE_${this.name}
-#ifdef  DVE_dve_liquid
-vec3 noisePOS = vec3(worldPOSNoOrigin.x/10., worldPOSNoOrigin.y, worldPOSNoOrigin.z/10.);
-
-// Sample the noise at the current position
-float noiseSample = fbm3(noisePOS  + time * 0.01) * 0.1;
-
-// Calculate the gradient (partial derivatives) of the noise to adjust normals
-vec3 dNoise_dPos;
-dNoise_dPos.x = fbm3(noisePOS + vec3(0.01, 0.0, 0.0) + time * 0.01) - noiseSample;
-dNoise_dPos.y = fbm3(noisePOS + vec3(0.0, 0.01, 0.0) + time * 0.01) - noiseSample;
-dNoise_dPos.z = fbm3(noisePOS + vec3(0.0, 0.0, 0.01) + time * 0.01) - noiseSample;
-
-// Adjust the normal with the gradient of the noise function
-normalUpdated += dNoise_dPos * 0.1; // Adjust multiplier as needed for visual effect
-
-// Update the position to simulate wave heights
-positionUpdated = vec3(
-    positionUpdated.x,
-    positionUpdated.y + noiseSample, // Adding, assuming 'y' is up. Adjust as needed.
-    positionUpdated.z
-);
-
-#endif
 #endif
 
 `,
                 CUSTOM_VERTEX_MAIN_BEGIN: /*glsl*/ `
 #ifdef  DVE_${this.name}
-${varying}
-
+      dveBaseUV = uv;
+  dveTextureLayer = float(uint(textureIndex.x) & uint(0xffff));
 
 
 #endif
@@ -2770,7 +2972,6 @@ vec4 dveXColor = dveProjectedColor(dveWorldUV.yz);
 vec4 dveYColor = dveProjectedColor(dveWorldUV.xz);
 vec4 dveZColor = dveProjectedColor(dveWorldUV.xy);
 vec4 dveTriplanarColor = dveXColor * dveBlend.x + dveYColor * dveBlend.y + dveZColor * dveBlend.z;
-dveTriplanarColor = getAO(dveTriplanarColor);
 float dveTriplanarMix = smoothstep(0.18, 0.82, dveSlope) * 0.65;
 voxelBaseColor = mix(voxelBaseColor, dveTriplanarColor, dveTriplanarMix);
 `
@@ -2795,6 +2996,25 @@ voxelBaseColor.rgb = mix(
   0.08
 );
 voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.84, 0.82, 0.8), dveMicroEdge * 0.05);
+`
+                : "";
+            const premiumAlbedoCode = enablePBRPremium
+                ? /* glsl */ `
+float dvePremiumSlope = 1.0 - abs(dveNormalW.y);
+float dvePremiumMacro = dveFbm3(vPositionW * 0.082 + vec3(4.1, -1.2, 2.7));
+float dvePremiumBands = dveFbm3(vec3(vPositionW.x * 0.06, vPositionW.y * 0.18, vPositionW.z * 0.06));
+float dvePremiumEdge = dveEdgeMask(fract(vPositionW.xz * 0.22 + vPositionW.y * 0.04));
+voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.82, 0.8, 0.78), dvePremiumSlope * (0.08 + dvePremiumMacro * 0.06));
+voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.08, 1.05, 1.02), dvePremiumBands * (0.04 + dvePremiumEdge * 0.05));
+${isRock
+                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.88, 0.92, 1.0), dvePremiumBands * 0.18); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.08, 1.06, 1.02), dvePremiumEdge * 0.12);"
+                    : isWood
+                        ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.08, 0.96, 0.84), dvePremiumBands * 0.16); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.78, 0.68, 0.58), dvePremiumSlope * 0.08);"
+                        : isFlora
+                            ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.94, 1.08, 0.92), dvePremiumMacro * 0.14);"
+                            : isExotic
+                                ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.96, 0.9, 1.12), dvePremiumMacro * 0.18); voxelBaseColor.rgb += vec3(0.03, 0.015, 0.05) * dvePremiumEdge * 0.18;"
+                                : "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.01, 0.96), dvePremiumMacro * 0.08);"}
 `
                 : "";
             const wetnessMicroSurfaceCode = enableWetness
@@ -2832,20 +3052,20 @@ ${functions}
 #ifdef  DVE_${this.name}
 
 #ifndef  DVE_dve_liquid
-vec4 voxelBaseColor = toLinearSpace(getBaseColor(vec2(0.,0.)));
-voxelBaseColor = getAO(voxelBaseColor);
+vec4 voxelBaseColor = texture(dve_voxel, vec3(dveBaseUV, dveTextureLayer));
 ${albedoEnhancement}
 ${visualV2Code}
 ${macroVariationCode}
 ${triplanarCode}
 ${wetnessAlbedoCode}
 ${microVariationCode}
-surfaceAlbedo = vec3(voxelBaseColor.r,voxelBaseColor.g,voxelBaseColor.b);
-alpha = voxelBaseColor.a;
+${premiumAlbedoCode}
+surfaceAlbedo = toLinearSpace(vec3(voxelBaseColor.r, voxelBaseColor.g, voxelBaseColor.b));
+alpha *= voxelBaseColor.a;
 #endif
 
 #ifdef  DVE_dve_liquid
-vec4 voxelBaseColor = vec4(VOXEL[2].rgb + 1.,1.) *  vec4(.2, .58, .79,1.);
+vec4 voxelBaseColor = texture(dve_voxel, vec3(dveBaseUV, dveTextureLayer)) * vec4(.2, .58, .79, 1.);
 surfaceAlbedo = toLinearSpace(vec3(voxelBaseColor.r,voxelBaseColor.g,voxelBaseColor.b));
 alpha = .9;
 
@@ -2861,17 +3081,6 @@ ${wetnessMicroSurfaceCode}
         `finalIrradiance*=surfaceAlbedo.rgb;\nfinalIrradiance = vec3(VOXEL[2].rgb ) ;`, */
                 CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: /*glsl*/ `
 #ifdef  DVE_${this.name}
-
-if(finalDiffuse.r * VOXEL[2].r > finalDiffuse.r) {
-  finalDiffuse.r *= VOXEL[2].r;
-}
-if(finalDiffuse.g * VOXEL[2].g > finalDiffuse.g) {
-  finalDiffuse.g *= VOXEL[2].g;
-}
-if(finalDiffuse.b * VOXEL[2].b > finalDiffuse.b) {
-  finalDiffuse.b *= VOXEL[2].b;
-}
-//add base color
 finalDiffuse.rgb += .01;
 ${wetnessFinalCode}
 #endif
@@ -3007,8 +3216,17 @@ const max = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.V
 const boundingBox = new _babylonjs_core_Culling_boundingBox__WEBPACK_IMPORTED_MODULE_0__.BoundingBox(min, max);
 const addMeshes = [];
 const removedMeshes = [];
+const sectorCenter = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3();
+const sectorDirection = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3();
+const forwardDirection = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3();
 function isTransitionGeometryMesh(mesh) {
     return mesh.metadata?.transitionGeometry === true;
+}
+function getDistanceSquared(a, b) {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    const dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
 }
 function exceedsTransitionGeometryDistance(mesh, cameraPosition) {
     if (!isTransitionGeometryMesh(mesh))
@@ -3019,14 +3237,55 @@ function exceedsTransitionGeometryDistance(mesh, cameraPosition) {
         (!Number.isFinite(minDistance) || minDistance <= 0)) {
         return false;
     }
-    const distance = _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3.Distance(mesh.getBoundingInfo().boundingBox.centerWorld, cameraPosition);
-    if (Number.isFinite(minDistance) && minDistance > 0 && distance < minDistance) {
+    const distanceSquared = getDistanceSquared(mesh.getBoundingInfo().boundingBox.centerWorld, cameraPosition);
+    if (Number.isFinite(minDistance) &&
+        minDistance > 0 &&
+        distanceSquared < minDistance * minDistance) {
         return true;
     }
-    if (Number.isFinite(maxDistance) && maxDistance > 0 && distance > maxDistance) {
+    if (Number.isFinite(maxDistance) &&
+        maxDistance > 0 &&
+        distanceSquared > maxDistance * maxDistance) {
         return true;
     }
     return false;
+}
+function disableSectorMeshes(sector) {
+    for (const section of sector.sections) {
+        if (!section)
+            continue;
+        for (const [, mesh] of section.meshes) {
+            if (mesh.isEnabled()) {
+                mesh.setEnabled(false);
+                removedMeshes.push(mesh);
+            }
+        }
+    }
+}
+function passesSectorCulling(sector, scene) {
+    const camera = scene.activeCamera;
+    if (!camera)
+        return true;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__.EngineSettings.settings.terrain;
+    if (terrain.horizonCulling) {
+        const sectorTop = sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.y;
+        if (sectorTop > camera.globalPosition.y + terrain.horizonExtraHeight) {
+            return false;
+        }
+    }
+    if (terrain.viewConeCulling) {
+        sectorCenter.set(sector.position[0] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.x * 0.5, sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.y * 0.5, sector.position[2] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.z * 0.5);
+        sectorDirection.copyFrom(sectorCenter).subtractInPlace(camera.globalPosition);
+        const sectorLengthSquared = sectorDirection.lengthSquared();
+        if (sectorLengthSquared > 0.0001) {
+            sectorDirection.scaleInPlace(1 / Math.sqrt(sectorLengthSquared));
+            camera.getForwardRay().direction.normalizeToRef(forwardDirection);
+            if (_babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3.Dot(forwardDirection, sectorDirection) < terrain.viewConeThreshold) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 function CullSectors(scene) {
     const camera = scene.activeCamera;
@@ -3037,18 +3296,15 @@ function CullSectors(scene) {
             min.set(sector.position[0], sector.position[1], sector.position[2]);
             max.set(sector.position[0] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.x, sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.y, sector.position[2] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.z);
             boundingBox.reConstruct(min, max);
-            const sectorVisible = camera.isInFrustum(boundingBox);
+            const sectorVisible = camera.isInFrustum(boundingBox) && passesSectorCulling(sector, scene);
+            if (!sectorVisible) {
+                disableSectorMeshes(sector);
+                continue;
+            }
             for (const section of sector.sections) {
                 if (!section)
                     continue;
                 for (const [key, mesh] of section.meshes) {
-                    if (!sectorVisible) {
-                        if (mesh.isEnabled()) {
-                            mesh.setEnabled(false);
-                            removedMeshes.push(mesh);
-                        }
-                        continue;
-                    }
                     if (exceedsTransitionGeometryDistance(mesh, camera.globalPosition)) {
                         if (mesh.isEnabled()) {
                             mesh.setEnabled(false);
@@ -4269,8 +4525,8 @@ class BufferMesh extends _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3_
         this._indices = this.engine.createIndexBuffer(new Uint32Array(new ArrayBuffer(indicesByteSize)), true);
         //@ts-ignore
         geometry._indexBuffer = this._indices;
-        geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer.PositionKind, true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.PositionOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
-        geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer.NormalKind, true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.NormalOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
+        geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer.PositionKind, true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.PositionOffset, 3, undefined, undefined, undefined, undefined, false), undefined, false);
+        geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer.NormalKind, true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.NormalOffset, 3, undefined, undefined, undefined, undefined, false), undefined, false);
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "textureIndex", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.TextureIndexOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "uv", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.UVOffset, 2, undefined, undefined, undefined, undefined, false), undefined, false);
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "color", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.ColorOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
@@ -4384,8 +4640,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Culling_boundingBox__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Culling/boundingBox */ "../../node_modules/@babylonjs/core/Culling/boundingBox.js");
 /* harmony import */ var _babylonjs_core_Culling_boundingInfo__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Culling/boundingInfo */ "../../node_modules/@babylonjs/core/Culling/boundingInfo.js");
 /* harmony import */ var _babylonjs_core_Materials_multiMaterial__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Materials/multiMaterial */ "../../node_modules/@babylonjs/core/Materials/multiMaterial.js");
-/* harmony import */ var _babylonjs_core_Meshes_subMesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Meshes/subMesh */ "../../node_modules/@babylonjs/core/Meshes/subMesh.js");
-/* harmony import */ var _babylonjs_core_Meshes_transformNode__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Meshes/transformNode */ "../../node_modules/@babylonjs/core/Meshes/transformNode.js");
+/* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
+/* harmony import */ var _babylonjs_core_Meshes_subMesh__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Meshes/subMesh */ "../../node_modules/@babylonjs/core/Meshes/subMesh.js");
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
 /* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
 /* harmony import */ var _Meshes_BufferMesh__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Meshes/BufferMesh */ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/BufferMesh.js");
@@ -4490,13 +4746,13 @@ class SingleBufferVoxelScene extends _VoxelScene_interface__WEBPACK_IMPORTED_MOD
         subBufferMesh.verticesStart = allocation.verticesStart;
         subBufferMesh.indicesCount = totalIndicies;
         subBufferMesh.indicesStart = allocation.indicesStart;
-        subBufferMesh.mesh = new _babylonjs_core_Meshes_subMesh__WEBPACK_IMPORTED_MODULE_3__.SubMesh(data.material, subBufferMesh.verticesStart, subBufferMesh.verticesCount, subBufferMesh.indicesStart, subBufferMesh.indicesCount, bufferMesh, undefined, false
+        subBufferMesh.mesh = new _babylonjs_core_Meshes_subMesh__WEBPACK_IMPORTED_MODULE_4__.SubMesh(data.material, subBufferMesh.verticesStart, subBufferMesh.verticesCount, subBufferMesh.indicesStart, subBufferMesh.indicesCount, bufferMesh, undefined, false
         // false
         );
         subBufferMesh.transitionGeometry = (0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_14__.isTransitionMaterialId)(data.materialId);
         subBufferMesh.baseMaterialId = (0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_14__.getBaseMaterialId)(data.materialId);
         const scene = bufferMesh.voxelScene.renderer.scene;
-        subBufferMesh.transform = new _babylonjs_core_Meshes_transformNode__WEBPACK_IMPORTED_MODULE_4__.TransformNode("", scene);
+        subBufferMesh.transform = new _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3__.Mesh("", scene);
         subBufferMesh.transform.position.set(x, y, z);
         subBufferMesh.transform.computeWorldMatrix();
         for (let i = 0; i < bufferMesh.voxelScene.renderer.scene.rootNodes.length; i++) {

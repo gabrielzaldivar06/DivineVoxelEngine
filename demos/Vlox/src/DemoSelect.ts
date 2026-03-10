@@ -30,6 +30,10 @@ const demos: DemoData[] = [
     title: "Forest",
   },
   {
+    id: "beach",
+    title: "Beach",
+  },
+  {
     id: "dread-and-dream-world",
     title: "Dread And Dream World",
   },
@@ -56,6 +60,11 @@ const benchmarkScenes: BenchmarkSceneData[] = [
     id: "ether-valley",
     title: "Benchmark: Ether Valley",
     demo: "dream-ether",
+  },
+  {
+    id: "sunlit-beach",
+    title: "Benchmark: Sunlit Beach",
+    demo: "beach",
   },
 ];
 

@@ -72,6 +72,27 @@ export const DVEVoxelData: VoxelData[] = [
     },
   },
   {
+    id: "dve_sand",
+    properties: {
+      dve_substance: "dve_solid",
+      dve_rendered_material: "dve_solid",
+      dve_is_transparent: true,
+      dve_voxel_material: "sand",
+      dve_collider_id: "dve_cube",
+      dve_check_collisions: true,
+      dve_model_data: {
+        id: "dve_simple_cube",
+        modSchema: [],
+        modRelationSchema: [],
+        inputs: {
+          "*": {
+            texture: "dve_dirt",
+          },
+        },
+      },
+    },
+  },
+  {
     id: "dve_dream_leaves",
     properties: {
       dve_substance: "dve_flora",
@@ -96,10 +117,11 @@ export const DVEVoxelData: VoxelData[] = [
       ],
 
       dve_model_data: {
-        id: "dve_transparent_simple_cube",
+        id: "dve_simple_crossed_panels",
         inputs: {
           "*": {
             texture: "dve_dream_leaves",
+            doubleSided: true,
           },
         },
       },
@@ -359,16 +381,11 @@ export const DVEVoxelData: VoxelData[] = [
       ],
 
       dve_model_data: {
-        id: "dve_oriented_cube",
-        modRelationSchema: [],
+        id: "dve_simple_crossed_panels",
         inputs: {
           "*": {
-            upTex: "dve_dream_log",
-            downTex: "dve_dream_log",
-            northTex: "dve_dream_log",
-            southTex: "dve_dream_log",
-            eastTex: "dve_dream_log",
-            westTex: "dve_dream_log",
+            texture: "dve_dream_log",
+            doubleSided: true,
           },
         },
       },
