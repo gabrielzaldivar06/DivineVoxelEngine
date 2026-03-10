@@ -20,6 +20,7 @@ import { getTerrainPhase0SettingsFromURL } from "./TerrainPhase0";
 import { applyTerrainBenchmarkSceneFromURL } from "./TerrainBenchmarkScenes";
 import { mountTerrainBenchmarkHUD } from "./TerrainBenchmarkHUD";
 import { DecorativeFoliageOverlay } from "./DecorativeFoliageOverlay";
+import { getBenchmarkAssets } from "./ImportedMaterialBenchmark";
 
 function getNumericParam(
   params: URLSearchParams,
@@ -109,10 +110,14 @@ export async function Demo() {
   const terrainPhase0Settings = getTerrainPhase0SettingsFromURL(
     new URL(window.location.href).searchParams
   );
+  const isPBRBenchmarkPreset =
+    terrainPhase0Settings.benchmarkPreset === "material-import" ||
+    terrainPhase0Settings.benchmarkPreset === "pbr-premium" ||
+    terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod";
   const defaultTextureUpscale =
     terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
       ? 3
-      : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+      : isPBRBenchmarkPreset
         ? 3
         : 1;
   const textureUpscale = clampNumber(
@@ -136,12 +141,19 @@ export async function Demo() {
       "terrain-camera-fov",
       terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
         ? 62
-        : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
-          ? 62
-          : 70,
+        : terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod"
+          ? 58
+          : terrainPhase0Settings.benchmarkPreset === "material-import"
+            ? 62
+          : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+            ? 62
+            : 70,
     ),
     42,
     90,
+  );
+  const benchmarkAssets = await getBenchmarkAssets(
+    terrainPhase0Settings.benchmarkPreset
   );
   EngineSettings.syncSettings({
     rendererSettings: {
@@ -153,13 +165,13 @@ export async function Demo() {
 
   const requestedRendererMode =
     params.get("renderer") === "pbr" ||
-    terrainPhase0Settings.benchmarkPreset === "pbr-premium"
+    isPBRBenchmarkPreset
       ? "pbr"
       : "classic";
   const allowExperimentalPBR =
     params.get("renderer-experimental") === "1" ||
     params.get("renderer-experimental") === "true" ||
-    terrainPhase0Settings.benchmarkPreset === "pbr-premium";
+    isPBRBenchmarkPreset;
   const rendererMode =
     requestedRendererMode === "pbr" && allowExperimentalPBR ? "pbr" : "classic";
 
@@ -174,13 +186,13 @@ export async function Demo() {
         textureTypes: [],
         substances: [],
         scene: scene,
-        textureData: Textures,
+        textureData: benchmarkAssets.textures,
       })
     : InitClassicRenderer({
         textureTypes: [],
         substances: [],
         scene: scene,
-        textureData: Textures,
+        textureData: benchmarkAssets.textures,
       }));
   (window as any).__DVE_BOOT_STAGE__ = "demo:renderer-ready";
   (window as any).__DVE_SCENE__ = scene;
@@ -200,7 +212,7 @@ export async function Demo() {
     worldWorker,
     mesherWorkers,
     generatorWorkers,
-    voxels: DVEVoxelData,
+    voxels: benchmarkAssets.voxels,
     memoryAndCPU: {
       useSharedMemory: false,
     },
@@ -238,8 +250,14 @@ export async function Demo() {
     });
   }
   const benchmarkScene = applyTerrainBenchmarkSceneFromURL(params, camera);
+  const enableDisplayIndex =
+    params.get("display-index") === "1" ||
+    params.get("display-index") === "true";
   const enableDecorativeOverlay =
-    rendererMode === "pbr" && terrainPhase0Settings.benchmarkPreset !== "pbr-premium";
+    rendererMode === "pbr" &&
+    terrainPhase0Settings.benchmarkPreset !== "material-import" &&
+    terrainPhase0Settings.benchmarkPreset !== "pbr-premium" &&
+    terrainPhase0Settings.benchmarkPreset !== "pbr-surface-lod";
   await DecorativeFoliageOverlay.init(
     scene,
     benchmarkScene,
@@ -271,29 +289,31 @@ export async function Demo() {
   DVER.threads.world.runTask("start-world", []);
   (window as any).__DVE_BOOT_STAGE__ = "demo:world-started";
 
-  void CreateDisplayIndex(DVEVoxelData, (progress) => {
-    progress.onStartTask((task) => {
-      (window as any).__DVE_DISPLAY_INDEX_PROGRESS__ = {
-        ...(window as any).__DVE_DISPLAY_INDEX_PROGRESS__,
-        task,
-      };
-    });
-    progress.onUpdate((ratio, status) => {
-      (window as any).__DVE_DISPLAY_INDEX_PROGRESS__ = {
-        ...(window as any).__DVE_DISPLAY_INDEX_PROGRESS__,
-        ratio,
-        completedWorkItems: progress.compltedWorkItems,
-        status,
-      };
-    });
-  })
-    .then(() => {
-      (window as any).__DVE_BOOT_STAGE__ = "demo:display-index-ready";
+  if (enableDisplayIndex) {
+    void CreateDisplayIndex(DVEVoxelData, (progress) => {
+      progress.onStartTask((task) => {
+        (window as any).__DVE_DISPLAY_INDEX_PROGRESS__ = {
+          ...(window as any).__DVE_DISPLAY_INDEX_PROGRESS__,
+          task,
+        };
+      });
+      progress.onUpdate((ratio, status) => {
+        (window as any).__DVE_DISPLAY_INDEX_PROGRESS__ = {
+          ...(window as any).__DVE_DISPLAY_INDEX_PROGRESS__,
+          ratio,
+          completedWorkItems: progress.compltedWorkItems,
+          status,
+        };
+      });
     })
-    .catch((error) => {
-      (window as any).__DVE_DISPLAY_INDEX_ERROR__ = error;
-      console.error("DVE display index failed", error);
-    });
+      .then(() => {
+        (window as any).__DVE_BOOT_STAGE__ = "demo:display-index-ready";
+      })
+      .catch((error) => {
+        (window as any).__DVE_DISPLAY_INDEX_ERROR__ = error;
+        console.error("DVE display index failed", error);
+      });
+  }
 
   return appContainer;
 }

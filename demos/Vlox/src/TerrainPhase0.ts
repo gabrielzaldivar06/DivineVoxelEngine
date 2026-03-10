@@ -1,9 +1,11 @@
-type TerrainBenchmarkPreset =
+export type TerrainBenchmarkPreset =
   | "off"
   | "baseline"
   | "material-preview"
+  | "material-import"
   | "phase-3-preview"
   | "pbr-premium"
+  | "pbr-surface-lod"
   | "phase-4-geometry";
 
 type TerrainPhase0Settings = {
@@ -39,6 +41,17 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     surfaceMetadata: true,
     benchmarkLabel: "material-preview",
   },
+  "material-import": {
+    visualV2: false,
+    macroVariation: false,
+    materialTriplanar: false,
+    materialWetness: false,
+    surfaceMetadata: false,
+    surfaceOverlays: false,
+    nearCameraHighDetail: false,
+    microVariation: false,
+    benchmarkLabel: "material-import",
+  },
   "phase-3-preview": {
     visualV2: true,
     macroVariation: true,
@@ -68,6 +81,24 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     nearCameraHighDetail: true,
     microVariation: true,
     benchmarkLabel: "pbr-premium",
+  },
+  "pbr-surface-lod": {
+    visualV2: true,
+    macroVariation: true,
+    materialTriplanar: true,
+    materialWetness: true,
+    surfaceMetadata: true,
+    surfaceOverlays: true,
+    transitionMeshes: true,
+    transitionMeshMinDistance: 18,
+    transitionMeshMaxDistance: 36,
+    viewConeCulling: true,
+    viewConeThreshold: 0.12,
+    horizonCulling: true,
+    horizonExtraHeight: 42,
+    nearCameraHighDetail: true,
+    microVariation: true,
+    benchmarkLabel: "pbr-surface-lod",
   },
   "phase-4-geometry": {
     visualV2: true,

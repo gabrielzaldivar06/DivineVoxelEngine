@@ -2,6 +2,277 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
+/***/ "./src/Contexts/Generator/Types/Beach.ts"
+/*!***********************************************!*\
+  !*** ./src/Contexts/Generator/Types/Beach.ts ***!
+  \***********************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Beach: () => (/* binding */ Beach)
+/* harmony export */ });
+/* harmony import */ var _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/rng/perlin/index */ "../../libs/amodx/rng/dist/perlin/index.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+
+
+
+class Beach {
+    voxels = {
+        stone: "dve_dream_stone",
+        grass: "dve_dream_grass",
+        sand: "dve_sand",
+        water: "dve_liquid_dream_ether",
+    };
+    waterLevel = 24;
+    beachLineBase = 20;
+    inlandRise = 0.28;
+    grassDreamStone;
+    showcaseRaws;
+    terrainNoise = new _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__.PerlinNoise3d();
+    shorelineNoise = new _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__.PerlinNoise3d();
+    rockNoise = new _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__.PerlinNoise3d();
+    init() {
+        this.grassDreamStone = _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.ToRaw(_divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Populate({
+            id: "dve_dream_stone",
+            modString: "grassy=true",
+        }))[0];
+        this.showcaseRaws = {
+            dreamStone: this.createRawVoxel({ id: "dve_dream_stone", modString: "grassy=false" }),
+            dreamFence: this.createRawVoxel({ id: "dve_dream_fence" }),
+            beachChain: this.createRawVoxel({ id: "dve_beach_chain", stateString: "axis=y" }),
+            beachDiamond: this.createRawVoxel({ id: "dve_beach_diamond" }),
+            beachShade: this.createRawVoxel({ id: "dve_beach_shade" }),
+            dreamCandle: this.createRawVoxel({ id: "dve_dream_candle" }),
+            panelNorth: this.createRawVoxel({
+                id: "dve_dread_stone_thin_panel",
+                stateString: "placement=north",
+            }),
+            panelEast: this.createRawVoxel({
+                id: "dve_dread_stone_thin_panel",
+                stateString: "placement=east",
+            }),
+            panelSouth: this.createRawVoxel({
+                id: "dve_dread_stone_thin_panel",
+                stateString: "placement=south",
+            }),
+            stair0: this.createRawVoxel({
+                id: "dve_dread_stone_stair",
+                stateString: "placement=up,rotation=0,connected=false",
+            }),
+            stair90: this.createRawVoxel({
+                id: "dve_dread_stone_stair",
+                stateString: "placement=up,rotation=90,connected=false",
+            }),
+            stair180: this.createRawVoxel({
+                id: "dve_dread_stone_stair",
+                stateString: "placement=up,rotation=180,connected=false",
+            }),
+            stair270: this.createRawVoxel({
+                id: "dve_dread_stone_stair",
+                stateString: "placement=up,rotation=270,connected=false",
+            }),
+        };
+        this.terrainNoise.noiseSeed(923401);
+        this.shorelineNoise.noiseSeed(923499);
+        this.rockNoise.noiseSeed(923577);
+    }
+    createRawVoxel(data) {
+        return _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.ToRaw(_divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Populate(data));
+    }
+    paintRawVoxel(brush, x, y, z, raw) {
+        if (!brush.dataCursor.inBounds(x, y, z))
+            return;
+        brush.setRaw(raw).setXYZ(x, y, z).paint();
+    }
+    paintPad(brush, startX, startY, startZ, width, depth) {
+        for (let x = 0; x < width; x++) {
+            for (let z = 0; z < depth; z++) {
+                this.paintRawVoxel(brush, startX + x, startY, startZ + z, this.showcaseRaws.dreamStone);
+            }
+        }
+    }
+    placeGeometryShowcase(brush, anchorX, anchorZ) {
+        const surfaceY = Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1;
+        const baseY = Math.max(this.waterLevel + 2, surfaceY);
+        const padStartX = anchorX - 3;
+        const padStartZ = anchorZ - 3;
+        this.paintPad(brush, padStartX, baseY, padStartZ, 7, 7);
+        for (let fenceX = anchorX - 2; fenceX <= anchorX + 2; fenceX++) {
+            this.paintRawVoxel(brush, fenceX, baseY + 1, anchorZ - 2, this.showcaseRaws.dreamFence);
+        }
+        this.paintRawVoxel(brush, anchorX - 1, baseY + 2, anchorZ - 2, this.showcaseRaws.beachChain);
+        this.paintRawVoxel(brush, anchorX + 1, baseY + 2, anchorZ - 2, this.showcaseRaws.beachChain);
+        this.paintRawVoxel(brush, anchorX, baseY + 1, anchorZ - 1, this.showcaseRaws.beachShade);
+        this.paintRawVoxel(brush, anchorX - 2, baseY + 1, anchorZ, this.showcaseRaws.panelNorth);
+        this.paintRawVoxel(brush, anchorX, baseY + 1, anchorZ, this.showcaseRaws.panelEast);
+        this.paintRawVoxel(brush, anchorX + 2, baseY + 1, anchorZ, this.showcaseRaws.panelSouth);
+        this.paintRawVoxel(brush, anchorX, baseY + 2, anchorZ + 1, this.showcaseRaws.beachDiamond);
+        this.paintRawVoxel(brush, anchorX - 2, baseY + 1, anchorZ + 2, this.showcaseRaws.stair0);
+        this.paintRawVoxel(brush, anchorX - 1, baseY + 1, anchorZ + 2, this.showcaseRaws.stair90);
+        this.paintRawVoxel(brush, anchorX + 1, baseY + 1, anchorZ + 2, this.showcaseRaws.stair180);
+        this.paintRawVoxel(brush, anchorX + 2, baseY + 1, anchorZ + 2, this.showcaseRaws.stair270);
+        this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+        this.paintRawVoxel(brush, padStartX + 6, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+        this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ + 6, this.showcaseRaws.dreamCandle);
+        this.paintRawVoxel(brush, padStartX + 6, baseY + 1, padStartZ + 6, this.showcaseRaws.dreamCandle);
+    }
+    placeShowcaseStructures(sx, sy, sz, brush) {
+        const sectorWidth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.x;
+        const sectorDepth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.z;
+        const sectorHeight = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.y;
+        const maxX = sx + sectorWidth - 1;
+        const maxY = sy + sectorHeight - 1;
+        const maxZ = sz + sectorDepth - 1;
+        const anchors = [
+            [40, 60],
+            [52, 68],
+        ];
+        for (const [anchorX, anchorZ] of anchors) {
+            const baseY = Math.max(this.waterLevel + 2, Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1);
+            if (anchorX < sx - 8 || anchorX > maxX + 8)
+                continue;
+            if (anchorZ < sz - 8 || anchorZ > maxZ + 8)
+                continue;
+            if (baseY < sy - 4 || baseY > maxY + 6)
+                continue;
+            this.placeGeometryShowcase(brush, anchorX, anchorZ);
+        }
+    }
+    getBeachLine(z) {
+        const large = this.shorelineNoise.get(z / 180, 0.15, 0.25) * 18;
+        const medium = this.shorelineNoise.get(z / 72, 0.42, 0.6) * 7;
+        const micro = this.shorelineNoise.get(z / 24, 0.83, 0.92) * 2.4;
+        return this.beachLineBase + large + medium + micro;
+    }
+    getCoastDistance(x, z) {
+        return x - this.getBeachLine(z);
+    }
+    isSandBand(coastDistance, terrainHeight) {
+        return coastDistance >= -10 && coastDistance <= 24 && terrainHeight <= this.waterLevel + 8;
+    }
+    getSandDepth(coastDistance, terrainHeight) {
+        if (!this.isSandBand(coastDistance, terrainHeight))
+            return 0;
+        if (coastDistance <= 4)
+            return 4;
+        if (coastDistance <= 12)
+            return 3;
+        return 2;
+    }
+    getTerrainHeight(x, z) {
+        const coastDistance = this.getCoastDistance(x, z);
+        const duneNoise = this.terrainNoise.get(x / 42, 0.31, z / 42) * 4.5;
+        const rippleNoise = this.terrainNoise.get(x / 14, 0.67, z / 14) * 0.8;
+        if (coastDistance <= 0) {
+            return this.waterLevel - 5 + coastDistance * 0.14 + duneNoise * 0.35;
+        }
+        const shoreLift = Math.min(10, coastDistance * this.inlandRise);
+        const duneLift = Math.max(0, this.terrainNoise.get(x / 28, 0.9, z / 28) * 5);
+        return this.waterLevel - 1 + shoreLift + duneNoise + duneLift + rippleNoise;
+    }
+    async generate(sx, sy, sz, brush) {
+        const sectorWidth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.x;
+        const sectorDepth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.z;
+        const sectorHeight = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.y;
+        const maxY = sy + sectorHeight;
+        for (let x = sx; x < sx + sectorWidth; x++) {
+            for (let z = sz; z < sz + sectorDepth; z++) {
+                const coastDistance = this.getCoastDistance(x, z);
+                const terrainHeight = Math.floor(this.getTerrainHeight(x, z));
+                const sandDepth = this.getSandDepth(coastDistance, terrainHeight);
+                for (let y = sy; y < maxY; y++) {
+                    if (y <= terrainHeight) {
+                        const depthFromSurface = terrainHeight - y;
+                        const surfaceVoxel = depthFromSurface <= sandDepth ? this.voxels.sand : this.voxels.stone;
+                        brush.setId(surfaceVoxel).setXYZ(x, y, z).paint();
+                        continue;
+                    }
+                    if (y <= this.waterLevel && terrainHeight < this.waterLevel) {
+                        brush
+                            .setId(this.voxels.water)
+                            .setLevel(7)
+                            .setXYZ(x, y, z)
+                            .paint()
+                            .setLevel(0);
+                    }
+                }
+            }
+        }
+    }
+    async decorate(sx, sy, sz, brush) {
+        const sectorWidth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.x;
+        const sectorDepth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.z;
+        const sectorHeight = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.y;
+        const cursor = brush.dataCursor;
+        for (let x = sx; x < sx + sectorWidth; x++) {
+            for (let z = sz; z < sz + sectorDepth; z++) {
+                const coastDistance = this.getCoastDistance(x, z);
+                for (let y = sy; y < sy + sectorHeight; y++) {
+                    const voxel = cursor.getVoxel(x, y, z);
+                    if (!voxel)
+                        continue;
+                    const above = cursor.getVoxel(x, y + 1, z);
+                    if (!above?.isAir())
+                        continue;
+                    if (voxel.getStringId() === this.voxels.sand) {
+                        const duneGrassNoise = this.terrainNoise.get(x / 11, 1.7, z / 11);
+                        const rockNoise = this.rockNoise.get(x / 8, 0.27, z / 8);
+                        if (y >= this.waterLevel + 3 &&
+                            coastDistance >= 8 &&
+                            coastDistance <= 22 &&
+                            duneGrassNoise > 0.58) {
+                            brush.setId(this.voxels.grass).setXYZ(x, y + 1, z).paint();
+                            continue;
+                        }
+                        if (y >= this.waterLevel - 1 &&
+                            y <= this.waterLevel + 3 &&
+                            coastDistance >= -2 &&
+                            coastDistance <= 14 &&
+                            rockNoise > 0.68) {
+                            brush.setId(this.voxels.stone).setXYZ(x, y + 1, z).paint();
+                            const east = cursor.getVoxel(x + 1, y + 1, z);
+                            const south = cursor.getVoxel(x, y + 1, z + 1);
+                            const top = cursor.getVoxel(x, y + 2, z);
+                            if (east?.isAir() && rockNoise > 0.78) {
+                                brush.setId(this.voxels.stone).setXYZ(x + 1, y + 1, z).paint();
+                            }
+                            if (south?.isAir() && rockNoise > 0.82) {
+                                brush.setId(this.voxels.stone).setXYZ(x, y + 1, z + 1).paint();
+                            }
+                            if (top?.isAir() && rockNoise > 0.88) {
+                                brush.setId(this.voxels.stone).setXYZ(x, y + 2, z).paint();
+                            }
+                        }
+                        continue;
+                    }
+                    if (voxel.getStringId() !== this.voxels.stone)
+                        continue;
+                    if (y >= this.waterLevel + 4) {
+                        voxel.setId(this.grassDreamStone);
+                        const grassChance = this.terrainNoise.get(x / 9, 1.2, z / 9);
+                        if (grassChance > 0.58) {
+                            brush.setId(this.voxels.grass).setXYZ(x, y + 1, z).paint();
+                        }
+                        continue;
+                    }
+                    if (y >= this.waterLevel + 1) {
+                        const dampBand = this.terrainNoise.get(x / 18, 1.8, z / 18);
+                        if (dampBand > 0.74) {
+                            brush.setId(this.voxels.grass).setXYZ(x, y + 1, z).paint();
+                        }
+                    }
+                }
+            }
+        }
+        this.placeShowcaseStructures(sx, sy, sz, brush);
+    }
+}
+
+
+/***/ },
+
 /***/ "./src/Contexts/Generator/Types/Classic.ts"
 /*!*************************************************!*\
   !*** ./src/Contexts/Generator/Types/Classic.ts ***!
@@ -1322,7 +1593,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Types_DreamEther__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Types/DreamEther */ "./src/Contexts/Generator/Types/DreamEther.ts");
 /* harmony import */ var _Types_DreadEther__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Types/DreadEther */ "./src/Contexts/Generator/Types/DreadEther.ts");
 /* harmony import */ var _Types_Classic__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Types/Classic */ "./src/Contexts/Generator/Types/Classic.ts");
-/* harmony import */ var _Types_DreadAndDreamWorld__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Types/DreadAndDreamWorld */ "./src/Contexts/Generator/Types/DreadAndDreamWorld.ts");
+/* harmony import */ var _Types_Beach__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Types/Beach */ "./src/Contexts/Generator/Types/Beach.ts");
+/* harmony import */ var _Types_DreadAndDreamWorld__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Types/DreadAndDreamWorld */ "./src/Contexts/Generator/Types/DreadAndDreamWorld.ts");
+
 
 
 
@@ -1347,10 +1620,13 @@ _amodx_threads__WEBPACK_IMPORTED_MODULE_3__.Threads.registerTask("set-gen-type",
             genType = new _Types_DreadEther__WEBPACK_IMPORTED_MODULE_5__.DreadEther();
             break;
         case "dread-and-dream-world":
-            genType = new _Types_DreadAndDreamWorld__WEBPACK_IMPORTED_MODULE_7__.DreadAndDreamWorld();
+            genType = new _Types_DreadAndDreamWorld__WEBPACK_IMPORTED_MODULE_8__.DreadAndDreamWorld();
             break;
         case "classic":
             genType = new _Types_Classic__WEBPACK_IMPORTED_MODULE_6__.Classic();
+            break;
+        case "beach":
+            genType = new _Types_Beach__WEBPACK_IMPORTED_MODULE_7__.Beach();
             break;
         default:
             console.error(`Unkown gen type ${type}`);
@@ -4952,7 +5228,7 @@ const brush = new _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_1__.BrushTool();
 const dataTool = brush.voxelCursor;
 class WorldGenRegister {
     static _worldThread;
-    static MAX_ATTEMPTS = 100;
+    static MAX_ATTEMPTS = 1000;
     static _requests = new Map();
     static registerRequest(location) {
         const id = location.toString();

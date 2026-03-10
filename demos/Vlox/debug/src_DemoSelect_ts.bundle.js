@@ -37,6 +37,10 @@ const demos = [
         title: "Forest",
     },
     {
+        id: "beach",
+        title: "Beach",
+    },
+    {
         id: "dread-and-dream-world",
         title: "Dread And Dream World",
     },
@@ -57,6 +61,25 @@ const benchmarkScenes = [
         title: "Benchmark: Ether Valley",
         demo: "dream-ether",
     },
+    {
+        id: "sunlit-beach",
+        title: "Benchmark: Sunlit Beach",
+        demo: "beach",
+    },
+    {
+        id: "sunlit-beach",
+        title: "Benchmark: Sunlit Beach Surface LOD",
+        demo: "beach",
+        terrainBenchmark: "pbr-surface-lod",
+        renderer: "pbr",
+    },
+    {
+        id: "sunlit-beach",
+        title: "Benchmark: Material Import",
+        demo: "beach",
+        terrainBenchmark: "material-import",
+        renderer: "pbr",
+    },
 ];
 function DemoOption(data, params) {
     const div = document.createElement("div");
@@ -75,10 +98,18 @@ function BenchmarkOption(data, params) {
     const div = document.createElement("div");
     div.className = "demo-container benchmark-option";
     div.addEventListener("click", () => {
-        preserveRendererMode(params);
+        if (data.renderer) {
+            params.set("renderer", data.renderer);
+            if (data.renderer === "pbr") {
+                params.set("renderer-experimental", "1");
+            }
+        }
+        else {
+            preserveRendererMode(params);
+        }
         params.set("demo", data.demo);
         params.set("terrain-scene", data.id);
-        params.set("terrain-benchmark", "baseline");
+        params.set("terrain-benchmark", data.terrainBenchmark || "baseline");
         window.location.search = params.toString();
     });
     const text = document.createElement("p");

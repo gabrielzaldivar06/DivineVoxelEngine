@@ -45,8 +45,8 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     id: "sunlit-beach",
     title: "Sunlit Beach",
     demo: "beach",
-    cameraPosition: [92, 42, 28],
-    cameraTarget: [18, 24, 86],
+    cameraPosition: [52, 36, 44],
+    cameraTarget: [34, 24, 60],
     notes: "Costa abierta para validar agua, horizonte, reflejos rasantes y lectura de materiales cerca del shoreline.",
   },
 };

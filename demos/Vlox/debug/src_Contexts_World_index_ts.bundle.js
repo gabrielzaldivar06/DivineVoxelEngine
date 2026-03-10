@@ -1726,6 +1726,20 @@ class SectionSnapShot {
         this._sectionSizeY = _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.y;
         this._sectionSizeZ = _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.z;
     }
+    reset() {
+        const totalSections = 27;
+        this.sections.length = 0;
+        this._buffers.length = 0;
+        this._used.length = 0;
+        for (let i = 0; i < totalSections; i++) {
+            const buffer = new ArrayBuffer(_Section_Section__WEBPACK_IMPORTED_MODULE_1__.Section.GetBufferSize());
+            this.sections.push(new Uint8Array(buffer));
+            this._buffers.push(buffer);
+            this._used[i] = false;
+        }
+        this._isTransfered = false;
+        this._updateSizes();
+    }
     setLocation(dimension, x, y, z) {
         this.location[0] = dimension;
         this.location[1] = x;
@@ -1832,6 +1846,9 @@ class SnapShots {
         let snapShot = this._readyCache.length
             ? this._readyCache.pop()
             : new _SectionSnapShot__WEBPACK_IMPORTED_MODULE_0__.SectionSnapShot();
+        if (snapShot.isTransfered()) {
+            snapShot.reset();
+        }
         snapShot.setLocation(dimension, x, y, z);
         snapShot.storeSnapShot();
         return snapShot;

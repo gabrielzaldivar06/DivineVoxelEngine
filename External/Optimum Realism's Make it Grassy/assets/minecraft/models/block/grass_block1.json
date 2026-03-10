@@ -1,0 +1,37 @@
+{
+	"credit": "Made with Blockbench",
+	"parent": "block/block",
+	"ambientocclusion": false,
+	"textures": {
+		"5": "block/grass_plant1",
+		"particle": "block/grass"
+	},
+	"elements": [
+		{
+			"from": [5, 16, 5],
+			"to": [5, 21, 13],
+			"rotation": {"angle": 45, "axis": "y", "origin": [5, 18.5, 5]},
+			"faces": {
+				"north": {"uv": [0, 0, 0, 4], "texture": "#missing", "tintindex": 0},
+				"east": {"uv": [1.79688, 9.30469, 14.875, 15.91406], "texture": "#5", "cullface": "up", "tintindex": 0},
+				"south": {"uv": [0, 0, 0, 4], "texture": "#missing", "cullface": "south", "tintindex": 0},
+				"west": {"uv": [1.84375, 9.39063, 14.92188, 16], "texture": "#5", "cullface": "up", "tintindex": 0},
+				"up": {"uv": [0, 0, 0, 8], "texture": "#missing", "tintindex": 0},
+				"down": {"uv": [0, 0, 0, 8], "texture": "#missing", "tintindex": 0}
+			}
+		},
+		{
+			"from": [3, 16, 7.225],
+			"to": [12, 21, 7.225],
+			"rotation": {"angle": 0, "axis": "y", "origin": [5, 18.5, 5]},
+			"faces": {
+				"north": {"uv": [1.79688, 9.30469, 14.875, 15.91406], "texture": "#5", "cullface": "up", "tintindex": 0},
+				"east": {"uv": [0, 0, 0, 4], "texture": "#missing", "tintindex": 0},
+				"south": {"uv": [1.84375, 9.39063, 14.92188, 16], "texture": "#5", "cullface": "up", "tintindex": 0},
+				"west": {"uv": [0, 0, 0, 4], "texture": "#missing", "tintindex": 0},
+				"up": {"uv": [0, 0, 0, 8], "rotation": 270, "texture": "#missing", "tintindex": 0},
+				"down": {"uv": [0, 0, 0, 8], "rotation": 90, "texture": "#missing", "tintindex": 0}
+			}
+		}
+	]
+}

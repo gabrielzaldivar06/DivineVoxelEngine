@@ -1556,13 +1556,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _Voxels_Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Voxels/Models/RenderedMaterials */ "../../packages/vlox/dist/Mesher/Voxels/Models/RenderedMaterials.js");
 /* harmony import */ var _Voxels_Models_VoxelGeometryConstructorRegister_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Voxels/Models/VoxelGeometryConstructorRegister.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/VoxelGeometryConstructorRegister.js");
-/* harmony import */ var _Voxels_Models_Nodes_Custom_Liquid_LiquidGeometryNode_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Voxels/Models/Nodes/Custom/Liquid/LiquidGeometryNode.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Custom/Liquid/LiquidGeometryNode.js");
+/* harmony import */ var _Voxels_Models_Nodes_Custom_BeachShade_BeachShadeGeometryNode_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Voxels/Models/Nodes/Custom/BeachShade/BeachShadeGeometryNode.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Custom/BeachShade/BeachShadeGeometryNode.js");
+/* harmony import */ var _Voxels_Models_Nodes_Custom_Liquid_LiquidGeometryNode_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Voxels/Models/Nodes/Custom/Liquid/LiquidGeometryNode.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Custom/Liquid/LiquidGeometryNode.js");
+
 
 
 
 /* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__() {
     _Voxels_Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_0__.RenderedMaterials.init();
-    _Voxels_Models_VoxelGeometryConstructorRegister_js__WEBPACK_IMPORTED_MODULE_1__.VoxelGeometryConstructorRegister.registerCustomNode("liquid", _Voxels_Models_Nodes_Custom_Liquid_LiquidGeometryNode_js__WEBPACK_IMPORTED_MODULE_2__.LiquidGeometryNode);
+    _Voxels_Models_VoxelGeometryConstructorRegister_js__WEBPACK_IMPORTED_MODULE_1__.VoxelGeometryConstructorRegister.registerCustomNode("liquid", _Voxels_Models_Nodes_Custom_Liquid_LiquidGeometryNode_js__WEBPACK_IMPORTED_MODULE_3__.LiquidGeometryNode);
+    _Voxels_Models_VoxelGeometryConstructorRegister_js__WEBPACK_IMPORTED_MODULE_1__.VoxelGeometryConstructorRegister.registerCustomNode("beach_shade", _Voxels_Models_Nodes_Custom_BeachShade_BeachShadeGeometryNode_js__WEBPACK_IMPORTED_MODULE_2__.BeachShadeGeometryNode);
     _Voxels_Models_VoxelGeometryConstructorRegister_js__WEBPACK_IMPORTED_MODULE_1__.VoxelGeometryConstructorRegister.init();
 }
 
@@ -2954,6 +2957,119 @@ function GetTexture(builder, data, closestFace, primitive) {
 
 /***/ },
 
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Custom/BeachShade/BeachShadeGeometryNode.js"
+/*!*******************************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Custom/BeachShade/BeachShadeGeometryNode.js ***!
+  \*******************************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   BeachShadeGeometryNode: () => (/* binding */ BeachShadeGeometryNode)
+/* harmony export */ });
+/* harmony import */ var _GeometryNode__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../GeometryNode */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/GeometryNode.js");
+/* harmony import */ var _Common_GetTexture__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Common/GetTexture */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/GetTexture.js");
+/* harmony import */ var _Common_Faces_ShadeRulelessFace__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Common/Faces/ShadeRulelessFace */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeRulelessFace.js");
+/* harmony import */ var _Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../Geometry/VoxelGeometryBuilder */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelGeometryBuilder.js");
+/* harmony import */ var _Geometry_Shapes_Box__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../../Geometry/Shapes/Box */ "../../packages/vlox/dist/Mesher/Geometry/Shapes/Box.js");
+/* harmony import */ var _Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../../../Geometry/Primitives/Triangle */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Triangle.js");
+
+
+
+
+
+
+const QUAD_VERTEX_WEIGHTS = [
+    [1, 0, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 1, 0],
+    [0, 0, 0, 1],
+];
+const TRIANGLE_VERTEX_WEIGHTS = [
+    [1, 0, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 1, 0],
+];
+const FULL_QUAD_UVS = [
+    [1, 1],
+    [0, 1],
+    [0, 0],
+    [1, 0],
+];
+const FULL_TRIANGLE_UVS = [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+];
+const poleBox = _Geometry_Shapes_Box__WEBPACK_IMPORTED_MODULE_4__.Box.Create([
+    [0.45, 0, 0.45],
+    [0.55, 0.78, 0.55],
+]);
+const canopyTop = [0.5, 1, 0.5];
+const canopyRing = [
+    [0.12, 0.78, 0.12],
+    [0.88, 0.78, 0.12],
+    [0.88, 0.78, 0.88],
+    [0.12, 0.78, 0.88],
+];
+class BeachShadeGeometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_0__.GeoemtryNode {
+    init() { }
+    resetFaceData() {
+        this.builder.vars.light.setAll(0);
+        this.builder.vars.ao.setAll(0);
+    }
+    addQuad(quad, face, texture) {
+        const builder = this.builder;
+        builder.calculateFaceData(face);
+        (0,_Common_Faces_ShadeRulelessFace__WEBPACK_IMPORTED_MODULE_2__.ShadeRulelessFace)(builder, builder.lightData[face], QUAD_VERTEX_WEIGHTS, 4);
+        quad.setUVs(FULL_QUAD_UVS);
+        (0,_Common_GetTexture__WEBPACK_IMPORTED_MODULE_1__.GetTexture)(builder, texture, face, quad);
+        (0,_Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_3__.addVoxelQuad)(builder, quad);
+        builder.updateBounds(quad.bounds);
+        this.resetFaceData();
+    }
+    addTriangle(triangle, face, texture) {
+        const builder = this.builder;
+        builder.calculateFaceData(face);
+        (0,_Common_Faces_ShadeRulelessFace__WEBPACK_IMPORTED_MODULE_2__.ShadeRulelessFace)(builder, builder.lightData[face], TRIANGLE_VERTEX_WEIGHTS, 3);
+        triangle.uvs.vertices[0].x = 0.5;
+        triangle.uvs.vertices[0].y = 1;
+        triangle.uvs.vertices[1].x = 1;
+        triangle.uvs.vertices[1].y = 0;
+        triangle.uvs.vertices[2].x = 0;
+        triangle.uvs.vertices[2].y = 0;
+        (0,_Common_GetTexture__WEBPACK_IMPORTED_MODULE_1__.GetTexture)(builder, texture, face, triangle);
+        (0,_Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_3__.addVoxelTriangle)(builder, triangle);
+        builder.updateBounds(triangle.bounds);
+        this.resetFaceData();
+    }
+    add(args) {
+        for (const face of [
+            0 /* VoxelFaces.Up */,
+            1 /* VoxelFaces.Down */,
+            2 /* VoxelFaces.North */,
+            3 /* VoxelFaces.South */,
+            4 /* VoxelFaces.East */,
+            5 /* VoxelFaces.West */,
+        ]) {
+            this.addQuad(poleBox.quads[face], face, args.poleTexture);
+        }
+        const canopyTriangles = [
+            _Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_5__.Triangle.Create([canopyTop, canopyRing[0], canopyRing[1]], FULL_TRIANGLE_UVS, true),
+            _Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_5__.Triangle.Create([canopyTop, canopyRing[1], canopyRing[2]], FULL_TRIANGLE_UVS, true),
+            _Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_5__.Triangle.Create([canopyTop, canopyRing[2], canopyRing[3]], FULL_TRIANGLE_UVS, true),
+            _Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_5__.Triangle.Create([canopyTop, canopyRing[3], canopyRing[0]], FULL_TRIANGLE_UVS, true),
+        ];
+        for (const triangle of canopyTriangles) {
+            this.addTriangle(triangle, 0 /* VoxelFaces.Up */, args.canopyTexture);
+        }
+        return true;
+    }
+}
+
+
+/***/ },
+
 /***/ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Custom/Liquid/FlowGradient.js"
 /*!*****************************************************************************************!*\
   !*** ../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Custom/Liquid/FlowGradient.js ***!
@@ -3629,24 +3745,24 @@ class QuadVoxelGometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_3__.Ge
     addConvexCorner(corner, points, topInsetPoints, texture) {
         const outerCorner = points[corner.vertex];
         const topInnerCorner = topInsetPoints[corner.vertex];
-        const outerA = lerpPoint(outerCorner, points[corner.neighbors[0]], 0.4);
-        const outerB = lerpPoint(outerCorner, points[corner.neighbors[1]], 0.4);
-        const topInnerA = lerpPoint(topInnerCorner, topInsetPoints[corner.neighbors[0]], 0.4);
-        const topInnerB = lerpPoint(topInnerCorner, topInsetPoints[corner.neighbors[1]], 0.4);
+        const outerA = lerpPoint(outerCorner, points[corner.neighbors[0]], 0.55);
+        const outerB = lerpPoint(outerCorner, points[corner.neighbors[1]], 0.55);
+        const topInnerA = lerpPoint(topInnerCorner, topInsetPoints[corner.neighbors[0]], 0.55);
+        const topInnerB = lerpPoint(topInnerCorner, topInsetPoints[corner.neighbors[1]], 0.55);
         const quad = _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.Create(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.OrderQuadVertices([outerA, outerB, topInnerB, topInnerA], "up"), _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.FullUVs);
         this.addTransitionQuad(quad, 0 /* VoxelFaces.Up */, texture, true, false);
     }
     addConcaveCorner(corner, topInsetPoints, capHeight, texture) {
         const innerCorner = topInsetPoints[corner.vertex];
-        const rimA = lerpPoint(innerCorner, topInsetPoints[corner.neighbors[0]], 0.4);
-        const rimB = lerpPoint(innerCorner, topInsetPoints[corner.neighbors[1]], 0.4);
+        const rimA = lerpPoint(innerCorner, topInsetPoints[corner.neighbors[0]], 0.55);
+        const rimB = lerpPoint(innerCorner, topInsetPoints[corner.neighbors[1]], 0.55);
         const pocket = getQuadCenter([
             innerCorner,
             rimA,
             rimB,
             lerpPoint(rimA, rimB, 0.5),
         ]);
-        pocket[1] -= Math.max(0.06, capHeight * 0.82);
+        pocket[1] -= Math.max(0.1, capHeight * 0.88);
         const quad = _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.Create(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.OrderQuadVertices([rimA, innerCorner, rimB, pocket], "up"), _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.FullUVs);
         this.addTransitionQuad(quad, 0 /* VoxelFaces.Up */, texture, true, false);
     }
@@ -3673,9 +3789,9 @@ class QuadVoxelGometryNode extends _GeometryNode__WEBPACK_IMPORTED_MODULE_3__.Ge
         const capHeight = terrainSettings.nearCameraHighDetail
             ? 0.11
             : exposedFaces.length > 1
-                ? 0.08
-                : 0.06;
-        const capInset = terrainSettings.nearCameraHighDetail ? 0.34 : 0.28;
+                ? 0.1
+                : 0.08;
+        const capInset = terrainSettings.nearCameraHighDetail ? 0.38 : 0.32;
         const topInsetPoints = createInsetPoints(points, capInset, capHeight);
         const capQuad = _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.Create(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__.Quad.OrderQuadVertices(topInsetPoints, "up"), this.quad.uvs.toVec2Array());
         this.addTransitionQuad(capQuad, 0 /* VoxelFaces.Up */, args[ArgIndexes.Texture], false, false);

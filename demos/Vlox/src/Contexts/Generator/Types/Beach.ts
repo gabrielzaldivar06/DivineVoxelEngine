@@ -4,6 +4,8 @@ import { WorldGenBrush } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGenB
 import { WorldSpaces } from "@divinevoxel/vlox/World/WorldSpaces";
 import { GenType } from "./GenType.interface";
 
+type RawVoxelData = [number, number, number, number];
+
 export class Beach implements GenType {
   voxels = {
     stone: "dve_dream_stone",
@@ -16,6 +18,21 @@ export class Beach implements GenType {
   beachLineBase = 20;
   inlandRise = 0.28;
   grassDreamStone: number;
+  showcaseRaws: {
+    dreamStone: RawVoxelData;
+    dreamFence: RawVoxelData;
+    beachChain: RawVoxelData;
+    beachDiamond: RawVoxelData;
+    beachShade: RawVoxelData;
+    dreamCandle: RawVoxelData;
+    panelNorth: RawVoxelData;
+    panelEast: RawVoxelData;
+    panelSouth: RawVoxelData;
+    stair0: RawVoxelData;
+    stair90: RawVoxelData;
+    stair180: RawVoxelData;
+    stair270: RawVoxelData;
+  };
   terrainNoise = new PerlinNoise3d();
   shorelineNoise = new PerlinNoise3d();
   rockNoise = new PerlinNoise3d();
@@ -28,9 +45,137 @@ export class Beach implements GenType {
       })
     )[0];
 
+    this.showcaseRaws = {
+      dreamStone: this.createRawVoxel({ id: "dve_dream_stone", modString: "grassy=false" }),
+      dreamFence: this.createRawVoxel({ id: "dve_dream_fence" }),
+      beachChain: this.createRawVoxel({ id: "dve_beach_chain", stateString: "axis=y" }),
+      beachDiamond: this.createRawVoxel({ id: "dve_beach_diamond" }),
+      beachShade: this.createRawVoxel({ id: "dve_beach_shade" }),
+      dreamCandle: this.createRawVoxel({ id: "dve_dream_candle" }),
+      panelNorth: this.createRawVoxel({
+        id: "dve_dread_stone_thin_panel",
+        stateString: "placement=north",
+      }),
+      panelEast: this.createRawVoxel({
+        id: "dve_dread_stone_thin_panel",
+        stateString: "placement=east",
+      }),
+      panelSouth: this.createRawVoxel({
+        id: "dve_dread_stone_thin_panel",
+        stateString: "placement=south",
+      }),
+      stair0: this.createRawVoxel({
+        id: "dve_dread_stone_stair",
+        stateString: "placement=up,rotation=0,connected=false",
+      }),
+      stair90: this.createRawVoxel({
+        id: "dve_dread_stone_stair",
+        stateString: "placement=up,rotation=90,connected=false",
+      }),
+      stair180: this.createRawVoxel({
+        id: "dve_dread_stone_stair",
+        stateString: "placement=up,rotation=180,connected=false",
+      }),
+      stair270: this.createRawVoxel({
+        id: "dve_dread_stone_stair",
+        stateString: "placement=up,rotation=270,connected=false",
+      }),
+    };
+
     this.terrainNoise.noiseSeed(923401);
     this.shorelineNoise.noiseSeed(923499);
     this.rockNoise.noiseSeed(923577);
+  }
+
+  createRawVoxel(data: { id: string; stateString?: string; modString?: string }) {
+    return PaintVoxelData.ToRaw(PaintVoxelData.Populate(data));
+  }
+
+  paintRawVoxel(brush: WorldGenBrush, x: number, y: number, z: number, raw: RawVoxelData) {
+    if (!brush.dataCursor.inBounds(x, y, z)) return;
+    brush.setRaw(raw).setXYZ(x, y, z).paint();
+  }
+
+  paintPad(
+    brush: WorldGenBrush,
+    startX: number,
+    startY: number,
+    startZ: number,
+    width: number,
+    depth: number
+  ) {
+    for (let x = 0; x < width; x++) {
+      for (let z = 0; z < depth; z++) {
+        this.paintRawVoxel(
+          brush,
+          startX + x,
+          startY,
+          startZ + z,
+          this.showcaseRaws.dreamStone
+        );
+      }
+    }
+  }
+
+  placeGeometryShowcase(brush: WorldGenBrush, anchorX: number, anchorZ: number) {
+    const surfaceY = Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1;
+    const baseY = Math.max(this.waterLevel + 2, surfaceY);
+    const padStartX = anchorX - 3;
+    const padStartZ = anchorZ - 3;
+
+    this.paintPad(brush, padStartX, baseY, padStartZ, 7, 7);
+
+    for (let fenceX = anchorX - 2; fenceX <= anchorX + 2; fenceX++) {
+      this.paintRawVoxel(brush, fenceX, baseY + 1, anchorZ - 2, this.showcaseRaws.dreamFence);
+    }
+
+    this.paintRawVoxel(brush, anchorX - 1, baseY + 2, anchorZ - 2, this.showcaseRaws.beachChain);
+    this.paintRawVoxel(brush, anchorX + 1, baseY + 2, anchorZ - 2, this.showcaseRaws.beachChain);
+
+    this.paintRawVoxel(brush, anchorX, baseY + 1, anchorZ - 1, this.showcaseRaws.beachShade);
+
+    this.paintRawVoxel(brush, anchorX - 2, baseY + 1, anchorZ, this.showcaseRaws.panelNorth);
+    this.paintRawVoxel(brush, anchorX, baseY + 1, anchorZ, this.showcaseRaws.panelEast);
+    this.paintRawVoxel(brush, anchorX + 2, baseY + 1, anchorZ, this.showcaseRaws.panelSouth);
+
+    this.paintRawVoxel(brush, anchorX, baseY + 2, anchorZ + 1, this.showcaseRaws.beachDiamond);
+
+    this.paintRawVoxel(brush, anchorX - 2, baseY + 1, anchorZ + 2, this.showcaseRaws.stair0);
+    this.paintRawVoxel(brush, anchorX - 1, baseY + 1, anchorZ + 2, this.showcaseRaws.stair90);
+    this.paintRawVoxel(brush, anchorX + 1, baseY + 1, anchorZ + 2, this.showcaseRaws.stair180);
+    this.paintRawVoxel(brush, anchorX + 2, baseY + 1, anchorZ + 2, this.showcaseRaws.stair270);
+
+    this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+    this.paintRawVoxel(brush, padStartX + 6, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+    this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ + 6, this.showcaseRaws.dreamCandle);
+    this.paintRawVoxel(
+      brush,
+      padStartX + 6,
+      baseY + 1,
+      padStartZ + 6,
+      this.showcaseRaws.dreamCandle
+    );
+  }
+
+  placeShowcaseStructures(sx: number, sy: number, sz: number, brush: WorldGenBrush) {
+    const sectorWidth = WorldSpaces.sector.bounds.x;
+    const sectorDepth = WorldSpaces.sector.bounds.z;
+    const sectorHeight = WorldSpaces.sector.bounds.y;
+    const maxX = sx + sectorWidth - 1;
+    const maxY = sy + sectorHeight - 1;
+    const maxZ = sz + sectorDepth - 1;
+    const anchors: Array<[number, number]> = [
+      [40, 60],
+      [52, 68],
+    ];
+
+    for (const [anchorX, anchorZ] of anchors) {
+      const baseY = Math.max(this.waterLevel + 2, Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1);
+      if (anchorX < sx - 8 || anchorX > maxX + 8) continue;
+      if (anchorZ < sz - 8 || anchorZ > maxZ + 8) continue;
+      if (baseY < sy - 4 || baseY > maxY + 6) continue;
+      this.placeGeometryShowcase(brush, anchorX, anchorZ);
+    }
   }
 
   getBeachLine(z: number) {
@@ -179,5 +324,7 @@ export class Beach implements GenType {
         }
       }
     }
+
+    this.placeShowcaseStructures(sx, sy, sz, brush);
   }
 }

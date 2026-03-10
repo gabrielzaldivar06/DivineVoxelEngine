@@ -63,6 +63,14 @@ npm run start
 
 To checkout the demos for vlox visit the github pages site for this repo here: [Link To Vlox Demos](https://divine-star-software.github.io/DivineVoxelEngine/)
 
+## Contributing & Developer Docs
+
+- [Repo Operating Model](docs/repo-operating-model.md) - How the monorepo actually runs in practice, including worker boundaries, build flow, and ownership by layer.
+- [Debugging Checklist](docs/DEBUGGING-CHECKLIST.md) - Short operational checklist for renderer, world, demo, and build debugging.
+- [Voxel Model System Guide](docs/voxel-model-system.md) - Practical guide to Geometry, Models, and `dve_model_data`, with built-in patterns and current source-of-truth links.
+- [Voxel Model Authoring Checklist](docs/voxel-model-authoring-checklist.md) - Fast checklist for adding or changing geometry, models, voxel bindings, and benchmark validation.
+- [Docs Folder](docs/) - Roadmaps, ADRs, and technical plans for terrain rendering, material systems, and related architecture.
+
 <details>
   <summary>In Dev Packages</summary>
 These packages have not been worked on in a while and may be worked on in future if there is demand for them.
@@ -103,7 +111,7 @@ With `useSharedMemory` set to `false` you will only have access to world data in
   <summary>Voxel Model System</summary>
 To see examples of how to make geometry and models for the vlox model system check out the built in models here:
 
-[divinevoxel-vlox/tree/Voxels/Models/Defaults](https://github.com/Divine-Star-Software/divinevoxel-vlox/tree/main/src/Voxels/Models/Defaults)
+[packages/vlox/src/Voxels/Models/Defaults](packages/vlox/src/Voxels/Models/Defaults)
 
 The Vlox model system lets you create voxel models purely through JSON. To make a model you first need geometry. To use a model you must attach it to the voxel properties of a voxel via the `dve_model_data` property. 
 
@@ -310,13 +318,15 @@ Example voxel that uses the model:
 
 ```
 
-These examples are very basic. You can create geometry with quads and triangles. And when linking them in the models you can transform the geometry. 
+These examples are very basic. The geometry system supports `box`, `quad`, `triangle`, and `custom` nodes. When linking geometry in models you can reuse and transform the same geometry across multiple states and variants.
 
 See the related types to get a better sense of what all you can do:
 
-[Geometry Types](https://github.com/Divine-Star-Software/divinevoxel-vlox/blob/main/src/Voxels/Geometry/VoxelGeometry.types.ts)
+[Geometry Types](packages/vlox/src/Voxels/Geometry/VoxelGeometry.types.ts)
 
-[Model Types](https://github.com/Divine-Star-Software/divinevoxel-vlox/blob/main/src/Voxels/Models/VoxelModel.types.ts)
+[Model Types](packages/vlox/src/Voxels/Models/VoxelModel.types.ts)
+
+For a practical guide to how Geometry, Models, and `dve_model_data` fit together in this monorepo, see [docs/voxel-model-system.md](docs/voxel-model-system.md).
 
 The state schemas of the models give voxels their states. While the mod schemas of the `dve_model_data` allow varied inputs. 
 

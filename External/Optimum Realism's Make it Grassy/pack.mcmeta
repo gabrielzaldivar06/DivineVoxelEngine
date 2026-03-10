@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "pack_format": 61,
+    "description": "Grass Addon for Optimum Realism.",
+  "supported_formats": {
+      "min_inclusive": 16,
+      "max_inclusive": 120
+    }
+  }
+}

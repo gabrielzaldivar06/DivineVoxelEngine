@@ -810,6 +810,64 @@ export const DVEVoxelData: VoxelData[] = [
       },
     },
   },
+  {
+    id: "dve_beach_chain",
+    properties: {
+      dve_substance: "dve_solid",
+      dve_rendered_material: "dve_solid",
+      dve_is_transparent: true,
+      dve_collider_id: "dve_cube",
+      dve_check_collisions: true,
+      dve_voxel_material: "wood",
+      dve_model_data: {
+        id: "dve_chain",
+        inputs: {
+          "*": {
+            texture: "dve_dream_log",
+          },
+        },
+      },
+    },
+  },
+  {
+    id: "dve_beach_diamond",
+    properties: {
+      dve_substance: "dve_solid",
+      dve_rendered_material: "dve_solid",
+      dve_is_transparent: true,
+      dve_collider_id: "dve_cube",
+      dve_check_collisions: true,
+      dve_voxel_material: "stone",
+      dve_model_data: {
+        id: "dve_diamond",
+        inputs: {
+          "*": {
+            texture: "dve_dream_stone:default",
+          },
+        },
+      },
+    },
+  },
+  {
+    id: "dve_beach_shade",
+    properties: {
+      dve_substance: "dve_solid",
+      dve_rendered_material: "dve_solid",
+      dve_is_transparent: true,
+      dve_collider_id: "dve_cube",
+      dve_check_collisions: true,
+      dve_voxel_material: "wood",
+      dve_model_data: {
+        id: "dve_beach_shade",
+        inputs: {
+          "*": {
+            poleTexture: "dve_dream_log",
+            canopyTexture: "dve_dream_leaves",
+          },
+        },
+      },
+    },
+  },
   //util
   /* 
   {
