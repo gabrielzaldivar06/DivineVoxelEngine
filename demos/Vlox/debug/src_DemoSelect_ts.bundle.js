@@ -80,6 +80,20 @@ const benchmarkScenes = [
         terrainBenchmark: "material-import",
         renderer: "pbr",
     },
+    {
+        id: "sunlit-beach",
+        title: "Benchmark: Optimum Inspired",
+        demo: "beach",
+        terrainBenchmark: "optimum-inspired",
+        renderer: "pbr",
+    },
+    {
+        id: "sunlit-beach",
+        title: "Benchmark: Universalis Inspired",
+        demo: "beach",
+        terrainBenchmark: "universalis-inspired",
+        renderer: "pbr",
+    },
 ];
 function DemoOption(data, params) {
     const div = document.createElement("div");

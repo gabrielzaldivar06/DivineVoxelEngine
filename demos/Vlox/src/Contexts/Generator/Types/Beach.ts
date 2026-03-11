@@ -20,6 +20,10 @@ export class Beach implements GenType {
   grassDreamStone: number;
   showcaseRaws: {
     dreamStone: RawVoxelData;
+    grassyStone: RawVoxelData;
+    dirt: RawVoxelData;
+    sand: RawVoxelData;
+    grassTuft: RawVoxelData;
     dreamFence: RawVoxelData;
     beachChain: RawVoxelData;
     beachDiamond: RawVoxelData;
@@ -47,6 +51,10 @@ export class Beach implements GenType {
 
     this.showcaseRaws = {
       dreamStone: this.createRawVoxel({ id: "dve_dream_stone", modString: "grassy=false" }),
+      grassyStone: this.createRawVoxel({ id: "dve_dream_stone", modString: "grassy=true" }),
+      dirt: this.createRawVoxel({ id: "dve_dirt" }),
+      sand: this.createRawVoxel({ id: "dve_sand" }),
+      grassTuft: this.createRawVoxel({ id: "dve_dream_grass" }),
       dreamFence: this.createRawVoxel({ id: "dve_dream_fence" }),
       beachChain: this.createRawVoxel({ id: "dve_beach_chain", stateString: "axis=y" }),
       beachDiamond: this.createRawVoxel({ id: "dve_beach_diamond" }),
@@ -117,6 +125,61 @@ export class Beach implements GenType {
     }
   }
 
+  paintPrism(
+    brush: WorldGenBrush,
+    startX: number,
+    startY: number,
+    startZ: number,
+    width: number,
+    height: number,
+    depth: number,
+    raw: RawVoxelData
+  ) {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        for (let z = 0; z < depth; z++) {
+          this.paintRawVoxel(brush, startX + x, startY + y, startZ + z, raw);
+        }
+      }
+    }
+  }
+
+  placeMaterialShowcase(brush: WorldGenBrush, anchorX: number, anchorZ: number) {
+    const surfaceY = Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1;
+    const baseY = Math.max(this.waterLevel + 2, surfaceY);
+    const padStartX = anchorX - 6;
+    const padStartZ = anchorZ - 6;
+
+    this.paintPad(brush, padStartX, baseY, padStartZ, 13, 13);
+
+    this.paintPrism(brush, anchorX - 5, baseY + 1, anchorZ - 5, 4, 2, 4, this.showcaseRaws.dirt);
+    this.paintPrism(brush, anchorX - 5, baseY + 3, anchorZ - 5, 4, 1, 4, this.showcaseRaws.grassyStone);
+    this.paintRawVoxel(brush, anchorX - 4, baseY + 4, anchorZ - 4, this.showcaseRaws.grassTuft);
+    this.paintRawVoxel(brush, anchorX - 3, baseY + 4, anchorZ - 3, this.showcaseRaws.grassTuft);
+
+    this.paintPrism(brush, anchorX + 1, baseY + 1, anchorZ - 5, 4, 2, 4, this.showcaseRaws.dirt);
+    this.paintPrism(brush, anchorX + 3, baseY + 2, anchorZ - 5, 2, 1, 4, this.showcaseRaws.grassyStone);
+    this.paintRawVoxel(brush, anchorX + 3, baseY + 3, anchorZ - 4, this.showcaseRaws.grassTuft);
+    this.paintRawVoxel(brush, anchorX + 4, baseY + 3, anchorZ - 3, this.showcaseRaws.grassTuft);
+
+    this.paintPrism(brush, anchorX - 5, baseY + 1, anchorZ + 1, 4, 2, 4, this.showcaseRaws.sand);
+    this.paintPrism(brush, anchorX - 4, baseY + 3, anchorZ + 2, 2, 1, 2, this.showcaseRaws.sand);
+    this.paintRawVoxel(brush, anchorX - 3, baseY + 4, anchorZ + 3, this.showcaseRaws.sand);
+
+    this.paintPrism(brush, anchorX + 1, baseY + 1, anchorZ + 1, 4, 3, 4, this.showcaseRaws.dreamStone);
+    this.paintPrism(brush, anchorX + 2, baseY + 4, anchorZ + 2, 2, 1, 2, this.showcaseRaws.dreamStone);
+
+    this.paintPrism(brush, anchorX - 1, baseY + 1, anchorZ - 1, 2, 1, 6, this.showcaseRaws.dirt);
+    this.paintPrism(brush, anchorX - 1, baseY + 2, anchorZ + 1, 2, 1, 4, this.showcaseRaws.grassyStone);
+    this.paintRawVoxel(brush, anchorX, baseY + 3, anchorZ + 2, this.showcaseRaws.grassTuft);
+    this.paintRawVoxel(brush, anchorX, baseY + 3, anchorZ + 3, this.showcaseRaws.grassTuft);
+
+    this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+    this.paintRawVoxel(brush, padStartX + 12, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+    this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ + 12, this.showcaseRaws.dreamCandle);
+    this.paintRawVoxel(brush, padStartX + 12, baseY + 1, padStartZ + 12, this.showcaseRaws.dreamCandle);
+  }
+
   placeGeometryShowcase(brush: WorldGenBrush, anchorX: number, anchorZ: number) {
     const surfaceY = Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1;
     const baseY = Math.max(this.waterLevel + 2, surfaceY);
@@ -175,6 +238,24 @@ export class Beach implements GenType {
       if (anchorZ < sz - 8 || anchorZ > maxZ + 8) continue;
       if (baseY < sy - 4 || baseY > maxY + 6) continue;
       this.placeGeometryShowcase(brush, anchorX, anchorZ);
+    }
+  }
+
+  placeMaterialShowcaseStructures(sx: number, sy: number, sz: number, brush: WorldGenBrush) {
+    const sectorWidth = WorldSpaces.sector.bounds.x;
+    const sectorDepth = WorldSpaces.sector.bounds.z;
+    const sectorHeight = WorldSpaces.sector.bounds.y;
+    const maxX = sx + sectorWidth - 1;
+    const maxY = sy + sectorHeight - 1;
+    const maxZ = sz + sectorDepth - 1;
+    const anchors: Array<[number, number]> = [[0, 62]];
+
+    for (const [anchorX, anchorZ] of anchors) {
+      const baseY = Math.max(this.waterLevel + 2, Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1);
+      if (anchorX < sx - 14 || anchorX > maxX + 14) continue;
+      if (anchorZ < sz - 14 || anchorZ > maxZ + 14) continue;
+      if (baseY < sy - 4 || baseY > maxY + 8) continue;
+      this.placeMaterialShowcase(brush, anchorX, anchorZ);
     }
   }
 
@@ -325,6 +406,7 @@ export class Beach implements GenType {
       }
     }
 
+    this.placeMaterialShowcaseStructures(sx, sy, sz, brush);
     this.placeShowcaseStructures(sx, sy, sz, brush);
   }
 }

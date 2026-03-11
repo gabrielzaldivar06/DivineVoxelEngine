@@ -7,9 +7,11 @@ import { Scene } from "@babylonjs/core/scene";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
+import { PointLight } from "@babylonjs/core/Lights/pointLight";
 
 import { DVEVoxelData } from "@dvetesting/vlox/Data/VoxelData";
 import { Textures } from "@dvetesting/vlox/Data/TextureData";
+import type { TextureData } from "@divinevoxel/vlox/Textures/Texture.types";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
 import { DebugGenMap } from "@divinevoxel/vlox-babylon/Debug/GenMap/DebugGenMap";
 
@@ -35,6 +37,49 @@ function getNumericParam(
 
 function clampNumber(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
+}
+
+function getBooleanParam(
+  params: URLSearchParams,
+  key: string,
+  fallback: boolean,
+) {
+  const value = params.get(key);
+  if (value == null) return fallback;
+  if (value === "1" || value === "true") return true;
+  if (value === "0" || value === "false") return false;
+  return fallback;
+}
+
+function remapTextureAssetRoot(
+  textures: TextureData[],
+  textureAssetRoot: string,
+) {
+  return textures.map((texture) => {
+    const next: TextureData = {
+      ...texture,
+      ...(texture.base64 || texture.path ? {} : { basePath: textureAssetRoot }),
+    };
+
+    if (!texture.variations?.length) {
+      return next;
+    }
+
+    next.variations = texture.variations.map((variation) => {
+      if (typeof variation === "string") {
+        return variation;
+      }
+
+      return {
+        ...variation,
+        ...(variation.base64 || variation.path
+          ? {}
+          : { basePath: textureAssetRoot }),
+      };
+    });
+
+    return next;
+  });
 }
 
 export async function Demo() {
@@ -110,54 +155,61 @@ export async function Demo() {
   const terrainPhase0Settings = getTerrainPhase0SettingsFromURL(
     new URL(window.location.href).searchParams
   );
+  const isOptimumInspired =
+    terrainPhase0Settings.benchmarkPreset === "optimum-inspired";
+  const isUniversalisInspired =
+    terrainPhase0Settings.benchmarkPreset === "universalis-inspired";
   const isPBRBenchmarkPreset =
     terrainPhase0Settings.benchmarkPreset === "material-import" ||
+    isOptimumInspired ||
+    isUniversalisInspired ||
     terrainPhase0Settings.benchmarkPreset === "pbr-premium" ||
     terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod";
-  const defaultTextureUpscale =
-    terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
-      ? 3
-      : isPBRBenchmarkPreset
-        ? 3
-        : 1;
   const textureUpscale = clampNumber(
     Math.round(
       getNumericParam(
         params,
         "terrain-texture-upscale",
-        defaultTextureUpscale,
+        terrainPhase0Settings.defaultTextureUpscale,
       ),
     ),
     1,
-    3,
+    5,
   );
   const textureResolution = [
     16 * textureUpscale,
     16 * textureUpscale,
   ] as [number, number];
+  const textureAssetRoot =
+    textureUpscale > 1
+      ? `assets/textures-upscaled/x${textureUpscale}`
+      : "assets/textures";
+  const sharpTextureSampling = getBooleanParam(
+    params,
+    "terrain-sharp-textures",
+    terrainPhase0Settings.defaultSharpTextureSampling && textureUpscale > 1,
+  );
   const cameraFovDegrees = clampNumber(
     getNumericParam(
       params,
       "terrain-camera-fov",
-      terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
-        ? 62
-        : terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod"
-          ? 58
-          : terrainPhase0Settings.benchmarkPreset === "material-import"
-            ? 62
-          : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
-            ? 62
-            : 70,
+      terrainPhase0Settings.defaultCameraFov,
     ),
     42,
     90,
   );
   const benchmarkAssets = await getBenchmarkAssets(
-    terrainPhase0Settings.benchmarkPreset
+    terrainPhase0Settings.benchmarkPreset,
+    textureUpscale,
+  );
+  const benchmarkTextures = remapTextureAssetRoot(
+    benchmarkAssets.textures,
+    textureAssetRoot,
   );
   EngineSettings.syncSettings({
     rendererSettings: {
       textureSize: textureResolution,
+      sharpTextureSampling,
     },
     terrain: terrainPhase0Settings,
   } as any);
@@ -186,13 +238,13 @@ export async function Demo() {
         textureTypes: [],
         substances: [],
         scene: scene,
-        textureData: benchmarkAssets.textures,
+        textureData: benchmarkTextures,
       })
     : InitClassicRenderer({
         textureTypes: [],
         substances: [],
         scene: scene,
-        textureData: benchmarkAssets.textures,
+        textureData: benchmarkTextures,
       }));
   (window as any).__DVE_BOOT_STAGE__ = "demo:renderer-ready";
   (window as any).__DVE_SCENE__ = scene;
@@ -238,24 +290,73 @@ export async function Demo() {
 
   (window as any).__DVE_TERRAIN_PHASE0__ = terrainPhase0Settings;
   (window as any).__DVE_TEXTURE_UPSCALE__ = textureUpscale;
+  (window as any).__DVE_TEXTURE_ASSET_ROOT__ = textureAssetRoot;
+  (window as any).__DVE_SHARP_TEXTURE_SAMPLING__ = sharpTextureSampling;
   (window as any).__DVE_CAMERA_FOV_DEGREES__ = cameraFovDegrees;
   (window as any).__DVE_RENDERER_MODE__ = rendererMode;
   (window as any).__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
   console.table(terrainPhase0Settings);
   console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
 
-  if (rendererMode !== "pbr") {
+  const benchmarkScene = applyTerrainBenchmarkSceneFromURL(params, camera);
+  if (benchmarkScene.id !== "material-showcase") {
     InitSkybox({
       renderer,
     });
   }
-  const benchmarkScene = applyTerrainBenchmarkSceneFromURL(params, camera);
+  if (benchmarkScene.id === "material-showcase") {
+    scene.metadata = {
+      ...(scene.metadata || {}),
+      disableMeshCulling: true,
+    };
+    scene.fogEnabled = false;
+    scene.fogMode = Scene.FOGMODE_NONE;
+    scene.clearColor.set(0.1, 0.11, 0.13, 1);
+    scene.ambientColor.set(0.42, 0.44, 0.48);
+    light.direction.set(0.25, 1, -0.2);
+    light.intensity = 1.35;
+    for (const mesh of scene.meshes) {
+      if (mesh.name === "skyBox") {
+        mesh.setEnabled(false);
+        mesh.isVisible = false;
+      }
+    }
+    for (const particleSystem of [...scene.particleSystems]) {
+      particleSystem.stop();
+      particleSystem.dispose(false);
+    }
+    const showcaseLight = new PointLight(
+      "material-showcase-key",
+      new Vector3(
+        benchmarkScene.cameraTarget[0] + 10,
+        benchmarkScene.cameraTarget[1] + 18,
+        benchmarkScene.cameraTarget[2] - 14
+      ),
+      scene
+    );
+    showcaseLight.intensity = 3.2;
+    showcaseLight.range = 120;
+    const fillLight = new PointLight(
+      "material-showcase-fill",
+      new Vector3(
+        benchmarkScene.cameraTarget[0] - 16,
+        benchmarkScene.cameraTarget[1] + 10,
+        benchmarkScene.cameraTarget[2] + 18
+      ),
+      scene
+    );
+    fillLight.intensity = 1.45;
+    fillLight.range = 96;
+  }
   const enableDisplayIndex =
     params.get("display-index") === "1" ||
     params.get("display-index") === "true";
   const enableDecorativeOverlay =
     rendererMode === "pbr" &&
+    benchmarkScene.id !== "material-showcase" &&
     terrainPhase0Settings.benchmarkPreset !== "material-import" &&
+    terrainPhase0Settings.benchmarkPreset !== "optimum-inspired" &&
+    terrainPhase0Settings.benchmarkPreset !== "universalis-inspired" &&
     terrainPhase0Settings.benchmarkPreset !== "pbr-premium" &&
     terrainPhase0Settings.benchmarkPreset !== "pbr-surface-lod";
   await DecorativeFoliageOverlay.init(

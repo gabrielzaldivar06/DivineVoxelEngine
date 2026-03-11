@@ -71,6 +71,14 @@ function createOverlayMaterial(
   return material;
 }
 
+function getTextureAssetPath(relativePath: string) {
+  const textureAssetRoot = (window as any).__DVE_TEXTURE_ASSET_ROOT__;
+  if (typeof textureAssetRoot === "string" && textureAssetRoot.length > 0) {
+    return `${textureAssetRoot}/${relativePath}`;
+  }
+  return `assets/textures/${relativePath}`;
+}
+
 export class DecorativeFoliageOverlay {
   static async init(scene: Scene, benchmarkScene: TerrainBenchmarkScene, enabled = true) {
     if (!enabled) return null;
@@ -92,21 +100,21 @@ export class DecorativeFoliageOverlay {
     const dreamGrassMaterial = createOverlayMaterial(
       this.scene,
       "dream-grass-overlay",
-      "assets/textures/dve_dream_grass.png",
+      getTextureAssetPath("dve_dream_grass.png"),
       new Color3(0.26, 0.34, 0.16),
       new Color3(0.82, 0.94, 0.62)
     );
     const dreadGrassMaterial = createOverlayMaterial(
       this.scene,
       "dread-grass-overlay",
-      "assets/textures/dve_dread_grass.png",
+      getTextureAssetPath("dve_dread_grass.png"),
       new Color3(0.24, 0.18, 0.15),
       new Color3(0.72, 0.66, 0.5)
     );
     const leavesMaterial = createOverlayMaterial(
       this.scene,
       "dream-leaves-overlay",
-      "assets/textures/dve_dream_leaves.png",
+      getTextureAssetPath("dve_dream_leaves.png"),
       new Color3(0.24, 0.32, 0.2),
       new Color3(0.72, 0.86, 0.64)
     );

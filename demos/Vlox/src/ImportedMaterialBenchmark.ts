@@ -7,6 +7,7 @@ import { importedMaterialManifestByTextureId, importedMaterialManifest } from ".
 import type { TerrainBenchmarkPreset } from "./TerrainPhase0";
 import { Textures } from "@dvetesting/vlox/Data/TextureData";
 import { DVEVoxelData } from "@dvetesting/vlox/Data/VoxelData";
+import { assertValidImportedMaterialBenchmarkAssets } from "./ValidateImportedMaterialBenchmark";
 
 type ImportedMaterialChannel = "albedo" | "normal" | "material";
 
@@ -14,6 +15,8 @@ type BenchmarkAssets = {
   textures: TextureData[];
   voxels: VoxelData[];
 };
+
+type ImportedBenchmarkTextureChannels = Record<ImportedMaterialChannel, TextureData[]>;
 
 const channelTextureTypes: Partial<Record<ImportedMaterialChannel, string>> = {
   normal: "dve_voxel_normal",
@@ -28,6 +31,14 @@ const placeholderColors: Record<ImportedMaterialChannel, [number, number, number
   normal: [128, 128, 255, 255],
   material: [96, 110, 128, 255],
 };
+
+function getImportedMaterialSourceRoot(textureUpscale = 1) {
+  if (textureUpscale > 1) {
+    return `assets/textures-upscaled/x${textureUpscale}/imported-materials/optimum-realism`;
+  }
+
+  return importedMaterialManifest.sourceRoot;
+}
 
 function cloneTextureBase<T extends TextureDataBase>(texture: T): T {
   return {
@@ -139,7 +150,8 @@ function getTileCoordinates(base: TextureDataBase, tileId: string) {
 
 async function createAtlasDataUrl(
   base: TextureDataBase,
-  channel: ImportedMaterialChannel
+  channel: ImportedMaterialChannel,
+  sourceRoot: string
 ) {
   const atlas = base.atlas;
   if (!atlas) {
@@ -147,7 +159,7 @@ async function createAtlasDataUrl(
   }
 
   const manifestEntry = importedMaterialManifestByTextureId.get(base.id);
-  const cacheKey = `${base.id}:${channel}:${atlas.tiles[0]}x${atlas.tiles[1]}`;
+  const cacheKey = `${sourceRoot}:${base.id}:${channel}:${atlas.tiles[0]}x${atlas.tiles[1]}`;
   const cached = atlasCache.get(cacheKey);
   if (cached) return cached;
 
@@ -159,7 +171,7 @@ async function createAtlasDataUrl(
     const loadedImages = await Promise.all(
       tileEntries.map(async ([tileId, source]) => {
         const path = source[channel];
-        return [tileId, await loadImage(`${importedMaterialManifest.sourceRoot}/${path}`)] as const;
+        return [tileId, await loadImage(`${sourceRoot}/${path}`)] as const;
       })
     ).catch(() => [] as const);
 
@@ -189,6 +201,7 @@ async function createAtlasDataUrl(
 function createBaseTextureSource(
   base: TextureDataBase,
   channel: ImportedMaterialChannel,
+  sourceRoot: string,
   type?: string
 ) {
   const clonedBase = stripSourceFields(base);
@@ -202,7 +215,7 @@ function createBaseTextureSource(
   }
 
   if (base.atlas) {
-    return createAtlasDataUrl(base, channel).then((base64) => ({
+    return createAtlasDataUrl(base, channel, sourceRoot).then((base64) => ({
       ...clonedBase,
       ...(type ? { type } : {}),
       base64,
@@ -213,7 +226,7 @@ function createBaseTextureSource(
     return {
       ...clonedBase,
       ...(type ? { type } : {}),
-      path: `${importedMaterialManifest.sourceRoot}/${manifestEntry.source[channel]}`,
+      path: `${sourceRoot}/${manifestEntry.source[channel]}`,
     };
   }
 
@@ -224,10 +237,14 @@ function createBaseTextureSource(
   };
 }
 
-async function buildTextureVariant(texture: TextureData, channel: ImportedMaterialChannel) {
+async function buildTextureVariant(
+  texture: TextureData,
+  channel: ImportedMaterialChannel,
+  sourceRoot: string
+) {
   const type = getTextureTypeForChannel(channel, texture);
   if (!texture.variations?.length) {
-    return await createBaseTextureSource(texture, channel, type);
+    return await createBaseTextureSource(texture, channel, sourceRoot, type);
   }
 
   const clonedTexture = stripSourceFields(texture);
@@ -237,10 +254,10 @@ async function buildTextureVariant(texture: TextureData, channel: ImportedMateri
         const placeholderBase: TextureDataBase = {
           id: variation,
         };
-        return await createBaseTextureSource(placeholderBase, channel);
+        return await createBaseTextureSource(placeholderBase, channel, sourceRoot);
       }
 
-      return await createBaseTextureSource(variation, channel);
+      return await createBaseTextureSource(variation, channel, sourceRoot);
     })
   );
 
@@ -270,18 +287,22 @@ function getBenchmarkTextureBases(textures: TextureData[]) {
   return benchmarkTextures;
 }
 
-async function createImportedBenchmarkTextures(textures: TextureData[]) {
+async function createImportedBenchmarkTextures(
+  textures: TextureData[],
+  textureUpscale = 1
+): Promise<ImportedBenchmarkTextureChannels> {
   const benchmarkTextures = getBenchmarkTextureBases(textures);
+  const sourceRoot = getImportedMaterialSourceRoot(textureUpscale);
   const albedo = await Promise.all(
-    benchmarkTextures.map((texture) => buildTextureVariant(texture, "albedo"))
+    benchmarkTextures.map((texture) => buildTextureVariant(texture, "albedo", sourceRoot))
   );
   const normal = await Promise.all(
-    benchmarkTextures.map((texture) => buildTextureVariant(texture, "normal"))
+    benchmarkTextures.map((texture) => buildTextureVariant(texture, "normal", sourceRoot))
   );
   const material = await Promise.all(
-    benchmarkTextures.map((texture) => buildTextureVariant(texture, "material"))
+    benchmarkTextures.map((texture) => buildTextureVariant(texture, "material", sourceRoot))
   );
-  return [...albedo, ...normal, ...material];
+  return { albedo, normal, material };
 }
 
 function createImportedBenchmarkVoxels(voxels: VoxelData[]) {
@@ -295,7 +316,8 @@ function createImportedBenchmarkVoxels(voxels: VoxelData[]) {
 }
 
 export async function getBenchmarkAssets(
-  benchmarkPreset: TerrainBenchmarkPreset
+  benchmarkPreset: TerrainBenchmarkPreset,
+  textureUpscale = 1
 ): Promise<BenchmarkAssets> {
   if (benchmarkPreset !== "material-import") {
     return {
@@ -304,8 +326,25 @@ export async function getBenchmarkAssets(
     };
   }
 
+  const voxels = createImportedBenchmarkVoxels(DVEVoxelData);
+  const channelTextures = await createImportedBenchmarkTextures(Textures, textureUpscale);
+  assertValidImportedMaterialBenchmarkAssets({
+    baseTextures: Textures,
+    voxels,
+    manifestEntries: importedMaterialManifest.materials.map((entry) => ({
+      textureId: entry.textureId,
+      voxelIds: entry.voxelIds,
+      atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
+    })),
+    channelTextures,
+  });
+
   return {
-    textures: await createImportedBenchmarkTextures(Textures),
-    voxels: createImportedBenchmarkVoxels(DVEVoxelData),
+    textures: [
+      ...channelTextures.albedo,
+      ...channelTextures.normal,
+      ...channelTextures.material,
+    ],
+    voxels,
   };
 }

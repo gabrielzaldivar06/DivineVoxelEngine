@@ -5,7 +5,8 @@ export type TerrainBenchmarkSceneId =
   | "rocky-overview"
   | "forest-canopy"
   | "ether-valley"
-  | "sunlit-beach";
+  | "sunlit-beach"
+  | "material-showcase";
 
 export type TerrainBenchmarkScene = {
   id: TerrainBenchmarkSceneId;
@@ -45,9 +46,17 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     id: "sunlit-beach",
     title: "Sunlit Beach",
     demo: "beach",
-    cameraPosition: [52, 36, 44],
-    cameraTarget: [34, 24, 60],
+    cameraPosition: [30, 34, 54],
+    cameraTarget: [-34, 24, 62],
     notes: "Costa abierta para validar agua, horizonte, reflejos rasantes y lectura de materiales cerca del shoreline.",
+  },
+  "material-showcase": {
+    id: "material-showcase",
+    title: "Material Showcase",
+    demo: "classic",
+    cameraPosition: [24, 88, -28],
+    cameraTarget: [24, 85, 18],
+    notes: "Encuadre de inspeccion cercano y diagonal para leer grass, dirt, sand y rock sobre el showcase elevado sin depender del framing atmosferico del benchmark.",
   },
 };
 

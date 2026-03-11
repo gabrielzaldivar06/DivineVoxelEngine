@@ -82,6 +82,27 @@ const benchmarkScenes: BenchmarkSceneData[] = [
     terrainBenchmark: "material-import",
     renderer: "pbr",
   },
+  {
+    id: "sunlit-beach",
+    title: "Benchmark: Optimum Inspired",
+    demo: "beach",
+    terrainBenchmark: "optimum-inspired",
+    renderer: "pbr",
+  },
+  {
+    id: "sunlit-beach",
+    title: "Benchmark: Universalis Inspired",
+    demo: "beach",
+    terrainBenchmark: "universalis-inspired",
+    renderer: "pbr",
+  },
+  {
+    id: "material-showcase",
+    title: "Benchmark: Material Showcase",
+    demo: "classic",
+    terrainBenchmark: "baseline",
+    renderer: "pbr",
+  },
 ];
 
 function DemoOption(data: DemoData, params: URLSearchParams) {

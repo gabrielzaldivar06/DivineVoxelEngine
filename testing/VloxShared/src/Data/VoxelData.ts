@@ -76,7 +76,7 @@ export const DVEVoxelData: VoxelData[] = [
     properties: {
       dve_substance: "dve_solid",
       dve_rendered_material: "dve_solid",
-      dve_is_transparent: true,
+      dve_is_transparent: false,
       dve_voxel_material: "sand",
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
@@ -86,7 +86,7 @@ export const DVEVoxelData: VoxelData[] = [
         modRelationSchema: [],
         inputs: {
           "*": {
-            texture: "dve_dirt",
+            texture: "dve_sand",
           },
         },
       },

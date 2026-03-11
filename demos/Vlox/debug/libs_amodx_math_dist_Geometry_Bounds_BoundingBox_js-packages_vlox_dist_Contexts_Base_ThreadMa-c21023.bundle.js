@@ -3781,6 +3781,7 @@ class RenderSettingsData {
     /* Single buffer mode will store vertex and indicies in single big buffer. While multi will store a buffer for each section mesh.*/
     bufferMode = "multi";
     textureSize = [16, 16];
+    sharpTextureSampling = false;
 }
 class UpdatingSettings {
     /**Sector sections are marked as dirty so they can be processed later. */

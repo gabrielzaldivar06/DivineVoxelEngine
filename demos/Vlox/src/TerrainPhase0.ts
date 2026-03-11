@@ -3,6 +3,8 @@ export type TerrainBenchmarkPreset =
   | "baseline"
   | "material-preview"
   | "material-import"
+  | "optimum-inspired"
+  | "universalis-inspired"
   | "phase-3-preview"
   | "pbr-premium"
   | "pbr-surface-lod"
@@ -26,12 +28,18 @@ type TerrainPhase0Settings = {
   microVariation: boolean;
   benchmarkPreset: TerrainBenchmarkPreset;
   benchmarkLabel: string;
+  defaultTextureUpscale: number;
+  defaultSharpTextureSampling: boolean;
+  defaultCameraFov: number;
 };
 
 const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0Settings>> = {
   off: {},
   baseline: {
     benchmarkLabel: "baseline",
+    defaultTextureUpscale: 1,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 70,
   },
   "material-preview": {
     visualV2: true,
@@ -40,6 +48,9 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     materialWetness: true,
     surfaceMetadata: true,
     benchmarkLabel: "material-preview",
+    defaultTextureUpscale: 1,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 70,
   },
   "material-import": {
     visualV2: false,
@@ -51,6 +62,38 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     nearCameraHighDetail: false,
     microVariation: false,
     benchmarkLabel: "material-import",
+    defaultTextureUpscale: 5,
+    defaultSharpTextureSampling: true,
+    defaultCameraFov: 62,
+  },
+  "optimum-inspired": {
+    visualV2: true,
+    macroVariation: true,
+    materialTriplanar: true,
+    materialWetness: false,
+    surfaceMetadata: true,
+    surfaceOverlays: true,
+    nearCameraHighDetail: true,
+    microVariation: true,
+    benchmarkLabel: "optimum-inspired",
+    defaultTextureUpscale: 3,
+    defaultSharpTextureSampling: true,
+    defaultCameraFov: 60,
+  },
+  "universalis-inspired": {
+    visualV2: true,
+    macroVariation: true,
+    materialTriplanar: true,
+    materialWetness: true,
+    surfaceMetadata: true,
+    surfaceOverlays: true,
+    transitionMeshes: true,
+    nearCameraHighDetail: true,
+    microVariation: true,
+    benchmarkLabel: "universalis-inspired",
+    defaultTextureUpscale: 3,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 58,
   },
   "phase-3-preview": {
     visualV2: true,
@@ -63,6 +106,9 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     nearCameraHighDetail: true,
     microVariation: true,
     benchmarkLabel: "phase-3-preview",
+    defaultTextureUpscale: 1,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 70,
   },
   "pbr-premium": {
     visualV2: true,
@@ -81,6 +127,9 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     nearCameraHighDetail: true,
     microVariation: true,
     benchmarkLabel: "pbr-premium",
+    defaultTextureUpscale: 3,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 62,
   },
   "pbr-surface-lod": {
     visualV2: true,
@@ -99,6 +148,9 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     nearCameraHighDetail: true,
     microVariation: true,
     benchmarkLabel: "pbr-surface-lod",
+    defaultTextureUpscale: 3,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 58,
   },
   "phase-4-geometry": {
     visualV2: true,
@@ -117,6 +169,9 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     nearCameraHighDetail: true,
     microVariation: true,
     benchmarkLabel: "phase-4-geometry",
+    defaultTextureUpscale: 3,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 62,
   },
 };
 
@@ -138,6 +193,9 @@ const defaultTerrainPhase0Settings: TerrainPhase0Settings = {
   microVariation: false,
   benchmarkPreset: "off",
   benchmarkLabel: "default",
+  defaultTextureUpscale: 1,
+  defaultSharpTextureSampling: false,
+  defaultCameraFov: 70,
 };
 
 function getNumberParam(params: URLSearchParams, key: string, fallback: number) {

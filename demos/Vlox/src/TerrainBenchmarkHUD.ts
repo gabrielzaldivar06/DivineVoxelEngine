@@ -10,6 +10,7 @@ type BenchmarkHUDOptions = {
 
 type TerrainBenchmarkSnapshot = {
   scene: string;
+  sceneId: string;
   demo: string;
   renderer: string;
   label: string;
@@ -28,6 +29,34 @@ type TerrainBenchmarkSnapshot = {
 
 function formatNumber(value: number) {
   return Number.isFinite(value) ? value.toFixed(2) : "n/a";
+}
+
+function getEffectiveTerrainFlagNames(
+  terrainSettings: Record<string, unknown>,
+  rendererMode?: string
+) {
+  const benchmarkPreset = String(terrainSettings.benchmarkPreset || "off");
+  const isUnstablePBRSurfaceContextPreset =
+    benchmarkPreset === "optimum-inspired" ||
+    benchmarkPreset === "universalis-inspired" ||
+    benchmarkPreset === "pbr-surface-lod";
+
+  const effectiveTerrainSettings =
+    rendererMode === "pbr" && isUnstablePBRSurfaceContextPreset
+      ? {
+          ...terrainSettings,
+          visualV2: false,
+          materialTriplanar: false,
+          surfaceMetadata: false,
+          surfaceOverlays: false,
+          nearCameraHighDetail: false,
+          microVariation: false,
+        }
+      : terrainSettings;
+
+  return Object.entries(effectiveTerrainSettings)
+    .filter(([, value]) => value === true)
+    .map(([key]) => key);
 }
 
 export function mountTerrainBenchmarkHUD(
@@ -72,6 +101,7 @@ export function mountTerrainBenchmarkHUD(
 
     return {
       scene: options.benchmarkScene.title,
+      sceneId: options.benchmarkScene.id,
       demo: options.benchmarkScene.demo,
       renderer: options.rendererMode || "classic",
       label: String(options.terrainSettings.benchmarkLabel || "default"),
@@ -81,9 +111,7 @@ export function mountTerrainBenchmarkHUD(
       frameP95: p95,
       drawCalls,
       activeMeshes,
-      flags: Object.entries(options.terrainSettings)
-        .filter(([, value]) => value === true)
-        .map(([key]) => key),
+      flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
       notes: options.benchmarkScene.notes,
       sampleCount,
       warmupRemaining,
@@ -93,6 +121,27 @@ export function mountTerrainBenchmarkHUD(
 
   function renderHUD() {
     const snapshot = getSnapshot();
+    const textureAssetRoot = (window as any).__DVE_TEXTURE_ASSET_ROOT__ || "assets/textures";
+    const materialSwatches =
+      snapshot.sceneId === "material-showcase"
+        ? `
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        ${[
+          ["Grass", "dve_dream_grass"],
+          ["Dirt", "dve_dirt"],
+          ["Sand", "dve_sand"],
+          ["Rock", "dve_dream_stone"],
+        ]
+          .map(
+            ([label, id]) => `
+          <div style="display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.14);padding:6px;background:rgba(255,255,255,0.03);">
+            <img src="${textureAssetRoot}/${id}.png" alt="${label}" width="28" height="28" style="image-rendering:pixelated;border:1px solid rgba(255,255,255,0.1);background:#111;" />
+            <span>${label}</span>
+          </div>`
+          )
+          .join("")}
+      </div>`
+        : "";
 
     (window as any).__DVE_TERRAIN_BENCHMARK__ = snapshot;
 
@@ -113,6 +162,7 @@ export function mountTerrainBenchmarkHUD(
       <p><strong>Preset:</strong> ${snapshot.preset}</p>
       <p><strong>Flags:</strong> ${snapshot.flags.join(", ") || "none"}</p>
       <p class="terrain-benchmark-note">${snapshot.notes}</p>
+      ${materialSwatches}
     `;
   }
 

@@ -8,6 +8,8 @@ export class Classic implements GenType {
   indexed = new WorldSpaceRandom(123213);
   paintVoxels: Record<string, PaintVoxelData> = {
     stone: PaintVoxelData.Create({ id: "dve_dream_stone" }),
+    dirt: PaintVoxelData.Create({ id: "dve_dirt" }),
+    sand: PaintVoxelData.Create({ id: "dve_sand" }),
     lamp: PaintVoxelData.Create({ id: "dve_dream_lamp" }),
     ether: PaintVoxelData.Create({ id: "dve_liquid_dream_ether" }),
     etherFull: PaintVoxelData.Create({
@@ -30,6 +32,61 @@ export class Classic implements GenType {
         modString: "grassy=true",
       })
     )[0];
+  }
+
+  placeMaterialShowcaseCompact(brush: WorldGenBrush, anchorX: number, anchorZ: number) {
+    const baseY = this.minY + 20;
+    const cellSize = 12;
+    const gap = 4;
+    const pedestalHeight = 6;
+    const halfSpan = cellSize + gap / 2;
+    const cells = [
+      { x: anchorX - halfSpan - cellSize / 2, z: anchorZ - halfSpan - cellSize / 2, raw: this.voxels.dirt, top: this.voxels.stone, tuft: true },
+      { x: anchorX + gap / 2, z: anchorZ - halfSpan - cellSize / 2, raw: this.voxels.dirt, top: this.voxels.sand, tuft: false },
+      { x: anchorX - halfSpan - cellSize / 2, z: anchorZ + gap / 2, raw: this.voxels.sand, top: this.voxels.sand, tuft: false },
+      { x: anchorX + gap / 2, z: anchorZ + gap / 2, raw: this.voxels.stone, top: this.voxels.stone, tuft: false },
+    ];
+
+    for (const cell of cells) {
+      for (let dx = 0; dx < cellSize; dx++) {
+        for (let dz = 0; dz < cellSize; dz++) {
+          const x = cell.x + dx;
+          const z = cell.z + dz;
+          const isEdge =
+            dx === 0 ||
+            dz === 0 ||
+            dx === cellSize - 1 ||
+            dz === cellSize - 1;
+
+          brush.setXYZ(x, baseY - 2, z).paintRaw(this.voxels.stone);
+          for (let dy = baseY - 1; dy < baseY + pedestalHeight - 1; dy++) {
+            brush.setXYZ(x, dy, z).paintRaw(isEdge ? this.voxels.stone : cell.raw);
+          }
+          brush.setXYZ(x, baseY + pedestalHeight - 1, z).paintRaw(cell.top);
+          if (!isEdge && dx > 1 && dz > 1 && dx < cellSize - 2 && dz < cellSize - 2) {
+            brush.setXYZ(x, baseY + pedestalHeight, z).paintRaw(cell.top);
+          }
+        }
+      }
+      if (cell.tuft) {
+        for (let dx = 3; dx <= cellSize - 4; dx += 3) {
+          for (let dz = 3; dz <= cellSize - 4; dz += 3) {
+            brush
+              .setXYZ(cell.x + dx, baseY + pedestalHeight + 1, cell.z + dz)
+              .paintRaw(this.voxels.grass);
+          }
+        }
+      }
+    }
+
+    for (let dy = 0; dy < pedestalHeight + 1; dy++) {
+      brush.setXYZ(anchorX, baseY + dy, anchorZ).paintRaw(this.voxels.pillar);
+    }
+    brush.setXYZ(anchorX, baseY + pedestalHeight + 1, anchorZ).paintRaw(this.voxels.lamp);
+    brush.setXYZ(anchorX - 14, baseY + pedestalHeight, anchorZ - 14).paintRaw(this.voxels.lamp);
+    brush.setXYZ(anchorX + 14, baseY + pedestalHeight, anchorZ - 14).paintRaw(this.voxels.lamp);
+    brush.setXYZ(anchorX - 14, baseY + pedestalHeight, anchorZ + 14).paintRaw(this.voxels.lamp);
+    brush.setXYZ(anchorX + 14, baseY + pedestalHeight, anchorZ + 14).paintRaw(this.voxels.lamp);
   }
 
   minY = 60;
@@ -350,6 +407,19 @@ export class Classic implements GenType {
           }
         }
       }
+    }
+
+    const maxX = sx + sectorWidth - 1;
+    const maxZ = sz + sectorDepth - 1;
+    const anchorX = 24;
+    const anchorZ = 24;
+    if (
+      anchorX >= sx - 6 &&
+      anchorX <= maxX + 6 &&
+      anchorZ >= sz - 6 &&
+      anchorZ <= maxZ + 6
+    ) {
+      this.placeMaterialShowcaseCompact(brush, anchorX, anchorZ);
     }
   }
 }
