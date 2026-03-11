@@ -14,13 +14,12 @@ Pipeline propio de materiales PBR por capas para DivineVoxelEngine que replique 
 
 ## Resumen Ejecutivo
 
-- **Fases cerradas**: Etapas 0A, 0B, 0, 1, 2, 3 — todas `[cumplido]`.
-- **Frente activo**: Etapa 5 (agua/atmosfera) `[en progreso]`, Etapa 7 (presupuestos) `[falta]`.
+- **Fases cerradas**: Etapas 0A, 0B, 0, 1, 2, 3, 5 — todas `[cumplido]`.
+- **Frente activo**: Etapa 4 (metadata ampliada) `[en progreso]`, Etapa 6 (importador) `[en progreso]`, Etapa 7 (presupuestos) `[falta]`.
 - **Presets activos**: `material-import`, `optimum-inspired`, `universalis-inspired` — todos validados en runtime con 0 errores shader y 90-120 FPS.
 - **Ultima validacion (2026-03-11)**:
-  - Gate "unstable" eliminado — 9 features de superficie activas en todos los presets.
-  - SSR optimizado (4 samples, 48 maxSteps, step 3, blurDownsample 2, shadow 1024) — `universalis-inspired` de ~1 FPS a 112 FPS.
-  - Agua mejorada con vertex waves, dual-normal shimmer, absorption tinting y voxel light — 0 errores shader, 95 FPS.
+  - Etapa 5 completa — SSS aproximado, caustics, normal perturbation, refraction depth, fog filmico.
+  - Water: Fresnel edge glow, depth translucency, animated caustics, dual-normal shimmer — 120 FPS, 0 errores.
 
 ## Principios
 
@@ -84,7 +83,7 @@ Gate "unstable" eliminado tras validar `phase-3-preview` con 9 features a 100+ F
 
 Metadata del mesher llega al renderer y se consume en PBR. Pendiente: ampliar senales con contexto de mundo mas rico (humedad, altura, blending dirigido).
 
-### Etapa 5 — Agua, Atmosfera Y Look Filmico `[en progreso]`
+### Etapa 5 — Agua, Atmosfera Y Look Filmico `[cumplido]`
 
 **Objetivo**: Replicar el valor de Universalis en agua, fog y lectura ambiental.
 
@@ -109,12 +108,14 @@ Metadata del mesher llega al renderer y se consume en PBR. Pendiente: ampliar se
 | Normal perturbation via `normalW` | Implementado — `defines.NORMAL = true` habilita `normalW`, perturbacion en `BEFORE_LIGHTS` con noise local |
 | SSR optimizado | 4 samples, 48 maxSteps, shadow 1024 |
 | Fog/exposure filmicos (universalis) | Implementado — fogColor mas profundo, contrast 1.08, exposure 1.22, bloom 0.54 |
+| SSS aproximado (Fresnel edge glow + depth translucency) | Implementado en `BEFORE_FINALCOLORCOMPOSITION` — Fresnel^3 edge glow + depth-modulated translucency |
+| Refraction depth (view-angle darkening + caustics) | Implementado — `dveRefrDepth` oscurece a angulos rasantes, caustics con `dveNoise3()` animados |
 
-**Validacion (2026-03-12)**: 0 errores shader, 0 console errors, 106 FPS, `Stable: yes`.
+**Validacion (2026-03-11)**: 0 errores shader, 0 console errors, 120 FPS, `Stable: yes`.
 
-**Pendiente**:
-- Scattering sub-surface aproximado
-- Refraction depth
+**Nota**: `finalSpecular` NO esta disponible en `BEFORE_FINALCOLORCOMPOSITION` — anti-patron #12.
+
+**Estado**: Etapa 5 completa. Todos los entregables implementados y validados.
 
 ### Etapa 6 — Importador Local `[en progreso]`
 
@@ -135,16 +136,16 @@ Preset final `pbr-premium-v2`, tabla de costo por feature, reglas de activacion 
 | **B** | `[cumplido]` | Arrays multiples, normals, material maps |
 | **C** | `[cumplido]` | Optimum-inspired terrain — 9 features, 112 FPS |
 | **D** | `[en progreso]` | Context-aware terrain (metadata de superficie) |
-| **E** | `[en progreso]` | Universalis-inspired environment (agua/atmosfera) |
+| **E** | `[cumplido]` | Universalis-inspired environment (agua/atmosfera) — SSS, caustics, normal perturbation, fog filmico |
 | **F** | `[en progreso]` | Pipeline repetible (importador local) |
 
 ---
 
 ## Siguiente Paso Practico
 
-1. **Etapa 5 — continuar**: resolver normal perturbation para agua (investigar variantes de shader liquido y hooks disponibles), agregar fog/exposure filmicos, scattering aproximado.
-2. **Etapa 7 — abrir**: formalizar presupuestos de performance y quality tiers. La optimizacion actual (SSR 4/48/3/2, shadow 1024) funciona pero necesita tabla de costos.
-3. **Etapa 6 — formalizar**: cuando el camino visual este mas estable.
+1. **Etapa 7 — abrir**: Formalizar presupuestos de performance y quality tiers. La optimizacion actual (SSR 4/48/3/2, shadow 1024) funciona pero necesita tabla de costos por feature.
+2. **Etapa 6 — formalizar**: Importador local repetible ahora que el camino visual esta estable.
+3. **Etapa 4 — continuar**: Ampliar metadata de superficie con contexto de mundo mas rico.
 
 > No reabrir Etapa 1, 2 ni 3. No reescribir plomeria de uniforms/shaders sin error de compilacion confirmado en consola.
 
@@ -168,3 +169,4 @@ Preset final `pbr-premium-v2`, tabla de costo por feature, reglas de activacion 
 9. **`positionUpdated` en `MAIN_BEGIN`** — No existe ahi. Usar `CUSTOM_VERTEX_UPDATE_POSITION`.
 10. **`normalW` en liquidos** — Resuelto: `defines.NORMAL = true` en `prepareDefines()` activa la declaracion de `normalW` via `pbrBlockNormalGeometric`. Perturbacion se aplica en `BEFORE_LIGHTS`.
 11. **`UPDATE_ALBEDO` esta en funcion separada** — `CUSTOM_FRAGMENT_UPDATE_ALBEDO` corre dentro de `pbrBlockAlbedoOpacity()`, NO en `main()`. Variables declaradas ahi son locales a esa funcion. Para usar datos en `BEFORE_LIGHTS` (que SI esta en `main()`), hay que recalcular o usar varyings/uniforms.
+12. **`finalSpecular` en `BEFORE_FINALCOLORCOMPOSITION`** — No esta declarado en ese punto del pipeline. Solo `finalDiffuse` esta disponible. Inyectar contribuciones especulares via `finalDiffuse`.
