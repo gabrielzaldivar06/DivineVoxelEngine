@@ -35,26 +35,7 @@ function getEffectiveTerrainFlagNames(
   terrainSettings: Record<string, unknown>,
   rendererMode?: string
 ) {
-  const benchmarkPreset = String(terrainSettings.benchmarkPreset || "off");
-  const isUnstablePBRSurfaceContextPreset =
-    benchmarkPreset === "optimum-inspired" ||
-    benchmarkPreset === "universalis-inspired" ||
-    benchmarkPreset === "pbr-surface-lod";
-
-  const effectiveTerrainSettings =
-    rendererMode === "pbr" && isUnstablePBRSurfaceContextPreset
-      ? {
-          ...terrainSettings,
-          visualV2: false,
-          materialTriplanar: false,
-          surfaceMetadata: false,
-          surfaceOverlays: false,
-          nearCameraHighDetail: false,
-          microVariation: false,
-        }
-      : terrainSettings;
-
-  return Object.entries(effectiveTerrainSettings)
+  return Object.entries(terrainSettings)
     .filter(([, value]) => value === true)
     .map(([key]) => key);
 }
