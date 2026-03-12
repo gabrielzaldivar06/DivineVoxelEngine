@@ -22,7 +22,8 @@ import { getTerrainPhase0SettingsFromURL } from "./TerrainPhase0";
 import { applyTerrainBenchmarkSceneFromURL } from "./TerrainBenchmarkScenes";
 import { mountTerrainBenchmarkHUD } from "./TerrainBenchmarkHUD";
 import { DecorativeFoliageOverlay } from "./DecorativeFoliageOverlay";
-import { getBenchmarkAssets } from "./ImportedMaterialBenchmark";
+import { getBenchmarkAssets, getImportedMaterialSourceRoot } from "./ImportedMaterialBenchmark";
+import { mountImportedMaterialsPanel } from "./ImportedMaterialsPanel";
 
 function getNumericParam(
   params: URLSearchParams,
@@ -164,6 +165,7 @@ export async function Demo() {
     isOptimumInspired ||
     isUniversalisInspired ||
     terrainPhase0Settings.benchmarkPreset === "pbr-premium" ||
+    terrainPhase0Settings.benchmarkPreset === "pbr-premium-v2" ||
     terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod";
   const textureUpscale = clampNumber(
     Math.round(
@@ -358,6 +360,7 @@ export async function Demo() {
     terrainPhase0Settings.benchmarkPreset !== "optimum-inspired" &&
     terrainPhase0Settings.benchmarkPreset !== "universalis-inspired" &&
     terrainPhase0Settings.benchmarkPreset !== "pbr-premium" &&
+    terrainPhase0Settings.benchmarkPreset !== "pbr-premium-v2" &&
     terrainPhase0Settings.benchmarkPreset !== "pbr-surface-lod";
   await DecorativeFoliageOverlay.init(
     scene,
@@ -372,6 +375,25 @@ export async function Demo() {
     rendererMode,
   });
   applyTerrainBenchmarkSceneFromURL(params, camera);
+
+  if (isPBRBenchmarkPreset) {
+    const presetsWithImportedMaps = [
+      "material-import",
+      "optimum-inspired",
+      "universalis-inspired",
+      "pbr-premium-v2",
+    ];
+    mountImportedMaterialsPanel(appContainer, {
+      preset: String(terrainPhase0Settings.benchmarkPreset || "off"),
+      hasImportedMaps: presetsWithImportedMaps.includes(
+        String(terrainPhase0Settings.benchmarkPreset)
+      ),
+      textures: benchmarkAssets.textures,
+      voxels: benchmarkAssets.voxels,
+      sourceRoot: getImportedMaterialSourceRoot(textureUpscale),
+    });
+  }
+
   (window as any).__DVE_BOOT_STAGE__ = "demo:hud-mounted";
   const demo = benchmarkScene.demo;
   if (params.get("debug-map")) {

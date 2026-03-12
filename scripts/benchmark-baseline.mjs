@@ -54,7 +54,7 @@ const scenes = [
 function getRunQueryParams() {
   const params = new URLSearchParams({
     "terrain-benchmark": runLabel,
-    renderer: runLabel === "pbr-premium" ? "pbr" : "classic",
+    renderer: runLabel === "pbr-premium" || runLabel === "pbr-premium-v2" ? "pbr" : "classic",
   });
 
   if (runLabel === "material-preview") {
@@ -63,7 +63,7 @@ function getRunQueryParams() {
     params.set("terrain-wetness", "1");
   }
 
-  if (runLabel === "pbr-premium") {
+  if (runLabel === "pbr-premium" || runLabel === "pbr-premium-v2") {
     params.set("renderer-experimental", "1");
   }
 

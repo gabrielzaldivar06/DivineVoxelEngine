@@ -30,6 +30,8 @@ class FullVoxelTemplate {
             //secondary
             voxelSize * 2 +
             //level
+            voxelSize +
+            //radiation
             voxelSize;
         const sectionBuffer = _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__.EngineSettings.settings.memoryAndCPU.useSharedMemory
             ? new SharedArrayBuffer(bufferSize)
@@ -45,6 +47,8 @@ class FullVoxelTemplate {
         bufferStart += voxelSize * 2;
         const level = new Uint8Array(sectionBuffer, bufferStart, voxelSize);
         bufferStart += voxelSize;
+        const radiation = new Uint8Array(sectionBuffer, bufferStart, voxelSize);
+        bufferStart += voxelSize;
         return {
             type: "full",
             bounds: _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(...bounds),
@@ -52,6 +56,7 @@ class FullVoxelTemplate {
             light,
             level,
             secondary,
+            radiation,
         };
     }
     index = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Flat3DIndex.GetXZYOrder();
@@ -60,6 +65,7 @@ class FullVoxelTemplate {
     level;
     light;
     secondary;
+    radiation;
     mask;
     constructor(data) {
         this.fromJSON(data);
@@ -111,6 +117,7 @@ class FullVoxelTemplate {
             light: this.light.slice(),
             level: this.level.slice(),
             secondary: this.secondary.slice(),
+            radiation: this.radiation.slice(),
             ...(this.mask ? { mask: this.mask.slice() } : {}),
         });
         return newTemplate;
@@ -123,6 +130,7 @@ class FullVoxelTemplate {
             light: this.light,
             level: this.level,
             secondary: this.secondary,
+            radiation: this.radiation,
             ...(this.mask ? { mask: this.mask } : {}),
         };
     }
@@ -134,6 +142,7 @@ class FullVoxelTemplate {
         this.level = data.level;
         this.light = data.light;
         this.secondary = data.secondary;
+        this.radiation = data.radiation;
         if (data.mask)
             this.mask = data.mask;
     }

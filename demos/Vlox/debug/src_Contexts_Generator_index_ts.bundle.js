@@ -40,6 +40,10 @@ class Beach {
         }))[0];
         this.showcaseRaws = {
             dreamStone: this.createRawVoxel({ id: "dve_dream_stone", modString: "grassy=false" }),
+            grassyStone: this.createRawVoxel({ id: "dve_dream_stone", modString: "grassy=true" }),
+            dirt: this.createRawVoxel({ id: "dve_dirt" }),
+            sand: this.createRawVoxel({ id: "dve_sand" }),
+            grassTuft: this.createRawVoxel({ id: "dve_dream_grass" }),
             dreamFence: this.createRawVoxel({ id: "dve_dream_fence" }),
             beachChain: this.createRawVoxel({ id: "dve_beach_chain", stateString: "axis=y" }),
             beachDiamond: this.createRawVoxel({ id: "dve_beach_diamond" }),
@@ -93,6 +97,43 @@ class Beach {
             }
         }
     }
+    paintPrism(brush, startX, startY, startZ, width, height, depth, raw) {
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                for (let z = 0; z < depth; z++) {
+                    this.paintRawVoxel(brush, startX + x, startY + y, startZ + z, raw);
+                }
+            }
+        }
+    }
+    placeMaterialShowcase(brush, anchorX, anchorZ) {
+        const surfaceY = Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1;
+        const baseY = Math.max(this.waterLevel + 2, surfaceY);
+        const padStartX = anchorX - 6;
+        const padStartZ = anchorZ - 6;
+        this.paintPad(brush, padStartX, baseY, padStartZ, 13, 13);
+        this.paintPrism(brush, anchorX - 5, baseY + 1, anchorZ - 5, 4, 2, 4, this.showcaseRaws.dirt);
+        this.paintPrism(brush, anchorX - 5, baseY + 3, anchorZ - 5, 4, 1, 4, this.showcaseRaws.grassyStone);
+        this.paintRawVoxel(brush, anchorX - 4, baseY + 4, anchorZ - 4, this.showcaseRaws.grassTuft);
+        this.paintRawVoxel(brush, anchorX - 3, baseY + 4, anchorZ - 3, this.showcaseRaws.grassTuft);
+        this.paintPrism(brush, anchorX + 1, baseY + 1, anchorZ - 5, 4, 2, 4, this.showcaseRaws.dirt);
+        this.paintPrism(brush, anchorX + 3, baseY + 2, anchorZ - 5, 2, 1, 4, this.showcaseRaws.grassyStone);
+        this.paintRawVoxel(brush, anchorX + 3, baseY + 3, anchorZ - 4, this.showcaseRaws.grassTuft);
+        this.paintRawVoxel(brush, anchorX + 4, baseY + 3, anchorZ - 3, this.showcaseRaws.grassTuft);
+        this.paintPrism(brush, anchorX - 5, baseY + 1, anchorZ + 1, 4, 2, 4, this.showcaseRaws.sand);
+        this.paintPrism(brush, anchorX - 4, baseY + 3, anchorZ + 2, 2, 1, 2, this.showcaseRaws.sand);
+        this.paintRawVoxel(brush, anchorX - 3, baseY + 4, anchorZ + 3, this.showcaseRaws.sand);
+        this.paintPrism(brush, anchorX + 1, baseY + 1, anchorZ + 1, 4, 3, 4, this.showcaseRaws.dreamStone);
+        this.paintPrism(brush, anchorX + 2, baseY + 4, anchorZ + 2, 2, 1, 2, this.showcaseRaws.dreamStone);
+        this.paintPrism(brush, anchorX - 1, baseY + 1, anchorZ - 1, 2, 1, 6, this.showcaseRaws.dirt);
+        this.paintPrism(brush, anchorX - 1, baseY + 2, anchorZ + 1, 2, 1, 4, this.showcaseRaws.grassyStone);
+        this.paintRawVoxel(brush, anchorX, baseY + 3, anchorZ + 2, this.showcaseRaws.grassTuft);
+        this.paintRawVoxel(brush, anchorX, baseY + 3, anchorZ + 3, this.showcaseRaws.grassTuft);
+        this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+        this.paintRawVoxel(brush, padStartX + 12, baseY + 1, padStartZ, this.showcaseRaws.dreamCandle);
+        this.paintRawVoxel(brush, padStartX, baseY + 1, padStartZ + 12, this.showcaseRaws.dreamCandle);
+        this.paintRawVoxel(brush, padStartX + 12, baseY + 1, padStartZ + 12, this.showcaseRaws.dreamCandle);
+    }
     placeGeometryShowcase(brush, anchorX, anchorZ) {
         const surfaceY = Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1;
         const baseY = Math.max(this.waterLevel + 2, surfaceY);
@@ -138,6 +179,25 @@ class Beach {
             if (baseY < sy - 4 || baseY > maxY + 6)
                 continue;
             this.placeGeometryShowcase(brush, anchorX, anchorZ);
+        }
+    }
+    placeMaterialShowcaseStructures(sx, sy, sz, brush) {
+        const sectorWidth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.x;
+        const sectorDepth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.z;
+        const sectorHeight = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.y;
+        const maxX = sx + sectorWidth - 1;
+        const maxY = sy + sectorHeight - 1;
+        const maxZ = sz + sectorDepth - 1;
+        const anchors = [[0, 62]];
+        for (const [anchorX, anchorZ] of anchors) {
+            const baseY = Math.max(this.waterLevel + 2, Math.floor(this.getTerrainHeight(anchorX, anchorZ)) + 1);
+            if (anchorX < sx - 14 || anchorX > maxX + 14)
+                continue;
+            if (anchorZ < sz - 14 || anchorZ > maxZ + 14)
+                continue;
+            if (baseY < sy - 4 || baseY > maxY + 8)
+                continue;
+            this.placeMaterialShowcase(brush, anchorX, anchorZ);
         }
     }
     getBeachLine(z) {
@@ -266,6 +326,7 @@ class Beach {
                 }
             }
         }
+        this.placeMaterialShowcaseStructures(sx, sy, sz, brush);
         this.placeShowcaseStructures(sx, sy, sz, brush);
     }
 }
@@ -293,6 +354,8 @@ class Classic {
     indexed = new _RNG_WorldSpaceRandom__WEBPACK_IMPORTED_MODULE_0__.WorldSpaceRandom(123213);
     paintVoxels = {
         stone: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Create({ id: "dve_dream_stone" }),
+        dirt: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Create({ id: "dve_dirt" }),
+        sand: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Create({ id: "dve_sand" }),
         lamp: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Create({ id: "dve_dream_lamp" }),
         ether: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Create({ id: "dve_liquid_dream_ether" }),
         etherFull: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__.PaintVoxelData.Create({
@@ -312,6 +375,56 @@ class Classic {
             id: "dve_dream_stone",
             modString: "grassy=true",
         }))[0];
+    }
+    placeMaterialShowcaseCompact(brush, anchorX, anchorZ) {
+        const baseY = this.minY + 20;
+        const cellSize = 12;
+        const gap = 4;
+        const pedestalHeight = 6;
+        const halfSpan = cellSize + gap / 2;
+        const cells = [
+            { x: anchorX - halfSpan - cellSize / 2, z: anchorZ - halfSpan - cellSize / 2, raw: this.voxels.dirt, top: this.voxels.stone, tuft: true },
+            { x: anchorX + gap / 2, z: anchorZ - halfSpan - cellSize / 2, raw: this.voxels.dirt, top: this.voxels.sand, tuft: false },
+            { x: anchorX - halfSpan - cellSize / 2, z: anchorZ + gap / 2, raw: this.voxels.sand, top: this.voxels.sand, tuft: false },
+            { x: anchorX + gap / 2, z: anchorZ + gap / 2, raw: this.voxels.stone, top: this.voxels.stone, tuft: false },
+        ];
+        for (const cell of cells) {
+            for (let dx = 0; dx < cellSize; dx++) {
+                for (let dz = 0; dz < cellSize; dz++) {
+                    const x = cell.x + dx;
+                    const z = cell.z + dz;
+                    const isEdge = dx === 0 ||
+                        dz === 0 ||
+                        dx === cellSize - 1 ||
+                        dz === cellSize - 1;
+                    brush.setXYZ(x, baseY - 2, z).paintRaw(this.voxels.stone);
+                    for (let dy = baseY - 1; dy < baseY + pedestalHeight - 1; dy++) {
+                        brush.setXYZ(x, dy, z).paintRaw(isEdge ? this.voxels.stone : cell.raw);
+                    }
+                    brush.setXYZ(x, baseY + pedestalHeight - 1, z).paintRaw(cell.top);
+                    if (!isEdge && dx > 1 && dz > 1 && dx < cellSize - 2 && dz < cellSize - 2) {
+                        brush.setXYZ(x, baseY + pedestalHeight, z).paintRaw(cell.top);
+                    }
+                }
+            }
+            if (cell.tuft) {
+                for (let dx = 3; dx <= cellSize - 4; dx += 3) {
+                    for (let dz = 3; dz <= cellSize - 4; dz += 3) {
+                        brush
+                            .setXYZ(cell.x + dx, baseY + pedestalHeight + 1, cell.z + dz)
+                            .paintRaw(this.voxels.grass);
+                    }
+                }
+            }
+        }
+        for (let dy = 0; dy < pedestalHeight + 1; dy++) {
+            brush.setXYZ(anchorX, baseY + dy, anchorZ).paintRaw(this.voxels.pillar);
+        }
+        brush.setXYZ(anchorX, baseY + pedestalHeight + 1, anchorZ).paintRaw(this.voxels.lamp);
+        brush.setXYZ(anchorX - 14, baseY + pedestalHeight, anchorZ - 14).paintRaw(this.voxels.lamp);
+        brush.setXYZ(anchorX + 14, baseY + pedestalHeight, anchorZ - 14).paintRaw(this.voxels.lamp);
+        brush.setXYZ(anchorX - 14, baseY + pedestalHeight, anchorZ + 14).paintRaw(this.voxels.lamp);
+        brush.setXYZ(anchorX + 14, baseY + pedestalHeight, anchorZ + 14).paintRaw(this.voxels.lamp);
     }
     minY = 60;
     generateCrazyChunk(chunkX, chunkZ, brush) {
@@ -610,6 +723,16 @@ class Classic {
                     }
                 }
             }
+        }
+        const maxX = sx + sectorWidth - 1;
+        const maxZ = sz + sectorDepth - 1;
+        const anchorX = 24;
+        const anchorZ = 24;
+        if (anchorX >= sx - 6 &&
+            anchorX <= maxX + 6 &&
+            anchorZ >= sz - 6 &&
+            anchorZ <= maxZ + 6) {
+            this.placeMaterialShowcaseCompact(brush, anchorX, anchorZ);
         }
     }
 }
@@ -4983,9 +5106,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../VoxelUpdateTask */ "../../packages/vlox/dist/Tasks/VoxelUpdateTask.js");
 /* harmony import */ var _Illumanation_WorldSun__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Illumanation/WorldSun */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldSun.js");
 /* harmony import */ var _Illumanation_WorldRGB__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Illumanation/WorldRGB */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldRGB.js");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _World__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../World */ "../../packages/vlox/dist/World/index.js");
-/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
+/* harmony import */ var _Radiation_WorldRadiation__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Radiation/WorldRadiation */ "../../packages/vlox/dist/Tasks/Propagation/Radiation/WorldRadiation.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _World__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../World */ "../../packages/vlox/dist/World/index.js");
+/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
+
 
 
 
@@ -4997,21 +5122,88 @@ __webpack_require__.r(__webpack_exports__);
 function InitTasks() {
     const task = new _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_2__.VoxelUpdateTask();
     _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.WorldPropagation, (view) => {
-        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_7__.getLocationData)(view);
+        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_8__.getLocationData)(view);
         task.setOrigin(...location);
         (0,_Illumanation_WorldRGB__WEBPACK_IMPORTED_MODULE_4__.WorldRGB)(task);
-        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_5__.WorldRegister.sectors
+        (0,_Radiation_WorldRadiation__WEBPACK_IMPORTED_MODULE_5__.WorldRadiation)(task);
+        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__.WorldRegister.sectors
             .get(...location)
-            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_6__.Sector.FlagIds.isWorldPropagationDone, true);
+            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_7__.Sector.FlagIds.isWorldPropagationDone, true);
     });
     _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.WorldSun, (view) => {
-        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_7__.getLocationData)(view);
+        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_8__.getLocationData)(view);
         task.setOrigin(...location);
         (0,_Illumanation_WorldSun__WEBPACK_IMPORTED_MODULE_3__.RunWorldSun)(task);
-        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_5__.WorldRegister.sectors
+        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__.WorldRegister.sectors
             .get(...location)
-            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_6__.Sector.FlagIds.isWorldSunDone, true);
+            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_7__.Sector.FlagIds.isWorldSunDone, true);
     });
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Tasks/Propagation/Radiation/WorldRadiation.js"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Tasks/Propagation/Radiation/WorldRadiation.js ***!
+  \******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   WorldRadiation: () => (/* binding */ WorldRadiation)
+/* harmony export */ });
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/Cursor/SectionCursor */ "../../packages/vlox/dist/World/Cursor/SectionCursor.js");
+/* harmony import */ var _RadiationUpdate__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./RadiationUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Radiation/RadiationUpdate.js");
+
+
+
+
+const sectionCursor = new _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__.SectionCursor();
+/**
+ * World-level radiation propagation.
+ * Scans all sections in a sector for radiation sources and queues them for flood-fill.
+ * Follows the same pattern as WorldRGB.
+ */
+function WorldRadiation(task) {
+    const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__.WorldRegister.sectors.get(task.origin[0], task.origin[1], task.origin[2], task.origin[3]);
+    if (!sector) {
+        console.error(`Tried running world radiation on a sector that does not exist ${task.origin.toString()}`);
+        return false;
+    }
+    for (let i = 0; i < sector.sections.length; i++) {
+        const section = sector.sections[i];
+        if (!section)
+            continue;
+        sectionCursor.setSection(section);
+        let [minY, maxY] = section.getMinMax();
+        const cx = sector.position[0];
+        const cy = sector.position[1] + i * _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.y;
+        const cz = sector.position[2];
+        const maxX = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.x + cx;
+        const maxZ = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.z + cz;
+        if (Math.abs(minY) == Infinity && Math.abs(maxY) == Infinity)
+            continue;
+        for (let y = cy + minY; y <= cy + maxY; y++) {
+            for (let x = cx; x < maxX; x++) {
+                for (let z = cz; z < maxZ; z++) {
+                    const voxel = sectionCursor.getVoxel(x, y, z);
+                    if (!voxel || voxel.isAir())
+                        continue;
+                    if (voxel.isRadiationSource()) {
+                        const sourceVal = voxel.getRadiationSourceValue();
+                        if (sourceVal > 0) {
+                            voxel.setRadiation(sourceVal);
+                            task.radiation.update.push(x, y, z);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    (0,_RadiationUpdate__WEBPACK_IMPORTED_MODULE_3__.RadiationUpdate)(task);
 }
 
 

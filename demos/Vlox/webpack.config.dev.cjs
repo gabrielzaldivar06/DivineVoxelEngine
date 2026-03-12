@@ -32,7 +32,7 @@ module.exports = {
         extensions: [".ts", ".tsx", ".js", ".css"],
       }),
     ],
-    extensions: [".tsx", ".ts", ".js", ".css"],
+    extensions: [".tsx", ".ts", ".js", ".json", ".css"],
   },
   module: {
     rules: [

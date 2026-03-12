@@ -27,12 +27,12 @@ const placeholderCache = new Map<string, string>();
 const atlasCache = new Map<string, Promise<string>>();
 
 const placeholderColors: Record<ImportedMaterialChannel, [number, number, number, number]> = {
-  albedo: [255, 0, 255, 255],
+  albedo: [128, 128, 128, 255],
   normal: [128, 128, 255, 255],
   material: [96, 110, 128, 255],
 };
 
-function getImportedMaterialSourceRoot(textureUpscale = 1) {
+export function getImportedMaterialSourceRoot(textureUpscale = 1) {
   if (textureUpscale > 1) {
     return `assets/textures-upscaled/x${textureUpscale}/imported-materials/optimum-realism`;
   }
@@ -168,12 +168,32 @@ async function createAtlasDataUrl(
     const tilesX = atlas.tiles[0];
     const tilesY = atlas.tiles[1];
     const tileEntries = atlasSources ? Object.entries(atlasSources) : [];
-    const loadedImages = await Promise.all(
+    const results = await Promise.allSettled(
       tileEntries.map(async ([tileId, source]) => {
         const path = source[channel];
         return [tileId, await loadImage(`${sourceRoot}/${path}`)] as const;
       })
-    ).catch(() => [] as const);
+    );
+    const loadedImages = results
+      .filter((r): r is PromiseFulfilledResult<readonly [string, HTMLImageElement]> => r.status === "fulfilled")
+      .map((r) => r.value);
+
+    const failedTiles = results
+      .filter((r): r is PromiseRejectedResult => r.status === "rejected")
+      .map((r) => r.reason?.message || String(r.reason));
+
+    if (failedTiles.length > 0) {
+      console.warn(
+        `[material-import] Atlas ${base.id}/${channel}: ${failedTiles.length}/${tileEntries.length} tiles failed to load.`,
+        failedTiles
+      );
+    }
+
+    if (loadedImages.length === 0 && tileEntries.length > 0) {
+      console.error(
+        `[material-import] Atlas ${base.id}/${channel}: ALL ${tileEntries.length} tiles failed. Using placeholder.`
+      );
+    }
 
     const tileWidth = loadedImages[0]?.[1].width || 16;
     const tileHeight = loadedImages[0]?.[1].height || 16;
@@ -186,9 +206,22 @@ async function createAtlasDataUrl(
       }
     }
 
+    const paintedPositions = new Set<string>();
     for (const [tileId, image] of loadedImages) {
       const [tileX, tileY] = getTileCoordinates(base, tileId);
       context.drawImage(image, tileX * tileWidth, tileY * tileHeight, tileWidth, tileHeight);
+      paintedPositions.add(`${tileX},${tileY}`);
+    }
+
+    if (loadedImages.length > 0) {
+      const fallbackImage = loadedImages[0][1];
+      for (let y = 0; y < tilesY; y++) {
+        for (let x = 0; x < tilesX; x++) {
+          if (!paintedPositions.has(`${x},${y}`)) {
+            context.drawImage(fallbackImage, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
+          }
+        }
+      }
     }
 
     return canvas.toDataURL("image/png");
@@ -223,10 +256,26 @@ function createBaseTextureSource(
   }
 
   if (manifestEntry?.source) {
+    const channelPath = manifestEntry.source[channel];
+    if (channelPath) {
+      return {
+        ...clonedBase,
+        ...(type ? { type } : {}),
+        path: `${sourceRoot}/${channelPath}`,
+      };
+    }
+    console.warn(
+      `[material-import] ${base.id}/${channel}: manifest source entry missing channel path. Using placeholder.`
+    );
+  }
+
+  if (channel === "albedo" && !manifestEntry?.atlas) {
+    console.warn(
+      `[material-import] ${base.id}: albedo placeholder triggered (no source/atlas). Falling back to original texture.`
+    );
     return {
-      ...clonedBase,
+      ...cloneTextureBase(base),
       ...(type ? { type } : {}),
-      path: `${sourceRoot}/${manifestEntry.source[channel]}`,
     };
   }
 
@@ -287,10 +336,41 @@ function getBenchmarkTextureBases(textures: TextureData[]) {
   return benchmarkTextures;
 }
 
+function validateManifestEntries() {
+  for (const entry of importedMaterialManifest.materials) {
+    if (!entry.atlas && !entry.source) {
+      console.error(
+        `[material-import] Manifest entry "${entry.textureId}" has neither atlas nor source. This will produce placeholder textures.`
+      );
+    }
+    if (entry.source) {
+      for (const ch of ["albedo", "normal", "material"] as const) {
+        if (!entry.source[ch]) {
+          console.warn(
+            `[material-import] Manifest entry "${entry.textureId}" source missing "${ch}" channel.`
+          );
+        }
+      }
+    }
+    if (entry.atlas) {
+      for (const [tileId, tileSources] of Object.entries(entry.atlas)) {
+        for (const ch of ["albedo", "normal", "material"] as const) {
+          if (!(tileSources as any)[ch]) {
+            console.warn(
+              `[material-import] Manifest entry "${entry.textureId}" atlas tile "${tileId}" missing "${ch}" channel.`
+            );
+          }
+        }
+      }
+    }
+  }
+}
+
 async function createImportedBenchmarkTextures(
   textures: TextureData[],
   textureUpscale = 1
 ): Promise<ImportedBenchmarkTextureChannels> {
+  validateManifestEntries();
   const benchmarkTextures = getBenchmarkTextureBases(textures);
   const sourceRoot = getImportedMaterialSourceRoot(textureUpscale);
   const albedo = await Promise.all(
@@ -315,11 +395,22 @@ function createImportedBenchmarkVoxels(voxels: VoxelData[]) {
   return clonedVoxels;
 }
 
+const presetsWithImportedMaps: readonly TerrainBenchmarkPreset[] = [
+  "material-import",
+  "optimum-inspired",
+  "universalis-inspired",
+  "pbr-premium-v2",
+];
+
+function shouldLoadImportedMaps(preset: TerrainBenchmarkPreset) {
+  return presetsWithImportedMaps.includes(preset);
+}
+
 export async function getBenchmarkAssets(
   benchmarkPreset: TerrainBenchmarkPreset,
   textureUpscale = 1
 ): Promise<BenchmarkAssets> {
-  if (benchmarkPreset !== "material-import") {
+  if (!shouldLoadImportedMaps(benchmarkPreset)) {
     return {
       textures: Textures,
       voxels: DVEVoxelData,
@@ -328,16 +419,26 @@ export async function getBenchmarkAssets(
 
   const voxels = createImportedBenchmarkVoxels(DVEVoxelData);
   const channelTextures = await createImportedBenchmarkTextures(Textures, textureUpscale);
+
+  const manifestEntries = importedMaterialManifest.materials.map((entry) => ({
+    textureId: entry.textureId,
+    voxelIds: entry.voxelIds,
+    atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
+  }));
+
   assertValidImportedMaterialBenchmarkAssets({
     baseTextures: Textures,
     voxels,
-    manifestEntries: importedMaterialManifest.materials.map((entry) => ({
-      textureId: entry.textureId,
-      voxelIds: entry.voxelIds,
-      atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
-    })),
+    manifestEntries,
     channelTextures,
   });
+
+  const importedCount = importedMaterialManifest.materials.length;
+  const totalLayers = channelTextures.albedo.length;
+  const placeholderCount = totalLayers - importedCount;
+  console.info(
+    `[material-import] ${benchmarkPreset}: loaded ${importedCount} imported materials (${totalLayers} layers, ${placeholderCount} placeholders).`
+  );
 
   return {
     textures: [

@@ -378,6 +378,7 @@ class WorldVoxelCursor extends _Voxels_Cursor_VoxelCursor_interface__WEBPACK_IMP
     light;
     level;
     secondary;
+    radiation;
     constructor(dataCursor) {
         super();
         this.dataCursor = dataCursor;
@@ -390,6 +391,7 @@ class WorldVoxelCursor extends _Voxels_Cursor_VoxelCursor_interface__WEBPACK_IMP
         this.light = this._section.light;
         this.level = this._section.level;
         this.secondary = this._section.secondary;
+        this.radiation = this._section.radiation;
         this._index = this.dataCursor._voxelIndex;
         this.process();
     }

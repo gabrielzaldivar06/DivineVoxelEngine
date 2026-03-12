@@ -1,0 +1,2267 @@
+{
+  "source": "optimum-realism",
+  "sourceRoot": "assets/textures/imported-materials/optimum-realism",
+  "materials": [
+    {
+      "textureId": "dve_acacia_leaves",
+      "voxelIds": [
+        "dve_acacia_leaves"
+      ],
+      "source": {
+        "albedo": "acacia_leaves.png",
+        "normal": "acacia_leaves_n.png",
+        "material": "acacia_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_acacia_log_side",
+      "voxelIds": [
+        "dve_acacia_log"
+      ],
+      "source": {
+        "albedo": "acacia_log.png",
+        "normal": "acacia_log_n.png",
+        "material": "acacia_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_acacia_log_top",
+      "voxelIds": [
+        "dve_acacia_log"
+      ],
+      "source": {
+        "albedo": "acacia_log_top.png",
+        "normal": "acacia_log_top_n.png",
+        "material": "acacia_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_acacia_planks",
+      "voxelIds": [
+        "dve_acacia_planks"
+      ],
+      "source": {
+        "albedo": "acacia_planks.png",
+        "normal": "acacia_planks_n.png",
+        "material": "acacia_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_amethyst_block",
+      "voxelIds": [
+        "dve_amethyst_block"
+      ],
+      "source": {
+        "albedo": "amethyst_block.png",
+        "normal": "amethyst_block_n.png",
+        "material": "amethyst_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_andesite",
+      "voxelIds": [
+        "dve_andesite"
+      ],
+      "source": {
+        "albedo": "andesite.png",
+        "normal": "andesite_n.png",
+        "material": "andesite_s.png"
+      }
+    },
+    {
+      "textureId": "dve_azalea_leaves",
+      "voxelIds": [
+        "dve_azalea_leaves"
+      ],
+      "source": {
+        "albedo": "azalea_leaves.png",
+        "normal": "azalea_leaves_n.png",
+        "material": "azalea_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_bamboo_log_side",
+      "voxelIds": [
+        "dve_bamboo_log"
+      ],
+      "source": {
+        "albedo": "bamboo_block.png",
+        "normal": "bamboo_block_n.png",
+        "material": "bamboo_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_bamboo_log_top",
+      "voxelIds": [
+        "dve_bamboo_log"
+      ],
+      "source": {
+        "albedo": "bamboo_block_top.png",
+        "normal": "bamboo_block_top_n.png",
+        "material": "bamboo_block_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_bamboo_mosaic",
+      "voxelIds": [
+        "dve_bamboo_mosaic"
+      ],
+      "source": {
+        "albedo": "bamboo_mosaic.png",
+        "normal": "bamboo_mosaic_n.png",
+        "material": "bamboo_mosaic_s.png"
+      }
+    },
+    {
+      "textureId": "dve_bamboo_planks",
+      "voxelIds": [
+        "dve_bamboo_planks"
+      ],
+      "source": {
+        "albedo": "bamboo_planks.png",
+        "normal": "bamboo_planks_n.png",
+        "material": "bamboo_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_bedrock",
+      "voxelIds": [
+        "dve_bedrock"
+      ],
+      "source": {
+        "albedo": "bedrock.png",
+        "normal": "bedrock_n.png",
+        "material": "bedrock_s.png"
+      }
+    },
+    {
+      "textureId": "dve_birch_leaves",
+      "voxelIds": [
+        "dve_birch_leaves"
+      ],
+      "source": {
+        "albedo": "birch_leaves.png",
+        "normal": "birch_leaves_n.png",
+        "material": "birch_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_birch_log_side",
+      "voxelIds": [
+        "dve_birch_log"
+      ],
+      "source": {
+        "albedo": "birch_log.png",
+        "normal": "birch_log_n.png",
+        "material": "birch_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_birch_log_top",
+      "voxelIds": [
+        "dve_birch_log"
+      ],
+      "source": {
+        "albedo": "birch_log_top.png",
+        "normal": "birch_log_top_n.png",
+        "material": "birch_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_birch_planks",
+      "voxelIds": [
+        "dve_birch_planks"
+      ],
+      "source": {
+        "albedo": "birch_planks.png",
+        "normal": "birch_planks_n.png",
+        "material": "birch_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_blackstone",
+      "voxelIds": [
+        "dve_blackstone"
+      ],
+      "source": {
+        "albedo": "blackstone.png",
+        "normal": "blackstone_n.png",
+        "material": "blackstone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_black_wool",
+      "voxelIds": [
+        "dve_black_wool"
+      ],
+      "source": {
+        "albedo": "black_wool.png",
+        "normal": "black_wool_n.png",
+        "material": "black_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_blue_glazed_terracotta",
+      "voxelIds": [
+        "dve_blue_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "blue_glazed_terracotta.png",
+        "normal": "blue_glazed_terracotta_n.png",
+        "material": "blue_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_blue_ice",
+      "voxelIds": [
+        "dve_blue_ice"
+      ],
+      "source": {
+        "albedo": "blue_ice.png",
+        "normal": "blue_ice_n.png",
+        "material": "blue_ice_s.png"
+      }
+    },
+    {
+      "textureId": "dve_blue_wool",
+      "voxelIds": [
+        "dve_blue_wool"
+      ],
+      "source": {
+        "albedo": "blue_wool.png",
+        "normal": "blue_wool_n.png",
+        "material": "blue_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_bookshelf",
+      "voxelIds": [
+        "dve_bookshelf"
+      ],
+      "source": {
+        "albedo": "bookshelf.png",
+        "normal": "bookshelf_n.png",
+        "material": "bookshelf_s.png"
+      }
+    },
+    {
+      "textureId": "dve_bricks",
+      "voxelIds": [
+        "dve_bricks"
+      ],
+      "source": {
+        "albedo": "bricks.png",
+        "normal": "bricks_n.png",
+        "material": "bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_brown_wool",
+      "voxelIds": [
+        "dve_brown_wool"
+      ],
+      "source": {
+        "albedo": "brown_wool.png",
+        "normal": "brown_wool_n.png",
+        "material": "brown_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_calcite",
+      "voxelIds": [
+        "dve_calcite"
+      ],
+      "source": {
+        "albedo": "calcite.png",
+        "normal": "calcite_n.png",
+        "material": "calcite_s.png"
+      }
+    },
+    {
+      "textureId": "dve_candle",
+      "voxelIds": [
+        "dve_dream_candle"
+      ],
+      "atlas": {
+        "default": {
+          "albedo": "candle.png",
+          "normal": "candle_n.png",
+          "material": "candle_s.png"
+        },
+        "lit": {
+          "albedo": "candle_lit.png",
+          "normal": "candle_lit_n.png",
+          "material": "candle_lit_s.png"
+        }
+      }
+    },
+    {
+      "textureId": "dve_cherry_leaves",
+      "voxelIds": [
+        "dve_cherry_leaves"
+      ],
+      "source": {
+        "albedo": "cherry_leaves.png",
+        "normal": "cherry_leaves_n.png",
+        "material": "cherry_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cherry_log_side",
+      "voxelIds": [
+        "dve_cherry_log"
+      ],
+      "source": {
+        "albedo": "cherry_log.png",
+        "normal": "cherry_log_n.png",
+        "material": "cherry_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cherry_log_top",
+      "voxelIds": [
+        "dve_cherry_log"
+      ],
+      "source": {
+        "albedo": "cherry_log_top.png",
+        "normal": "cherry_log_top_n.png",
+        "material": "cherry_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cherry_planks",
+      "voxelIds": [
+        "dve_cherry_planks"
+      ],
+      "source": {
+        "albedo": "cherry_planks.png",
+        "normal": "cherry_planks_n.png",
+        "material": "cherry_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_chiseled_stone_bricks",
+      "voxelIds": [
+        "dve_chiseled_stone_bricks"
+      ],
+      "source": {
+        "albedo": "chiseled_stone_bricks.png",
+        "normal": "chiseled_stone_bricks_n.png",
+        "material": "chiseled_stone_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_clay",
+      "voxelIds": [
+        "dve_clay"
+      ],
+      "source": {
+        "albedo": "clay.png",
+        "normal": "clay_n.png",
+        "material": "clay_s.png"
+      }
+    },
+    {
+      "textureId": "dve_coal_ore",
+      "voxelIds": [
+        "dve_coal_ore"
+      ],
+      "source": {
+        "albedo": "coal_ore.png",
+        "normal": "coal_ore_n.png",
+        "material": "coal_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_coarse_dirt",
+      "voxelIds": [
+        "dve_coarse_dirt"
+      ],
+      "source": {
+        "albedo": "coarse_dirt.png",
+        "normal": "coarse_dirt_n.png",
+        "material": "coarse_dirt_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cobbled_deepslate",
+      "voxelIds": [
+        "dve_cobbled_deepslate"
+      ],
+      "source": {
+        "albedo": "cobbled_deepslate.png",
+        "normal": "cobbled_deepslate_n.png",
+        "material": "cobbled_deepslate_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cobblestone",
+      "voxelIds": [
+        "dve_cobblestone"
+      ],
+      "source": {
+        "albedo": "cobblestone.png",
+        "normal": "cobblestone_n.png",
+        "material": "cobblestone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_copper_block",
+      "voxelIds": [
+        "dve_copper_block"
+      ],
+      "source": {
+        "albedo": "copper_block.png",
+        "normal": "copper_block_n.png",
+        "material": "copper_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_copper_ore",
+      "voxelIds": [
+        "dve_copper_ore"
+      ],
+      "source": {
+        "albedo": "copper_ore.png",
+        "normal": "copper_ore_n.png",
+        "material": "copper_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dread_stone_pillar",
+      "voxelIds": [
+        "dve_dread_stone_pillar"
+      ],
+      "atlas": {
+        "side-down": {
+          "albedo": "cracked_deepslate_bricks.png",
+          "normal": "cracked_deepslate_bricks_n.png",
+          "material": "cracked_deepslate_bricks_s.png"
+        },
+        "top": {
+          "albedo": "polished_deepslate.png",
+          "normal": "polished_deepslate_n.png",
+          "material": "polished_deepslate_s.png"
+        }
+      }
+    },
+    {
+      "textureId": "dve_cracked_stone_bricks",
+      "voxelIds": [
+        "dve_cracked_stone_bricks"
+      ],
+      "source": {
+        "albedo": "cracked_stone_bricks.png",
+        "normal": "cracked_stone_bricks_n.png",
+        "material": "cracked_stone_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_crimson_nylium",
+      "voxelIds": [
+        "dve_crimson_nylium"
+      ],
+      "source": {
+        "albedo": "crimson_nylium.png",
+        "normal": "crimson_nylium_n.png",
+        "material": "crimson_nylium_s.png"
+      }
+    },
+    {
+      "textureId": "dve_crimson_planks",
+      "voxelIds": [
+        "dve_crimson_planks"
+      ],
+      "source": {
+        "albedo": "crimson_planks.png",
+        "normal": "crimson_planks_n.png",
+        "material": "crimson_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_crimson_stem_side",
+      "voxelIds": [
+        "dve_crimson_stem"
+      ],
+      "source": {
+        "albedo": "crimson_stem.png",
+        "normal": "crimson_stem_n.png",
+        "material": "crimson_stem_s.png"
+      }
+    },
+    {
+      "textureId": "dve_crimson_stem_top",
+      "voxelIds": [
+        "dve_crimson_stem"
+      ],
+      "source": {
+        "albedo": "crimson_stem_top.png",
+        "normal": "crimson_stem_top_n.png",
+        "material": "crimson_stem_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_crying_obsidian",
+      "voxelIds": [
+        "dve_crying_obsidian"
+      ],
+      "source": {
+        "albedo": "crying_obsidian.png",
+        "normal": "crying_obsidian_n.png",
+        "material": "crying_obsidian_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cut_sandstone",
+      "voxelIds": [
+        "dve_cut_sandstone"
+      ],
+      "source": {
+        "albedo": "cut_sandstone.png",
+        "normal": "cut_sandstone_n.png",
+        "material": "cut_sandstone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cyan_glazed_terracotta",
+      "voxelIds": [
+        "dve_cyan_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "cyan_glazed_terracotta.png",
+        "normal": "cyan_glazed_terracotta_n.png",
+        "material": "cyan_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_cyan_wool",
+      "voxelIds": [
+        "dve_cyan_wool"
+      ],
+      "source": {
+        "albedo": "cyan_wool.png",
+        "normal": "cyan_wool_n.png",
+        "material": "cyan_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dark_oak_leaves",
+      "voxelIds": [
+        "dve_dark_oak_leaves"
+      ],
+      "source": {
+        "albedo": "dark_oak_leaves.png",
+        "normal": "dark_oak_leaves_n.png",
+        "material": "dark_oak_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dark_oak_log_side",
+      "voxelIds": [
+        "dve_dark_oak_log"
+      ],
+      "source": {
+        "albedo": "dark_oak_log.png",
+        "normal": "dark_oak_log_n.png",
+        "material": "dark_oak_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dark_oak_log_top",
+      "voxelIds": [
+        "dve_dark_oak_log"
+      ],
+      "source": {
+        "albedo": "dark_oak_log_top.png",
+        "normal": "dark_oak_log_top_n.png",
+        "material": "dark_oak_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dark_oak_planks",
+      "voxelIds": [
+        "dve_dark_oak_planks"
+      ],
+      "source": {
+        "albedo": "dark_oak_planks.png",
+        "normal": "dark_oak_planks_n.png",
+        "material": "dark_oak_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dark_prismarine",
+      "voxelIds": [
+        "dve_dark_prismarine"
+      ],
+      "source": {
+        "albedo": "dark_prismarine.png",
+        "normal": "dark_prismarine_n.png",
+        "material": "dark_prismarine_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dread_grass",
+      "voxelIds": [
+        "dve_dread_grass"
+      ],
+      "source": {
+        "albedo": "dead_bush.png",
+        "normal": "dead_bush_n.png",
+        "material": "dead_bush_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_bricks",
+      "voxelIds": [
+        "dve_deepslate_bricks"
+      ],
+      "source": {
+        "albedo": "deepslate_bricks.png",
+        "normal": "deepslate_bricks_n.png",
+        "material": "deepslate_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_coal_ore",
+      "voxelIds": [
+        "dve_deepslate_coal_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_coal_ore.png",
+        "normal": "deepslate_coal_ore_n.png",
+        "material": "deepslate_coal_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_copper_ore",
+      "voxelIds": [
+        "dve_deepslate_copper_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_copper_ore.png",
+        "normal": "deepslate_copper_ore_n.png",
+        "material": "deepslate_copper_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_diamond_ore",
+      "voxelIds": [
+        "dve_deepslate_diamond_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_diamond_ore.png",
+        "normal": "deepslate_diamond_ore_n.png",
+        "material": "deepslate_diamond_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_emerald_ore",
+      "voxelIds": [
+        "dve_deepslate_emerald_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_emerald_ore.png",
+        "normal": "deepslate_emerald_ore_n.png",
+        "material": "deepslate_emerald_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_gold_ore",
+      "voxelIds": [
+        "dve_deepslate_gold_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_gold_ore.png",
+        "normal": "deepslate_gold_ore_n.png",
+        "material": "deepslate_gold_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_iron_ore",
+      "voxelIds": [
+        "dve_deepslate_iron_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_iron_ore.png",
+        "normal": "deepslate_iron_ore_n.png",
+        "material": "deepslate_iron_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_lapis_ore",
+      "voxelIds": [
+        "dve_deepslate_lapis_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_lapis_ore.png",
+        "normal": "deepslate_lapis_ore_n.png",
+        "material": "deepslate_lapis_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_redstone_ore",
+      "voxelIds": [
+        "dve_deepslate_redstone_ore"
+      ],
+      "source": {
+        "albedo": "deepslate_redstone_ore.png",
+        "normal": "deepslate_redstone_ore_n.png",
+        "material": "deepslate_redstone_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_deepslate_tiles",
+      "voxelIds": [
+        "dve_deepslate_tiles"
+      ],
+      "source": {
+        "albedo": "deepslate_tiles.png",
+        "normal": "deepslate_tiles_n.png",
+        "material": "deepslate_tiles_s.png"
+      }
+    },
+    {
+      "textureId": "dve_diamond_block",
+      "voxelIds": [
+        "dve_diamond_block"
+      ],
+      "source": {
+        "albedo": "diamond_block.png",
+        "normal": "diamond_block_n.png",
+        "material": "diamond_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_diamond_ore",
+      "voxelIds": [
+        "dve_diamond_ore"
+      ],
+      "source": {
+        "albedo": "diamond_ore.png",
+        "normal": "diamond_ore_n.png",
+        "material": "diamond_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_diorite",
+      "voxelIds": [
+        "dve_diorite"
+      ],
+      "source": {
+        "albedo": "diorite.png",
+        "normal": "diorite_n.png",
+        "material": "diorite_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dirt",
+      "voxelIds": [
+        "dve_dirt"
+      ],
+      "source": {
+        "albedo": "dirt.png",
+        "normal": "dirt_n.png",
+        "material": "dirt_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dripstone",
+      "voxelIds": [
+        "dve_dripstone"
+      ],
+      "source": {
+        "albedo": "dripstone_block.png",
+        "normal": "dripstone_block_n.png",
+        "material": "dripstone_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_emerald_block",
+      "voxelIds": [
+        "dve_emerald_block"
+      ],
+      "source": {
+        "albedo": "emerald_block.png",
+        "normal": "emerald_block_n.png",
+        "material": "emerald_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_emerald_ore",
+      "voxelIds": [
+        "dve_emerald_ore"
+      ],
+      "source": {
+        "albedo": "emerald_ore.png",
+        "normal": "emerald_ore_n.png",
+        "material": "emerald_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_end_stone",
+      "voxelIds": [
+        "dve_end_stone"
+      ],
+      "source": {
+        "albedo": "end_stone.png",
+        "normal": "end_stone_n.png",
+        "material": "end_stone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_end_stone_bricks",
+      "voxelIds": [
+        "dve_end_stone_bricks"
+      ],
+      "source": {
+        "albedo": "end_stone_bricks.png",
+        "normal": "end_stone_bricks_n.png",
+        "material": "end_stone_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_exposed_copper",
+      "voxelIds": [
+        "dve_exposed_copper"
+      ],
+      "source": {
+        "albedo": "exposed_copper.png",
+        "normal": "exposed_copper_n.png",
+        "material": "exposed_copper_s.png"
+      }
+    },
+    {
+      "textureId": "dve_farmland",
+      "voxelIds": [
+        "dve_farmland"
+      ],
+      "source": {
+        "albedo": "farmland.png",
+        "normal": "farmland_n.png",
+        "material": "farmland_s.png"
+      }
+    },
+    {
+      "textureId": "dve_farmland_moist",
+      "voxelIds": [
+        "dve_farmland"
+      ],
+      "source": {
+        "albedo": "farmland_moist.png",
+        "normal": "farmland_moist_n.png",
+        "material": "farmland_moist_s.png"
+      }
+    },
+    {
+      "textureId": "dve_flowering_azalea_leaves",
+      "voxelIds": [
+        "dve_flowering_azalea_leaves"
+      ],
+      "source": {
+        "albedo": "flowering_azalea_leaves.png",
+        "normal": "flowering_azalea_leaves_n.png",
+        "material": "flowering_azalea_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_gilded_blackstone",
+      "voxelIds": [
+        "dve_gilded_blackstone"
+      ],
+      "source": {
+        "albedo": "gilded_blackstone.png",
+        "normal": "gilded_blackstone_n.png",
+        "material": "gilded_blackstone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_glass",
+      "voxelIds": [
+        "dve_glass"
+      ],
+      "source": {
+        "albedo": "glass.png",
+        "normal": "glass_n.png",
+        "material": "glass_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dream_lamp",
+      "voxelIds": [
+        "dve_dream_lamp"
+      ],
+      "source": {
+        "albedo": "glowstone.png",
+        "normal": "glowstone_n.png",
+        "material": "glowstone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_gold_block",
+      "voxelIds": [
+        "dve_gold_block"
+      ],
+      "source": {
+        "albedo": "gold_block.png",
+        "normal": "gold_block_n.png",
+        "material": "gold_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_gold_ore",
+      "voxelIds": [
+        "dve_gold_ore"
+      ],
+      "source": {
+        "albedo": "gold_ore.png",
+        "normal": "gold_ore_n.png",
+        "material": "gold_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_granite",
+      "voxelIds": [
+        "dve_granite"
+      ],
+      "source": {
+        "albedo": "granite.png",
+        "normal": "granite_n.png",
+        "material": "granite_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dread_stone",
+      "voxelIds": [
+        "dve_dread_stone"
+      ],
+      "atlas": {
+        "grassy-side": {
+          "albedo": "grass_block_side.png",
+          "normal": "grass_block_side_n.png",
+          "material": "grass_block_side_s.png"
+        },
+        "grassy-top": {
+          "albedo": "grass_block_top.png",
+          "normal": "grass_block_top_n.png",
+          "material": "grass_block_top_s.png"
+        }
+      }
+    },
+    {
+      "textureId": "dve_dream_grass_block",
+      "voxelIds": [],
+      "source": {
+        "albedo": "grass_block_side_overlay.png",
+        "normal": "grass_block_side_overlay_n.png",
+        "material": "grass_block_side_overlay_s.png"
+      }
+    },
+    {
+      "textureId": "dve_gravel",
+      "voxelIds": [
+        "dve_gravel"
+      ],
+      "source": {
+        "albedo": "gravel.png",
+        "normal": "gravel_n.png",
+        "material": "gravel_s.png"
+      }
+    },
+    {
+      "textureId": "dve_gray_glazed_terracotta",
+      "voxelIds": [
+        "dve_gray_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "gray_glazed_terracotta.png",
+        "normal": "gray_glazed_terracotta_n.png",
+        "material": "gray_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_gray_wool",
+      "voxelIds": [
+        "dve_gray_wool"
+      ],
+      "source": {
+        "albedo": "gray_wool.png",
+        "normal": "gray_wool_n.png",
+        "material": "gray_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_green_glazed_terracotta",
+      "voxelIds": [
+        "dve_green_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "green_glazed_terracotta.png",
+        "normal": "green_glazed_terracotta_n.png",
+        "material": "green_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_green_wool",
+      "voxelIds": [
+        "dve_green_wool"
+      ],
+      "source": {
+        "albedo": "green_wool.png",
+        "normal": "green_wool_n.png",
+        "material": "green_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_honeycomb_block",
+      "voxelIds": [
+        "dve_honeycomb_block"
+      ],
+      "source": {
+        "albedo": "honeycomb_block.png",
+        "normal": "honeycomb_block_n.png",
+        "material": "honeycomb_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_ice",
+      "voxelIds": [
+        "dve_ice"
+      ],
+      "source": {
+        "albedo": "ice.png",
+        "normal": "ice_n.png",
+        "material": "ice_s.png"
+      }
+    },
+    {
+      "textureId": "dve_iron_block",
+      "voxelIds": [
+        "dve_iron_block"
+      ],
+      "source": {
+        "albedo": "iron_block.png",
+        "normal": "iron_block_n.png",
+        "material": "iron_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_iron_ore",
+      "voxelIds": [
+        "dve_iron_ore"
+      ],
+      "source": {
+        "albedo": "iron_ore.png",
+        "normal": "iron_ore_n.png",
+        "material": "iron_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_jungle_leaves",
+      "voxelIds": [
+        "dve_jungle_leaves"
+      ],
+      "source": {
+        "albedo": "jungle_leaves.png",
+        "normal": "jungle_leaves_n.png",
+        "material": "jungle_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_jungle_log_side",
+      "voxelIds": [
+        "dve_jungle_log"
+      ],
+      "source": {
+        "albedo": "jungle_log.png",
+        "normal": "jungle_log_n.png",
+        "material": "jungle_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_jungle_log_top",
+      "voxelIds": [
+        "dve_jungle_log"
+      ],
+      "source": {
+        "albedo": "jungle_log_top.png",
+        "normal": "jungle_log_top_n.png",
+        "material": "jungle_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_jungle_planks",
+      "voxelIds": [
+        "dve_jungle_planks"
+      ],
+      "source": {
+        "albedo": "jungle_planks.png",
+        "normal": "jungle_planks_n.png",
+        "material": "jungle_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_lapis_block",
+      "voxelIds": [
+        "dve_lapis_block"
+      ],
+      "source": {
+        "albedo": "lapis_block.png",
+        "normal": "lapis_block_n.png",
+        "material": "lapis_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_lapis_ore",
+      "voxelIds": [
+        "dve_lapis_ore"
+      ],
+      "source": {
+        "albedo": "lapis_ore.png",
+        "normal": "lapis_ore_n.png",
+        "material": "lapis_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_lever",
+      "voxelIds": [
+        "dve_dream_lever"
+      ],
+      "source": {
+        "albedo": "lever.png",
+        "normal": "lever_n.png",
+        "material": "lever_s.png"
+      }
+    },
+    {
+      "textureId": "dve_light_blue_wool",
+      "voxelIds": [
+        "dve_light_blue_wool"
+      ],
+      "source": {
+        "albedo": "light_blue_wool.png",
+        "normal": "light_blue_wool_n.png",
+        "material": "light_blue_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_light_gray_glazed_terracotta",
+      "voxelIds": [
+        "dve_light_gray_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "light_gray_glazed_terracotta.png",
+        "normal": "light_gray_glazed_terracotta_n.png",
+        "material": "light_gray_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_light_gray_wool",
+      "voxelIds": [
+        "dve_light_gray_wool"
+      ],
+      "source": {
+        "albedo": "light_gray_wool.png",
+        "normal": "light_gray_wool_n.png",
+        "material": "light_gray_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_lime_wool",
+      "voxelIds": [
+        "dve_lime_wool"
+      ],
+      "source": {
+        "albedo": "lime_wool.png",
+        "normal": "lime_wool_n.png",
+        "material": "lime_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_magenta_glazed_terracotta",
+      "voxelIds": [
+        "dve_magenta_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "magenta_glazed_terracotta.png",
+        "normal": "magenta_glazed_terracotta_n.png",
+        "material": "magenta_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_magenta_wool",
+      "voxelIds": [
+        "dve_magenta_wool"
+      ],
+      "source": {
+        "albedo": "magenta_wool.png",
+        "normal": "magenta_wool_n.png",
+        "material": "magenta_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_magma",
+      "voxelIds": [
+        "dve_magma"
+      ],
+      "source": {
+        "albedo": "magma.png",
+        "normal": "magma_n.png",
+        "material": "magma_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mangrove_leaves",
+      "voxelIds": [
+        "dve_mangrove_leaves"
+      ],
+      "source": {
+        "albedo": "mangrove_leaves.png",
+        "normal": "mangrove_leaves_n.png",
+        "material": "mangrove_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mangrove_log_side",
+      "voxelIds": [
+        "dve_mangrove_log"
+      ],
+      "source": {
+        "albedo": "mangrove_log.png",
+        "normal": "mangrove_log_n.png",
+        "material": "mangrove_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mangrove_log_top",
+      "voxelIds": [
+        "dve_mangrove_log"
+      ],
+      "source": {
+        "albedo": "mangrove_log_top.png",
+        "normal": "mangrove_log_top_n.png",
+        "material": "mangrove_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mangrove_planks",
+      "voxelIds": [
+        "dve_mangrove_planks"
+      ],
+      "source": {
+        "albedo": "mangrove_planks.png",
+        "normal": "mangrove_planks_n.png",
+        "material": "mangrove_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mossy_cobblestone",
+      "voxelIds": [
+        "dve_mossy_cobblestone"
+      ],
+      "source": {
+        "albedo": "mossy_cobblestone.png",
+        "normal": "mossy_cobblestone_n.png",
+        "material": "mossy_cobblestone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mossy_stone_bricks",
+      "voxelIds": [
+        "dve_mossy_stone_bricks"
+      ],
+      "source": {
+        "albedo": "mossy_stone_bricks.png",
+        "normal": "mossy_stone_bricks_n.png",
+        "material": "mossy_stone_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_moss_block",
+      "voxelIds": [
+        "dve_moss_block"
+      ],
+      "source": {
+        "albedo": "moss_block.png",
+        "normal": "moss_block_n.png",
+        "material": "moss_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mud",
+      "voxelIds": [
+        "dve_mud"
+      ],
+      "source": {
+        "albedo": "mud.png",
+        "normal": "mud_n.png",
+        "material": "mud_s.png"
+      }
+    },
+    {
+      "textureId": "dve_mud_bricks",
+      "voxelIds": [
+        "dve_mud_bricks"
+      ],
+      "source": {
+        "albedo": "mud_bricks.png",
+        "normal": "mud_bricks_n.png",
+        "material": "mud_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_netherite_block",
+      "voxelIds": [
+        "dve_netherite_block"
+      ],
+      "source": {
+        "albedo": "netherite_block.png",
+        "normal": "netherite_block_n.png",
+        "material": "netherite_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_netherrack",
+      "voxelIds": [
+        "dve_netherrack"
+      ],
+      "source": {
+        "albedo": "netherrack.png",
+        "normal": "netherrack_n.png",
+        "material": "netherrack_s.png"
+      }
+    },
+    {
+      "textureId": "dve_nether_bricks",
+      "voxelIds": [
+        "dve_nether_bricks"
+      ],
+      "source": {
+        "albedo": "nether_bricks.png",
+        "normal": "nether_bricks_n.png",
+        "material": "nether_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_nether_gold_ore",
+      "voxelIds": [
+        "dve_nether_gold_ore"
+      ],
+      "source": {
+        "albedo": "nether_gold_ore.png",
+        "normal": "nether_gold_ore_n.png",
+        "material": "nether_gold_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_nether_quartz_ore",
+      "voxelIds": [
+        "dve_nether_quartz_ore"
+      ],
+      "source": {
+        "albedo": "nether_quartz_ore.png",
+        "normal": "nether_quartz_ore_n.png",
+        "material": "nether_quartz_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_nether_wart_block",
+      "voxelIds": [
+        "dve_nether_wart_block"
+      ],
+      "source": {
+        "albedo": "nether_wart_block.png",
+        "normal": "nether_wart_block_n.png",
+        "material": "nether_wart_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dream_leaves",
+      "voxelIds": [
+        "dve_dream_leaves"
+      ],
+      "source": {
+        "albedo": "oak_leaves.png",
+        "normal": "oak_leaves_n.png",
+        "material": "oak_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_oak_log_side",
+      "voxelIds": [
+        "dve_oak_log"
+      ],
+      "source": {
+        "albedo": "oak_log.png",
+        "normal": "oak_log_n.png",
+        "material": "oak_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_oak_log_top",
+      "voxelIds": [
+        "dve_oak_log"
+      ],
+      "source": {
+        "albedo": "oak_log_top.png",
+        "normal": "oak_log_top_n.png",
+        "material": "oak_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_oak_planks",
+      "voxelIds": [
+        "dve_oak_planks"
+      ],
+      "source": {
+        "albedo": "oak_planks.png",
+        "normal": "oak_planks_n.png",
+        "material": "oak_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_obsidian",
+      "voxelIds": [
+        "dve_obsidian"
+      ],
+      "source": {
+        "albedo": "obsidian.png",
+        "normal": "obsidian_n.png",
+        "material": "obsidian_s.png"
+      }
+    },
+    {
+      "textureId": "dve_orange_glazed_terracotta",
+      "voxelIds": [
+        "dve_orange_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "orange_glazed_terracotta.png",
+        "normal": "orange_glazed_terracotta_n.png",
+        "material": "orange_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_orange_wool",
+      "voxelIds": [
+        "dve_orange_wool"
+      ],
+      "source": {
+        "albedo": "orange_wool.png",
+        "normal": "orange_wool_n.png",
+        "material": "orange_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_oxidized_copper",
+      "voxelIds": [
+        "dve_oxidized_copper"
+      ],
+      "source": {
+        "albedo": "oxidized_copper.png",
+        "normal": "oxidized_copper_n.png",
+        "material": "oxidized_copper_s.png"
+      }
+    },
+    {
+      "textureId": "dve_packed_ice",
+      "voxelIds": [
+        "dve_packed_ice"
+      ],
+      "source": {
+        "albedo": "packed_ice.png",
+        "normal": "packed_ice_n.png",
+        "material": "packed_ice_s.png"
+      }
+    },
+    {
+      "textureId": "dve_pink_wool",
+      "voxelIds": [
+        "dve_pink_wool"
+      ],
+      "source": {
+        "albedo": "pink_wool.png",
+        "normal": "pink_wool_n.png",
+        "material": "pink_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dream_stone",
+      "voxelIds": [
+        "dve_dream_stone"
+      ],
+      "atlas": {
+        "grassy-side": {
+          "albedo": "podzol_side.png",
+          "normal": "podzol_side_n.png",
+          "material": "podzol_side_s.png"
+        },
+        "grassy-top": {
+          "albedo": "podzol_top.png",
+          "normal": "podzol_top_n.png",
+          "material": "podzol_top_s.png"
+        }
+      }
+    },
+    {
+      "textureId": "dve_polished_andesite",
+      "voxelIds": [
+        "dve_polished_andesite"
+      ],
+      "source": {
+        "albedo": "polished_andesite.png",
+        "normal": "polished_andesite_n.png",
+        "material": "polished_andesite_s.png"
+      }
+    },
+    {
+      "textureId": "dve_polished_blackstone",
+      "voxelIds": [
+        "dve_polished_blackstone"
+      ],
+      "source": {
+        "albedo": "polished_blackstone.png",
+        "normal": "polished_blackstone_n.png",
+        "material": "polished_blackstone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_polished_blackstone_bricks",
+      "voxelIds": [
+        "dve_polished_blackstone_bricks"
+      ],
+      "source": {
+        "albedo": "polished_blackstone_bricks.png",
+        "normal": "polished_blackstone_bricks_n.png",
+        "material": "polished_blackstone_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_polished_diorite",
+      "voxelIds": [
+        "dve_polished_diorite"
+      ],
+      "source": {
+        "albedo": "polished_diorite.png",
+        "normal": "polished_diorite_n.png",
+        "material": "polished_diorite_s.png"
+      }
+    },
+    {
+      "textureId": "dve_polished_granite",
+      "voxelIds": [
+        "dve_polished_granite"
+      ],
+      "source": {
+        "albedo": "polished_granite.png",
+        "normal": "polished_granite_n.png",
+        "material": "polished_granite_s.png"
+      }
+    },
+    {
+      "textureId": "dve_prismarine",
+      "voxelIds": [
+        "dve_prismarine"
+      ],
+      "source": {
+        "albedo": "prismarine.png",
+        "normal": "prismarine_n.png",
+        "material": "prismarine_s.png"
+      }
+    },
+    {
+      "textureId": "dve_prismarine_bricks",
+      "voxelIds": [
+        "dve_prismarine_bricks"
+      ],
+      "source": {
+        "albedo": "prismarine_bricks.png",
+        "normal": "prismarine_bricks_n.png",
+        "material": "prismarine_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_purple_wool",
+      "voxelIds": [
+        "dve_purple_wool"
+      ],
+      "source": {
+        "albedo": "purple_wool.png",
+        "normal": "purple_wool_n.png",
+        "material": "purple_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_quartz_bricks",
+      "voxelIds": [
+        "dve_quartz_bricks"
+      ],
+      "source": {
+        "albedo": "quartz_bricks.png",
+        "normal": "quartz_bricks_n.png",
+        "material": "quartz_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_raw_copper_block",
+      "voxelIds": [
+        "dve_raw_copper_block"
+      ],
+      "source": {
+        "albedo": "raw_copper_block.png",
+        "normal": "raw_copper_block_n.png",
+        "material": "raw_copper_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_raw_gold_block",
+      "voxelIds": [
+        "dve_raw_gold_block"
+      ],
+      "source": {
+        "albedo": "raw_gold_block.png",
+        "normal": "raw_gold_block_n.png",
+        "material": "raw_gold_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_raw_iron_block",
+      "voxelIds": [
+        "dve_raw_iron_block"
+      ],
+      "source": {
+        "albedo": "raw_iron_block.png",
+        "normal": "raw_iron_block_n.png",
+        "material": "raw_iron_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_redstone_block",
+      "voxelIds": [
+        "dve_redstone_block"
+      ],
+      "source": {
+        "albedo": "redstone_block.png",
+        "normal": "redstone_block_n.png",
+        "material": "redstone_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dread_lamp",
+      "voxelIds": [
+        "dve_dread_lamp"
+      ],
+      "source": {
+        "albedo": "redstone_lamp.png",
+        "normal": "redstone_lamp_n.png",
+        "material": "redstone_lamp_s.png"
+      }
+    },
+    {
+      "textureId": "dve_redstone_ore",
+      "voxelIds": [
+        "dve_redstone_ore"
+      ],
+      "source": {
+        "albedo": "redstone_ore.png",
+        "normal": "redstone_ore_n.png",
+        "material": "redstone_ore_s.png"
+      }
+    },
+    {
+      "textureId": "dve_red_nether_bricks",
+      "voxelIds": [
+        "dve_red_nether_bricks"
+      ],
+      "source": {
+        "albedo": "red_nether_bricks.png",
+        "normal": "red_nether_bricks_n.png",
+        "material": "red_nether_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_red_sand",
+      "voxelIds": [
+        "dve_red_sand"
+      ],
+      "source": {
+        "albedo": "red_sand.png",
+        "normal": "red_sand_n.png",
+        "material": "red_sand_s.png"
+      }
+    },
+    {
+      "textureId": "dve_red_wool",
+      "voxelIds": [
+        "dve_red_wool"
+      ],
+      "source": {
+        "albedo": "red_wool.png",
+        "normal": "red_wool_n.png",
+        "material": "red_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_resin_bricks",
+      "voxelIds": [
+        "dve_resin_bricks"
+      ],
+      "source": {
+        "albedo": "resin_bricks.png",
+        "normal": "resin_bricks_n.png",
+        "material": "resin_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_sand",
+      "voxelIds": [
+        "dve_sand"
+      ],
+      "source": {
+        "albedo": "sand.png",
+        "normal": "sand_n.png",
+        "material": "sand_s.png"
+      }
+    },
+    {
+      "textureId": "dve_sandstone",
+      "voxelIds": [
+        "dve_sandstone"
+      ],
+      "source": {
+        "albedo": "sandstone.png",
+        "normal": "sandstone_n.png",
+        "material": "sandstone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_sea_lantern",
+      "voxelIds": [
+        "dve_sea_lantern"
+      ],
+      "source": {
+        "albedo": "sea_lantern.png",
+        "normal": "sea_lantern_n.png",
+        "material": "sea_lantern_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dream_grass",
+      "voxelIds": [
+        "dve_dream_grass"
+      ],
+      "source": {
+        "albedo": "short_grass.png",
+        "normal": "short_grass_n.png",
+        "material": "short_grass_s.png"
+      }
+    },
+    {
+      "textureId": "dve_shroomlight",
+      "voxelIds": [
+        "dve_shroomlight"
+      ],
+      "source": {
+        "albedo": "shroomlight.png",
+        "normal": "shroomlight_n.png",
+        "material": "shroomlight_s.png"
+      }
+    },
+    {
+      "textureId": "dve_slime_block",
+      "voxelIds": [
+        "dve_slime_block"
+      ],
+      "source": {
+        "albedo": "slime_block.png",
+        "normal": "slime_block_n.png",
+        "material": "slime_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_smooth_stone",
+      "voxelIds": [
+        "dve_smooth_stone"
+      ],
+      "source": {
+        "albedo": "smooth_stone.png",
+        "normal": "smooth_stone_n.png",
+        "material": "smooth_stone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_snow",
+      "voxelIds": [
+        "dve_snow"
+      ],
+      "source": {
+        "albedo": "snow.png",
+        "normal": "snow_n.png",
+        "material": "snow_s.png"
+      }
+    },
+    {
+      "textureId": "dve_soul_sand",
+      "voxelIds": [
+        "dve_soul_sand"
+      ],
+      "source": {
+        "albedo": "soul_sand.png",
+        "normal": "soul_sand_n.png",
+        "material": "soul_sand_s.png"
+      }
+    },
+    {
+      "textureId": "dve_sponge",
+      "voxelIds": [
+        "dve_sponge"
+      ],
+      "source": {
+        "albedo": "sponge.png",
+        "normal": "sponge_n.png",
+        "material": "sponge_s.png"
+      }
+    },
+    {
+      "textureId": "dve_spruce_leaves",
+      "voxelIds": [
+        "dve_spruce_leaves"
+      ],
+      "source": {
+        "albedo": "spruce_leaves.png",
+        "normal": "spruce_leaves_n.png",
+        "material": "spruce_leaves_s.png"
+      }
+    },
+    {
+      "textureId": "dve_spruce_log_side",
+      "voxelIds": [
+        "dve_spruce_log"
+      ],
+      "source": {
+        "albedo": "spruce_log.png",
+        "normal": "spruce_log_n.png",
+        "material": "spruce_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_spruce_log_top",
+      "voxelIds": [
+        "dve_spruce_log"
+      ],
+      "source": {
+        "albedo": "spruce_log_top.png",
+        "normal": "spruce_log_top_n.png",
+        "material": "spruce_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_spruce_planks",
+      "voxelIds": [
+        "dve_spruce_planks"
+      ],
+      "source": {
+        "albedo": "spruce_planks.png",
+        "normal": "spruce_planks_n.png",
+        "material": "spruce_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stone",
+      "voxelIds": [
+        "dve_stone"
+      ],
+      "source": {
+        "albedo": "stone.png",
+        "normal": "stone_n.png",
+        "material": "stone_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stone_bricks",
+      "voxelIds": [
+        "dve_stone_bricks"
+      ],
+      "source": {
+        "albedo": "stone_bricks.png",
+        "normal": "stone_bricks_n.png",
+        "material": "stone_bricks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_acacia_log_side",
+      "voxelIds": [
+        "dve_stripped_acacia_log"
+      ],
+      "source": {
+        "albedo": "stripped_acacia_log.png",
+        "normal": "stripped_acacia_log_n.png",
+        "material": "stripped_acacia_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_acacia_log_top",
+      "voxelIds": [
+        "dve_stripped_acacia_log"
+      ],
+      "source": {
+        "albedo": "stripped_acacia_log_top.png",
+        "normal": "stripped_acacia_log_top_n.png",
+        "material": "stripped_acacia_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_birch_log_side",
+      "voxelIds": [
+        "dve_stripped_birch_log"
+      ],
+      "source": {
+        "albedo": "stripped_birch_log.png",
+        "normal": "stripped_birch_log_n.png",
+        "material": "stripped_birch_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_birch_log_top",
+      "voxelIds": [
+        "dve_stripped_birch_log"
+      ],
+      "source": {
+        "albedo": "stripped_birch_log_top.png",
+        "normal": "stripped_birch_log_top_n.png",
+        "material": "stripped_birch_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_cherry_log_side",
+      "voxelIds": [
+        "dve_stripped_cherry_log"
+      ],
+      "source": {
+        "albedo": "stripped_cherry_log.png",
+        "normal": "stripped_cherry_log_n.png",
+        "material": "stripped_cherry_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_cherry_log_top",
+      "voxelIds": [
+        "dve_stripped_cherry_log"
+      ],
+      "source": {
+        "albedo": "stripped_cherry_log_top.png",
+        "normal": "stripped_cherry_log_top_n.png",
+        "material": "stripped_cherry_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_dark_oak_log_side",
+      "voxelIds": [
+        "dve_stripped_dark_oak_log"
+      ],
+      "source": {
+        "albedo": "stripped_dark_oak_log.png",
+        "normal": "stripped_dark_oak_log_n.png",
+        "material": "stripped_dark_oak_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_dark_oak_log_top",
+      "voxelIds": [
+        "dve_stripped_dark_oak_log"
+      ],
+      "source": {
+        "albedo": "stripped_dark_oak_log_top.png",
+        "normal": "stripped_dark_oak_log_top_n.png",
+        "material": "stripped_dark_oak_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_jungle_log_side",
+      "voxelIds": [
+        "dve_stripped_jungle_log"
+      ],
+      "source": {
+        "albedo": "stripped_jungle_log.png",
+        "normal": "stripped_jungle_log_n.png",
+        "material": "stripped_jungle_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_jungle_log_top",
+      "voxelIds": [
+        "dve_stripped_jungle_log"
+      ],
+      "source": {
+        "albedo": "stripped_jungle_log_top.png",
+        "normal": "stripped_jungle_log_top_n.png",
+        "material": "stripped_jungle_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_mangrove_log_side",
+      "voxelIds": [
+        "dve_stripped_mangrove_log"
+      ],
+      "source": {
+        "albedo": "stripped_mangrove_log.png",
+        "normal": "stripped_mangrove_log_n.png",
+        "material": "stripped_mangrove_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_mangrove_log_top",
+      "voxelIds": [
+        "dve_stripped_mangrove_log"
+      ],
+      "source": {
+        "albedo": "stripped_mangrove_log_top.png",
+        "normal": "stripped_mangrove_log_top_n.png",
+        "material": "stripped_mangrove_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_oak_log_side",
+      "voxelIds": [
+        "dve_stripped_oak_log"
+      ],
+      "source": {
+        "albedo": "stripped_oak_log.png",
+        "normal": "stripped_oak_log_n.png",
+        "material": "stripped_oak_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_oak_log_top",
+      "voxelIds": [
+        "dve_stripped_oak_log"
+      ],
+      "source": {
+        "albedo": "stripped_oak_log_top.png",
+        "normal": "stripped_oak_log_top_n.png",
+        "material": "stripped_oak_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_spruce_log_side",
+      "voxelIds": [
+        "dve_stripped_spruce_log"
+      ],
+      "source": {
+        "albedo": "stripped_spruce_log.png",
+        "normal": "stripped_spruce_log_n.png",
+        "material": "stripped_spruce_log_s.png"
+      }
+    },
+    {
+      "textureId": "dve_stripped_spruce_log_top",
+      "voxelIds": [
+        "dve_stripped_spruce_log"
+      ],
+      "source": {
+        "albedo": "stripped_spruce_log_top.png",
+        "normal": "stripped_spruce_log_top_n.png",
+        "material": "stripped_spruce_log_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_tuff",
+      "voxelIds": [
+        "dve_tuff"
+      ],
+      "source": {
+        "albedo": "tuff.png",
+        "normal": "tuff_n.png",
+        "material": "tuff_s.png"
+      }
+    },
+    {
+      "textureId": "dve_dream_vine",
+      "voxelIds": [],
+      "source": {
+        "albedo": "vine.png",
+        "normal": "vine_n.png",
+        "material": "vine_s.png"
+      }
+    },
+    {
+      "textureId": "dve_warped_nylium",
+      "voxelIds": [
+        "dve_warped_nylium"
+      ],
+      "source": {
+        "albedo": "warped_nylium.png",
+        "normal": "warped_nylium_n.png",
+        "material": "warped_nylium_s.png"
+      }
+    },
+    {
+      "textureId": "dve_warped_planks",
+      "voxelIds": [
+        "dve_warped_planks"
+      ],
+      "source": {
+        "albedo": "warped_planks.png",
+        "normal": "warped_planks_n.png",
+        "material": "warped_planks_s.png"
+      }
+    },
+    {
+      "textureId": "dve_warped_stem_side",
+      "voxelIds": [
+        "dve_warped_stem"
+      ],
+      "source": {
+        "albedo": "warped_stem.png",
+        "normal": "warped_stem_n.png",
+        "material": "warped_stem_s.png"
+      }
+    },
+    {
+      "textureId": "dve_warped_stem_top",
+      "voxelIds": [
+        "dve_warped_stem"
+      ],
+      "source": {
+        "albedo": "warped_stem_top.png",
+        "normal": "warped_stem_top_n.png",
+        "material": "warped_stem_top_s.png"
+      }
+    },
+    {
+      "textureId": "dve_warped_wart_block",
+      "voxelIds": [
+        "dve_warped_wart_block"
+      ],
+      "source": {
+        "albedo": "warped_wart_block.png",
+        "normal": "warped_wart_block_n.png",
+        "material": "warped_wart_block_s.png"
+      }
+    },
+    {
+      "textureId": "dve_weathered_copper",
+      "voxelIds": [
+        "dve_weathered_copper"
+      ],
+      "source": {
+        "albedo": "weathered_copper.png",
+        "normal": "weathered_copper_n.png",
+        "material": "weathered_copper_s.png"
+      }
+    },
+    {
+      "textureId": "dve_wet_sponge",
+      "voxelIds": [
+        "dve_wet_sponge"
+      ],
+      "source": {
+        "albedo": "wet_sponge.png",
+        "normal": "wet_sponge_n.png",
+        "material": "wet_sponge_s.png"
+      }
+    },
+    {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlas": {
+        "1": {
+          "albedo": "wheat_stage0.png",
+          "normal": "wheat_stage0_n.png",
+          "material": "wheat_stage0_s.png"
+        },
+        "2": {
+          "albedo": "wheat_stage1.png",
+          "normal": "wheat_stage1_n.png",
+          "material": "wheat_stage1_s.png"
+        },
+        "3": {
+          "albedo": "wheat_stage2.png",
+          "normal": "wheat_stage2_n.png",
+          "material": "wheat_stage2_s.png"
+        },
+        "4": {
+          "albedo": "wheat_stage3.png",
+          "normal": "wheat_stage3_n.png",
+          "material": "wheat_stage3_s.png"
+        },
+        "5": {
+          "albedo": "wheat_stage4.png",
+          "normal": "wheat_stage4_n.png",
+          "material": "wheat_stage4_s.png"
+        },
+        "6": {
+          "albedo": "wheat_stage5.png",
+          "normal": "wheat_stage5_n.png",
+          "material": "wheat_stage5_s.png"
+        },
+        "7": {
+          "albedo": "wheat_stage6.png",
+          "normal": "wheat_stage6_n.png",
+          "material": "wheat_stage6_s.png"
+        },
+        "8": {
+          "albedo": "wheat_stage7.png",
+          "normal": "wheat_stage7_n.png",
+          "material": "wheat_stage7_s.png"
+        }
+      }
+    },
+    {
+      "textureId": "dve_white_glazed_terracotta",
+      "voxelIds": [
+        "dve_white_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "white_glazed_terracotta.png",
+        "normal": "white_glazed_terracotta_n.png",
+        "material": "white_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_white_terracotta",
+      "voxelIds": [
+        "dve_white_terracotta"
+      ],
+      "source": {
+        "albedo": "white_terracotta.png",
+        "normal": "white_terracotta_n.png",
+        "material": "white_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_white_wool",
+      "voxelIds": [
+        "dve_white_wool"
+      ],
+      "source": {
+        "albedo": "white_wool.png",
+        "normal": "white_wool_n.png",
+        "material": "white_wool_s.png"
+      }
+    },
+    {
+      "textureId": "dve_yellow_glazed_terracotta",
+      "voxelIds": [
+        "dve_yellow_glazed_terracotta"
+      ],
+      "source": {
+        "albedo": "yellow_glazed_terracotta.png",
+        "normal": "yellow_glazed_terracotta_n.png",
+        "material": "yellow_glazed_terracotta_s.png"
+      }
+    },
+    {
+      "textureId": "dve_yellow_wool",
+      "voxelIds": [
+        "dve_yellow_wool"
+      ],
+      "source": {
+        "albedo": "yellow_wool.png",
+        "normal": "yellow_wool_n.png",
+        "material": "yellow_wool_s.png"
+      }
+    }
+  ]
+}

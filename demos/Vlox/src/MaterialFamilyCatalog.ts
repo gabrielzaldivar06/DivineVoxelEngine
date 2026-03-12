@@ -276,3 +276,35 @@ export function createMaterialFamilyCatalog(
     byTextureId: new Map(entries.map((entry) => [entry.textureId, entry])),
   };
 }
+
+export type MaterialFamilyCatalogJSON = {
+  version: 1;
+  generatedAt: string;
+  entries: Omit<MaterialFamilyCatalogEntry, "classification">[];
+};
+
+export function exportCatalogToJSON(
+  catalog: MaterialFamilyCatalog
+): MaterialFamilyCatalogJSON {
+  return {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    entries: catalog.entries.map(
+      ({ classification: _classification, ...rest }) => rest
+    ),
+  };
+}
+
+export function importCatalogFromJSON(
+  json: MaterialFamilyCatalogJSON
+): MaterialFamilyCatalog {
+  const entries: MaterialFamilyCatalogEntry[] = json.entries.map((entry) => ({
+    ...entry,
+    classification: classifyTerrainMaterial(entry.textureId),
+  }));
+
+  return {
+    entries,
+    byTextureId: new Map(entries.map((e) => [e.textureId, e])),
+  };
+}

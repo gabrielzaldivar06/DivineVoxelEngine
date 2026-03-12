@@ -1,4 +1,5 @@
 import { VoxelData } from "@divinevoxel/vlox/Voxels";
+import { ExpandedVoxelData } from "./ExpandedVoxelData";
 export const DVEVoxelData: VoxelData[] = [
   {
     id: "dve_farmland",
@@ -868,6 +869,10 @@ export const DVEVoxelData: VoxelData[] = [
       },
     },
   },
+  // ══════════════════════════════════════════════════════════════
+  // EXPANDED PALETTE (164 new voxel types)
+  // ══════════════════════════════════════════════════════════════
+  ...ExpandedVoxelData,
   //util
   /* 
   {

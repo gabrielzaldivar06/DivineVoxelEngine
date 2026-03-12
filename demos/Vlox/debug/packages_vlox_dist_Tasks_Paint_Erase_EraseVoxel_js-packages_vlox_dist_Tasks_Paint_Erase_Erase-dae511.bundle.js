@@ -290,6 +290,32 @@ const checkLightUpdate = (x, y, z, tasks) => {
     if (needRGBUpdate && !needRGBRemove) {
         tasks.rgb.update.push(x, y, z);
     }
+    // Radiation
+    const radValue = voxel.getRadiation();
+    if (radValue > 0 && !voxel.isRadiationSource()) {
+        let foundHigherRad = false;
+        let lowestRadValue = Infinity;
+        for (let i = 0; i < _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D.length; i++) {
+            const n = _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i];
+            const nRVoxel = tasks.nDataCursor.getVoxel(n[0] + x, n[1] + y, n[2] + z);
+            if (!nRVoxel)
+                continue;
+            const nRad = nRVoxel.getRadiation();
+            if (nRad < lowestRadValue)
+                lowestRadValue = nRad;
+            if (nRad > radValue)
+                foundHigherRad = true;
+        }
+        if (!foundHigherRad) {
+            tasks.radiation.remove.push(x, y, z);
+        }
+        else if (lowestRadValue < radValue - 1) {
+            tasks.radiation.update.push(x, y, z);
+        }
+    }
+    else if (voxel.isRadiationSource()) {
+        tasks.radiation.update.push(x, y, z);
+    }
 };
 const updateArea = (tasks, sx, sy, sz, ex, ey, ez) => {
     for (let x = sx - 1; x < ex + 1; x++) {
@@ -306,8 +332,10 @@ const updateArea = (tasks, sx, sy, sz, ex, ey, ez) => {
     }
     (0,_Propagation_index_js__WEBPACK_IMPORTED_MODULE_2__.SunRemove)(tasks);
     (0,_Propagation_index_js__WEBPACK_IMPORTED_MODULE_2__.RGBRemove)(tasks);
+    (0,_Propagation_index_js__WEBPACK_IMPORTED_MODULE_2__.RadiationRemove)(tasks);
     (0,_Propagation_index_js__WEBPACK_IMPORTED_MODULE_2__.SunUpdate)(tasks);
     (0,_Propagation_index_js__WEBPACK_IMPORTED_MODULE_2__.RGBUpdate)(tasks);
+    (0,_Propagation_index_js__WEBPACK_IMPORTED_MODULE_2__.RadiationUpdate)(tasks);
     tasks.bounds.markDisplayDirty();
 };
 
@@ -1591,6 +1619,123 @@ function PowerRemove(tasks) {
 
 /***/ },
 
+/***/ "../../packages/vlox/dist/Tasks/Propagation/Radiation/RadiationUpdate.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Tasks/Propagation/Radiation/RadiationUpdate.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   RadiationRemove: () => (/* binding */ RadiationRemove),
+/* harmony export */   RadiationUpdate: () => (/* binding */ RadiationUpdate)
+/* harmony export */ });
+/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Math/CardinalNeighbors */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
+
+/**
+ * Radiation flood-fill propagation.
+ * Follows the same pattern as PowerUpdate but uses a dedicated radiation Uint8Array
+ * instead of packing into the level byte.
+ * Falloff: 1 per block. Blocked by opaque voxels.
+ */
+function RadiationUpdate(tasks) {
+    const queue = tasks.radiation.update;
+    const sDataCursor = tasks.sDataCursor;
+    const nDataCursor = tasks.nDataCursor;
+    const bounds = tasks.bounds;
+    let queueIndex = 0;
+    while (queueIndex < queue.length) {
+        const x = queue[queueIndex++];
+        const y = queue[queueIndex++];
+        const z = queue[queueIndex++];
+        const voxel = sDataCursor.getVoxel(x, y, z);
+        if (!voxel)
+            continue;
+        let sl = voxel.getRadiation();
+        if (voxel.isRadiationSource()) {
+            const sourceVal = voxel.getRadiationSourceValue();
+            if (sourceVal > sl) {
+                sl = sourceVal;
+                voxel.setRadiation(sl);
+            }
+        }
+        if (sl <= 0)
+            continue;
+        for (let i = 0; i < 6; i++) {
+            const nx = _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i][0] + x;
+            const ny = _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i][1] + y;
+            const nz = _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i][2] + z;
+            if (!nDataCursor.inBounds(nx, ny, nz))
+                continue;
+            const nVoxel = nDataCursor.getVoxel(nx, ny, nz);
+            if (!nVoxel)
+                continue;
+            if (nVoxel.isOpaque() && !nVoxel.isRadiationSource())
+                continue;
+            const nl = nVoxel.getRadiation();
+            const propagated = sl - 1;
+            if (propagated > nl) {
+                nVoxel.setRadiation(propagated);
+                queue.push(nx, ny, nz);
+            }
+        }
+        bounds.updateDisplay(x, y, z);
+    }
+    queue.length = 0;
+}
+function RadiationRemove(tasks) {
+    const remove = tasks.radiation.remove;
+    const update = tasks.radiation.update;
+    const removeMap = tasks.radiation.removeMap;
+    const updateMap = tasks.radiation.updateMap;
+    const sDataCursor = tasks.sDataCursor;
+    const nDataCursor = tasks.nDataCursor;
+    const bounds = tasks.bounds;
+    let removeIndex = 0;
+    while (removeIndex < remove.length) {
+        const x = remove[removeIndex++];
+        const y = remove[removeIndex++];
+        const z = remove[removeIndex++];
+        if (removeMap.has(x, y, z))
+            continue;
+        removeMap.add(x, y, z);
+        const voxel = sDataCursor.getVoxel(x, y, z);
+        if (!voxel)
+            continue;
+        const sl = voxel.getRadiation();
+        if (sl <= 0)
+            continue;
+        for (let i = 0; i < 6; i++) {
+            const nx = _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i][0] + x;
+            const ny = _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i][1] + y;
+            const nz = _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i][2] + z;
+            if (!nDataCursor.inBounds(nx, ny, nz))
+                continue;
+            const nVoxel = nDataCursor.getVoxel(nx, ny, nz);
+            if (!nVoxel)
+                continue;
+            const nl = nVoxel.getRadiation();
+            if (nl > 0 && nl < sl) {
+                remove.push(nx, ny, nz);
+                if (nVoxel.isRadiationSource()) {
+                    update.push(nx, ny, nz);
+                }
+            }
+            else if (nl > 0 && nl >= sl && !updateMap.has(nx, ny, nz)) {
+                updateMap.add(nx, ny, nz);
+                update.push(nx, ny, nz);
+            }
+        }
+        bounds.updateDisplay(x, y, z);
+        voxel.setRadiation(0);
+    }
+    remove.length = 0;
+    removeMap.clear();
+}
+
+
+/***/ },
+
 /***/ "../../packages/vlox/dist/Tasks/Propagation/index.js"
 /*!***********************************************************!*\
   !*** ../../packages/vlox/dist/Tasks/Propagation/index.js ***!
@@ -1601,11 +1746,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   RGBRemove: () => (/* reexport safe */ _Illumanation_RGBUpdate__WEBPACK_IMPORTED_MODULE_0__.RGBRemove),
 /* harmony export */   RGBUpdate: () => (/* reexport safe */ _Illumanation_RGBUpdate__WEBPACK_IMPORTED_MODULE_0__.RGBUpdate),
+/* harmony export */   RadiationRemove: () => (/* reexport safe */ _Radiation_RadiationUpdate__WEBPACK_IMPORTED_MODULE_2__.RadiationRemove),
+/* harmony export */   RadiationUpdate: () => (/* reexport safe */ _Radiation_RadiationUpdate__WEBPACK_IMPORTED_MODULE_2__.RadiationUpdate),
 /* harmony export */   SunRemove: () => (/* reexport safe */ _Illumanation_SunUpdate__WEBPACK_IMPORTED_MODULE_1__.SunRemove),
 /* harmony export */   SunUpdate: () => (/* reexport safe */ _Illumanation_SunUpdate__WEBPACK_IMPORTED_MODULE_1__.SunUpdate)
 /* harmony export */ });
 /* harmony import */ var _Illumanation_RGBUpdate__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Illumanation/RGBUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/RGBUpdate.js");
 /* harmony import */ var _Illumanation_SunUpdate__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Illumanation/SunUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/SunUpdate.js");
+/* harmony import */ var _Radiation_RadiationUpdate__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Radiation/RadiationUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Radiation/RadiationUpdate.js");
+
 
 
 
@@ -1747,6 +1896,7 @@ class VoxelUpdateTask {
     rgb = new LightQueue();
     sun = new LightQueue();
     power = new PowerQueue();
+    radiation = new RadiationQueue();
     bounds = new UpdatedBounds(this);
     sDataCursor = new _World_Cursor_WorldCursor__WEBPACK_IMPORTED_MODULE_0__.WorldCursor();
     nDataCursor = new _World_Cursor_WorldCursor__WEBPACK_IMPORTED_MODULE_0__.WorldCursor();
@@ -1762,6 +1912,8 @@ class VoxelUpdateTask {
         this.sun.removeMap.start(x, y, z);
         this.rgb.updateMap.start(x, y, z);
         this.sun.updateMap.start(x, y, z);
+        this.radiation.removeMap.start(x, y, z);
+        this.radiation.updateMap.start(x, y, z);
         this.flow.update.map.start(x, y, z);
         this.flow.remove.map.start(x, y, z);
         this.flow.remove.noRemoveMap.start(x, y, z);
@@ -1775,6 +1927,7 @@ class VoxelUpdateTask {
         this.rgb.clear();
         this.sun.clear();
         this.flow.clear();
+        this.radiation.clear();
     }
 }
 class FlowQueues {
@@ -1808,6 +1961,18 @@ class LightQueue {
     }
 }
 class PowerQueue {
+    update = [];
+    remove = [];
+    removeMap = new TaskMap();
+    updateMap = new TaskMap();
+    clear() {
+        this.update.length = 0;
+        this.remove.length = 0;
+        this.removeMap.clear();
+        this.updateMap.clear();
+    }
+}
+class RadiationQueue {
     update = [];
     remove = [];
     removeMap = new TaskMap();

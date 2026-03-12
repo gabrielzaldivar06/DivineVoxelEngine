@@ -7,6 +7,7 @@ export type TerrainBenchmarkPreset =
   | "universalis-inspired"
   | "phase-3-preview"
   | "pbr-premium"
+  | "pbr-premium-v2"
   | "pbr-surface-lod"
   | "phase-4-geometry";
 
@@ -16,6 +17,7 @@ type TerrainPhase0Settings = {
   materialTriplanar: boolean;
   materialWetness: boolean;
   surfaceMetadata: boolean;
+  surfaceHeightGradient: boolean;
   surfaceOverlays: boolean;
   transitionMeshes: boolean;
   transitionMeshMinDistance: number;
@@ -47,6 +49,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     materialTriplanar: true,
     materialWetness: true,
     surfaceMetadata: true,
+    surfaceHeightGradient: true,
     benchmarkLabel: "material-preview",
     defaultTextureUpscale: 1,
     defaultSharpTextureSampling: false,
@@ -72,6 +75,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     materialTriplanar: true,
     materialWetness: false,
     surfaceMetadata: true,
+    surfaceHeightGradient: true,
     surfaceOverlays: true,
     nearCameraHighDetail: true,
     microVariation: true,
@@ -86,6 +90,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     materialTriplanar: true,
     materialWetness: true,
     surfaceMetadata: true,
+    surfaceHeightGradient: true,
     surfaceOverlays: true,
     transitionMeshes: true,
     nearCameraHighDetail: true,
@@ -101,6 +106,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     materialTriplanar: true,
     materialWetness: true,
     surfaceMetadata: true,
+    surfaceHeightGradient: true,
     surfaceOverlays: true,
     transitionMeshes: true,
     nearCameraHighDetail: true,
@@ -116,6 +122,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     materialTriplanar: true,
     materialWetness: true,
     surfaceMetadata: true,
+    surfaceHeightGradient: true,
     surfaceOverlays: true,
     transitionMeshes: true,
     transitionMeshMinDistance: 20,
@@ -131,12 +138,35 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultSharpTextureSampling: false,
     defaultCameraFov: 62,
   },
+  "pbr-premium-v2": {
+    visualV2: true,
+    macroVariation: true,
+    materialTriplanar: true,
+    materialWetness: true,
+    surfaceMetadata: true,
+    surfaceHeightGradient: true,
+    surfaceOverlays: true,
+    transitionMeshes: true,
+    transitionMeshMinDistance: 20,
+    transitionMeshMaxDistance: 44,
+    viewConeCulling: true,
+    viewConeThreshold: 0.12,
+    horizonCulling: true,
+    horizonExtraHeight: 48,
+    nearCameraHighDetail: true,
+    microVariation: true,
+    benchmarkLabel: "pbr-premium-v2",
+    defaultTextureUpscale: 3,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 58,
+  },
   "pbr-surface-lod": {
     visualV2: true,
     macroVariation: true,
     materialTriplanar: true,
     materialWetness: true,
     surfaceMetadata: true,
+    surfaceHeightGradient: true,
     surfaceOverlays: true,
     transitionMeshes: true,
     transitionMeshMinDistance: 18,
@@ -158,6 +188,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     materialTriplanar: true,
     materialWetness: true,
     surfaceMetadata: true,
+    surfaceHeightGradient: true,
     surfaceOverlays: true,
     transitionMeshes: true,
     transitionMeshMinDistance: 24,
@@ -181,6 +212,7 @@ const defaultTerrainPhase0Settings: TerrainPhase0Settings = {
   materialTriplanar: false,
   materialWetness: false,
   surfaceMetadata: false,
+  surfaceHeightGradient: false,
   surfaceOverlays: false,
   transitionMeshes: false,
   transitionMeshMinDistance: 16,

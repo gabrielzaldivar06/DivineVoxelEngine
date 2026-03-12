@@ -3810,6 +3810,7 @@ class TerrainSettingsData {
     materialTriplanar = false;
     materialWetness = false;
     surfaceMetadata = false;
+    surfaceHeightGradient = false;
     surfaceOverlays = false;
     transitionMeshes = false;
     transitionMeshMinDistance = 12;
@@ -3820,8 +3821,12 @@ class TerrainSettingsData {
     horizonExtraHeight = 32;
     nearCameraHighDetail = false;
     microVariation = false;
+    parallaxOcclusion = false;
     benchmarkPreset = "off";
     benchmarkLabel = "default";
+    defaultTextureUpscale = 1;
+    defaultSharpTextureSampling = false;
+    defaultCameraFov = 70;
 }
 class EngineSettingsData {
     memoryAndCPU = new MemoryAndCPUSettings();
@@ -4344,6 +4349,23 @@ class VoxelCursorInterface {
     isFullBlock() {
         return this.tags["dve_full_block"];
     }
+    getRadiation() {
+        return this.radiation[this._index];
+    }
+    setRadiation(value) {
+        this.radiation[this._index] = value;
+        return this;
+    }
+    isRadiationSource() {
+        if (this._voxelId <= 0)
+            return false;
+        return this.tags[_Voxels_Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_2__.VoxelTagIds.isRadiationSource];
+    }
+    getRadiationSourceValue() {
+        if (this._voxelId <= 0)
+            return 0;
+        return this.tags[_Voxels_Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_2__.VoxelTagIds.radiationValue];
+    }
     isSameVoxel(voxel) {
         return this.getVoxelId() == voxel.getVoxelId();
     }
@@ -4352,6 +4374,7 @@ class VoxelCursorInterface {
         this.light[this._index] = cursor.light[cursor._index];
         this.level[this._index] = cursor.level[cursor._index];
         this.secondary[this._index] = cursor.secondary[cursor._index];
+        this.radiation[this._index] = cursor.radiation[cursor._index];
         return this;
     }
     setRaw(raw) {
@@ -4426,6 +4449,7 @@ class VoxelCursor extends _VoxelCursor_interface__WEBPACK_IMPORTED_MODULE_0__.Vo
     light = [];
     level = [];
     secondary = [];
+    radiation = [];
     loadIn() {
         this.process();
     }
@@ -4921,6 +4945,14 @@ var VoxelTagIds;
     VoxelTagIds["powerValue"] = "dve_power_value";
     VoxelTagIds["fullBlock"] = "dve_full_block";
     VoxelTagIds["simulationBehavior"] = "dve_simulation_behavior";
+    VoxelTagIds["ph"] = "dve_ph";
+    VoxelTagIds["friction"] = "dve_friction";
+    VoxelTagIds["adhesion"] = "dve_adhesion";
+    VoxelTagIds["porosity"] = "dve_porosity";
+    VoxelTagIds["shearStrength"] = "dve_shear_strength";
+    VoxelTagIds["albedoValue"] = "dve_albedo_value";
+    VoxelTagIds["isRadiationSource"] = "dve_is_radiation_source";
+    VoxelTagIds["radiationValue"] = "dve_radiation_value";
 })(VoxelTagIds || (VoxelTagIds = {}));
 var VoxelSubstanceTagIdds;
 (function (VoxelSubstanceTagIdds) {
@@ -4967,6 +4999,14 @@ class VoxelTagsRegister {
         _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.powerValue,
         _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.fullBlock,
         _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.simulationBehavior,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.ph,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.friction,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.adhesion,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.porosity,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.shearStrength,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.albedoValue,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.isRadiationSource,
+        _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.radiationValue,
     ];
     static IncludedSubstnacesTags = [
         _VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelSubstanceTagIdds.parent,
@@ -4981,6 +5021,14 @@ class VoxelTagsRegister {
         [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.substance]: "dve_solid",
         [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.colliderID]: "dve_cube",
         [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.simulationBehavior]: "dve_default",
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.ph]: 7,
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.friction]: 0.5,
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.adhesion]: 0,
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.porosity]: 0,
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.shearStrength]: 100,
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.albedoValue]: 0.3,
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.isRadiationSource]: false,
+        [_VoxelTag_types__WEBPACK_IMPORTED_MODULE_0__.VoxelTagIds.radiationValue]: 0,
     };
     static VoxelTags = [];
     static SubstanceTagDefaults = {};
@@ -5829,7 +5877,9 @@ class Section {
             //level
             voxelSize +
             //secondary
-            voxelSize * 2);
+            voxelSize * 2 +
+            //radiation
+            voxelSize);
     }
     static GetArrayStartIndex(index) {
         return index * Section.GetBufferSize() + _Sector_Sector_js__WEBPACK_IMPORTED_MODULE_1__.Sector.GetHeaderSize();
@@ -5878,6 +5928,8 @@ class Section {
         bufferStart += voxelSize * Uint16Array.BYTES_PER_ELEMENT;
         this.level = new Uint8Array(buffer, bufferStart, voxelSize);
         bufferStart += voxelSize;
+        this.radiation = new Uint8Array(buffer, bufferStart, voxelSize);
+        bufferStart += voxelSize;
     }
     clear() {
         this.flagArray = null;
@@ -5888,6 +5940,7 @@ class Section {
         this.light = null;
         this.secondary = null;
         this.level = null;
+        this.radiation = null;
     }
     getPosition() {
         return this.position;
@@ -6236,6 +6289,7 @@ var SectorStateDefaultBitFlags;
     SectorStateDefaultBitFlags[SectorStateDefaultBitFlags["logicDirty"] = 5] = "logicDirty";
     SectorStateDefaultBitFlags[SectorStateDefaultBitFlags["stored"] = 6] = "stored";
     SectorStateDefaultBitFlags[SectorStateDefaultBitFlags["inProgress"] = 7] = "inProgress";
+    SectorStateDefaultBitFlags[SectorStateDefaultBitFlags["isWorldRadiationDone"] = 8] = "isWorldRadiationDone";
 })(SectorStateDefaultBitFlags || (SectorStateDefaultBitFlags = {}));
 var SectorStateDefaultTimeStamps;
 (function (SectorStateDefaultTimeStamps) {

@@ -208,17 +208,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
 /* harmony import */ var _babylonjs_core_Cameras_freeCamera__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Cameras/freeCamera */ "../../node_modules/@babylonjs/core/Cameras/freeCamera.js");
 /* harmony import */ var _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @babylonjs/core/Lights/hemisphericLight */ "../../node_modules/@babylonjs/core/Lights/hemisphericLight.js");
-/* harmony import */ var _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @dvetesting/vlox/Data/VoxelData */ "../../testing/VloxShared/dist/Data/VoxelData.js");
-/* harmony import */ var _divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartRenderer */ "../../packages/vlox/dist/Init/StartRenderer.js");
-/* harmony import */ var _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Debug/GenMap/DebugGenMap */ "../../packages/vlox-babylon/dist/Debug/GenMap/DebugGenMap.js");
-/* harmony import */ var _divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/Skybox/InitSkybox */ "../../packages/vlox-babylon/dist/Init/Skybox/InitSkybox.js");
-/* harmony import */ var _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @babylonjs/core/Misc/tools */ "../../node_modules/@babylonjs/core/Misc/tools.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
-/* harmony import */ var _TerrainPhase0__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ./TerrainPhase0 */ "./src/TerrainPhase0.ts");
-/* harmony import */ var _TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./TerrainBenchmarkScenes */ "./src/TerrainBenchmarkScenes.ts");
-/* harmony import */ var _TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./TerrainBenchmarkHUD */ "./src/TerrainBenchmarkHUD.ts");
-/* harmony import */ var _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./DecorativeFoliageOverlay */ "./src/DecorativeFoliageOverlay.ts");
-/* harmony import */ var _ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./ImportedMaterialBenchmark */ "./src/ImportedMaterialBenchmark.ts");
+/* harmony import */ var _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @babylonjs/core/Lights/pointLight */ "../../node_modules/@babylonjs/core/Lights/pointLight.js");
+/* harmony import */ var _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @dvetesting/vlox/Data/VoxelData */ "../../testing/VloxShared/dist/Data/VoxelData.js");
+/* harmony import */ var _divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartRenderer */ "../../packages/vlox/dist/Init/StartRenderer.js");
+/* harmony import */ var _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Debug/GenMap/DebugGenMap */ "../../packages/vlox-babylon/dist/Debug/GenMap/DebugGenMap.js");
+/* harmony import */ var _divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/Skybox/InitSkybox */ "../../packages/vlox-babylon/dist/Init/Skybox/InitSkybox.js");
+/* harmony import */ var _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @babylonjs/core/Misc/tools */ "../../node_modules/@babylonjs/core/Misc/tools.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _TerrainPhase0__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./TerrainPhase0 */ "./src/TerrainPhase0.ts");
+/* harmony import */ var _TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./TerrainBenchmarkScenes */ "./src/TerrainBenchmarkScenes.ts");
+/* harmony import */ var _TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./TerrainBenchmarkHUD */ "./src/TerrainBenchmarkHUD.ts");
+/* harmony import */ var _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./DecorativeFoliageOverlay */ "./src/DecorativeFoliageOverlay.ts");
+/* harmony import */ var _ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./ImportedMaterialBenchmark */ "./src/ImportedMaterialBenchmark.ts");
+/* harmony import */ var _ImportedMaterialsPanel__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./ImportedMaterialsPanel */ "./src/ImportedMaterialsPanel.ts");
+
+
 
 
 
@@ -335,24 +339,16 @@ async function Demo() {
     camera.attachControl(canvas, true);
     camera.inertia = 0.2;
     scene.activeCamera = camera;
-    const terrainPhase0Settings = (0,_TerrainPhase0__WEBPACK_IMPORTED_MODULE_14__.getTerrainPhase0SettingsFromURL)(new URL(window.location.href).searchParams);
+    const terrainPhase0Settings = (0,_TerrainPhase0__WEBPACK_IMPORTED_MODULE_15__.getTerrainPhase0SettingsFromURL)(new URL(window.location.href).searchParams);
     const isOptimumInspired = terrainPhase0Settings.benchmarkPreset === "optimum-inspired";
     const isUniversalisInspired = terrainPhase0Settings.benchmarkPreset === "universalis-inspired";
     const isPBRBenchmarkPreset = terrainPhase0Settings.benchmarkPreset === "material-import" ||
         isOptimumInspired ||
         isUniversalisInspired ||
         terrainPhase0Settings.benchmarkPreset === "pbr-premium" ||
+        terrainPhase0Settings.benchmarkPreset === "pbr-premium-v2" ||
         terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod";
-    const defaultTextureUpscale = terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
-        ? 3
-        : terrainPhase0Settings.benchmarkPreset === "material-import"
-            ? 5
-            : isOptimumInspired || isUniversalisInspired
-                ? 3
-                : isPBRBenchmarkPreset
-                    ? 3
-                    : 1;
-    const textureUpscale = clampNumber(Math.round(getNumericParam(params, "terrain-texture-upscale", defaultTextureUpscale)), 1, 5);
+    const textureUpscale = clampNumber(Math.round(getNumericParam(params, "terrain-texture-upscale", terrainPhase0Settings.defaultTextureUpscale)), 1, 5);
     const textureResolution = [
         16 * textureUpscale,
         16 * textureUpscale,
@@ -360,32 +356,18 @@ async function Demo() {
     const textureAssetRoot = textureUpscale > 1
         ? `assets/textures-upscaled/x${textureUpscale}`
         : "assets/textures";
-    const sharpTextureSampling = getBooleanParam(params, "terrain-sharp-textures", (terrainPhase0Settings.benchmarkPreset === "material-import" ||
-        isOptimumInspired) &&
-        textureUpscale > 1);
-    const cameraFovDegrees = clampNumber(getNumericParam(params, "terrain-camera-fov", terrainPhase0Settings.benchmarkPreset === "phase-4-geometry"
-        ? 62
-        : terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod"
-            ? 58
-            : terrainPhase0Settings.benchmarkPreset === "material-import"
-                ? 62
-                : isOptimumInspired
-                    ? 60
-                    : isUniversalisInspired
-                        ? 58
-                        : terrainPhase0Settings.benchmarkPreset === "pbr-premium"
-                            ? 62
-                            : 70), 42, 90);
-    const benchmarkAssets = await (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_18__.getBenchmarkAssets)(terrainPhase0Settings.benchmarkPreset, textureUpscale);
+    const sharpTextureSampling = getBooleanParam(params, "terrain-sharp-textures", terrainPhase0Settings.defaultSharpTextureSampling && textureUpscale > 1);
+    const cameraFovDegrees = clampNumber(getNumericParam(params, "terrain-camera-fov", terrainPhase0Settings.defaultCameraFov), 42, 90);
+    const benchmarkAssets = await (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_19__.getBenchmarkAssets)(terrainPhase0Settings.benchmarkPreset, textureUpscale);
     const benchmarkTextures = remapTextureAssetRoot(benchmarkAssets.textures, textureAssetRoot);
-    _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_13__.EngineSettings.syncSettings({
+    _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__.EngineSettings.syncSettings({
         rendererSettings: {
             textureSize: textureResolution,
             sharpTextureSampling,
         },
         terrain: terrainPhase0Settings,
     });
-    camera.fov = _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_12__.Tools.ToRadians(cameraFovDegrees);
+    camera.fov = _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_13__.Tools.ToRadians(cameraFovDegrees);
     const requestedRendererMode = params.get("renderer") === "pbr" ||
         isPBRBenchmarkPreset
         ? "pbr"
@@ -420,7 +402,7 @@ async function Demo() {
       textureData: Textures,
     }); */
     renderer.sceneOptions.levels.sunLevel = 1;
-    const DVER = await (0,_divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_9__.StartRenderer)({
+    const DVER = await (0,_divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_10__.StartRenderer)({
         renderer,
         worldWorker,
         mesherWorkers,
@@ -457,31 +439,78 @@ async function Demo() {
     window.__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
     console.table(terrainPhase0Settings);
     console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
-    (0,_divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_11__.InitSkybox)({
-        renderer,
-    });
-    const benchmarkScene = (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_15__.applyTerrainBenchmarkSceneFromURL)(params, camera);
+    const benchmarkScene = (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__.applyTerrainBenchmarkSceneFromURL)(params, camera);
+    if (benchmarkScene.id !== "material-showcase") {
+        (0,_divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__.InitSkybox)({
+            renderer,
+        });
+    }
+    if (benchmarkScene.id === "material-showcase") {
+        scene.metadata = {
+            ...(scene.metadata || {}),
+            disableMeshCulling: true,
+        };
+        scene.fogEnabled = false;
+        scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_4__.Scene.FOGMODE_NONE;
+        scene.clearColor.set(0.1, 0.11, 0.13, 1);
+        scene.ambientColor.set(0.42, 0.44, 0.48);
+        light.direction.set(0.25, 1, -0.2);
+        light.intensity = 1.35;
+        for (const mesh of scene.meshes) {
+            if (mesh.name === "skyBox") {
+                mesh.setEnabled(false);
+                mesh.isVisible = false;
+            }
+        }
+        for (const particleSystem of [...scene.particleSystems]) {
+            particleSystem.stop();
+            particleSystem.dispose(false);
+        }
+        const showcaseLight = new _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__.PointLight("material-showcase-key", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(benchmarkScene.cameraTarget[0] + 10, benchmarkScene.cameraTarget[1] + 18, benchmarkScene.cameraTarget[2] - 14), scene);
+        showcaseLight.intensity = 3.2;
+        showcaseLight.range = 120;
+        const fillLight = new _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__.PointLight("material-showcase-fill", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(benchmarkScene.cameraTarget[0] - 16, benchmarkScene.cameraTarget[1] + 10, benchmarkScene.cameraTarget[2] + 18), scene);
+        fillLight.intensity = 1.45;
+        fillLight.range = 96;
+    }
     const enableDisplayIndex = params.get("display-index") === "1" ||
         params.get("display-index") === "true";
     const enableDecorativeOverlay = rendererMode === "pbr" &&
+        benchmarkScene.id !== "material-showcase" &&
         terrainPhase0Settings.benchmarkPreset !== "material-import" &&
         terrainPhase0Settings.benchmarkPreset !== "optimum-inspired" &&
         terrainPhase0Settings.benchmarkPreset !== "universalis-inspired" &&
         terrainPhase0Settings.benchmarkPreset !== "pbr-premium" &&
+        terrainPhase0Settings.benchmarkPreset !== "pbr-premium-v2" &&
         terrainPhase0Settings.benchmarkPreset !== "pbr-surface-lod";
-    await _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_17__.DecorativeFoliageOverlay.init(scene, benchmarkScene, enableDecorativeOverlay);
+    await _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_18__.DecorativeFoliageOverlay.init(scene, benchmarkScene, enableDecorativeOverlay);
     scene.collisionsEnabled = false;
-    const benchmarkHUD = (0,_TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_16__.mountTerrainBenchmarkHUD)(appContainer, engine, scene, {
+    const benchmarkHUD = (0,_TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_17__.mountTerrainBenchmarkHUD)(appContainer, engine, scene, {
         terrainSettings: terrainPhase0Settings,
         benchmarkScene,
         rendererMode,
     });
-    (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_15__.applyTerrainBenchmarkSceneFromURL)(params, camera);
+    (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__.applyTerrainBenchmarkSceneFromURL)(params, camera);
+    if (isPBRBenchmarkPreset) {
+        const presetsWithImportedMaps = [
+            "material-import",
+            "optimum-inspired",
+            "universalis-inspired",
+            "pbr-premium-v2",
+        ];
+        (0,_ImportedMaterialsPanel__WEBPACK_IMPORTED_MODULE_20__.mountImportedMaterialsPanel)(appContainer, {
+            preset: String(terrainPhase0Settings.benchmarkPreset || "off"),
+            hasImportedMaps: presetsWithImportedMaps.includes(String(terrainPhase0Settings.benchmarkPreset)),
+            textures: benchmarkAssets.textures,
+            voxels: benchmarkAssets.voxels,
+            sourceRoot: (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_19__.getImportedMaterialSourceRoot)(textureUpscale),
+        });
+    }
     window.__DVE_BOOT_STAGE__ = "demo:hud-mounted";
     const demo = benchmarkScene.demo;
     if (params.get("debug-map")) {
         DVER.threads.world.runTask("enable-debug-map", []);
-        const map = new _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_10__.DebugGenMap(DVER);
+        const map = new _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_11__.DebugGenMap(DVER);
         map.init(camera.globalPosition, _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3.Zero(), 0);
     }
     engine.runRenderLoop(() => {
@@ -492,7 +521,7 @@ async function Demo() {
     DVER.threads.world.runTask("start-world", []);
     window.__DVE_BOOT_STAGE__ = "demo:world-started";
     if (enableDisplayIndex) {
-        void (0,_divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__["default"])(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_8__.DVEVoxelData, (progress) => {
+        void (0,_divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__["default"])(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_9__.DVEVoxelData, (progress) => {
             progress.onStartTask((task) => {
                 window.__DVE_DISPLAY_INDEX_PROGRESS__ = {
                     ...window.__DVE_DISPLAY_INDEX_PROGRESS__,
@@ -530,11 +559,14 @@ async function Demo() {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   getBenchmarkAssets: () => (/* binding */ getBenchmarkAssets)
+/* harmony export */   getBenchmarkAssets: () => (/* binding */ getBenchmarkAssets),
+/* harmony export */   getImportedMaterialSourceRoot: () => (/* binding */ getImportedMaterialSourceRoot)
 /* harmony export */ });
 /* harmony import */ var _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ImportedMaterialManifest */ "./src/ImportedMaterialManifest.ts");
 /* harmony import */ var _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @dvetesting/vlox/Data/TextureData */ "../../testing/VloxShared/dist/Data/TextureData.js");
 /* harmony import */ var _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @dvetesting/vlox/Data/VoxelData */ "../../testing/VloxShared/dist/Data/VoxelData.js");
+/* harmony import */ var _ValidateImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./ValidateImportedMaterialBenchmark */ "./src/ValidateImportedMaterialBenchmark.ts");
+
 
 
 
@@ -545,7 +577,7 @@ const channelTextureTypes = {
 const placeholderCache = new Map();
 const atlasCache = new Map();
 const placeholderColors = {
-    albedo: [255, 0, 255, 255],
+    albedo: [128, 128, 128, 255],
     normal: [128, 128, 255, 255],
     material: [96, 110, 128, 255],
 };
@@ -656,10 +688,22 @@ async function createAtlasDataUrl(base, channel, sourceRoot) {
         const tilesX = atlas.tiles[0];
         const tilesY = atlas.tiles[1];
         const tileEntries = atlasSources ? Object.entries(atlasSources) : [];
-        const loadedImages = await Promise.all(tileEntries.map(async ([tileId, source]) => {
+        const results = await Promise.allSettled(tileEntries.map(async ([tileId, source]) => {
             const path = source[channel];
             return [tileId, await loadImage(`${sourceRoot}/${path}`)];
-        })).catch(() => []);
+        }));
+        const loadedImages = results
+            .filter((r) => r.status === "fulfilled")
+            .map((r) => r.value);
+        const failedTiles = results
+            .filter((r) => r.status === "rejected")
+            .map((r) => r.reason?.message || String(r.reason));
+        if (failedTiles.length > 0) {
+            console.warn(`[material-import] Atlas ${base.id}/${channel}: ${failedTiles.length}/${tileEntries.length} tiles failed to load.`, failedTiles);
+        }
+        if (loadedImages.length === 0 && tileEntries.length > 0) {
+            console.error(`[material-import] Atlas ${base.id}/${channel}: ALL ${tileEntries.length} tiles failed. Using placeholder.`);
+        }
         const tileWidth = loadedImages[0]?.[1].width || 16;
         const tileHeight = loadedImages[0]?.[1].height || 16;
         const { canvas, context } = createCanvas(tileWidth * tilesX, tileHeight * tilesY);
@@ -669,9 +713,21 @@ async function createAtlasDataUrl(base, channel, sourceRoot) {
                 paintSolidTile(context, placeholder, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
             }
         }
+        const paintedPositions = new Set();
         for (const [tileId, image] of loadedImages) {
             const [tileX, tileY] = getTileCoordinates(base, tileId);
             context.drawImage(image, tileX * tileWidth, tileY * tileHeight, tileWidth, tileHeight);
+            paintedPositions.add(`${tileX},${tileY}`);
+        }
+        if (loadedImages.length > 0) {
+            const fallbackImage = loadedImages[0][1];
+            for (let y = 0; y < tilesY; y++) {
+                for (let x = 0; x < tilesX; x++) {
+                    if (!paintedPositions.has(`${x},${y}`)) {
+                        context.drawImage(fallbackImage, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
+                    }
+                }
+            }
         }
         return canvas.toDataURL("image/png");
     })();
@@ -695,10 +751,21 @@ function createBaseTextureSource(base, channel, sourceRoot, type) {
         }));
     }
     if (manifestEntry?.source) {
+        const channelPath = manifestEntry.source[channel];
+        if (channelPath) {
+            return {
+                ...clonedBase,
+                ...(type ? { type } : {}),
+                path: `${sourceRoot}/${channelPath}`,
+            };
+        }
+        console.warn(`[material-import] ${base.id}/${channel}: manifest source entry missing channel path. Using placeholder.`);
+    }
+    if (channel === "albedo" && !manifestEntry?.atlas) {
+        console.warn(`[material-import] ${base.id}: albedo placeholder triggered (no source/atlas). Falling back to original texture.`);
         return {
-            ...clonedBase,
+            ...cloneTextureBase(base),
             ...(type ? { type } : {}),
-            path: `${sourceRoot}/${manifestEntry.source[channel]}`,
         };
     }
     return {
@@ -744,13 +811,37 @@ function getBenchmarkTextureBases(textures) {
     }
     return benchmarkTextures;
 }
+function validateManifestEntries() {
+    for (const entry of _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials) {
+        if (!entry.atlas && !entry.source) {
+            console.error(`[material-import] Manifest entry "${entry.textureId}" has neither atlas nor source. This will produce placeholder textures.`);
+        }
+        if (entry.source) {
+            for (const ch of ["albedo", "normal", "material"]) {
+                if (!entry.source[ch]) {
+                    console.warn(`[material-import] Manifest entry "${entry.textureId}" source missing "${ch}" channel.`);
+                }
+            }
+        }
+        if (entry.atlas) {
+            for (const [tileId, tileSources] of Object.entries(entry.atlas)) {
+                for (const ch of ["albedo", "normal", "material"]) {
+                    if (!tileSources[ch]) {
+                        console.warn(`[material-import] Manifest entry "${entry.textureId}" atlas tile "${tileId}" missing "${ch}" channel.`);
+                    }
+                }
+            }
+        }
+    }
+}
 async function createImportedBenchmarkTextures(textures, textureUpscale = 1) {
+    validateManifestEntries();
     const benchmarkTextures = getBenchmarkTextureBases(textures);
     const sourceRoot = getImportedMaterialSourceRoot(textureUpscale);
     const albedo = await Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "albedo", sourceRoot)));
     const normal = await Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "normal", sourceRoot)));
     const material = await Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "material", sourceRoot)));
-    return [...albedo, ...normal, ...material];
+    return { albedo, normal, material };
 }
 function createImportedBenchmarkVoxels(voxels) {
     const clonedVoxels = structuredClone(voxels);
@@ -761,16 +852,46 @@ function createImportedBenchmarkVoxels(voxels) {
     }
     return clonedVoxels;
 }
+const presetsWithImportedMaps = [
+    "material-import",
+    "optimum-inspired",
+    "universalis-inspired",
+    "pbr-premium-v2",
+];
+function shouldLoadImportedMaps(preset) {
+    return presetsWithImportedMaps.includes(preset);
+}
 async function getBenchmarkAssets(benchmarkPreset, textureUpscale = 1) {
-    if (benchmarkPreset !== "material-import") {
+    if (!shouldLoadImportedMaps(benchmarkPreset)) {
         return {
             textures: _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures,
             voxels: _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__.DVEVoxelData,
         };
     }
+    const voxels = createImportedBenchmarkVoxels(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__.DVEVoxelData);
+    const channelTextures = await createImportedBenchmarkTextures(_dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures, textureUpscale);
+    const manifestEntries = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials.map((entry) => ({
+        textureId: entry.textureId,
+        voxelIds: entry.voxelIds,
+        atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
+    }));
+    (0,_ValidateImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_3__.assertValidImportedMaterialBenchmarkAssets)({
+        baseTextures: _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures,
+        voxels,
+        manifestEntries,
+        channelTextures,
+    });
+    const importedCount = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials.length;
+    const totalLayers = channelTextures.albedo.length;
+    const placeholderCount = totalLayers - importedCount;
+    console.info(`[material-import] ${benchmarkPreset}: loaded ${importedCount} imported materials (${totalLayers} layers, ${placeholderCount} placeholders).`);
     return {
-        textures: await createImportedBenchmarkTextures(_dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures, textureUpscale),
-        voxels: createImportedBenchmarkVoxels(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__.DVEVoxelData),
+        textures: [
+            ...channelTextures.albedo,
+            ...channelTextures.normal,
+            ...channelTextures.material,
+        ],
+        voxels,
     };
 }
 
@@ -788,53 +909,456 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   importedMaterialManifest: () => (/* binding */ importedMaterialManifest),
 /* harmony export */   importedMaterialManifestByTextureId: () => (/* binding */ importedMaterialManifestByTextureId)
 /* harmony export */ });
-const importedMaterialEntries = [
-    {
-        textureId: "dve_dirt",
-        voxelIds: ["dve_dirt"],
-        source: {
-            albedo: "dirt.png",
-            normal: "dirt_n.png",
-            material: "dirt_s.png",
-        },
-    },
-    {
-        textureId: "dve_sand",
-        voxelIds: ["dve_sand"],
-        source: {
-            albedo: "sand.png",
-            normal: "sand_n.png",
-            material: "sand_s.png",
-        },
-    },
-    {
-        textureId: "dve_dread_stone",
-        voxelIds: ["dve_dread_stone"],
-        atlas: {
-            default: {
-                albedo: "stone.png",
-                normal: "stone_n.png",
-                material: "stone_s.png",
-            },
-            "grassy-top": {
-                albedo: "grass_block_top.png",
-                normal: "grass_block_top_n.png",
-                material: "grass_block_top_s.png",
-            },
-            "grassy-side": {
-                albedo: "grass_block_side.png",
-                normal: "grass_block_side_n.png",
-                material: "grass_block_side_s.png",
-            },
-        },
-    },
-];
-const importedMaterialManifest = {
-    source: "Optimum Realism R3.5.1 128x",
-    sourceRoot: "assets/textures/imported-materials/optimum-realism",
-    materials: importedMaterialEntries,
-};
+/* harmony import */ var _static_assets_imported_materials_manifest_json__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../static/assets/imported-materials-manifest.json */ "../../static/assets/imported-materials-manifest.json");
+
+const importedMaterialManifest = _static_assets_imported_materials_manifest_json__WEBPACK_IMPORTED_MODULE_0__;
 const importedMaterialManifestByTextureId = new Map(importedMaterialManifest.materials.map((entry) => [entry.textureId, entry]));
+
+
+/***/ },
+
+/***/ "./src/ImportedMaterialsPanel.ts"
+/*!***************************************!*\
+  !*** ./src/ImportedMaterialsPanel.ts ***!
+  \***************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   mountImportedMaterialsPanel: () => (/* binding */ mountImportedMaterialsPanel)
+/* harmony export */ });
+/* harmony import */ var _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ImportedMaterialManifest */ "./src/ImportedMaterialManifest.ts");
+/* harmony import */ var _MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MaterialFamilyCatalog */ "./src/MaterialFamilyCatalog.ts");
+
+
+const familyLabels = {
+    soil: "Soil",
+    rock: "Rock",
+    flora: "Flora",
+    liquid: "Liquid",
+    wood: "Wood",
+    cultivated: "Cultivated",
+    exotic: "Exotic",
+    default: "Default",
+};
+const familyColors = {
+    soil: "#8B6914",
+    rock: "#708090",
+    flora: "#2E8B57",
+    liquid: "#1E90FF",
+    wood: "#A0522D",
+    cultivated: "#DAA520",
+    exotic: "#9370DB",
+    default: "#607080",
+};
+function channelIcon(has) {
+    return has
+        ? '<span class="imp-channel-ok">&#10003;</span>'
+        : '<span class="imp-channel-miss">&#10007;</span>';
+}
+function familyBadge(family) {
+    const label = familyLabels[family] || family;
+    const color = familyColors[family] || "#607080";
+    return `<span class="imp-family-badge" style="background:${color}">${label}</span>`;
+}
+function materialCardHTML(entry, manifest, sourceRoot) {
+    const isAtlas = !!manifest?.atlas;
+    const hasAlbedo = !!manifest;
+    const hasNormal = !!(manifest?.source?.normal || manifest?.atlas);
+    const hasMaterial = !!(manifest?.source?.material || manifest?.atlas);
+    const tileCount = isAtlas ? Object.keys(manifest.atlas).length : 0;
+    let thumbSrc = "";
+    if (manifest?.source?.albedo) {
+        thumbSrc = `${sourceRoot}/${manifest.source.albedo}`;
+    }
+    else if (manifest?.atlas) {
+        const firstTile = Object.values(manifest.atlas)[0];
+        if (firstTile?.albedo) {
+            thumbSrc = `${sourceRoot}/${firstTile.albedo}`;
+        }
+    }
+    const thumbHTML = thumbSrc
+        ? `<img class="imp-thumb" src="${thumbSrc}" alt="${entry.textureId}" width="32" height="32" />`
+        : `<div class="imp-thumb imp-thumb-placeholder"></div>`;
+    const atlasTag = isAtlas
+        ? `<span class="imp-atlas-tag">${tileCount} tiles</span>`
+        : "";
+    return `
+    <div class="imp-card${manifest ? "" : " imp-card-placeholder"}">
+      ${thumbHTML}
+      <div class="imp-card-info">
+        <div class="imp-card-id">${entry.textureId}</div>
+        <div class="imp-card-meta">
+          ${familyBadge(entry.family)}
+          ${atlasTag}
+        </div>
+        <div class="imp-card-channels">
+          ${channelIcon(hasAlbedo)} alb
+          ${channelIcon(hasNormal)} nrm
+          ${channelIcon(hasMaterial)} mtl
+        </div>
+      </div>
+    </div>`;
+}
+function familySummaryHTML(catalog) {
+    const counts = new Map();
+    for (const entry of catalog.entries) {
+        counts.set(entry.family, (counts.get(entry.family) || 0) + 1);
+    }
+    const items = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([family, count]) => `<span class="imp-family-stat">${familyBadge(family)} ${count}</span>`)
+        .join("");
+    return `<div class="imp-family-summary">${items}</div>`;
+}
+function downloadJSON(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+function mountImportedMaterialsPanel(container, options) {
+    const { preset, hasImportedMaps, textures, voxels, sourceRoot } = options;
+    const manifest = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest;
+    const manifestEntries = manifest.materials.map((entry) => ({
+        textureId: entry.textureId,
+        voxelIds: entry.voxelIds,
+        atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
+    }));
+    const catalog = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__.createMaterialFamilyCatalog)(textures, voxels, manifestEntries);
+    const importedEntries = catalog.entries.filter((e) => e.hasManifestEntry);
+    const placeholderEntries = catalog.entries.filter((e) => !e.hasManifestEntry);
+    const panel = document.createElement("aside");
+    panel.className = "imported-materials-panel";
+    let collapsed = true;
+    function render() {
+        if (collapsed) {
+            panel.innerHTML = `
+        <div class="imp-header imp-header-collapsed">
+          <span class="imp-toggle">&#9654;</span>
+          <span>Imported Materials</span>
+          <span class="imp-count">${manifest.materials.length}</span>
+          <span class="imp-status ${hasImportedMaps ? "imp-status-active" : "imp-status-inactive"}">
+            ${hasImportedMaps ? "Active" : "Inactive"}
+          </span>
+        </div>`;
+            panel.querySelector(".imp-header")?.addEventListener("click", () => {
+                collapsed = false;
+                render();
+            });
+            return;
+        }
+        const materialCards = importedEntries
+            .map((entry) => materialCardHTML(entry, _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.get(entry.textureId), sourceRoot))
+            .join("");
+        panel.innerHTML = `
+      <div class="imp-header">
+        <span class="imp-toggle">&#9660;</span>
+        <span>Imported Materials</span>
+        <span class="imp-count">${manifest.materials.length}</span>
+        <span class="imp-status ${hasImportedMaps ? "imp-status-active" : "imp-status-inactive"}">
+          ${hasImportedMaps ? "Active" : "Inactive"}
+        </span>
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-pack-info">
+          <strong>Pack:</strong> ${manifest.source}<br/>
+          <strong>Root:</strong> ${manifest.sourceRoot}<br/>
+          <strong>Preset:</strong> ${preset}
+        </div>
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-section-title">Catalog (${catalog.entries.length} families)</div>
+        ${familySummaryHTML(catalog)}
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-section-title">Imported (${importedEntries.length})</div>
+        <div class="imp-grid">${materialCards}</div>
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-section-title">Coverage</div>
+        <div class="imp-coverage">
+          <span>Imported: <strong>${importedEntries.length}</strong></span>
+          <span>Placeholder: <strong>${placeholderEntries.length}</strong></span>
+          <span>Total: <strong>${catalog.entries.length}</strong></span>
+        </div>
+        <div class="imp-coverage-bar">
+          <div class="imp-coverage-fill" style="width:${((importedEntries.length / Math.max(catalog.entries.length, 1)) * 100).toFixed(1)}%"></div>
+        </div>
+      </div>
+
+      <div class="imp-section imp-actions">
+        <button class="imp-btn" id="imp-export-catalog">Export Catalog JSON</button>
+        <button class="imp-btn" id="imp-export-manifest">Export Manifest JSON</button>
+      </div>`;
+        panel.querySelector(".imp-header")?.addEventListener("click", () => {
+            collapsed = true;
+            render();
+        });
+        panel.querySelector("#imp-export-catalog")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const json = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__.exportCatalogToJSON)(catalog);
+            downloadJSON(json, "material-family-catalog.json");
+        });
+        panel.querySelector("#imp-export-manifest")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            downloadJSON(manifest, "imported-materials-manifest.json");
+        });
+    }
+    render();
+    container.append(panel);
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "m" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            const active = document.activeElement;
+            if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))
+                return;
+            collapsed = !collapsed;
+            render();
+        }
+    });
+}
+
+
+/***/ },
+
+/***/ "./src/MaterialFamilyCatalog.ts"
+/*!**************************************!*\
+  !*** ./src/MaterialFamilyCatalog.ts ***!
+  \**************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   TerrainMaterialFamily: () => (/* binding */ TerrainMaterialFamily),
+/* harmony export */   collectVoxelTextureIds: () => (/* binding */ collectVoxelTextureIds),
+/* harmony export */   createMaterialFamilyCatalog: () => (/* binding */ createMaterialFamilyCatalog),
+/* harmony export */   exportCatalogToJSON: () => (/* binding */ exportCatalogToJSON),
+/* harmony export */   importCatalogFromJSON: () => (/* binding */ importCatalogFromJSON)
+/* harmony export */ });
+const TerrainMaterialFamily = {
+    Default: "default",
+    Soil: "soil",
+    Rock: "rock",
+    Flora: "flora",
+    Liquid: "liquid",
+    Wood: "wood",
+    Cultivated: "cultivated",
+    Exotic: "exotic",
+};
+const textureFieldPattern = /(texture|tex)$/i;
+function classifyTerrainMaterial(id) {
+    const lowerId = id.toLowerCase();
+    const isLiquid = lowerId.includes("liquid") ||
+        lowerId.includes("foam") ||
+        lowerId.includes("ether");
+    const isTransparent = lowerId.includes("transparent");
+    const isGlow = lowerId.includes("glow");
+    const isFlora = lowerId.includes("flora") ||
+        lowerId.includes("grass") ||
+        lowerId.includes("leaves") ||
+        lowerId.includes("vine") ||
+        lowerId.includes("wheat");
+    const isCultivated = lowerId.includes("farmland");
+    const isSoil = lowerId.includes("dirt") ||
+        lowerId.includes("mud") ||
+        lowerId.includes("sand");
+    const isWood = lowerId.includes("log") || lowerId.includes("wood");
+    const isExotic = lowerId.includes("dream") || lowerId.includes("dread");
+    const isRock = lowerId.includes("rock") ||
+        lowerId.includes("stone") ||
+        lowerId.includes("gravel") ||
+        lowerId.includes("pillar");
+    let family = TerrainMaterialFamily.Default;
+    if (isLiquid)
+        family = TerrainMaterialFamily.Liquid;
+    else if (isFlora)
+        family = TerrainMaterialFamily.Flora;
+    else if (isCultivated)
+        family = TerrainMaterialFamily.Cultivated;
+    else if (isSoil)
+        family = TerrainMaterialFamily.Soil;
+    else if (isWood)
+        family = TerrainMaterialFamily.Wood;
+    else if (isExotic)
+        family = TerrainMaterialFamily.Exotic;
+    else if (isRock)
+        family = TerrainMaterialFamily.Rock;
+    return {
+        id,
+        family,
+        isLiquid,
+        isTransparent,
+        isGlow,
+        isFlora,
+        isRock,
+        isWood,
+        isSoil,
+        isCultivated,
+        isExotic,
+    };
+}
+function normalizeTextureId(value) {
+    return value.split(":")[0];
+}
+function sortUnique(values) {
+    return [...new Set(values)].sort();
+}
+function collectTextureIdsFromValue(value, keyName = "", refs = new Set()) {
+    if (typeof value === "string") {
+        if (textureFieldPattern.test(keyName) && value.startsWith("dve_")) {
+            refs.add(normalizeTextureId(value));
+        }
+        return refs;
+    }
+    if (Array.isArray(value)) {
+        for (const item of value) {
+            collectTextureIdsFromValue(item, keyName, refs);
+        }
+        return refs;
+    }
+    if (!value || typeof value !== "object") {
+        return refs;
+    }
+    for (const [childKey, childValue] of Object.entries(value)) {
+        collectTextureIdsFromValue(childValue, childKey, refs);
+    }
+    return refs;
+}
+function getVoxelMaterialId(voxel) {
+    const materialId = voxel.properties?.dve_voxel_material;
+    return typeof materialId === "string" ? materialId : null;
+}
+function getTextureAtlasTileIds(texture) {
+    if (!texture?.atlas) {
+        return [];
+    }
+    const tileIds = new Set(["default"]);
+    for (const tile of texture.atlas.namedTiles ?? []) {
+        tileIds.add(tile.id);
+    }
+    return sortUnique(tileIds);
+}
+function collectVoxelTextureIds(voxel) {
+    const inputs = voxel.properties?.dve_model_data?.inputs;
+    return sortUnique(collectTextureIdsFromValue(inputs));
+}
+function createMaterialFamilyCatalog(textures, voxels, manifestEntries = []) {
+    const orderedTextureIds = [];
+    const knownTextureIds = new Set();
+    const textureMap = new Map();
+    const discoveredVoxelIds = new Map();
+    const manifestVoxelIds = new Map();
+    const voxelMaterials = new Map();
+    const manifestTileIds = new Map();
+    const ensureTextureId = (textureId) => {
+        if (knownTextureIds.has(textureId)) {
+            return;
+        }
+        knownTextureIds.add(textureId);
+        orderedTextureIds.push(textureId);
+    };
+    for (const texture of textures) {
+        textureMap.set(texture.id, texture);
+        ensureTextureId(texture.id);
+    }
+    for (const voxel of voxels) {
+        const refs = collectVoxelTextureIds(voxel);
+        const voxelMaterial = getVoxelMaterialId(voxel);
+        for (const textureId of refs) {
+            ensureTextureId(textureId);
+            let ids = discoveredVoxelIds.get(textureId);
+            if (!ids) {
+                ids = new Set();
+                discoveredVoxelIds.set(textureId, ids);
+            }
+            ids.add(voxel.id);
+            if (voxelMaterial) {
+                let materials = voxelMaterials.get(textureId);
+                if (!materials) {
+                    materials = new Set();
+                    voxelMaterials.set(textureId, materials);
+                }
+                materials.add(voxelMaterial);
+            }
+        }
+    }
+    for (const entry of manifestEntries) {
+        ensureTextureId(entry.textureId);
+        let ids = manifestVoxelIds.get(entry.textureId);
+        if (!ids) {
+            ids = new Set();
+            manifestVoxelIds.set(entry.textureId, ids);
+        }
+        for (const voxelId of entry.voxelIds) {
+            ids.add(voxelId);
+        }
+        if (entry.atlasTileIds?.length) {
+            let tiles = manifestTileIds.get(entry.textureId);
+            if (!tiles) {
+                tiles = new Set();
+                manifestTileIds.set(entry.textureId, tiles);
+            }
+            for (const tileId of entry.atlasTileIds) {
+                tiles.add(tileId);
+            }
+        }
+    }
+    const entries = orderedTextureIds.map((textureId) => {
+        const texture = textureMap.get(textureId);
+        const textureTileIds = getTextureAtlasTileIds(texture);
+        const mergedTileIds = sortUnique([
+            ...textureTileIds,
+            ...(manifestTileIds.get(textureId) ?? []),
+        ]);
+        const classification = classifyTerrainMaterial(textureId);
+        const entry = {
+            textureId,
+            family: classification.family,
+            classification,
+            hasTextureData: textureMap.has(textureId),
+            hasManifestEntry: manifestVoxelIds.has(textureId),
+            voxelIds: sortUnique([
+                ...(discoveredVoxelIds.get(textureId) ?? []),
+                ...(manifestVoxelIds.get(textureId) ?? []),
+            ]),
+            discoveredVoxelIds: sortUnique(discoveredVoxelIds.get(textureId) ?? []),
+            manifestVoxelIds: sortUnique(manifestVoxelIds.get(textureId) ?? []),
+            voxelMaterials: sortUnique(voxelMaterials.get(textureId) ?? []),
+            atlasTileIds: mergedTileIds,
+        };
+        return entry;
+    });
+    return {
+        entries,
+        byTextureId: new Map(entries.map((entry) => [entry.textureId, entry])),
+    };
+}
+function exportCatalogToJSON(catalog) {
+    return {
+        version: 1,
+        generatedAt: new Date().toISOString(),
+        entries: catalog.entries.map(({ classification: _classification, ...rest }) => rest),
+    };
+}
+function importCatalogFromJSON(json) {
+    const entries = json.entries.map((entry) => ({
+        ...entry,
+        classification: classifyTerrainMaterial(entry.textureId),
+    }));
+    return {
+        entries,
+        byTextureId: new Map(entries.map((e) => [e.textureId, e])),
+    };
+}
 
 
 /***/ },
@@ -851,6 +1375,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 function formatNumber(value) {
     return Number.isFinite(value) ? value.toFixed(2) : "n/a";
+}
+function getEffectiveTerrainFlagNames(terrainSettings, rendererMode) {
+    return Object.entries(terrainSettings)
+        .filter(([, value]) => value === true)
+        .map(([key]) => key);
 }
 function mountTerrainBenchmarkHUD(container, engine, scene, options) {
     const panel = document.createElement("aside");
@@ -883,6 +1412,7 @@ function mountTerrainBenchmarkHUD(container, engine, scene, options) {
         stableFrameCount = hasStableMetrics ? stableFrameCount + 1 : 0;
         return {
             scene: options.benchmarkScene.title,
+            sceneId: options.benchmarkScene.id,
             demo: options.benchmarkScene.demo,
             renderer: options.rendererMode || "classic",
             label: String(options.terrainSettings.benchmarkLabel || "default"),
@@ -892,9 +1422,7 @@ function mountTerrainBenchmarkHUD(container, engine, scene, options) {
             frameP95: p95,
             drawCalls,
             activeMeshes,
-            flags: Object.entries(options.terrainSettings)
-                .filter(([, value]) => value === true)
-                .map(([key]) => key),
+            flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
             notes: options.benchmarkScene.notes,
             sampleCount,
             warmupRemaining,
@@ -903,6 +1431,24 @@ function mountTerrainBenchmarkHUD(container, engine, scene, options) {
     }
     function renderHUD() {
         const snapshot = getSnapshot();
+        const textureAssetRoot = window.__DVE_TEXTURE_ASSET_ROOT__ || "assets/textures";
+        const materialSwatches = snapshot.sceneId === "material-showcase"
+            ? `
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        ${[
+                ["Grass", "dve_dream_grass"],
+                ["Dirt", "dve_dirt"],
+                ["Sand", "dve_sand"],
+                ["Rock", "dve_dream_stone"],
+            ]
+                .map(([label, id]) => `
+          <div style="display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.14);padding:6px;background:rgba(255,255,255,0.03);">
+            <img src="${textureAssetRoot}/${id}.png" alt="${label}" width="28" height="28" style="image-rendering:pixelated;border:1px solid rgba(255,255,255,0.1);background:#111;" />
+            <span>${label}</span>
+          </div>`)
+                .join("")}
+      </div>`
+            : "";
         window.__DVE_TERRAIN_BENCHMARK__ = snapshot;
         panel.innerHTML = `
       <h2>Terrain Benchmark</h2>
@@ -921,6 +1467,7 @@ function mountTerrainBenchmarkHUD(container, engine, scene, options) {
       <p><strong>Preset:</strong> ${snapshot.preset}</p>
       <p><strong>Flags:</strong> ${snapshot.flags.join(", ") || "none"}</p>
       <p class="terrain-benchmark-note">${snapshot.notes}</p>
+      ${materialSwatches}
     `;
     }
     return {
@@ -989,6 +1536,14 @@ const benchmarkScenes = {
         cameraTarget: [-34, 24, 62],
         notes: "Costa abierta para validar agua, horizonte, reflejos rasantes y lectura de materiales cerca del shoreline.",
     },
+    "material-showcase": {
+        id: "material-showcase",
+        title: "Material Showcase",
+        demo: "classic",
+        cameraPosition: [24, 88, -28],
+        cameraTarget: [24, 85, 18],
+        notes: "Encuadre de inspeccion cercano y diagonal para leer grass, dirt, sand y rock sobre el showcase elevado sin depender del framing atmosferico del benchmark.",
+    },
 };
 function applyCameraPose(camera, position, target) {
     camera.position.set(position[0], position[1], position[2]);
@@ -1025,6 +1580,9 @@ const terrainPhase0Presets = {
     off: {},
     baseline: {
         benchmarkLabel: "baseline",
+        defaultTextureUpscale: 1,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 70,
     },
     "material-preview": {
         visualV2: true,
@@ -1032,7 +1590,11 @@ const terrainPhase0Presets = {
         materialTriplanar: true,
         materialWetness: true,
         surfaceMetadata: true,
+        surfaceHeightGradient: true,
         benchmarkLabel: "material-preview",
+        defaultTextureUpscale: 1,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 70,
     },
     "material-import": {
         visualV2: false,
@@ -1044,6 +1606,9 @@ const terrainPhase0Presets = {
         nearCameraHighDetail: false,
         microVariation: false,
         benchmarkLabel: "material-import",
+        defaultTextureUpscale: 5,
+        defaultSharpTextureSampling: true,
+        defaultCameraFov: 62,
     },
     "optimum-inspired": {
         visualV2: true,
@@ -1051,10 +1616,14 @@ const terrainPhase0Presets = {
         materialTriplanar: true,
         materialWetness: false,
         surfaceMetadata: true,
+        surfaceHeightGradient: true,
         surfaceOverlays: true,
         nearCameraHighDetail: true,
         microVariation: true,
         benchmarkLabel: "optimum-inspired",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: true,
+        defaultCameraFov: 60,
     },
     "universalis-inspired": {
         visualV2: true,
@@ -1062,11 +1631,15 @@ const terrainPhase0Presets = {
         materialTriplanar: true,
         materialWetness: true,
         surfaceMetadata: true,
+        surfaceHeightGradient: true,
         surfaceOverlays: true,
         transitionMeshes: true,
         nearCameraHighDetail: true,
         microVariation: true,
         benchmarkLabel: "universalis-inspired",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 58,
     },
     "phase-3-preview": {
         visualV2: true,
@@ -1074,11 +1647,15 @@ const terrainPhase0Presets = {
         materialTriplanar: true,
         materialWetness: true,
         surfaceMetadata: true,
+        surfaceHeightGradient: true,
         surfaceOverlays: true,
         transitionMeshes: true,
         nearCameraHighDetail: true,
         microVariation: true,
         benchmarkLabel: "phase-3-preview",
+        defaultTextureUpscale: 1,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 70,
     },
     "pbr-premium": {
         visualV2: true,
@@ -1086,6 +1663,7 @@ const terrainPhase0Presets = {
         materialTriplanar: true,
         materialWetness: true,
         surfaceMetadata: true,
+        surfaceHeightGradient: true,
         surfaceOverlays: true,
         transitionMeshes: true,
         transitionMeshMinDistance: 20,
@@ -1097,6 +1675,31 @@ const terrainPhase0Presets = {
         nearCameraHighDetail: true,
         microVariation: true,
         benchmarkLabel: "pbr-premium",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 62,
+    },
+    "pbr-premium-v2": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        transitionMeshMinDistance: 20,
+        transitionMeshMaxDistance: 44,
+        viewConeCulling: true,
+        viewConeThreshold: 0.12,
+        horizonCulling: true,
+        horizonExtraHeight: 48,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "pbr-premium-v2",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 58,
     },
     "pbr-surface-lod": {
         visualV2: true,
@@ -1104,6 +1707,7 @@ const terrainPhase0Presets = {
         materialTriplanar: true,
         materialWetness: true,
         surfaceMetadata: true,
+        surfaceHeightGradient: true,
         surfaceOverlays: true,
         transitionMeshes: true,
         transitionMeshMinDistance: 18,
@@ -1115,6 +1719,9 @@ const terrainPhase0Presets = {
         nearCameraHighDetail: true,
         microVariation: true,
         benchmarkLabel: "pbr-surface-lod",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 58,
     },
     "phase-4-geometry": {
         visualV2: true,
@@ -1122,6 +1729,7 @@ const terrainPhase0Presets = {
         materialTriplanar: true,
         materialWetness: true,
         surfaceMetadata: true,
+        surfaceHeightGradient: true,
         surfaceOverlays: true,
         transitionMeshes: true,
         transitionMeshMinDistance: 24,
@@ -1133,6 +1741,9 @@ const terrainPhase0Presets = {
         nearCameraHighDetail: true,
         microVariation: true,
         benchmarkLabel: "phase-4-geometry",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 62,
     },
 };
 const defaultTerrainPhase0Settings = {
@@ -1141,6 +1752,7 @@ const defaultTerrainPhase0Settings = {
     materialTriplanar: false,
     materialWetness: false,
     surfaceMetadata: false,
+    surfaceHeightGradient: false,
     surfaceOverlays: false,
     transitionMeshes: false,
     transitionMeshMinDistance: 16,
@@ -1153,6 +1765,9 @@ const defaultTerrainPhase0Settings = {
     microVariation: false,
     benchmarkPreset: "off",
     benchmarkLabel: "default",
+    defaultTextureUpscale: 1,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 70,
 };
 function getNumberParam(params, key, fallback) {
     const value = params.get(key);
@@ -1195,6 +1810,136 @@ function getTerrainPhase0SettingsFromURL(params) {
         nearCameraHighDetail,
         microVariation: getBooleanParam(params, "terrain-micro-variation", presetSettings.microVariation ?? nearCameraHighDetail),
     };
+}
+
+
+/***/ },
+
+/***/ "./src/ValidateImportedMaterialBenchmark.ts"
+/*!**************************************************!*\
+  !*** ./src/ValidateImportedMaterialBenchmark.ts ***!
+  \**************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   assertValidImportedMaterialBenchmarkAssets: () => (/* binding */ assertValidImportedMaterialBenchmarkAssets)
+/* harmony export */ });
+/* harmony import */ var _MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MaterialFamilyCatalog */ "./src/MaterialFamilyCatalog.ts");
+
+const expectedChannelTypes = {
+    normal: "dve_voxel_normal",
+    material: "dve_voxel_material",
+};
+function compareIndices(a, b) {
+    if (Array.isArray(a) && Array.isArray(b)) {
+        return a[0] - b[0] || a[1] - b[1];
+    }
+    if (Array.isArray(a))
+        return 1;
+    if (Array.isArray(b))
+        return -1;
+    return a - b;
+}
+function toComparableTextureBaseShape(texture) {
+    if (typeof texture === "string") {
+        return {
+            id: texture,
+            atlas: null,
+            animated: null,
+        };
+    }
+    return {
+        id: texture.id,
+        atlas: texture.atlas
+            ? {
+                tiles: [...texture.atlas.tiles],
+                namedTiles: [...(texture.atlas.namedTiles ?? [])].sort((left, right) => {
+                    return left.id.localeCompare(right.id) || compareIndices(left.index, right.index);
+                }),
+            }
+            : null,
+        animated: texture.animated
+            ? {
+                frameTime: texture.animated.frameTime,
+                pingPong: Boolean(texture.animated.pingPong),
+                interpolate: Boolean(texture.animated.interpolate),
+                frames: [...(texture.animated.frames ?? [])],
+            }
+            : null,
+    };
+}
+function toComparableTextureShape(texture) {
+    return {
+        ...toComparableTextureBaseShape(texture),
+        variations: (texture.variations ?? []).map((variation) => toComparableTextureBaseShape(variation)),
+    };
+}
+function getManifestTileIds(entry) {
+    return [...new Set(entry.atlasTileIds ?? [])].sort();
+}
+function assertChannelTextureAlignment(channelTextures, errors) {
+    const { albedo, normal, material } = channelTextures;
+    if (albedo.length !== normal.length || albedo.length !== material.length) {
+        errors.push(`Imported material arrays are misaligned: albedo=${albedo.length}, normal=${normal.length}, material=${material.length}.`);
+        return;
+    }
+    for (let index = 0; index < albedo.length; index++) {
+        const reference = albedo[index];
+        const expectedShape = JSON.stringify(toComparableTextureShape(reference));
+        for (const channel of ["normal", "material"]) {
+            const candidate = channelTextures[channel][index];
+            const expectedType = expectedChannelTypes[channel];
+            if (candidate.id !== reference.id) {
+                errors.push(`Imported material arrays diverged at index ${index}: expected ${reference.id} in ${channel}, received ${candidate.id}.`);
+            }
+            if (expectedType && candidate.type !== expectedType) {
+                errors.push(`Imported material array ${channel} expected type ${expectedType} for ${candidate.id}, received ${candidate.type ?? "dve_voxel"}.`);
+            }
+            const candidateShape = JSON.stringify(toComparableTextureShape(candidate));
+            if (candidateShape !== expectedShape) {
+                errors.push(`Imported material array ${channel} does not mirror the albedo layout for ${reference.id}.`);
+            }
+        }
+    }
+}
+function assertManifestCoverage(catalog, baseTextures, voxels, manifestEntries, errors) {
+    const baseTextureIds = new Set(baseTextures.map((texture) => texture.id));
+    const voxelIds = new Set(voxels.map((voxel) => voxel.id));
+    for (const entry of manifestEntries) {
+        const catalogEntry = catalog.byTextureId.get(entry.textureId);
+        if (!catalogEntry) {
+            errors.push(`Manifest texture ${entry.textureId} is missing from the material family catalog.`);
+            continue;
+        }
+        const missingVoxelIds = entry.voxelIds.filter((voxelId) => !voxelIds.has(voxelId));
+        if (missingVoxelIds.length) {
+            errors.push(`Manifest texture ${entry.textureId} references missing voxels: ${missingVoxelIds.join(", ")}.`);
+        }
+        const missingCatalogVoxelIds = entry.voxelIds.filter((voxelId) => !catalogEntry.voxelIds.includes(voxelId));
+        if (missingCatalogVoxelIds.length) {
+            errors.push(`Material family catalog did not retain manifest voxel mappings for ${entry.textureId}: ${missingCatalogVoxelIds.join(", ")}.`);
+        }
+        const manifestTileIds = getManifestTileIds(entry);
+        const missingTileIds = manifestTileIds.filter((tileId) => !catalogEntry.atlasTileIds.includes(tileId));
+        if (missingTileIds.length) {
+            errors.push(`Manifest atlas tiles for ${entry.textureId} are missing from the benchmark texture layout: ${missingTileIds.join(", ")}.`);
+        }
+        if (!baseTextureIds.has(entry.textureId) && !catalogEntry.hasManifestEntry) {
+            errors.push(`Synthetic imported texture ${entry.textureId} was not preserved in the material family catalog.`);
+        }
+    }
+}
+function assertValidImportedMaterialBenchmarkAssets({ baseTextures, voxels, manifestEntries, channelTextures, }) {
+    const errors = [];
+    assertChannelTextureAlignment(channelTextures, errors);
+    const catalog = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_0__.createMaterialFamilyCatalog)(baseTextures, voxels, manifestEntries);
+    assertManifestCoverage(catalog, baseTextures, voxels, manifestEntries, errors);
+    if (errors.length) {
+        throw new Error(`Imported material benchmark validation failed.\n- ${errors.join("\n- ")}`);
+    }
+    console.info(`[material-import] validated ${catalog.entries.length} material families across ${channelTextures.albedo.length} texture layers.`);
+    return catalog;
 }
 
 
@@ -2392,6 +3137,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
 /* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 /* harmony import */ var _Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ../Skybox/InitSkybox */ "../../packages/vlox-babylon/dist/Init/Skybox/InitSkybox.js");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ../../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+
 
 
 
@@ -2415,7 +3162,10 @@ __webpack_require__.r(__webpack_exports__);
 function applyTerrainPhase1SkyProfile(renderer) {
     const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_18__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
+    const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
+    const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
+    const isUniversalisInspired = terrain.benchmarkPreset === "universalis-inspired";
     renderer.sceneOptions.shade.doSun = true;
     renderer.sceneOptions.shade.doRGB = true;
     renderer.sceneOptions.shade.doAO = true;
@@ -2459,32 +3209,60 @@ function applyTerrainPhase1SkyProfile(renderer) {
         renderer.sceneOptions.levels.baseLevel = Math.max(renderer.sceneOptions.levels.baseLevel, 0.24);
         renderer.sceneOptions.fog.heightFactor = Math.max(renderer.sceneOptions.fog.heightFactor, 0.3);
     }
+    if (isOptimumInspired) {
+        renderer.sceneOptions.sky.setColor(176, 205, 246);
+        renderer.sceneOptions.fog.setColor(255, 230, 208);
+        renderer.sceneOptions.fog.heightFactor = Math.max(renderer.sceneOptions.fog.heightFactor, 0.44);
+        renderer.sceneOptions.levels.baseLevel = Math.max(renderer.sceneOptions.levels.baseLevel, 0.24);
+    }
+    if (isUniversalisInspired) {
+        renderer.sceneOptions.sky.setColor(112, 146, 196);
+        renderer.sceneOptions.fog.setColor(124, 150, 182);
+        renderer.sceneOptions.fog.heightFactor = Math.max(renderer.sceneOptions.fog.heightFactor, 0.52);
+        renderer.sceneOptions.levels.baseLevel = Math.max(renderer.sceneOptions.levels.baseLevel, 0.16);
+        renderer.sceneOptions.sky.horizon = Math.max(renderer.sceneOptions.sky.horizon, 76);
+        renderer.sceneOptions.sky.horizonEnd = Math.max(renderer.sceneOptions.sky.horizonEnd, 140);
+    }
     if (isPBRPremium) {
         renderer.sceneOptions.sky.setColor(134, 170, 214);
         renderer.sceneOptions.fog.setColor(148, 166, 194);
         renderer.sceneOptions.fog.heightFactor = Math.max(renderer.sceneOptions.fog.heightFactor, 0.48);
         renderer.sceneOptions.levels.baseLevel = Math.max(renderer.sceneOptions.levels.baseLevel, 0.18);
     }
+    if (isPBRPremiumV2) {
+        renderer.sceneOptions.sky.setColor(118, 154, 204);
+        renderer.sceneOptions.fog.setColor(132, 156, 188);
+        renderer.sceneOptions.fog.heightFactor = Math.max(renderer.sceneOptions.fog.heightFactor, 0.50);
+        renderer.sceneOptions.levels.baseLevel = Math.max(renderer.sceneOptions.levels.baseLevel, 0.17);
+        renderer.sceneOptions.sky.horizon = Math.max(renderer.sceneOptions.sky.horizon, 76);
+        renderer.sceneOptions.sky.horizonEnd = Math.max(renderer.sceneOptions.sky.horizonEnd, 140);
+    }
     renderer.sceneOptions.ubo.buffer?.update();
 }
 function applyTerrainPhase1RendererProfile(pipeline, ssr, sunLight) {
     const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_18__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
+    const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
+    const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
+    const isUniversalisInspired = terrain.benchmarkPreset === "universalis-inspired";
     if (!terrain.visualV2 &&
         !terrain.materialTriplanar &&
         !terrain.materialWetness &&
         !isMaterialImport &&
-        !isPBRPremium) {
+        !isOptimumInspired &&
+        !isUniversalisInspired &&
+        !isPBRPremium &&
+        !isPBRPremiumV2) {
         return;
     }
     if (isMaterialImport) {
-        pipeline.imageProcessing.contrast = 1.08;
-        pipeline.imageProcessing.exposure = 1.16;
-        pipeline.bloomThreshold = 0.56;
-        ssr.strength = 0.7;
-        ssr.roughnessFactor = 0.2;
-        sunLight.intensity = 8.8;
+        pipeline.imageProcessing.contrast = 1.16;
+        pipeline.imageProcessing.exposure = 0.9;
+        pipeline.bloomThreshold = 0.62;
+        ssr.strength = 0.64;
+        ssr.roughnessFactor = 0.24;
+        sunLight.intensity = 6.8;
     }
     if (terrain.visualV2) {
         pipeline.imageProcessing.contrast = 1.12;
@@ -2501,6 +3279,25 @@ function applyTerrainPhase1RendererProfile(pipeline, ssr, sunLight) {
         ssr.roughnessFactor = 0.14;
         sunLight.intensity = 8.0;
     }
+    if (isOptimumInspired) {
+        pipeline.imageProcessing.contrast = 1.13;
+        pipeline.imageProcessing.exposure = 1.08;
+        pipeline.bloomThreshold = 0.5;
+        ssr.samples = Math.max(ssr.samples, 4);
+        ssr.strength = 0.76;
+        ssr.roughnessFactor = 0.16;
+        sunLight.intensity = 8.6;
+    }
+    if (isUniversalisInspired) {
+        pipeline.imageProcessing.contrast = 1.08;
+        pipeline.imageProcessing.exposure = 1.22;
+        pipeline.bloomThreshold = 0.54;
+        ssr.samples = Math.max(ssr.samples, 4);
+        ssr.strength = 0.88;
+        ssr.roughnessFactor = 0.08;
+        ssr.maxDistance = Math.max(ssr.maxDistance, 128);
+        sunLight.intensity = 9.4;
+    }
     if (isPBRPremium) {
         pipeline.imageProcessing.contrast = 1.08;
         pipeline.imageProcessing.exposure = 1.3;
@@ -2511,25 +3308,57 @@ function applyTerrainPhase1RendererProfile(pipeline, ssr, sunLight) {
         ssr.roughnessFactor = 0.24;
         sunLight.intensity = 9.6;
     }
+    if (isPBRPremiumV2) {
+        pipeline.imageProcessing.contrast = 1.1;
+        pipeline.imageProcessing.exposure = 1.24;
+        pipeline.bloomThreshold = 0.52;
+        ssr.strength = 0.84;
+        ssr.roughnessFactor = 0.15;
+        sunLight.intensity = 9.6;
+    }
 }
 function applyTerrainPhase1Atmosphere(scene, isPBRPremium) {
     const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_18__.EngineSettings.settings.terrain;
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
+    const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
+    const isUniversalisInspired = terrain.benchmarkPreset === "universalis-inspired";
+    const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     if (!terrain.visualV2 &&
         !terrain.materialTriplanar &&
         !terrain.materialWetness &&
         !isMaterialImport &&
-        !isPBRPremium) {
+        !isOptimumInspired &&
+        !isUniversalisInspired &&
+        !isPBRPremium &&
+        !isPBRPremiumV2) {
         return;
     }
     scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_11__.Scene.FOGMODE_EXP2;
-    scene.fogDensity = isPBRPremium
-        ? 0.00245
-        : terrain.materialWetness
-            ? 0.0024
-            : isMaterialImport
-                ? 0.0016
-                : 0.00145;
+    scene.fogDensity = isPBRPremiumV2
+        ? 0.0023
+        : isPBRPremium
+            ? 0.00245
+            : isUniversalisInspired
+                ? 0.0021
+                : isOptimumInspired
+                    ? 0.0017
+                    : terrain.materialWetness
+                        ? 0.0024
+                        : isMaterialImport
+                            ? 0.00075
+                            : 0.00145;
+    if (isMaterialImport) {
+        scene.fogEnabled = false;
+        scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_11__.Scene.FOGMODE_NONE;
+        scene.fogColor.set(0.74, 0.78, 0.8);
+        scene.clearColor.set(0.58, 0.64, 0.7, 1);
+        return;
+    }
+    if (isPBRPremiumV2) {
+        scene.fogColor.set(0.54, 0.66, 0.78);
+        scene.clearColor.set(0.58, 0.72, 0.86, 1);
+        return;
+    }
     if (isPBRPremium) {
         scene.fogColor.set(0.62, 0.71, 0.8);
         scene.clearColor.set(0.68, 0.78, 0.9, 1);
@@ -2540,133 +3369,41 @@ function applyTerrainPhase1Atmosphere(scene, isPBRPremium) {
         scene.clearColor.set(0.68, 0.77, 0.9, 1);
         return;
     }
+    if (isUniversalisInspired) {
+        scene.fogColor.set(0.50, 0.62, 0.74);
+        scene.clearColor.set(0.52, 0.66, 0.82, 1);
+        return;
+    }
+    if (isOptimumInspired) {
+        scene.fogColor.set(0.82, 0.84, 0.8);
+        scene.clearColor.set(0.88, 0.9, 0.86, 1);
+        return;
+    }
     scene.fogColor.set(0.79, 0.84, 0.9);
     scene.clearColor.set(0.84, 0.9, 0.97, 1);
 }
 function applyTerrainPhase1MaterialProfile(materials) {
     const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_18__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
+    const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
+    const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
+    const isUniversalisInspired = terrain.benchmarkPreset === "universalis-inspired";
     if (!terrain.visualV2 &&
         !terrain.materialTriplanar &&
         !terrain.materialWetness &&
         !isMaterialImport &&
-        !isPBRPremium) {
+        !isOptimumInspired &&
+        !isUniversalisInspired &&
+        !isPBRPremium &&
+        !isPBRPremiumV2) {
         return;
     }
     for (const material of materials) {
         if (!(material instanceof _Matereials_PBR_DVEBRPBRMaterial__WEBPACK_IMPORTED_MODULE_0__.DVEBRPBRMaterial))
             continue;
         const pbr = material._material;
-        const isLiquid = material.id.includes("liquid");
-        const isFlora = material.id.includes("flora");
-        const isTransparent = material.id.includes("transparent");
-        const isGlow = material.id.includes("glow");
-        const isRock = material.id.includes("rock") ||
-            material.id.includes("stone") ||
-            material.id.includes("gravel");
-        const isWood = material.id.includes("wood");
-        const isExotic = material.id.includes("dream") || material.id.includes("dread");
-        if (isMaterialImport) {
-            if (isLiquid) {
-                pbr.disableLighting = true;
-                pbr.alpha = 1;
-                pbr.roughness = Math.min(pbr.roughness ?? 1, 0.18);
-                pbr.metallic = 0;
-                pbr.albedoColor.set(0.2, 0.4, 0.58);
-                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.6);
-                pbr.directIntensity = Math.max(pbr.directIntensity, 0.4);
-                pbr.reflectivityColor.set(0.34, 0.42, 0.5);
-                pbr.reflectionColor.set(0.08, 0.14, 0.18);
-                pbr.emissiveColor.set(0.22, 0.36, 0.44);
-            }
-            else {
-                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.96);
-                pbr.directIntensity = Math.max(pbr.directIntensity, 1.14);
-                pbr.roughness = Math.min(pbr.roughness ?? 1, isFlora ? 0.94 : 0.84);
-            }
-            if (isRock) {
-                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 1.02);
-            }
-            if (isGlow) {
-                pbr.emissiveIntensity = Math.max(pbr.emissiveIntensity ?? 0, 1.1);
-            }
-        }
-        if (terrain.visualV2) {
-            pbr.environmentIntensity = isLiquid ? 1.1 : 0.72;
-            pbr.directIntensity = isLiquid ? 0.95 : 1.08;
-            if (!isLiquid) {
-                pbr.roughness = isFlora ? 0.96 : 0.88;
-            }
-            if (isGlow) {
-                pbr.emissiveIntensity = 1.2;
-            }
-        }
-        if (terrain.materialTriplanar && !isLiquid && !isTransparent) {
-            const currentRoughness = pbr.roughness ?? 0;
-            pbr.roughness = Math.max(currentRoughness, isFlora ? 0.96 : 0.9);
-            pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.82);
-        }
-        if (terrain.materialWetness) {
-            if (isLiquid) {
-                pbr.roughness = 0.02;
-                pbr.alpha = 0.82;
-                pbr.environmentIntensity = 1.25;
-                pbr.reflectivityColor.set(0.95, 0.95, 0.95);
-            }
-            else if (!isTransparent && !isFlora) {
-                const currentRoughness = pbr.roughness ?? 0;
-                pbr.roughness = Math.min(currentRoughness, 0.72);
-                pbr.metallic = 0.02;
-                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.92);
-            }
-        }
-        if (isPBRPremium) {
-            if (isLiquid) {
-                pbr.roughness = 0.12;
-                pbr.alpha = 0.86;
-                pbr.environmentIntensity = 0.18;
-                pbr.directIntensity = 0.9;
-                pbr.metallic = 0;
-                pbr.reflectivityColor.set(0.72, 0.82, 0.9);
-            }
-            else if (!isTransparent) {
-                pbr.directIntensity = 1.12;
-                pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.98);
-                if (isRock) {
-                    pbr.roughness = 0.88;
-                    pbr.metallic = 0;
-                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 1.02);
-                }
-                else if (isWood) {
-                    pbr.roughness = 0.88;
-                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.96);
-                }
-                else if (isFlora) {
-                    pbr.roughness = 0.96;
-                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 0.88);
-                }
-                else if (isExotic) {
-                    pbr.roughness = 0.8;
-                    pbr.environmentIntensity = Math.max(pbr.environmentIntensity, 1.04);
-                    if (isGlow) {
-                        pbr.emissiveIntensity = 1.42;
-                    }
-                }
-                else {
-                    pbr.roughness = Math.min(pbr.roughness ?? 1, 0.88);
-                }
-            }
-        }
-        pbr.metadata = {
-            ...(pbr.metadata || {}),
-            terrainPhase1: {
-                visualV2: terrain.visualV2,
-                materialTriplanar: terrain.materialTriplanar,
-                materialWetness: terrain.materialWetness,
-                pbrPremium: isPBRPremium,
-            },
-        };
+        (0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_20__.applyActiveTerrainMaterialProfiles)(pbr, material.id, terrain);
         pbr.markAsDirty(_babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_8__.Material.AllDirtyFlag);
     }
 }
@@ -2703,10 +3440,10 @@ function scheduleTerrainPhase1MaterialProfileRefresh(scene, materials) {
     const minimumPBRMaterials = 6;
     const maxPollFrames = 2400;
     const maxRefreshFrames = 720;
-    const minimumRefreshFrames = 180;
+    const minimumRefreshFrames = 120;
     const refreshIntervalFrames = 12;
     const refreshDelayFrames = 30;
-    const requiredReadyFrames = 24;
+    const requiredReadyFrames = 16;
     const scheduleFrame = typeof requestAnimationFrame === "function"
         ? requestAnimationFrame
         : (callback) => setTimeout(callback, 16);
@@ -2756,7 +3493,6 @@ function scheduleTerrainPhase1PostRenderWarmup(scene, materials) {
     const startRefreshFrame = 2;
     const endRefreshFrame = 8;
     let renderFrames = 0;
-    const trackedPBRMaterials = getTrackedPBRMaterials(materials);
     const observer = scene.onBeforeRenderObservable.add(() => {
         if (scene.isDisposed) {
             if (observer) {
@@ -2768,6 +3504,7 @@ function scheduleTerrainPhase1PostRenderWarmup(scene, materials) {
         if (renderFrames < startRefreshFrame) {
             return;
         }
+        const trackedPBRMaterials = collectTerrainPhase1PBRMaterials(scene, materials);
         applyTerrainPhase1MaterialProfile(materials);
         for (const material of trackedPBRMaterials) {
             material.markAsDirty(terrainPhase1StartupDirtyFlags);
@@ -2790,6 +3527,9 @@ async function InitDVEPBR(initData) {
     const scene = initData.scene;
     const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_18__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
+    const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
+    const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
+    const isUniversalisInspired = terrain.benchmarkPreset === "universalis-inspired";
     const activeCamera = scene.activeCamera ?? scene.cameras[0];
     if (!activeCamera) {
         throw new Error("InitDVEPBR requires an active camera on the scene before initialization.");
@@ -2797,7 +3537,15 @@ async function InitDVEPBR(initData) {
     await (0,_Default_CreateDefaultRenderer__WEBPACK_IMPORTED_MODULE_1__.CreateTextures)(initData.scene, initData.textureData, progress);
     const hdrTexture = new _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_10__.HDRCubeTexture("assets/skybox.hdr", scene, 512);
     initData.scene.environmentTexture = hdrTexture;
-    initData.scene.environmentIntensity = isPBRPremium ? 0.42 : 0.58;
+    initData.scene.environmentIntensity = isPBRPremiumV2
+        ? 0.68
+        : isPBRPremium
+            ? 0.42
+            : isUniversalisInspired
+                ? 0.74
+                : isOptimumInspired
+                    ? 0.62
+                    : 0.58;
     const pipeline = new _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_defaultRenderingPipeline__WEBPACK_IMPORTED_MODULE_9__.DefaultRenderingPipeline("atom", true, initData.scene, [
         activeCamera,
     ]);
@@ -2817,23 +3565,24 @@ async function InitDVEPBR(initData) {
     glow.intensity = 1;
    */
     _LevelParticles__WEBPACK_IMPORTED_MODULE_16__.LevelParticles.init(scene);
-    applyTerrainPhase1Atmosphere(scene, isPBRPremium);
+    applyTerrainPhase1Atmosphere(scene, isPBRPremium || isPBRPremiumV2);
     const ssr = new _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_ssrRenderingPipeline__WEBPACK_IMPORTED_MODULE_6__.SSRRenderingPipeline("ssr", initData.scene, [
         activeCamera,
     ]);
     // ssr.reflectionSpecularFalloffExponent = 2;
     ssr.environmentTexture = hdrTexture;
     ssr.environmentTextureIsProbe = false;
-    ssr.samples = isPBRPremium ? 4 : 2;
-    ssr.strength = isPBRPremium ? 0.72 : 0.8;
-    ssr.roughnessFactor = isPBRPremium ? 0.24 : 0.22;
-    ssr.reflectivityThreshold = 0.12;
+    ssr.isEnabled = !isPBRPremiumV2;
+    ssr.samples = isPBRPremiumV2 ? 1 : isPBRPremium ? 4 : isUniversalisInspired ? 4 : isOptimumInspired ? 4 : 2;
+    ssr.strength = isPBRPremiumV2 ? 0.8 : isPBRPremium ? 0.72 : isUniversalisInspired ? 0.82 : isOptimumInspired ? 0.76 : 0.8;
+    ssr.roughnessFactor = isPBRPremiumV2 ? 0.15 : isPBRPremium ? 0.24 : isUniversalisInspired ? 0.12 : isOptimumInspired ? 0.16 : 0.22;
+    ssr.reflectivityThreshold = isPBRPremiumV2 ? 0.2 : 0.12;
     ssr.selfCollisionNumSkip = 2;
-    ssr.step = 2;
-    ssr.maxSteps = isPBRPremium ? 72 : 64;
-    ssr.maxDistance = isPBRPremium ? 112 : 128;
-    ssr.blurDownsample = 1;
-    ssr.thickness = isPBRPremium ? 1.05 : 0.8;
+    ssr.step = isPBRPremiumV2 ? 6 : isPBRPremium ? 3 : isUniversalisInspired ? 3 : isOptimumInspired ? 3 : 2;
+    ssr.maxSteps = isPBRPremiumV2 ? 24 : isPBRPremium ? 52 : isUniversalisInspired ? 48 : isOptimumInspired ? 48 : 64;
+    ssr.maxDistance = isPBRPremiumV2 ? 64 : isPBRPremium ? 112 : isUniversalisInspired ? 128 : 128;
+    ssr.blurDownsample = isPBRPremiumV2 ? 2 : isPBRPremium ? 2 : isUniversalisInspired ? 2 : isOptimumInspired ? 2 : 1;
+    ssr.thickness = isPBRPremiumV2 ? 0.98 : isPBRPremium ? 1.05 : isUniversalisInspired ? 0.96 : 0.8;
     /*   ssrPipeline.thickness = 0.1;
     ssrPipeline.selfCollisionNumSkip = 2;
     ssrPipeline.blurDispersionStrength = 0;
@@ -2884,14 +3633,17 @@ async function InitDVEPBR(initData) {
             sunLight.diffuse.set(1, 0.95, 0.88);
             sunLight.specular.set(0, 0, 0);
             if (isMaterialImport) {
+                // Imported material arrays still destabilize the shadow compile path here.
+                // Keep this disabled until Etapa 1 can re-enable shadows without black-world startup regressions.
                 sunLight.shadowEnabled = false;
             }
             else {
-                const shadows = new _babylonjs_core_Lights_Shadows_shadowGenerator__WEBPACK_IMPORTED_MODULE_4__.ShadowGenerator(2048, sunLight);
+                const shadowMapSize = isPBRPremiumV2 ? 512 : 1024;
+                const shadows = new _babylonjs_core_Lights_Shadows_shadowGenerator__WEBPACK_IMPORTED_MODULE_4__.ShadowGenerator(shadowMapSize, sunLight);
                 // this.shadows.usePoissonSampling = true;
                 shadows.usePercentageCloserFiltering = true;
                 //  shadows.forceBackFacesOnly = true;
-                shadows.useContactHardeningShadow = true;
+                shadows.useContactHardeningShadow = !isPBRPremiumV2;
                 shadows.contactHardeningLightSizeUVRatio = isPBRPremium ? 0.08 : 0.05;
                 shadows.setDarkness(0.1);
             }
@@ -2901,7 +3653,7 @@ async function InitDVEPBR(initData) {
             applyTerrainPhase1MaterialProfile(materials);
             scheduleTerrainPhase1MaterialProfileRefresh(scene, materials);
             scheduleTerrainPhase1PostRenderWarmup(scene, materials);
-            _LevelParticles__WEBPACK_IMPORTED_MODULE_16__.LevelParticles.startNatureAmbient(isPBRPremium ? "premium" : "lush");
+            _LevelParticles__WEBPACK_IMPORTED_MODULE_16__.LevelParticles.startNatureAmbient(isPBRPremium || isPBRPremiumV2 || isUniversalisInspired ? "premium" : "lush");
             /*
             renderer.observers.meshCreated.subscribe(InitDVEPBR, (mesh) => {
               if (!probe.renderList) probe.renderList = [];
@@ -2929,6 +3681,7 @@ async function InitDVEPBR(initData) {
             proceduralSkybox.renderingGroupId = 0;
             proceduralSkybox.infiniteDistance = true;
             proceduralSkybox.isPickable = false;
+            _Matereials_PBR_DVEBRPBRMaterial__WEBPACK_IMPORTED_MODULE_0__.DVEBRPBRMaterial.flushImportedMapLog();
             /*    LevelParticles.start(
               new Color4(0, 1, 1, 1),
               new Color4(0, 1, 1, 0.7),
@@ -3361,6 +4114,48 @@ class DVEBRMaterialRegister {
 
 /***/ },
 
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/ActiveTerrainPBRFlags.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/ActiveTerrainPBRFlags.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getEffectivePBRTerrainSettings: () => (/* binding */ getEffectivePBRTerrainSettings),
+/* harmony export */   getEffectiveTerrainFlagNames: () => (/* binding */ getEffectiveTerrainFlagNames),
+/* harmony export */   isUnstablePBRSurfaceContextPreset: () => (/* binding */ isUnstablePBRSurfaceContextPreset)
+/* harmony export */ });
+function isUnstablePBRSurfaceContextPreset(benchmarkPreset) {
+    // All surface features validated stable in phase-3-preview (2026-03-11).
+    // No presets need gating anymore.
+    return false;
+}
+function getEffectivePBRTerrainSettings(terrain) {
+    if (!isUnstablePBRSurfaceContextPreset(terrain.benchmarkPreset)) {
+        return terrain;
+    }
+    return {
+        ...terrain,
+        visualV2: false,
+        materialTriplanar: false,
+        surfaceMetadata: false,
+        surfaceHeightGradient: false,
+        surfaceOverlays: false,
+        nearCameraHighDetail: false,
+        microVariation: false,
+    };
+}
+function getEffectiveTerrainFlagNames(terrain, rendererMode) {
+    const effectiveTerrain = rendererMode === "pbr" ? getEffectivePBRTerrainSettings(terrain) : terrain;
+    return Object.entries(effectiveTerrain)
+        .filter(([, value]) => value === true)
+        .map(([key]) => key);
+}
+
+
+/***/ },
+
 /***/ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEBRPBRMaterial.js"
 /*!***************************************************************************!*\
   !*** ../../packages/vlox-babylon/dist/Matereials/PBR/DVEBRPBRMaterial.js ***!
@@ -3379,6 +4174,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./DVEPBRMaterialPlugin */ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEPBRMaterialPlugin.js");
 /* harmony import */ var _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager.js */ "../../packages/vlox/dist/Textures/TextureManager.js");
 /* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings.js */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+
 
 
 
@@ -3402,10 +4199,12 @@ class DVEBRPBRMaterial {
     id;
     data;
     static ready = false;
+    static _importedMapLog = [];
     _material;
     scene;
     plugin;
     animationSizes = new Map();
+    static importedMaterialMapSamplerIds = ["dve_voxel_normal", "dve_voxel_material"];
     afterCreate = [];
     constructor(options, id, data) {
         this.options = options;
@@ -3434,7 +4233,7 @@ class DVEBRPBRMaterial {
             }
             animationTexture = texture.animatedTexture;
         }
-        const extraTextureTypes = ["dve_voxel_normal", "dve_voxel_material"];
+        const extraTextureTypes = [...DVEBRPBRMaterial.importedMaterialMapSamplerIds];
         const material = new _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_3__.PBRMaterial(this.id, data.scene);
         const pluginId = `${this.id.replace("#", "")}`;
         const pluginBase = _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__.DVEPBRMaterialPlugin;
@@ -3504,21 +4303,53 @@ class DVEBRPBRMaterial {
                 // Extra material maps are optional and only exist for specific benchmarks.
             }
         }
-        if (_divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_7__.EngineSettings.settings.terrain.benchmarkPreset === "material-import" &&
-            !this.id.includes("liquid") &&
-            !this.id.includes("transparent") &&
-            !this.id.includes("glow")) {
+        if (this.shouldUseImportedMaterialMaps()) {
             material.detailMap.texture = getNeutralDetailTexture(this.scene);
             material.detailMap.isEnabled = true;
             material.detailMap.diffuseBlendLevel = 0;
             material.detailMap.roughnessBlendLevel = 0;
             material.detailMap.bumpLevel = 1;
             material.forceIrradianceInFragment = true;
+            DVEBRPBRMaterial._importedMapLog.push(this.id);
         }
+        (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_8__.applyActiveTerrainMaterialProfiles)(material, this.id, _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_7__.EngineSettings.settings.terrain);
         material.markAsDirty(_babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.AllDirtyFlag);
         //  material.wireframe = true;
         //  material.refraction.set(0.1,0.1,0.1);
         return this._material;
+    }
+    static flushImportedMapLog() {
+        const log = DVEBRPBRMaterial._importedMapLog;
+        if (log.length > 0) {
+            console.info(`[material-import] Imported PBR maps bound to ${log.length} materials: ${log.join(", ")}`);
+        }
+        else if (DVEBRPBRMaterial.importedMaterialMapSamplerIds.length > 0) {
+            console.info(`[material-import] No materials received imported PBR maps.`);
+        }
+        DVEBRPBRMaterial._importedMapLog = [];
+    }
+    hasImportedMaterialMaps() {
+        return DVEBRPBRMaterial.importedMaterialMapSamplerIds.every((samplerId) => {
+            return this.textures.has(samplerId);
+        });
+    }
+    shouldUseImportedMaterialMaps() {
+        if (!this.hasImportedMaterialMaps())
+            return false;
+        // dve_solid is the main terrain substance that renders all solid voxels.
+        // Per-voxel differentiation happens via texture layers in the shader.
+        if (this.id === "dve_solid")
+            return true;
+        const classification = (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_8__.classifyTerrainMaterial)(this.id);
+        return (!classification.isLiquid &&
+            !classification.isTransparent &&
+            !classification.isGlow &&
+            !classification.isFlora &&
+            (classification.isRock ||
+                classification.isSoil ||
+                classification.isWood ||
+                classification.isCultivated ||
+                classification.isExotic));
     }
     setTextureArray(samplerId, sampler) {
         throw new Error(`Function not implemented`);
@@ -3620,7 +4451,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   DVEPBRMaterialPlugin: () => (/* binding */ DVEPBRMaterialPlugin)
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Materials_materialPluginBase__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/materialPluginBase */ "../../node_modules/@babylonjs/core/Materials/materialPluginBase.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+/* harmony import */ var _ActiveTerrainPBRFlags__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ActiveTerrainPBRFlags */ "../../packages/vlox-babylon/dist/Matereials/PBR/ActiveTerrainPBRFlags.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+
+
 
 
 class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase__WEBPACK_IMPORTED_MODULE_0__.MaterialPluginBase {
@@ -3628,6 +4463,12 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
     onUBSet;
     uniformBuffer;
     id = crypto.randomUUID();
+    hasImportedMaterialMapsEnabled() {
+        return !!this.dveMaterial?.hasImportedMaterialMaps?.();
+    }
+    shouldUseImportedMaterialMaps() {
+        return !!this.dveMaterial?.shouldUseImportedMaterialMaps?.();
+    }
     constructor(material, name, dveMaterial, onUBSet) {
         //  shaders.set(material.id, dveMaterial.shader);
         //  textures.set(material.id, dveMaterial.texture);
@@ -3654,19 +4495,25 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
     }
     prepareDefines(defines) {
         defines[`DVE_${this.name}`] = true;
+        defines.UV1 = true;
+        defines.NORMAL = true;
     }
     getClassName() {
         return "DVEPBRMaterialPlugin";
     }
     getSamplers(samplers) {
-        const benchmarkPreset = String(_divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__.EngineSettings.settings.terrain.benchmarkPreset);
         samplers.push("dve_voxel", "dve_voxel_animation");
-        if (benchmarkPreset === "material-import") {
+        if (this.hasImportedMaterialMapsEnabled()) {
             samplers.push("dve_voxel_normal", "dve_voxel_material");
         }
     }
     getAttributes(attributes) {
-        attributes.push("textureIndex");
+        attributes.push("textureIndex", "uv", "voxelData", "metadata");
+    }
+    getUniforms() {
+        return {
+            ubo: [{ name: "dve_voxel_animation_size" }, { name: "dve_time" }],
+        };
     }
     /*   getUniforms() {
       const shader = this.dveMaterial?.shader || shaders.get(this._material.id)!;
@@ -3751,43 +4598,113 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
         for (const [uniformId, size] of this.dveMaterial.animationSizes) {
             effect.setInt(uniformId, size);
         }
+        effect.setFloat("dve_time", performance.now() * 0.001);
     }
     //@ts-ignore
     getCustomCode(shaderType) {
-        const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__.EngineSettings.settings.terrain;
+        const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__.EngineSettings.settings.terrain;
         const benchmarkPreset = String(terrain.benchmarkPreset);
-        const isLiquid = this.name.includes("liquid");
-        const isTransparent = this.name.includes("transparent");
-        const isGlow = this.name.includes("glow");
-        const isRock = this.name.includes("rock") ||
-            this.name.includes("stone") ||
-            this.name.includes("gravel");
-        const isWood = this.name.includes("wood");
-        const isFlora = this.name.includes("flora");
-        const isExotic = this.name.includes("dream") || this.name.includes("dread");
-        const enableVisualV2 = terrain.visualV2 && !isLiquid;
+        const materialClass = (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_1__.classifyTerrainMaterial)(this.name);
+        const isLiquid = materialClass.isLiquid;
+        const isTransparent = materialClass.isTransparent;
+        const isGlow = materialClass.isGlow;
+        const isRock = materialClass.isRock;
+        const isWood = materialClass.isWood;
+        const isFlora = materialClass.isFlora;
+        const isSoil = materialClass.isSoil;
+        const isCultivated = materialClass.isCultivated;
+        const isExotic = materialClass.isExotic;
+        const disableUnstablePBRSurfaceContext = (0,_ActiveTerrainPBRFlags__WEBPACK_IMPORTED_MODULE_2__.isUnstablePBRSurfaceContextPreset)(benchmarkPreset);
+        const enableVisualV2 = terrain.visualV2 && !isLiquid && !disableUnstablePBRSurfaceContext;
         const enableMacroVariation = terrain.macroVariation && !isLiquid && !isTransparent && !isGlow;
-        const enableTriplanar = terrain.materialTriplanar && !isLiquid && !isTransparent;
+        const enableTriplanar = terrain.materialTriplanar && !isLiquid && !isTransparent && !disableUnstablePBRSurfaceContext;
         const enableWetness = terrain.materialWetness && !isLiquid && !isTransparent && !isGlow;
-        const enableSurfaceOverlays = terrain.surfaceOverlays && !isLiquid && !isTransparent && !isGlow;
-        const enableMicroVariation = terrain.microVariation && !isLiquid && !isTransparent;
-        const enableNearCameraHighDetail = terrain.nearCameraHighDetail && !isLiquid && !isTransparent;
-        const enablePBRPremium = benchmarkPreset === "pbr-premium" && !isLiquid && !isTransparent;
-        const enableImportedMaterialMaps = benchmarkPreset === "material-import" && !isLiquid && !isTransparent;
+        const enableSurfaceOverlays = terrain.surfaceOverlays &&
+            !disableUnstablePBRSurfaceContext &&
+            !isLiquid &&
+            !isTransparent &&
+            !isGlow;
+        const enableMicroVariation = terrain.microVariation && !isLiquid && !isTransparent && !disableUnstablePBRSurfaceContext;
+        const enableNearCameraHighDetail = terrain.nearCameraHighDetail &&
+            !isLiquid &&
+            !isTransparent &&
+            !disableUnstablePBRSurfaceContext;
+        const enableSurfaceMetadata = terrain.surfaceMetadata &&
+            !isLiquid &&
+            !isTransparent &&
+            !isGlow &&
+            !disableUnstablePBRSurfaceContext;
+        const enableSurfaceHeightGradient = terrain.surfaceHeightGradient &&
+            !isLiquid &&
+            !isTransparent &&
+            !isGlow &&
+            !disableUnstablePBRSurfaceContext;
+        const enablePBRPremium = (benchmarkPreset === "pbr-premium" || benchmarkPreset === "pbr-premium-v2") && !isLiquid && !isTransparent;
+        const enableImportedMaterialMaps = this.shouldUseImportedMaterialMaps() && !isLiquid && !isTransparent;
+        const enablePOM = terrain.parallaxOcclusion && enableImportedMaterialMaps;
+        const texSampleUV = enablePOM ? "dveSampleUV" : "dveBaseUV";
+        const baseLightFloor = benchmarkPreset === "material-import"
+            ? 0.72
+            : benchmarkPreset === "optimum-inspired"
+                ? 0.62
+                : benchmarkPreset === "universalis-inspired"
+                    ? 0.58
+                    : benchmarkPreset === "pbr-premium"
+                        ? 0.54
+                        : benchmarkPreset === "pbr-premium-v2"
+                            ? 0.52
+                            : benchmarkPreset === "pbr-surface-lod"
+                                ? 0.56
+                                : 0.48;
+        const voxelLightMix = benchmarkPreset === "material-import"
+            ? 0.18
+            : benchmarkPreset === "optimum-inspired"
+                ? 0.28
+                : benchmarkPreset === "universalis-inspired"
+                    ? 0.32
+                    : benchmarkPreset === "pbr-premium"
+                        ? 0.34
+                        : benchmarkPreset === "pbr-premium-v2"
+                            ? 0.33
+                            : benchmarkPreset === "pbr-surface-lod"
+                                ? 0.32
+                                : 1;
         const textures = /* glsl */ `
 uniform sampler2DArray dve_voxel;
 uniform highp usampler2D dve_voxel_animation;
-uniform int dve_voxel_animation_size;
+uniform highp int dve_voxel_animation_size;
   ${enableImportedMaterialMaps ? "uniform sampler2DArray dve_voxel_normal;\nuniform sampler2DArray dve_voxel_material;" : ""}
 `;
         const varying = /* glsl */ `
 varying vec2 dveBaseUV;
 varying float dveTextureLayer;
+  varying vec4 dveOverlayTextureIndex;
+varying vec2 dveIUV;
+varying vec3 dveLight1;
+varying vec3 dveLight2;
+varying vec3 dveLight3;
+varying vec3 dveLight4;
+  ${enableSurfaceMetadata ? "varying vec4 dveMetadata;" : ""}
+  ${enableSurfaceMetadata ? "varying vec3 dveWorldContext;" : ""}
 `;
         const attributes = /* glsl */ `
 attribute vec3 textureIndex;
+attribute vec4 voxelData;
+  ${enableSurfaceMetadata ? "attribute vec4 metadata;" : ""}
+  ${enableSurfaceMetadata ? "attribute vec3 worldContext;" : ""}
 `;
         const coreFunctions = /* glsl */ `
+const uint dveLightMask = uint(0xf);
+const uint dveSunLightIndex = 0u;
+const uint dveRedLightIndex = 4u;
+const uint dveGreenLightIndex = 8u;
+const uint dveBlueLightIndex = 12u;
+const uint dveTextureIndexMask = uint(0xffff);
+const uint dveSecondaryTextureIndex = uint(0x10);
+const uint dveVertexIndex = 16u;
+const uint dveVertexMask = uint(0x3);
+const vec2 dveQuadUVArray[4] = vec2[4](vec2(1.,1.),vec2(0.,1.),vec2(0.,0.),vec2(1.,0.));
+
 float dveGetTextureIndex(int index) {
   uint tInt = texelFetch(
     dve_voxel_animation,
@@ -3797,15 +4714,24 @@ float dveGetTextureIndex(int index) {
   if (tInt == 0u) return float(index);
   return float(tInt);
 }
+
+vec3 dveDecodeLightValue(uint value) {
+  vec3 rgbLight = vec3(
+    lightGradient[(value >> dveRedLightIndex) & dveLightMask],
+    lightGradient[(value >> dveGreenLightIndex) & dveLightMask],
+    lightGradient[(value >> dveBlueLightIndex) & dveLightMask]
+  );
+  float sunLight = lightGradient[(value >> dveSunLightIndex) & dveLightMask];
+  return max(rgbLight + vec3(sunLight), vec3(${baseLightFloor.toFixed(2)}));
+}
+
+vec3 dveGetVoxelLight() {
+  vec3 dveTop = mix(dveLight2, dveLight1, dveIUV.x);
+  vec3 dveBottom = mix(dveLight3, dveLight4, dveIUV.x);
+  return mix(dveBottom, dveTop, dveIUV.y);
+}
 `;
-        const functions = enableVisualV2 ||
-            enableTriplanar ||
-            enableWetness ||
-            enableMacroVariation ||
-            enableMicroVariation ||
-            enablePBRPremium ||
-            enableImportedMaterialMaps
-            ? /* glsl */ `
+        const functions = /* glsl */ `
 ${coreFunctions}
 
 float dveHash13(vec3 p) {
@@ -3840,7 +4766,7 @@ float dveNoise3(vec3 p) {
 float dveFbm3(vec3 p) {
   float value = 0.0;
   float amplitude = 0.5;
-  for (int octave = 0; octave < 4; octave++) {
+  for (int octave = 0; octave < 2; octave++) {
     value += dveNoise3(p) * amplitude;
     p *= 2.02;
     amplitude *= 0.5;
@@ -3858,7 +4784,7 @@ vec4 dveProjectedColor(vec2 uv) {
 }
 
 ${enableImportedMaterialMaps
-                ? /* glsl */ `
+            ? /* glsl */ `
 vec4 dveSampleMaterialMap(vec2 uv) {
   return texture(dve_voxel_material, vec3(uv, dveTextureLayer));
 }
@@ -3867,12 +4793,64 @@ vec3 dveSampleDetailNormal(vec2 uv) {
   return texture(dve_voxel_normal, vec3(uv, dveTextureLayer)).xyz * 2.0 - 1.0;
 }
 `
-                : ""}
+            : ""}
+
+${enablePOM
+            ? /* glsl */ `
+float dvePOMHeight(vec2 uv) {
+  float nz = texture(dve_voxel_normal, vec3(uv, dveTextureLayer)).z * 2.0 - 1.0;
+  return clamp((nz - 0.3) / 0.7, 0.0, 1.0);
+}
+
+vec2 dvePOM(vec2 texCoords, vec3 viewDir, vec3 faceNormal) {
+  float dist = length(vPositionW - vEyePosition.xyz);
+  if (dist > 16.0) return texCoords;
+
+  const float heightScale = 0.06;
+  const int numLayers = 6;
+  float layerDepth = 1.0 / float(numLayers);
+
+  vec3 absN = abs(faceNormal);
+  vec3 T, B;
+  if (absN.y > 0.5) {
+    T = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 0.0, 1.0);
+  } else if (absN.x > 0.5) {
+    T = vec3(0.0, 0.0, 1.0); B = vec3(0.0, 1.0, 0.0);
+  } else {
+    T = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 1.0, 0.0);
+  }
+
+  vec3 V = normalize(vec3(dot(viewDir, T), dot(viewDir, B), dot(viewDir, faceNormal)));
+  vec2 P = V.xy / max(V.z, 0.2) * heightScale;
+  vec2 deltaUV = P / float(numLayers);
+
+  vec2 currentUV = texCoords;
+  float currentDepth = 0.0;
+  float currentDepthMap = 1.0 - dvePOMHeight(currentUV);
+
+  for (int i = 0; i < 6; i++) {
+    if (currentDepth >= currentDepthMap) break;
+    currentUV -= deltaUV;
+    currentDepthMap = 1.0 - dvePOMHeight(currentUV);
+    currentDepth += layerDepth;
+  }
+
+  vec2 prevUV = currentUV + deltaUV;
+  float afterD = currentDepthMap - currentDepth;
+  float beforeD = (1.0 - dvePOMHeight(prevUV)) - (currentDepth - layerDepth);
+  float w = afterD / (afterD - beforeD);
+  vec2 finalUV = mix(currentUV, prevUV, w);
+
+  float fade = 1.0 - smoothstep(10.0, 16.0, dist);
+  return mix(texCoords, finalUV, fade);
+}
+`
+            : ""}
 
 float dveComputeWetness(vec3 normalDir, vec3 worldPos) {
   float upward = clamp(normalDir.y * 0.5 + 0.5, 0.0, 1.0);
   float drainage = 1.0 - clamp(abs(normalDir.y), 0.0, 1.0);
-  float macro = dveFbm3(worldPos * 0.045 + vec3(13.1, 0.0, -7.3));
+  float macro = dveNoise3(worldPos * 0.045 + vec3(13.1, 0.0, -7.3));
   return clamp(upward * 0.55 + macro * 0.35 - drainage * 0.15, 0.0, 1.0);
 }
 
@@ -3881,15 +4859,68 @@ float dveEdgeMask(vec2 faceUV) {
   float edge = max(centered.x, centered.y);
   return smoothstep(0.62, 0.96, edge);
 }
-`
-            : coreFunctions;
+
+float dveTopExposureMask(vec3 normalDir, vec3 worldPos) {
+  float upward = smoothstep(0.18, 0.88, normalDir.y);
+  float breakup = dveNoise3(worldPos * 0.03 + vec3(-4.7, 9.2, 2.1));
+  return clamp(upward * 0.7 + breakup * 0.35, 0.0, 1.0);
+}
+
+float dveDistanceBoost(float distanceValue) {
+  return 1.0 - smoothstep(24.0, 128.0, distanceValue);
+}
+
+float dveCenterMask(vec2 faceUV) {
+  vec2 centered = abs(faceUV - 0.5) * 2.0;
+  float radial = dot(centered, centered);
+  return 1.0 - smoothstep(0.18, 1.12, radial);
+}
+
+float dveNearFieldMask(float distanceValue, float startDistance, float endDistance) {
+  return 1.0 - smoothstep(startDistance, endDistance, distanceValue);
+}
+`;
         if (shaderType === "vertex") {
             return {
                 CUSTOM_VERTEX_DEFINITIONS: /*glsl*/ `
 #ifdef  DVE_${this.name}
 const float lightGradient[16] = float[16]( 0.06, 0.1, 0.11, 0.14, 0.17, 0.21, 0.26, 0.31, 0.38, 0.45, 0.54, 0.64, 0.74, 0.85, 0.97, 1.);
+uniform highp usampler2D dve_voxel_animation;
+uniform highp int dve_voxel_animation_size;
+uniform float dve_time;
 ${attributes}
 ${varying}
+
+const uint dveLightMask = uint(0xf);
+const uint dveSunLightIndex = 0u;
+const uint dveRedLightIndex = 4u;
+const uint dveGreenLightIndex = 8u;
+const uint dveBlueLightIndex = 12u;
+const uint dveTextureIndexMask = uint(0xffff);
+const uint dveSecondaryTextureIndex = uint(0x10);
+const uint dveVertexIndex = 16u;
+const uint dveVertexMask = uint(0x3);
+const vec2 dveQuadUVArray[4] = vec2[4](vec2(1.,1.),vec2(0.,1.),vec2(0.,0.),vec2(1.,0.));
+
+float dveGetTextureIndex(int index) {
+  uint tInt = texelFetch(
+    dve_voxel_animation,
+    ivec2(index % dve_voxel_animation_size, index / dve_voxel_animation_size),
+    0
+  ).r;
+  if (tInt == 0u) return float(index);
+  return float(tInt);
+}
+
+vec3 dveDecodeLightValue(uint value) {
+  vec3 rgbLight = vec3(
+    lightGradient[(value >> dveRedLightIndex) & dveLightMask],
+    lightGradient[(value >> dveGreenLightIndex) & dveLightMask],
+    lightGradient[(value >> dveBlueLightIndex) & dveLightMask]
+  );
+  float sunLight = lightGradient[(value >> dveSunLightIndex) & dveLightMask];
+  return max(rgbLight + vec3(sunLight), vec3(${baseLightFloor.toFixed(2)}));
+}
 
 #endif
 `,
@@ -3901,11 +4932,29 @@ ${varying}
                 CUSTOM_VERTEX_MAIN_BEGIN: /*glsl*/ `
 #ifdef  DVE_${this.name}
       dveBaseUV = uv;
-  dveTextureLayer = float(uint(textureIndex.x) & uint(0xffff));
-
+  dveTextureLayer = dveGetTextureIndex(int(uint(textureIndex.x) & dveTextureIndexMask));
+  dveOverlayTextureIndex.x = dveGetTextureIndex(int((uint(textureIndex.x) >> dveSecondaryTextureIndex) & dveTextureIndexMask));
+  dveOverlayTextureIndex.y = dveGetTextureIndex(int(uint(textureIndex.y) & dveTextureIndexMask));
+  dveOverlayTextureIndex.z = dveGetTextureIndex(int((uint(textureIndex.y) >> dveSecondaryTextureIndex) & dveTextureIndexMask));
+  dveOverlayTextureIndex.w = dveGetTextureIndex(int(uint(textureIndex.z) & dveTextureIndexMask));
+  dveLight1 = dveDecodeLightValue(uint(voxelData.x));
+  dveLight2 = dveDecodeLightValue(uint(voxelData.y));
+  dveLight3 = dveDecodeLightValue(uint(voxelData.z));
+  dveLight4 = dveDecodeLightValue(uint(voxelData.w));
+  dveIUV = dveQuadUVArray[(uint(voxelData.z) >> dveVertexIndex) & dveVertexMask];
+  ${enableSurfaceMetadata ? "dveMetadata = metadata;" : ""}
+  ${enableSurfaceMetadata ? "dveWorldContext = worldContext;" : ""}
 
 #endif
         `,
+                CUSTOM_VERTEX_UPDATE_POSITION: /*glsl*/ `
+${isLiquid ? `
+  float dveWaveA = sin(position.x * 1.8 + dve_time * 1.2) * 0.04;
+  float dveWaveB = sin(position.z * 2.4 + dve_time * 0.9 + 1.7) * 0.03;
+  float dveWaveC = sin((position.x + position.z) * 1.1 + dve_time * 1.6) * 0.02;
+  positionUpdated.y += dveWaveA + dveWaveB + dveWaveC;
+` : ""}
+`,
             };
         }
         if (shaderType === "fragment") {
@@ -3913,91 +4962,177 @@ ${varying}
                 ? /* glsl */ `
 vec3 dveNormalW = normalize(vNormalW);
 float dveSlope = 1.0 - abs(dveNormalW.y);
+      float dveCameraDistance = length(vPositionW - vEyePosition.xyz);
+      float dveCloseBoost = dveDistanceBoost(dveCameraDistance);
+      float dveNearField = dveNearFieldMask(dveCameraDistance, 10.0, 56.0);
+      float dveCenterBlend = dveCenterMask(fract(dveBaseUV));
+  float dveEdgeWear = dveEdgeMask(fract(dveBaseUV));
+      float dveTopExposure = dveCameraDistance < 96.0 ? dveTopExposureMask(dveNormalW, vPositionW) : smoothstep(0.18, 0.88, dveNormalW.y) * 0.7;
+      float dveSurfaceExposure = dveTopExposure;
+      float dveSurfaceSlope = dveSlope;
+      float dveSurfaceCavity = 0.0;
+      float dveSurfaceTop = smoothstep(0.45, 0.8, dveNormalW.y);
+      float dveBakedHeight = 0.0;
+  ${enableSurfaceMetadata ? "vec4 dveMetadataClamped = clamp(dveMetadata, 0.0, 1.0); float dveMetadataWeight = smoothstep(0.04, 0.28, dot(dveMetadataClamped, vec4(0.25))); dveSurfaceExposure = mix(dveSurfaceExposure, dveMetadataClamped.x, dveMetadataWeight * 0.72); dveSurfaceSlope = mix(dveSurfaceSlope, dveMetadataClamped.y, dveMetadataWeight * 0.72); dveSurfaceCavity = mix(dveSurfaceCavity, dveMetadataClamped.z, dveMetadataWeight * 0.72); dveSurfaceTop = mix(dveSurfaceTop, smoothstep(0.4, 0.85, dveMetadataClamped.x), dveMetadataWeight * 0.72); dveBakedHeight = dveMetadataClamped.w; dveTopExposure = mix(dveTopExposure, max(dveTopExposure, dveSurfaceExposure), dveMetadataWeight * 0.55);" : ""}
+      float dveSunExposure = ${enableSurfaceMetadata ? "clamp(dveWorldContext.x, 0.0, 1.0)" : "1.0"};
+      float dveEnclosure = ${enableSurfaceMetadata ? "clamp(dveWorldContext.y, 0.0, 1.0)" : "0.0"};
+      float dveEdgeBoundary = ${enableSurfaceMetadata ? "clamp(dveWorldContext.z, 0.0, 1.0)" : "1.0"};
+      float dveHeightNorm = ${enableSurfaceMetadata ? "dveBakedHeight" : enableSurfaceHeightGradient ? "clamp((vPositionW.y - 16.0) / 112.0, 0.0, 1.0)" : "0.0"};
+      float dveBaseCavity = clamp(max(dveSurfaceCavity * 0.82, dveEdgeMask(fract(dveBaseUV * 0.85 + vec2(vPositionW.y * 0.03))) * 0.18), 0.0, 1.0);
+      dveRawWetness = dveCameraDistance < 96.0 ? dveComputeWetness(dveNormalW, vPositionW) : 0.0;
+      float dveWetnessBase = clamp(dveRawWetness * 0.56 + dveSurfaceCavity * 0.14 + (1.0 - dveSurfaceExposure) * 0.06 + (1.0 - dveHeightNorm) * 0.14 - dveHeightNorm * 0.08 + (1.0 - dveSunExposure) * 0.1 + dveEnclosure * 0.08, 0.0, 1.0);
 `
                 : "";
             const visualV2Code = enableVisualV2
                 ? /* glsl */ `
-voxelBaseColor.rgb = pow(max(voxelBaseColor.rgb, vec3(0.0)), vec3(0.94));
+  voxelBaseColor.rgb = pow(max(voxelBaseColor.rgb, vec3(0.0)), vec3(0.9));
+float dveVisualCavity = clamp(dveBaseCavity * (0.42 + dveSurfaceSlope * 0.18), 0.0, 1.0);
+voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.1, 1.08, 1.04), dveTopExposure * 0.16);
+voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.88, 0.86, 0.84), dveVisualCavity * 0.08);
+voxelBaseColor.rgb += vec3(0.035, 0.03, 0.024) * dveEdgeWear * (0.08 + dveCloseBoost * 0.06) * (0.7 + dveEdgeBoundary * 0.3);
+voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.06, 1.04, 0.98), dveSunExposure * dveEdgeBoundary * 0.06);
+voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.92, 0.94, 0.96), dveEnclosure * (1.0 - dveSunExposure) * 0.05);
 `
                 : "";
             const macroVariationCode = enableMacroVariation
                 ? /* glsl */ `
-float dveMacro = clamp(dveFbm3(vPositionW * 0.035) * 1.1, 0.0, 1.0);
-float dveMacroPatch = dveFbm3(vPositionW * 0.012 + vec3(-9.7, 5.2, 11.1));
-vec3 dveMacroTint = mix(vec3(0.86, 0.82, 0.78), vec3(1.08, 1.04, 0.98), clamp(dveMacro * 0.65 + dveMacroPatch * 0.35, 0.0, 1.0));
+if (dveCameraDistance < 96.0) {
+float dveMacro = clamp(dveNoise3(vPositionW * 0.035) * 1.1, 0.0, 1.0);
+float dveMacroPatch = dveNoise3(vPositionW * 0.012 + vec3(-9.7, 5.2, 11.1));
+float dveMacroTintMask = clamp(dveMacro * 0.6 + dveMacroPatch * 0.32 + dveSurfaceExposure * 0.08 - dveBaseCavity * 0.06, 0.0, 1.0);
+vec3 dveMacroTint = mix(vec3(0.86, 0.82, 0.78), vec3(1.08, 1.04, 0.98), dveMacroTintMask);
 voxelBaseColor.rgb *= dveMacroTint;
+}
 `
                 : "";
             const triplanarCode = enableTriplanar
                 ? /* glsl */ `
+if (dveCameraDistance < 40.0) {
 vec3 dveBlend = dveBlendWeights(dveNormalW);
 vec3 dveWorldUV = vPositionW * 0.12;
 vec4 dveXColor = dveProjectedColor(dveWorldUV.yz);
 vec4 dveYColor = dveProjectedColor(dveWorldUV.xz);
 vec4 dveZColor = dveProjectedColor(dveWorldUV.xy);
 vec4 dveTriplanarColor = dveXColor * dveBlend.x + dveYColor * dveBlend.y + dveZColor * dveBlend.z;
-float dveTriplanarMix = smoothstep(0.18, 0.82, dveSlope) * 0.65;
+float dveTriplanarMix = smoothstep(0.18, 0.82, max(dveSlope, dveSurfaceSlope)) * 0.65;
 voxelBaseColor = mix(voxelBaseColor, dveTriplanarColor, dveTriplanarMix);
+}
 `
                 : "";
             const wetnessAlbedoCode = enableWetness
                 ? /* glsl */ `
-float dveWetnessMask = dveComputeWetness(dveNormalW, vPositionW);
+if (dveCameraDistance < 96.0) {
 voxelBaseColor.rgb = mix(
   voxelBaseColor.rgb,
   voxelBaseColor.rgb * vec3(0.72, 0.76, 0.82),
-  dveWetnessMask * 0.28
+  dveWetnessBase * 0.28
 );
+}
 `
                 : "";
             const microVariationCode = enableMicroVariation
                 ? /* glsl */ `
-float dveMicro = dveFbm3(vPositionW * 0.42 + dveNormalW * 1.8);
-float dveMicroEdge = dveEdgeMask(fract(vPositionW.xz * 0.25 + vPositionW.y * 0.05));
+if (dveCameraDistance < 32.0) {
+float dveMicro = dveNoise3(vPositionW * 0.42 + dveNormalW * 1.8);
+float dveMicroEdge = dveEdgeMask(fract(dveBaseUV)) * (0.18 + max(dveSlope, dveSurfaceSlope) * 0.22);
 voxelBaseColor.rgb = mix(
   voxelBaseColor.rgb,
   voxelBaseColor.rgb * mix(vec3(0.92, 0.9, 0.88), vec3(1.08, 1.05, 1.02), dveMicro),
-  0.08
+  dveNearField * 0.08
 );
-voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.84, 0.82, 0.8), dveMicroEdge * 0.05);
+voxelBaseColor.rgb = mix(
+  voxelBaseColor.rgb,
+  voxelBaseColor.rgb * vec3(1.03, 1.02, 1.0),
+  dveCenterBlend * dveNearField * 0.06
+);
+voxelBaseColor.rgb = mix(
+  voxelBaseColor.rgb,
+  voxelBaseColor.rgb * vec3(0.84, 0.82, 0.8),
+  dveMicroEdge * dveNearField * 0.07
+);
+voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.9, 0.88, 0.86), dveBaseCavity * dveNearField * 0.05);
+}
 `
                 : "";
             const surfaceOverlaysCode = enableSurfaceOverlays
                 ? /* glsl */ `
-float dveOverlayNoise = dveFbm3(vPositionW * 0.11 + vec3(4.3, -1.7, 8.1));
-float dveSurfaceExposure = clamp(abs(dveNormalW.y) * 0.7 + dveOverlayNoise * 0.3, 0.0, 1.0);
-float dveDepositionMask = clamp((1.0 - dveSlope) * 0.52 + dveOverlayNoise * 0.18 + dveSurfaceExposure * 0.08, 0.0, 1.0);
-float dveMossMask = clamp(dveWetnessMask * 0.42 + (1.0 - dveSlope) * 0.18 - dveSurfaceExposure * 0.08, 0.0, 1.0);
-float dveDustMask = clamp(dveSurfaceExposure * 0.26 + (1.0 - dveWetnessMask) * 0.2 + dveOverlayNoise * 0.1, 0.0, 1.0);
+if (dveCameraDistance < 40.0) {
+float dveOverlayNoise = dveNoise3(vPositionW * 0.11 + vec3(4.3, -1.7, 8.1));
+float dveOverlayDistance = mix(0.62, 1.0, dveCloseBoost);
+float dveOverlayExposure = clamp(dveSurfaceExposure * 0.84 + dveTopExposure * 0.16, 0.0, 1.0);
+float dveSideFaceMask = clamp(1.0 - dveSurfaceTop, 0.0, 1.0);
+float dveSideEdgeMask = dveEdgeMask(fract(dveBaseUV * 0.72 + vec2(0.0, vPositionW.y * 0.04))) * dveSideFaceMask;
+float dveShelterMask = clamp(dveBaseCavity * 0.46 + dveCenterBlend * 0.1 + (1.0 - dveOverlayExposure) * 0.16 + (1.0 - dveSurfaceSlope) * 0.06 + dveEnclosure * 0.14, 0.0, 1.0);
+float dveLowlandBias = 1.0 - smoothstep(0.15, 0.45, dveHeightNorm);
+float dveHighlandBias = smoothstep(0.55, 0.85, dveHeightNorm);
+float dveMidlandBias = clamp(1.0 - abs(dveHeightNorm - 0.42) * 2.4, 0.0, 1.0);
+float dveHorizontalSeed = dveHash13(floor(vPositionW * vec3(0.85, 0.05, 0.85)) + vec3(dveTextureLayer * 0.03125, 100.0, dveSurfaceTop));
+vec3 dveNormalAbs = abs(dveNormalW);
+float dveAxisSwitch = step(dveNormalAbs.x, dveNormalAbs.z);
+vec3 dveAxisSeed = mix(vec3(dveNormalW.x * 10.0, 5.0, 0.1), vec3(0.1, 5.0, dveNormalW.z * 10.0), dveAxisSwitch);
+float dveDirectionalSeed = dveHash13(floor(vPositionW * 0.85 + dveAxisSeed) + vec3(dveTextureLayer * 0.03125, dveSurfaceSlope, 0.0));
+float dveConnectedPatch = mix(
+  smoothstep(0.34, 0.82, dveHorizontalSeed + dveShelterMask * 0.18),
+  smoothstep(0.28, 0.76, dveDirectionalSeed + dveShelterMask * 0.14 - dveSideEdgeMask * 0.12),
+  dveSideFaceMask
+);
+vec2 dveUVDist = min(fract(dveBaseUV), 1.0 - fract(dveBaseUV));
+float dveEdgeProximity = 1.0 - smoothstep(0.04, 0.16, min(dveUVDist.x, dveUVDist.y));
+float dveSlopeBand = smoothstep(0.22, 0.68, dveSurfaceSlope) * (1.0 - smoothstep(0.72, 0.98, dveSurfaceSlope));
+float dveSlopeCurve = mix(smoothstep(-0.18, 0.42, dveSurfaceSlope), 1.0 - smoothstep(0.58, 1.08, dveSurfaceSlope), dveSlopeBand);
+float dveUndercutExposure = smoothstep(0.74, 0.98, dveSurfaceSlope) * (1.0 - clamp(dveSurfaceCavity * 1.8, 0.0, 1.0));
+float dveGrassSideMask = clamp(dveSideFaceMask * (0.58 + dveBaseCavity * 0.16) + dveCenterBlend * 0.06 + dveOverlayNoise * 0.08, 0.0, 1.0) * mix(0.7, 1.0, dveCloseBoost) * (0.92 + dveEdgeProximity * 0.12);
+float dveGrassRimMask = clamp(dveSideEdgeMask * (0.62 + dveCenterBlend * 0.14) + dveOverlayNoise * 0.08, 0.0, 1.0) * mix(0.76, 1.0, dveCloseBoost) * (0.92 + dveEdgeProximity * 0.12) * (1.0 - dveUndercutExposure * 0.2);
+float dveConnectedEdgeBlend = clamp(dveGrassRimMask * 0.72 + dveSideFaceMask * 0.18 + dveCenterBlend * 0.08, 0.0, 1.0) * clamp(0.5 + dveSlopeCurve * 0.5, 0.0, 1.0);
+float dveFloraConnectedMask = clamp(dveSideFaceMask * (0.42 + (1.0 - dveOverlayExposure) * 0.24) + dveConnectedPatch * 0.18 + dveSideEdgeMask * 0.12, 0.0, 1.0) * mix(0.74, 1.0, dveCloseBoost) * (0.94 + dveEdgeProximity * 0.1);
+float dveSoilConnectedMask = clamp(dveConnectedPatch * 0.34 + dveSideFaceMask * 0.28 + dveShelterMask * 0.18 + (1.0 - dveSurfaceSlope) * 0.08, 0.0, 1.0) * mix(0.72, 1.0, dveCloseBoost) * (0.94 + dveEdgeProximity * 0.08);
+float dveEdgeDirBias = mix(0.94 + (fract(dveBaseUV.x) - 0.5) * 0.12, 0.94 + (fract(dveBaseUV.y) - 0.5) * 0.12, dveAxisSwitch);
+float dveDepositionMask = clamp(dveSurfaceTop * (1.0 - dveSurfaceSlope) * 0.62 + dveBaseCavity * 0.08 + dveOverlayNoise * 0.14 + dveCenterBlend * 0.06, 0.0, 1.0) * dveOverlayDistance;
+float dveMossMask = clamp(dveWetnessBase * 0.42 + dveBaseCavity * 0.24 + (1.0 - dveSurfaceSlope) * 0.06 + dveCenterBlend * 0.04 - dveOverlayExposure * 0.08 + dveMidlandBias * 0.1 + dveEnclosure * 0.1 + (1.0 - dveSunExposure) * 0.08, 0.0, 1.0) * mix(0.72, 1.0, dveCloseBoost);
+float dveDustMask = clamp(dveOverlayExposure * 0.24 + dveBaseCavity * 0.1 + (1.0 - dveWetnessBase) * 0.2 + dveOverlayNoise * 0.08 + dveHighlandBias * 0.12 + dveSunExposure * 0.1 - dveEnclosure * 0.14, 0.0, 1.0) * mix(0.68, 1.0, dveCloseBoost);
+float dveSandDriftMask = clamp(dveDepositionMask * (0.48 + dveOverlayExposure * 0.22 + (1.0 - dveWetnessBase) * 0.26) + dveSideEdgeMask * 0.08 + dveShelterMask * 0.12 + dveLowlandBias * 0.16 - dveMossMask * 0.22 - dveEnclosure * 0.12, 0.0, 1.0) * mix(0.72, 1.0, dveCloseBoost);
+float dveSandPocketMask = clamp(dveDepositionMask * (0.34 + dveShelterMask * 0.28) + dveBaseCavity * 0.16 + (1.0 - dveWetnessBase) * 0.12 + dveLowlandBias * 0.12 - dveSurfaceSlope * 0.06, 0.0, 1.0) * mix(0.7, 1.0, dveCloseBoost);
+float dveMossDominanceZone = clamp(dveMossMask * (1.4 - dveSurfaceTop * 0.35) - dveSandDriftMask * 0.18 - dveOverlayExposure * 0.12, 0.0, 1.0);
+float dveDryInteraction = (1.0 - dveWetnessBase) * clamp(dveOverlayExposure * 0.6 + dveTopExposure * 0.4, 0.0, 1.0);
+float dveGrainSettlingMask = clamp(dveDepositionMask * (0.34 + dveShelterMask * 0.32 + dveBaseCavity * 0.18) + dveOverlayNoise * 0.08 - dveSurfaceSlope * 0.12, 0.0, 1.0) * mix(0.7, 1.0, dveCloseBoost);
+float dveRockMossMask = clamp(dveMossMask * (0.72 + dveBaseCavity * 0.18) + dveSideFaceMask * (0.08 + (1.0 - dveOverlayExposure) * 0.08) + dveShelterMask * 0.12 - dveDustMask * 0.18, 0.0, 1.0) * mix(0.74, 1.0, dveCloseBoost);
+float dveRockMossCreepMask = clamp(dveRockMossMask * (0.42 + dveSideFaceMask * 0.42) + dveSideEdgeMask * 0.08 + dveOverlayNoise * 0.05 - dveSandDriftMask * 0.16, 0.0, 1.0);
+float dveMossVerticalCreepMask = clamp(dveRockMossMask * (1.2 - abs(dveNormalW.y) * 0.8) + dveShelterMask * (0.16 + (1.0 - dveOverlayExposure) * 0.24) + dveBaseCavity * 0.14 + (1.0 - dveSurfaceSlope) * 0.08 - dveOverlayExposure * 0.14, 0.0, 1.0) * mix(0.76, 1.0, dveCloseBoost);
 
 ${isRock
-                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.7, 0.9, 0.68), dveMossMask * 0.18); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.08, 1.06, 0.98), dveDepositionMask * 0.16);"
+                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.7, 0.9, 0.68), dveRockMossMask * (1.0 - dveDryInteraction * 0.28) * 0.22); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.62, 0.8, 0.62), dveMossVerticalCreepMask * 0.14); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.08, 1.04, 0.94), dveSandDriftMask * (1.0 + dveDryInteraction * 0.18) * 0.14); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.12, 1.08, 0.96), dveGrainSettlingMask * 0.12);"
+                    : ""}
+${isSoil || isCultivated
+                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.08, 1.01, 0.92), dveSandDriftMask * 0.16); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.12, 1.04, 0.96), dveSandPocketMask * 0.08); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.78, 0.9, 0.7), dveGrassSideMask * 0.12); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.82, 0.99, 0.75), dveGrassRimMask * 0.18); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.76, 0.9, 0.72) * dveEdgeDirBias, dveConnectedEdgeBlend * dveSoilConnectedMask * 0.1); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.92, 0.88, 0.8), (1.0 - dveConnectedPatch) * dveSoilConnectedMask * 0.08); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.71, 0.87, 0.64), dveMossMask * 0.14); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.68, 0.91, 0.62), dveMossDominanceZone * 0.08);"
                     : ""}
 ${isFlora
-                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.78, 0.96, 0.74), dveMossMask * 0.16); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.08, 0.96), dveDepositionMask * 0.08);"
+                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.74, 0.9, 0.7), dveGrassSideMask * 0.18); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.82, 0.99, 0.75), dveGrassRimMask * 0.18); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.82, 0.9, 0.72) * dveEdgeDirBias, dveFloraConnectedMask * 0.14); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.9, 1.02, 0.82), dveConnectedEdgeBlend * dveFloraConnectedMask * 0.08); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.08, 0.96), dveSandDriftMask * 0.07);"
                     : ""}
 ${isWood
-                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.76, 0.88, 0.74), dveMossMask * 0.12); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.0, 0.9), dveDustMask * 0.08);"
+                    ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.76, 0.88, 0.74), dveRockMossMask * 0.1); voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.0, 0.9), dveDustMask * 0.08);"
                     : ""}
 ${isExotic
                     ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.02, 0.94, 1.12), dveDepositionMask * 0.12);"
                     : ""}
+}
 `
                 : "";
             const nearCameraHighDetailCode = enableNearCameraHighDetail
                 ? /* glsl */ `
-float dveCameraDistance = length(vPositionW - vEyePosition.xyz);
-float dveNearFocus = 1.0 - smoothstep(8.0, 56.0, dveCameraDistance);
-float dveNearCenter = 1.0 - dveEdgeMask(fract(vPositionW.xz * 0.22 + vPositionW.y * 0.04));
-voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.03, 1.01), dveNearCenter * dveNearFocus * 0.12);
-voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.8, 0.78, 0.76), dveEdgeMask(fract(vPositionW.xy * 0.3 + vPositionW.z * 0.03)) * dveNearFocus * 0.07);
+      if (dveCameraDistance < 32.0) {
+      float dveNearCenter = dveCenterBlend;
+      voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.03, 1.01), dveNearCenter * dveNearField * 0.12);
+      voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.8, 0.78, 0.76), dveEdgeMask(fract(dveBaseUV * 1.4 + vec2(vPositionW.y * 0.04))) * dveNearField * 0.06);
+      voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.88, 0.86, 0.84), dveBaseCavity * dveNearField * 0.06);
+      }
 `
                 : "";
             const premiumAlbedoCode = enablePBRPremium
                 ? /* glsl */ `
+if (dveCameraDistance < 48.0) {
 float dvePremiumSlope = 1.0 - abs(dveNormalW.y);
-float dvePremiumMacro = dveFbm3(vPositionW * 0.082 + vec3(4.1, -1.2, 2.7));
-float dvePremiumBands = dveFbm3(vec3(vPositionW.x * 0.06, vPositionW.y * 0.18, vPositionW.z * 0.06));
+float dvePremiumMacro = dveNoise3(vPositionW * 0.082 + vec3(4.1, -1.2, 2.7));
+float dvePremiumBands = dveNoise3(vec3(vPositionW.x * 0.06, vPositionW.y * 0.18, vPositionW.z * 0.06));
 float dvePremiumEdge = dveEdgeMask(fract(vPositionW.xz * 0.22 + vPositionW.y * 0.04));
 voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.82, 0.8, 0.78), dvePremiumSlope * (0.08 + dvePremiumMacro * 0.06));
 voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.08, 1.05, 1.02), dvePremiumBands * (0.04 + dvePremiumEdge * 0.05));
@@ -4010,11 +5145,27 @@ ${isRock
                             : isExotic
                                 ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.96, 0.9, 1.12), dvePremiumMacro * 0.18); voxelBaseColor.rgb += vec3(0.03, 0.015, 0.05) * dvePremiumEdge * 0.18;"
                                 : "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 1.01, 0.96), dvePremiumMacro * 0.08);"}
+}
+`
+                : "";
+            const heightGradientAlbedoCode = enableSurfaceHeightGradient
+                ? /* glsl */ `
+if (dveCameraDistance < 56.0) {
+float dveHGBreakup = dveNoise3(vPositionW * 0.04 + vec3(7.3, -2.1, 5.5));
+float dveHGMask = clamp(dveHeightNorm + dveHGBreakup * 0.18 - 0.08, 0.0, 1.0);
+vec3 dveWarmTint = vec3(1.06, 1.02, 0.94);
+vec3 dveCoolTint = vec3(0.94, 0.97, 1.05);
+vec3 dveHGTint = mix(dveWarmTint, dveCoolTint, dveHGMask);
+voxelBaseColor.rgb *= mix(vec3(1.0), dveHGTint, 0.14);
+${isRock ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.92, 0.95, 1.02), dveHGMask * dveSurfaceSlope * 0.1);" : ""}
+${isFlora ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(0.96, 1.04, 0.94), (1.0 - dveHGMask) * dveSurfaceTop * 0.08);" : ""}
+${isSoil || isCultivated ? "voxelBaseColor.rgb = mix(voxelBaseColor.rgb, voxelBaseColor.rgb * vec3(1.04, 0.98, 0.9), (1.0 - dveHGMask) * 0.06);" : ""}
+}
 `
                 : "";
             const importedMaterialAlbedoCode = enableImportedMaterialMaps
                 ? /* glsl */ `
-vec4 dveMaterialSample = dveSampleMaterialMap(dveBaseUV);
+vec4 dveMaterialSample = dveSampleMaterialMap(${texSampleUV});
 float dveMaterialPresence = clamp(dveMaterialSample.b, 0.0, 1.0);
 voxelBaseColor.rgb = mix(
   voxelBaseColor.rgb,
@@ -4023,11 +5174,24 @@ voxelBaseColor.rgb = mix(
 );
 `
                 : "";
+            const unstableSurfaceContextLiftCode = disableUnstablePBRSurfaceContext && !isLiquid
+                ? /* glsl */ `
+float dveBaseLightLift = mix(0.18, 0.32, dveTopExposure);
+float dveCavityRecovery = (1.0 - dveBaseCavity) * 0.06;
+float dveExposureRecovery = dveSurfaceExposure * 0.08;
+float dveNearLift = dveNearField * 0.03;
+voxelBaseColor.rgb += vec3(dveBaseLightLift * 0.12 + dveCavityRecovery + dveExposureRecovery + dveNearLift);
+voxelBaseColor.rgb = mix(
+  voxelBaseColor.rgb,
+  voxelBaseColor.rgb * vec3(1.04, 1.035, 1.02),
+  dveTopExposure * 0.1 + dveNearField * 0.06
+);
+`
+                : "";
             const wetnessMicroSurfaceCode = enableWetness
                 ? /* glsl */ `
 #ifdef  DVE_${this.name}
-vec3 dveNormalW = normalize(vNormalW);
-float dveWetnessMask = dveComputeWetness(dveNormalW, vPositionW);
+float dveWetnessMask = dveRawWetness;
 microSurface = mix(microSurface, 0.96, dveWetnessMask * 0.7);
 surfaceReflectivityColor = mix(
   surfaceReflectivityColor,
@@ -4037,10 +5201,22 @@ surfaceReflectivityColor = mix(
 #endif
 `
                 : "";
+            const heightGradientMicroSurfaceCode = enableSurfaceHeightGradient && enableSurfaceMetadata
+                ? /* glsl */ `
+#ifdef  DVE_${this.name}
+{
+  float dveHGCavityRough = dveBaseCavity * 0.12;
+  float dveHGHeightRough = dveHeightNorm * 0.08;
+  float dveHGSlopeRough = dveSurfaceSlope * 0.06;
+  microSurface = max(microSurface - dveHGCavityRough - dveHGHeightRough - dveHGSlopeRough, 0.02);
+}
+#endif
+`
+                : "";
             const importedMaterialMicroSurfaceCode = enableImportedMaterialMaps
                 ? /* glsl */ `
 #ifdef  DVE_${this.name}
-vec4 dveMaterialSample = dveSampleMaterialMap(dveBaseUV);
+vec4 dveMaterialSample = dveSampleMaterialMap(${texSampleUV});
 float dveSmoothness = clamp(dveMaterialSample.r, 0.02, 0.98);
 float dveF0Specular = clamp(dveMaterialSample.g, 0.0, 1.0);
 float dveAmbientOcclusion = clamp(dveMaterialSample.b, 0.0, 1.0);
@@ -4061,9 +5237,47 @@ surfaceReflectivityColor *= mix(vec3(1.0), vec3(0.96), dveAmbientOcclusion * 0.0
                 : "";
             const wetnessFinalCode = enableWetness
                 ? /* glsl */ `
-vec3 dveNormalW = normalize(vNormalW);
-float dveWetnessMask = dveComputeWetness(dveNormalW, vPositionW);
+float dveWetnessMask = dveRawWetness;
 finalDiffuse.rgb = mix(finalDiffuse.rgb, finalDiffuse.rgb * vec3(0.92, 0.94, 0.97), dveWetnessMask * 0.18);
+`
+                : "";
+            const voxelLightFinalCode = !isLiquid
+                ? /* glsl */ `
+vec3 dveVoxelLight = dveGetVoxelLight();
+      finalDiffuse.rgb *= mix(vec3(1.0), dveVoxelLight, ${voxelLightMix.toFixed(2)});
+finalDiffuse.rgb += dveVoxelLight * 0.02;
+`
+                : /* glsl */ `
+vec3 dveVoxelLight = dveGetVoxelLight();
+finalDiffuse.rgb *= mix(vec3(1.0), dveVoxelLight, 0.22);
+`;
+            const liquidSSSCode = isLiquid
+                ? /* glsl */ `
+#ifdef DVE_dve_liquid
+{
+  // --- Sub-surface scattering approximation ---
+  float dveSSSfresnel = 1.0 - max(dot(viewDirectionW, normalW), 0.0);
+  float dveSSSedge = pow(dveSSSfresnel, 3.0);
+  float dveSSSdepth = clamp((64.0 - vPositionW.y) * 0.02, 0.0, 1.0);
+  float dveSSSthickness = 1.0 - dveSSSdepth;
+  vec3 dveSSScolor = vec3(0.04, 0.14, 0.22);
+  float dveSSSintensity = dveSSSedge * 0.28 + dveSSSthickness * 0.08;
+  finalDiffuse.rgb += dveSSScolor * dveSSSintensity;
+  finalDiffuse.rgb += vec3(0.02, 0.06, 0.1) * dveSSSedge * 0.4;
+
+  // --- Refraction depth approximation ---
+  float dveViewDot = max(dot(viewDirectionW, vec3(0.0, 1.0, 0.0)), 0.0);
+  float dveRefrDepth = (1.0 - dveViewDot) * dveSSSdepth * 0.15;
+  finalDiffuse.rgb *= 1.0 - dveRefrDepth;
+
+  // --- Caustics ---
+  vec2 dveCaustUV = vPositionW.xz * 0.15 + vec2(dve_time * 0.04, dve_time * 0.03);
+  float dveCaust = dveNoise3(vec3(dveCaustUV * 5.0, dve_time * 0.5));
+  dveCaust = pow(dveCaust, 2.8) * 1.6;
+  float dveCaustMask = dveSSSthickness * dveViewDot;
+  finalDiffuse.rgb += vec3(0.06, 0.1, 0.12) * dveCaust * dveCaustMask;
+}
+#endif
 `
                 : "";
             return {
@@ -4071,6 +5285,8 @@ finalDiffuse.rgb = mix(finalDiffuse.rgb, finalDiffuse.rgb * vec3(0.92, 0.94, 0.9
 #ifdef  DVE_${this.name}
 precision highp sampler2DArray;
 const float lightGradient[16] = float[16]( 0.06, 0.1, 0.11, 0.14, 0.17, 0.21, 0.26, 0.31, 0.38, 0.45, 0.54, 0.64, 0.74, 0.85, 0.97, 1.);
+uniform float dve_time;
+${enableWetness ? "float dveRawWetness = 0.0;" : ""}
 ${textures}
 ${varying}
 ${functions}
@@ -4080,7 +5296,24 @@ ${functions}
 #ifdef  DVE_${this.name}
 
 #ifndef  DVE_dve_liquid
-vec4 voxelBaseColor = texture(dve_voxel, vec3(dveBaseUV, dveTextureLayer));
+${enablePOM ? `vec2 dveSampleUV = dvePOM(dveBaseUV, normalize(vEyePosition.xyz - vPositionW), normalize(vNormalW));` : ""}
+vec4 voxelBaseColor = texture(dve_voxel, vec3(${texSampleUV}, dveTextureLayer));
+if (dveOverlayTextureIndex.x > 0.) {
+  vec4 oRGB = texture(dve_voxel, vec3(${texSampleUV}, dveOverlayTextureIndex.x));
+  if (oRGB.a > 0.5) voxelBaseColor = oRGB;
+}
+if (dveOverlayTextureIndex.y > 0.) {
+  vec4 oRGB = texture(dve_voxel, vec3(${texSampleUV}, dveOverlayTextureIndex.y));
+  if (oRGB.a > 0.5) voxelBaseColor = oRGB;
+}
+if (dveOverlayTextureIndex.z > 0.) {
+  vec4 oRGB = texture(dve_voxel, vec3(${texSampleUV}, dveOverlayTextureIndex.z));
+  if (oRGB.a > 0.5) voxelBaseColor = oRGB;
+}
+if (dveOverlayTextureIndex.w > 0.) {
+  vec4 oRGB = texture(dve_voxel, vec3(${texSampleUV}, dveOverlayTextureIndex.w));
+  if (oRGB.a > 0.5) voxelBaseColor = oRGB;
+}
 ${albedoEnhancement}
 ${visualV2Code}
 ${macroVariationCode}
@@ -4090,16 +5323,38 @@ ${microVariationCode}
 ${surfaceOverlaysCode}
 ${nearCameraHighDetailCode}
 ${premiumAlbedoCode}
+${heightGradientAlbedoCode}
 ${importedMaterialAlbedoCode}
+${unstableSurfaceContextLiftCode}
 surfaceAlbedo = toLinearSpace(vec3(voxelBaseColor.r, voxelBaseColor.g, voxelBaseColor.b));
 alpha *= voxelBaseColor.a;
 #endif
 
 #ifdef  DVE_dve_liquid
 vec4 dveLiquidSample = texture(dve_voxel, vec3(dveBaseUV, dveTextureLayer));
-vec4 voxelBaseColor = ${benchmarkPreset === "material-import" ? "vec4(0.18, 0.44, 0.68, 1.0)" : "vec4(dveLiquidSample.rgb, 1.) * vec4(.2, .58, .79, 1.)"};
-surfaceAlbedo = toLinearSpace(vec3(voxelBaseColor.r,voxelBaseColor.g,voxelBaseColor.b));
-alpha = ${benchmarkPreset === "material-import" ? "1.0" : ".9"};
+if (dveOverlayTextureIndex.x > 0.) {
+  vec4 oRGB = texture(dve_voxel, vec3(dveBaseUV, dveOverlayTextureIndex.x));
+  if (oRGB.a > 0.5) dveLiquidSample = oRGB;
+}
+// Dual-normal scrolling for wave detail
+vec2 dveWaterUV1 = vPositionW.xz * 0.08 + vec2(dve_time * 0.03, dve_time * 0.02);
+vec2 dveWaterUV2 = vPositionW.xz * 0.12 + vec2(-dve_time * 0.025, dve_time * 0.035);
+float dveWaveN1 = dveNoise3(vec3(dveWaterUV1 * 8.0, dve_time * 0.4)) * 2.0 - 1.0;
+float dveWaveN2 = dveNoise3(vec3(dveWaterUV2 * 6.0, dve_time * 0.3 + 5.0)) * 2.0 - 1.0;
+float dveDualWave = (dveWaveN1 + dveWaveN2) * 0.5;
+// Absorption tinting — deeper water gets darker and bluer
+float dveWaterDepthFactor = clamp((64.0 - vPositionW.y) * 0.02, 0.0, 1.0);
+vec3 dveShallowColor = vec3(0.22, 0.52, 0.72);
+vec3 dveDeepColor = vec3(0.06, 0.18, 0.34);
+vec3 dveAbsorptionColor = mix(dveShallowColor, dveDeepColor, dveWaterDepthFactor);
+// Blend texture with absorption-tinted water
+vec3 dveLiquidColor = mix(dveLiquidSample.rgb * vec3(0.3, 0.6, 0.82), dveAbsorptionColor, 0.6);
+// Micro-shimmer from wave interaction
+float dveShimmer = dveDualWave * 0.08 + 0.04;
+dveLiquidColor += vec3(dveShimmer * 0.3, dveShimmer * 0.4, dveShimmer * 0.5);
+vec4 voxelBaseColor = vec4(dveLiquidColor, 1.0);
+surfaceAlbedo = toLinearSpace(voxelBaseColor.rgb);
+alpha = ${benchmarkPreset === "material-import" ? "1.0" : "mix(0.82, 0.92, dveWaterDepthFactor)"};
 
 #endif
 
@@ -4108,17 +5363,29 @@ alpha = ${benchmarkPreset === "material-import" ? "1.0" : ".9"};
 `,
                 CUSTOM_FRAGMENT_UPDATE_MICROSURFACE: /*glsl*/ `
 ${wetnessMicroSurfaceCode}
+${heightGradientMicroSurfaceCode}
 ${importedMaterialMicroSurfaceCode}
 `,
                 CUSTOM_FRAGMENT_BEFORE_LIGHTS: /*glsl*/ `
 ${importedMaterialBeforeLightsCode}
+#ifdef DVE_dve_liquid
+{
+  vec2 dveBL_uv1 = vPositionW.xz * 0.08 + vec2(dve_time * 0.03, dve_time * 0.02);
+  vec2 dveBL_uv2 = vPositionW.xz * 0.12 + vec2(-dve_time * 0.025, dve_time * 0.035);
+  float dveBL_n1 = dveNoise3(vec3(dveBL_uv1 * 8.0, dve_time * 0.4)) * 2.0 - 1.0;
+  float dveBL_n2 = dveNoise3(vec3(dveBL_uv2 * 6.0, dve_time * 0.3 + 5.0)) * 2.0 - 1.0;
+  normalW = normalize(normalW + vec3(dveBL_n1 * 0.12, 0.0, dveBL_n2 * 0.12));
+}
+#endif
 `,
                 /* "!finalIrradiance\\*\\=surfaceAlbedo.rgb;":
         `finalIrradiance*=surfaceAlbedo.rgb;\nfinalIrradiance = vec3(VOXEL[2].rgb ) ;`, */
                 CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: /*glsl*/ `
 #ifdef  DVE_${this.name}
 finalDiffuse.rgb += .01;
+      ${voxelLightFinalCode}
 ${wetnessFinalCode}
+${liquidSSSCode}
 #endif
 `,
                 CUSTOM_FRAGMENT_MAIN_END: /*glsl*/ `
@@ -4132,6 +5399,327 @@ if (glFragColor.a < 0.05) {
         }
         return null;
     }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js"
+/*!*********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js ***!
+  \*********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   TerrainMaterialFamily: () => (/* binding */ TerrainMaterialFamily),
+/* harmony export */   applyActiveTerrainMaterialProfiles: () => (/* binding */ applyActiveTerrainMaterialProfiles),
+/* harmony export */   applyTerrainMaterialProfileLayer: () => (/* binding */ applyTerrainMaterialProfileLayer),
+/* harmony export */   classifyTerrainMaterial: () => (/* binding */ classifyTerrainMaterial),
+/* harmony export */   getMaterialImportProfile: () => (/* binding */ getMaterialImportProfile),
+/* harmony export */   getOptimumInspiredProfile: () => (/* binding */ getOptimumInspiredProfile),
+/* harmony export */   getPBRPremiumProfile: () => (/* binding */ getPBRPremiumProfile),
+/* harmony export */   getTriplanarProfile: () => (/* binding */ getTriplanarProfile),
+/* harmony export */   getUniversalisInspiredProfile: () => (/* binding */ getUniversalisInspiredProfile),
+/* harmony export */   getVisualV2Profile: () => (/* binding */ getVisualV2Profile),
+/* harmony export */   getWetnessProfile: () => (/* binding */ getWetnessProfile)
+/* harmony export */ });
+const TerrainMaterialFamily = {
+    Default: "default",
+    Soil: "soil",
+    Rock: "rock",
+    Flora: "flora",
+    Liquid: "liquid",
+    Wood: "wood",
+    Cultivated: "cultivated",
+    Exotic: "exotic",
+};
+function classifyTerrainMaterial(id) {
+    const lowerId = id.toLowerCase();
+    const isLiquid = lowerId.includes("liquid") ||
+        lowerId.includes("foam") ||
+        lowerId.includes("ether");
+    const isTransparent = lowerId.includes("transparent");
+    const isGlow = lowerId.includes("glow");
+    const isFlora = lowerId.includes("flora") ||
+        lowerId.includes("grass") ||
+        lowerId.includes("leaves") ||
+        lowerId.includes("vine") ||
+        lowerId.includes("wheat");
+    const isCultivated = lowerId.includes("farmland");
+    const isSoil = lowerId.includes("dirt") ||
+        lowerId.includes("mud") ||
+        lowerId.includes("sand");
+    const isWood = lowerId.includes("log") || lowerId.includes("wood");
+    const isExotic = lowerId.includes("dream") || lowerId.includes("dread");
+    const isRock = lowerId.includes("rock") ||
+        lowerId.includes("stone") ||
+        lowerId.includes("gravel") ||
+        lowerId.includes("pillar");
+    let family = TerrainMaterialFamily.Default;
+    if (isLiquid)
+        family = TerrainMaterialFamily.Liquid;
+    else if (isFlora)
+        family = TerrainMaterialFamily.Flora;
+    else if (isCultivated)
+        family = TerrainMaterialFamily.Cultivated;
+    else if (isSoil)
+        family = TerrainMaterialFamily.Soil;
+    else if (isWood)
+        family = TerrainMaterialFamily.Wood;
+    else if (isExotic)
+        family = TerrainMaterialFamily.Exotic;
+    else if (isRock)
+        family = TerrainMaterialFamily.Rock;
+    return {
+        id,
+        family,
+        isLiquid,
+        isTransparent,
+        isGlow,
+        isFlora,
+        isRock,
+        isWood,
+        isSoil,
+        isCultivated,
+        isExotic,
+    };
+}
+function applyTerrainMaterialProfileLayer(pbr, layer) {
+    if (!layer)
+        return;
+    if (layer.disableLighting !== undefined) {
+        pbr.disableLighting = layer.disableLighting;
+    }
+    if (layer.alpha !== undefined) {
+        pbr.alpha = layer.alpha;
+    }
+    if (layer.metallic !== undefined) {
+        pbr.metallic = layer.metallic;
+    }
+    if (layer.roughnessAtLeast !== undefined) {
+        pbr.roughness = Math.max(pbr.roughness ?? 0, layer.roughnessAtLeast);
+    }
+    if (layer.roughnessAtMost !== undefined) {
+        pbr.roughness = Math.min(pbr.roughness ?? 1, layer.roughnessAtMost);
+    }
+    if (layer.environmentIntensityAtLeast !== undefined) {
+        pbr.environmentIntensity = Math.max(pbr.environmentIntensity, layer.environmentIntensityAtLeast);
+    }
+    if (layer.directIntensityAtLeast !== undefined) {
+        pbr.directIntensity = Math.max(pbr.directIntensity, layer.directIntensityAtLeast);
+    }
+    if (layer.emissiveIntensityAtLeast !== undefined) {
+        pbr.emissiveIntensity = Math.max(pbr.emissiveIntensity ?? 0, layer.emissiveIntensityAtLeast);
+    }
+    if (layer.albedoColor) {
+        pbr.albedoColor.set(...layer.albedoColor);
+    }
+    if (layer.reflectivityColor) {
+        pbr.reflectivityColor.set(...layer.reflectivityColor);
+    }
+    if (layer.reflectionColor) {
+        pbr.reflectionColor.set(...layer.reflectionColor);
+    }
+    if (layer.emissiveColor) {
+        pbr.emissiveColor.set(...layer.emissiveColor);
+    }
+}
+function getMaterialImportProfile(material) {
+    if (material.isLiquid) {
+        return {
+            disableLighting: true,
+            alpha: 1,
+            roughnessAtMost: 0.18,
+            metallic: 0,
+            albedoColor: [0.2, 0.4, 0.58],
+            environmentIntensityAtLeast: 0.6,
+            directIntensityAtLeast: 0.4,
+            reflectivityColor: [0.34, 0.42, 0.5],
+            reflectionColor: [0.08, 0.14, 0.18],
+            emissiveColor: [0.22, 0.36, 0.44],
+        };
+    }
+    if (material.isTransparent)
+        return null;
+    return {
+        environmentIntensityAtLeast: material.isRock ? 1.02 : 0.96,
+        directIntensityAtLeast: 1.14,
+        roughnessAtMost: material.isFlora ? 0.94 : 0.84,
+        emissiveIntensityAtLeast: material.isGlow ? 1.1 : undefined,
+    };
+}
+function getVisualV2Profile(material) {
+    return {
+        environmentIntensityAtLeast: material.isLiquid ? 1.1 : 0.72,
+        directIntensityAtLeast: material.isLiquid ? 0.95 : 1.08,
+        roughnessAtMost: material.isLiquid ? undefined : material.isFlora ? 0.96 : 0.88,
+        emissiveIntensityAtLeast: material.isGlow ? 1.2 : undefined,
+    };
+}
+function getTriplanarProfile(material) {
+    if (material.isLiquid || material.isTransparent)
+        return null;
+    return {
+        roughnessAtLeast: material.isFlora ? 0.96 : 0.9,
+        environmentIntensityAtLeast: 0.82,
+    };
+}
+function getWetnessProfile(material) {
+    if (material.isLiquid) {
+        return {
+            roughnessAtMost: 0.02,
+            alpha: 0.82,
+            environmentIntensityAtLeast: 1.25,
+            reflectivityColor: [0.95, 0.95, 0.95],
+        };
+    }
+    if (material.isTransparent || material.isFlora)
+        return null;
+    return {
+        roughnessAtMost: 0.72,
+        metallic: 0.02,
+        environmentIntensityAtLeast: 0.92,
+    };
+}
+function getOptimumInspiredProfile(material) {
+    if (material.isLiquid) {
+        return {
+            disableLighting: false,
+            alpha: 0.88,
+            roughnessAtMost: 0.12,
+            environmentIntensityAtLeast: 1.02,
+            directIntensityAtLeast: 0.86,
+            reflectivityColor: [0.78, 0.84, 0.9],
+        };
+    }
+    if (material.isTransparent)
+        return null;
+    return {
+        directIntensityAtLeast: 1.08,
+        environmentIntensityAtLeast: material.isFlora ? 0.82 : 0.92,
+        roughnessAtMost: material.isFlora ? 0.95 : 0.82,
+    };
+}
+function getUniversalisInspiredProfile(material) {
+    if (material.isLiquid) {
+        return {
+            disableLighting: false,
+            alpha: 0.78,
+            roughnessAtMost: 0.04,
+            metallic: 0,
+            environmentIntensityAtLeast: 1.28,
+            directIntensityAtLeast: 0.82,
+            albedoColor: [0.16, 0.28, 0.38],
+            reflectivityColor: [0.88, 0.92, 0.98],
+            reflectionColor: [0.22, 0.3, 0.38],
+            emissiveColor: [0.04, 0.08, 0.1],
+        };
+    }
+    if (material.isTransparent)
+        return null;
+    return {
+        directIntensityAtLeast: 1.04,
+        environmentIntensityAtLeast: material.isFlora ? 0.86 : 0.96,
+        roughnessAtMost: material.isFlora ? 0.96 : 0.8,
+    };
+}
+function getPBRPremiumProfile(material) {
+    if (material.isLiquid) {
+        return {
+            roughnessAtMost: 0.12,
+            alpha: 0.86,
+            environmentIntensityAtLeast: 0.18,
+            directIntensityAtLeast: 0.9,
+            metallic: 0,
+            reflectivityColor: [0.72, 0.82, 0.9],
+        };
+    }
+    if (material.isTransparent)
+        return null;
+    if (material.isRock) {
+        return {
+            directIntensityAtLeast: 1.12,
+            environmentIntensityAtLeast: 1.02,
+            roughnessAtMost: 0.88,
+            metallic: 0,
+        };
+    }
+    if (material.isWood) {
+        return {
+            directIntensityAtLeast: 1.12,
+            environmentIntensityAtLeast: 0.96,
+            roughnessAtMost: 0.88,
+        };
+    }
+    if (material.isFlora) {
+        return {
+            directIntensityAtLeast: 1.12,
+            environmentIntensityAtLeast: 0.88,
+            roughnessAtMost: 0.96,
+        };
+    }
+    if (material.isExotic) {
+        return {
+            directIntensityAtLeast: 1.12,
+            environmentIntensityAtLeast: 1.04,
+            roughnessAtMost: 0.8,
+            emissiveIntensityAtLeast: material.isGlow ? 1.42 : undefined,
+        };
+    }
+    return {
+        directIntensityAtLeast: 1.12,
+        environmentIntensityAtLeast: 0.98,
+        roughnessAtMost: 0.88,
+    };
+}
+function applyActiveTerrainMaterialProfiles(pbr, materialId, terrain) {
+    const classification = classifyTerrainMaterial(materialId);
+    const isMaterialImport = terrain.benchmarkPreset === "material-import";
+    const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
+    const isUniversalisInspired = terrain.benchmarkPreset === "universalis-inspired";
+    const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
+    const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
+    if (isMaterialImport) {
+        applyTerrainMaterialProfileLayer(pbr, getMaterialImportProfile(classification));
+    }
+    if (terrain.visualV2) {
+        applyTerrainMaterialProfileLayer(pbr, getVisualV2Profile(classification));
+    }
+    if (terrain.materialTriplanar) {
+        applyTerrainMaterialProfileLayer(pbr, getTriplanarProfile(classification));
+    }
+    if (terrain.materialWetness) {
+        applyTerrainMaterialProfileLayer(pbr, getWetnessProfile(classification));
+    }
+    if (isOptimumInspired) {
+        applyTerrainMaterialProfileLayer(pbr, getOptimumInspiredProfile(classification));
+    }
+    if (isUniversalisInspired) {
+        applyTerrainMaterialProfileLayer(pbr, getUniversalisInspiredProfile(classification));
+    }
+    if (isPBRPremium) {
+        applyTerrainMaterialProfileLayer(pbr, getPBRPremiumProfile(classification));
+    }
+    if (isPBRPremiumV2) {
+        applyTerrainMaterialProfileLayer(pbr, getUniversalisInspiredProfile(classification));
+        applyTerrainMaterialProfileLayer(pbr, getPBRPremiumProfile(classification));
+    }
+    pbr.metadata = {
+        ...(pbr.metadata || {}),
+        terrainPhase1: {
+            family: classification.family,
+            visualV2: Boolean(terrain.visualV2),
+            materialTriplanar: Boolean(terrain.materialTriplanar),
+            materialWetness: Boolean(terrain.materialWetness),
+            materialImport: isMaterialImport,
+            optimumInspired: isOptimumInspired,
+            universalisInspired: isUniversalisInspired,
+            pbrPremium: isPBRPremium,
+            pbrPremiumV2: isPBRPremiumV2,
+        },
+    };
+    return classification;
 }
 
 
@@ -4174,7 +5762,7 @@ class DVEBRVoxelMesh {
         geo.setVerticesBuffer(new _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer(engine, buffer, _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer.NormalKind, false, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.NormalOffset, 3));
         geo.setVerticesBuffer(new _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer(engine, buffer, "textureIndex", false, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.TextureIndexOffset, 3));
         geo.setVerticesBuffer(new _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer(engine, buffer, "uv", false, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.UVOffset, 2));
-        geo.setVerticesBuffer(new _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer(engine, buffer, "color", false, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.ColorOffset, 3));
+        geo.setVerticesBuffer(new _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer(engine, buffer, "worldContext", false, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.ColorOffset, 3));
         geo.setVerticesBuffer(new _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer(engine, buffer, "voxelData", false, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VoxelDataOFfset, 4));
         geo.setVerticesBuffer(new _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__.VertexBuffer(engine, buffer, "metadata", false, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexStructCursor.MetadataOffset, 4));
         geo.setIndices(indices);
@@ -4259,6 +5847,7 @@ function getPremiumResidentSectorDistance() {
     const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__.EngineSettings.settings.terrain;
     const benchmarkPreset = String(terrain.benchmarkPreset || "");
     if (benchmarkPreset !== "pbr-premium" &&
+        benchmarkPreset !== "pbr-premium-v2" &&
         benchmarkPreset !== "pbr-surface-lod") {
         return 0;
     }
@@ -4363,13 +5952,15 @@ function CullSectors(scene) {
     const camera = scene.activeCamera;
     if (!camera)
         return;
+    const disableMeshCulling = scene.metadata?.disableMeshCulling === true;
     for (const [, dimension] of _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_3__.MeshRegister._dimensions) {
         for (const [, sector] of dimension) {
             const residentSector = isResidentSector(sector, camera.globalPosition);
             min.set(sector.position[0], sector.position[1], sector.position[2]);
             max.set(sector.position[0] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.x, sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.y, sector.position[2] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.z);
             boundingBox.reConstruct(min, max);
-            const sectorVisible = residentSector ||
+            const sectorVisible = disableMeshCulling ||
+                residentSector ||
                 (camera.isInFrustum(boundingBox) && passesSectorCulling(sector, scene));
             if (!sectorVisible) {
                 disableSectorMeshes(sector);
@@ -4386,7 +5977,9 @@ function CullSectors(scene) {
                         }
                         continue;
                     }
-                    if (residentSector || camera.isInFrustum(mesh.getBoundingInfo())) {
+                    if (disableMeshCulling ||
+                        residentSector ||
+                        camera.isInFrustum(mesh.getBoundingInfo())) {
                         if (!mesh.isEnabled()) {
                             mesh.computeWorldMatrix(true);
                             mesh.setEnabled(true);
@@ -4403,14 +5996,20 @@ function CullSectors(scene) {
             }
         }
     }
-    for (let i = scene.meshes.length - 1; i > -1; i--) {
-        if (removedMeshes.includes(scene.meshes[i])) {
-            scene.meshes.splice(i, 1);
+    if (removedMeshes.length > 0) {
+        const removedSet = new Set(removedMeshes);
+        for (let i = scene.meshes.length - 1; i > -1; i--) {
+            if (removedSet.has(scene.meshes[i])) {
+                scene.meshes.splice(i, 1);
+            }
         }
     }
-    for (const mesh of addMeshes) {
-        if (!scene.meshes.includes(mesh)) {
-            scene.meshes.push(mesh);
+    if (addMeshes.length > 0) {
+        const existingSet = new Set(scene.meshes);
+        for (const mesh of addMeshes) {
+            if (!existingSet.has(mesh)) {
+                scene.meshes.push(mesh);
+            }
         }
     }
     addMeshes.length = 0;
@@ -5604,7 +7203,7 @@ class BufferMesh extends _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3_
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer.NormalKind, true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.NormalOffset, 3, undefined, undefined, undefined, undefined, false), undefined, false);
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "textureIndex", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.TextureIndexOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "uv", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.UVOffset, 2, undefined, undefined, undefined, undefined, false), undefined, false);
-        geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "color", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.ColorOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
+        geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "worldContext", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.ColorOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "voxelData", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VoxelDataOFfset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
         geometry.setVerticesBuffer(new _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__.VertexBuffer(engine, verticesBuffer, "metadata", true, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.VertexFloatSize, undefined, _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__.VoxelMeshVertexStructCursor.MetadataOffset, 4, undefined, undefined, undefined, undefined, false), undefined, false);
         this.subMeshes = [];
@@ -8861,6 +10460,7 @@ class TemplateProxy {
     levels;
     secondary;
     light;
+    radiation;
     constructor(template) {
         this.template = template;
         this.ids = new Proxy([], {
@@ -8874,6 +10474,9 @@ class TemplateProxy {
         });
         this.secondary = new Proxy([], {
             get: (_, index) => this.template.getSecondary(Number(index)),
+        });
+        this.radiation = new Proxy([], {
+            get: () => 0,
         });
     }
     inBounds(x, y, z) {
@@ -8916,6 +10519,9 @@ class TemplateVoxelCursor extends _Voxels_Cursor_VoxelCursor_interface__WEBPACK_
     }
     get secondary() {
         return this._proxy.secondary;
+    }
+    get radiation() {
+        return this._proxy.radiation;
     }
     constructor(dataCursor) {
         super();
@@ -19615,6 +21221,3132 @@ const stair = {
 
 /***/ },
 
+/***/ "../../testing/VloxShared/dist/Data/ExpandedVoxelData.js"
+/*!***************************************************************!*\
+  !*** ../../testing/VloxShared/dist/Data/ExpandedVoxelData.js ***!
+  \***************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   ExpandedVoxelData: () => (/* binding */ ExpandedVoxelData)
+/* harmony export */ });
+/**
+ * Expanded voxel palette — auto-generated by expand-voxel-palette.mjs
+ * 164 new voxel types: stones, ores, metals, wood, earth, nether, ice, glass,
+ * decorative, wool, terracotta, leaves, logs (with side/top textures).
+ */
+const ExpandedVoxelData = [
+    {
+        id: "dve_stone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_stone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cobblestone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_cobblestone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_mossy_cobblestone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_mossy_cobblestone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_andesite",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_andesite",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_polished_andesite",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_polished_andesite",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_diorite",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_diorite",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_polished_diorite",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_polished_diorite",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_polished_granite",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_polished_granite",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_obsidian",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_obsidian",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_crying_obsidian",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_is_light_source: true,
+            dve_light_value: [10, 0, 10],
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_crying_obsidian",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_end_stone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_end_stone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_end_stone_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_end_stone_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_nether_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_nether_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_red_nether_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_red_nether_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_quartz_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_quartz_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_smooth_stone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_smooth_stone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_tuff",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_tuff",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_calcite",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_calcite",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_dripstone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_dripstone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_mud_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_mud_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cobbled_deepslate",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_cobbled_deepslate",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_blackstone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_blackstone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_polished_blackstone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_polished_blackstone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_polished_blackstone_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_polished_blackstone_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stone_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_stone_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_mossy_stone_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_mossy_stone_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cracked_stone_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_cracked_stone_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_chiseled_stone_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_chiseled_stone_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_tiles",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_tiles",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_prismarine",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_prismarine",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_dark_prismarine",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_dark_prismarine",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_prismarine_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_prismarine_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_bedrock",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_bedrock",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_sandstone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_sandstone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cut_sandstone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_cut_sandstone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_granite",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_granite",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_coal_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_coal_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_iron_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_iron_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_gold_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_gold_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_diamond_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_diamond_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_emerald_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_emerald_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_lapis_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_lapis_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_redstone_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_redstone_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_copper_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_copper_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_coal_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_coal_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_iron_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_iron_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_gold_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_gold_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_diamond_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_diamond_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_emerald_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_emerald_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_lapis_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_lapis_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_redstone_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_redstone_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_deepslate_copper_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_deepslate_copper_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_nether_gold_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_nether_gold_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_nether_quartz_ore",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_nether_quartz_ore",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_iron_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_iron_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_gold_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_gold_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_diamond_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_diamond_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_emerald_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_emerald_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_lapis_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_lapis_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_redstone_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_redstone_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_netherite_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_netherite_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_copper_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_copper_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_raw_copper_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_raw_copper_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_raw_iron_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_raw_iron_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_raw_gold_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_raw_gold_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_amethyst_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_amethyst_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_exposed_copper",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_exposed_copper",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_weathered_copper",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_weathered_copper",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_oxidized_copper",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_oxidized_copper",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_oak_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_oak_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_birch_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_birch_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_spruce_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_spruce_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_jungle_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_jungle_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_acacia_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_acacia_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_dark_oak_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_dark_oak_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cherry_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_cherry_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_mangrove_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_mangrove_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_crimson_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_crimson_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_warped_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_warped_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_bamboo_planks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_bamboo_planks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_bamboo_mosaic",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_bamboo_mosaic",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_clay",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_clay",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_gravel",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_gravel",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_coarse_dirt",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_coarse_dirt",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_mud",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_mud",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_snow",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_snow",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_red_sand",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "sand",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_red_sand",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_moss_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_moss_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_soul_sand",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_soul_sand",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_netherrack",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_netherrack",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_magma",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_is_light_source: true,
+            dve_light_value: [3, 1, 0],
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_magma",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_nether_wart_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_nether_wart_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_warped_wart_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_warped_wart_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_shroomlight",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_is_light_source: true,
+            dve_light_value: [15, 12, 8],
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_shroomlight",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_crimson_nylium",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_crimson_nylium",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_warped_nylium",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_warped_nylium",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_gilded_blackstone",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_gilded_blackstone",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_blue_ice",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_blue_ice",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_packed_ice",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_packed_ice",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_ice",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_is_transparent: true,
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_ice",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_glass",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_is_transparent: true,
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_glass",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_bookshelf",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_bookshelf",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_honeycomb_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_honeycomb_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_sea_lantern",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_is_light_source: true,
+            dve_light_value: [15, 15, 15],
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_sea_lantern",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_sponge",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_sponge",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_wet_sponge",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_wet_sponge",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_slime_block",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_is_transparent: true,
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_slime_block",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_resin_bricks",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_resin_bricks",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_white_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_white_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_orange_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_orange_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_magenta_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_magenta_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_light_blue_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_light_blue_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_yellow_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_yellow_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_lime_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_lime_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_pink_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_pink_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_gray_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_gray_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_light_gray_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_light_gray_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cyan_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_cyan_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_purple_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_purple_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_blue_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_blue_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_brown_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_brown_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_green_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_green_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_red_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_red_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_black_wool",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "dirt",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_black_wool",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_white_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_white_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_white_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_white_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_orange_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_orange_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cyan_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_cyan_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_blue_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_blue_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_gray_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_gray_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_green_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_green_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_magenta_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_magenta_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_yellow_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_yellow_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_light_gray_glazed_terracotta",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "stone",
+            dve_model_data: {
+                id: "dve_simple_cube",
+                inputs: {
+                    "*": {
+                        texture: "dve_light_gray_glazed_terracotta",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_birch_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_birch_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_spruce_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_spruce_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_jungle_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_jungle_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_acacia_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_acacia_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_dark_oak_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_dark_oak_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cherry_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_cherry_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_mangrove_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_mangrove_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_azalea_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_azalea_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_flowering_azalea_leaves",
+        properties: {
+            dve_substance: "dve_flora",
+            dve_rendered_material: "dve_flora",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "leaves",
+            dve_model_data: {
+                id: "dve_simple_crossed_panels",
+                inputs: {
+                    "*": {
+                        texture: "dve_flowering_azalea_leaves",
+                        doubleSided: true,
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_oak_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_oak_log_top",
+                        downTex: "dve_oak_log_top",
+                        northTex: "dve_oak_log_side",
+                        southTex: "dve_oak_log_side",
+                        westTex: "dve_oak_log_side",
+                        eastTex: "dve_oak_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_birch_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_birch_log_top",
+                        downTex: "dve_birch_log_top",
+                        northTex: "dve_birch_log_side",
+                        southTex: "dve_birch_log_side",
+                        westTex: "dve_birch_log_side",
+                        eastTex: "dve_birch_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_spruce_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_spruce_log_top",
+                        downTex: "dve_spruce_log_top",
+                        northTex: "dve_spruce_log_side",
+                        southTex: "dve_spruce_log_side",
+                        westTex: "dve_spruce_log_side",
+                        eastTex: "dve_spruce_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_jungle_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_jungle_log_top",
+                        downTex: "dve_jungle_log_top",
+                        northTex: "dve_jungle_log_side",
+                        southTex: "dve_jungle_log_side",
+                        westTex: "dve_jungle_log_side",
+                        eastTex: "dve_jungle_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_acacia_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_acacia_log_top",
+                        downTex: "dve_acacia_log_top",
+                        northTex: "dve_acacia_log_side",
+                        southTex: "dve_acacia_log_side",
+                        westTex: "dve_acacia_log_side",
+                        eastTex: "dve_acacia_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_dark_oak_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_dark_oak_log_top",
+                        downTex: "dve_dark_oak_log_top",
+                        northTex: "dve_dark_oak_log_side",
+                        southTex: "dve_dark_oak_log_side",
+                        westTex: "dve_dark_oak_log_side",
+                        eastTex: "dve_dark_oak_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_cherry_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_cherry_log_top",
+                        downTex: "dve_cherry_log_top",
+                        northTex: "dve_cherry_log_side",
+                        southTex: "dve_cherry_log_side",
+                        westTex: "dve_cherry_log_side",
+                        eastTex: "dve_cherry_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_mangrove_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_mangrove_log_top",
+                        downTex: "dve_mangrove_log_top",
+                        northTex: "dve_mangrove_log_side",
+                        southTex: "dve_mangrove_log_side",
+                        westTex: "dve_mangrove_log_side",
+                        eastTex: "dve_mangrove_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_crimson_stem",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_crimson_stem_top",
+                        downTex: "dve_crimson_stem_top",
+                        northTex: "dve_crimson_stem_side",
+                        southTex: "dve_crimson_stem_side",
+                        westTex: "dve_crimson_stem_side",
+                        eastTex: "dve_crimson_stem_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_warped_stem",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_warped_stem_top",
+                        downTex: "dve_warped_stem_top",
+                        northTex: "dve_warped_stem_side",
+                        southTex: "dve_warped_stem_side",
+                        westTex: "dve_warped_stem_side",
+                        eastTex: "dve_warped_stem_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_bamboo_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_bamboo_log_top",
+                        downTex: "dve_bamboo_log_top",
+                        northTex: "dve_bamboo_log_side",
+                        southTex: "dve_bamboo_log_side",
+                        westTex: "dve_bamboo_log_side",
+                        eastTex: "dve_bamboo_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_oak_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_oak_log_top",
+                        downTex: "dve_stripped_oak_log_top",
+                        northTex: "dve_stripped_oak_log_side",
+                        southTex: "dve_stripped_oak_log_side",
+                        westTex: "dve_stripped_oak_log_side",
+                        eastTex: "dve_stripped_oak_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_birch_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_birch_log_top",
+                        downTex: "dve_stripped_birch_log_top",
+                        northTex: "dve_stripped_birch_log_side",
+                        southTex: "dve_stripped_birch_log_side",
+                        westTex: "dve_stripped_birch_log_side",
+                        eastTex: "dve_stripped_birch_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_spruce_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_spruce_log_top",
+                        downTex: "dve_stripped_spruce_log_top",
+                        northTex: "dve_stripped_spruce_log_side",
+                        southTex: "dve_stripped_spruce_log_side",
+                        westTex: "dve_stripped_spruce_log_side",
+                        eastTex: "dve_stripped_spruce_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_dark_oak_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_dark_oak_log_top",
+                        downTex: "dve_stripped_dark_oak_log_top",
+                        northTex: "dve_stripped_dark_oak_log_side",
+                        southTex: "dve_stripped_dark_oak_log_side",
+                        westTex: "dve_stripped_dark_oak_log_side",
+                        eastTex: "dve_stripped_dark_oak_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_cherry_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_cherry_log_top",
+                        downTex: "dve_stripped_cherry_log_top",
+                        northTex: "dve_stripped_cherry_log_side",
+                        southTex: "dve_stripped_cherry_log_side",
+                        westTex: "dve_stripped_cherry_log_side",
+                        eastTex: "dve_stripped_cherry_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_jungle_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_jungle_log_top",
+                        downTex: "dve_stripped_jungle_log_top",
+                        northTex: "dve_stripped_jungle_log_side",
+                        southTex: "dve_stripped_jungle_log_side",
+                        westTex: "dve_stripped_jungle_log_side",
+                        eastTex: "dve_stripped_jungle_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_acacia_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_acacia_log_top",
+                        downTex: "dve_stripped_acacia_log_top",
+                        northTex: "dve_stripped_acacia_log_side",
+                        southTex: "dve_stripped_acacia_log_side",
+                        westTex: "dve_stripped_acacia_log_side",
+                        eastTex: "dve_stripped_acacia_log_side",
+                    },
+                },
+            },
+        },
+    },
+    {
+        id: "dve_stripped_mangrove_log",
+        properties: {
+            dve_substance: "dve_solid",
+            dve_rendered_material: "dve_solid",
+            dve_collider_id: "dve_cube",
+            dve_check_collisions: true,
+            dve_voxel_material: "wood",
+            dve_model_data: {
+                id: "dve_full_texture_cube",
+                modSchema: [],
+                modRelationSchema: [],
+                inputs: {
+                    "*": {
+                        upTex: "dve_stripped_mangrove_log_top",
+                        downTex: "dve_stripped_mangrove_log_top",
+                        northTex: "dve_stripped_mangrove_log_side",
+                        southTex: "dve_stripped_mangrove_log_side",
+                        westTex: "dve_stripped_mangrove_log_side",
+                        eastTex: "dve_stripped_mangrove_log_side",
+                    },
+                },
+            },
+        },
+    },
+];
+
+
+/***/ },
+
 /***/ "../../testing/VloxShared/dist/Data/TextureData.js"
 /*!*********************************************************!*\
   !*** ../../testing/VloxShared/dist/Data/TextureData.js ***!
@@ -19932,6 +24664,205 @@ const Textures = [
             ],
         },
     },
+    // ══════════════════════════════════════════════════════════════
+    // EXPANDED PALETTE — auto-generated by expand-voxel-palette.mjs
+    // ══════════════════════════════════════════════════════════════
+    // ── Stones & Construction ─────────────────────────────────────
+    { id: "dve_stone" },
+    { id: "dve_cobblestone" },
+    { id: "dve_mossy_cobblestone" },
+    { id: "dve_andesite" },
+    { id: "dve_polished_andesite" },
+    { id: "dve_diorite" },
+    { id: "dve_polished_diorite" },
+    { id: "dve_polished_granite" },
+    { id: "dve_bricks" },
+    { id: "dve_obsidian" },
+    { id: "dve_crying_obsidian" },
+    { id: "dve_end_stone" },
+    { id: "dve_end_stone_bricks" },
+    { id: "dve_nether_bricks" },
+    { id: "dve_red_nether_bricks" },
+    { id: "dve_quartz_bricks" },
+    { id: "dve_smooth_stone" },
+    { id: "dve_tuff" },
+    { id: "dve_calcite" },
+    { id: "dve_dripstone" },
+    { id: "dve_mud_bricks" },
+    { id: "dve_cobbled_deepslate" },
+    { id: "dve_blackstone" },
+    { id: "dve_polished_blackstone" },
+    { id: "dve_polished_blackstone_bricks" },
+    { id: "dve_stone_bricks" },
+    { id: "dve_mossy_stone_bricks" },
+    { id: "dve_cracked_stone_bricks" },
+    { id: "dve_chiseled_stone_bricks" },
+    { id: "dve_deepslate_bricks" },
+    { id: "dve_deepslate_tiles" },
+    { id: "dve_prismarine" },
+    { id: "dve_dark_prismarine" },
+    { id: "dve_prismarine_bricks" },
+    { id: "dve_bedrock" },
+    { id: "dve_sandstone" },
+    { id: "dve_cut_sandstone" },
+    { id: "dve_granite" },
+    // ── Ores ──────────────────────────────────────────────────────
+    { id: "dve_coal_ore" },
+    { id: "dve_iron_ore" },
+    { id: "dve_gold_ore" },
+    { id: "dve_diamond_ore" },
+    { id: "dve_emerald_ore" },
+    { id: "dve_lapis_ore" },
+    { id: "dve_redstone_ore" },
+    { id: "dve_copper_ore" },
+    { id: "dve_deepslate_coal_ore" },
+    { id: "dve_deepslate_iron_ore" },
+    { id: "dve_deepslate_gold_ore" },
+    { id: "dve_deepslate_diamond_ore" },
+    { id: "dve_deepslate_emerald_ore" },
+    { id: "dve_deepslate_lapis_ore" },
+    { id: "dve_deepslate_redstone_ore" },
+    { id: "dve_deepslate_copper_ore" },
+    { id: "dve_nether_gold_ore" },
+    { id: "dve_nether_quartz_ore" },
+    // ── Metal & Mineral Blocks ────────────────────────────────────
+    { id: "dve_iron_block" },
+    { id: "dve_gold_block" },
+    { id: "dve_diamond_block" },
+    { id: "dve_emerald_block" },
+    { id: "dve_lapis_block" },
+    { id: "dve_redstone_block" },
+    { id: "dve_netherite_block" },
+    { id: "dve_copper_block" },
+    { id: "dve_raw_copper_block" },
+    { id: "dve_raw_iron_block" },
+    { id: "dve_raw_gold_block" },
+    { id: "dve_amethyst_block" },
+    { id: "dve_exposed_copper" },
+    { id: "dve_weathered_copper" },
+    { id: "dve_oxidized_copper" },
+    // ── Wood Planks ───────────────────────────────────────────────
+    { id: "dve_oak_planks" },
+    { id: "dve_birch_planks" },
+    { id: "dve_spruce_planks" },
+    { id: "dve_jungle_planks" },
+    { id: "dve_acacia_planks" },
+    { id: "dve_dark_oak_planks" },
+    { id: "dve_cherry_planks" },
+    { id: "dve_mangrove_planks" },
+    { id: "dve_crimson_planks" },
+    { id: "dve_warped_planks" },
+    { id: "dve_bamboo_planks" },
+    { id: "dve_bamboo_mosaic" },
+    // ── Earth & Nature ────────────────────────────────────────────
+    { id: "dve_clay" },
+    { id: "dve_gravel" },
+    { id: "dve_coarse_dirt" },
+    { id: "dve_mud" },
+    { id: "dve_snow" },
+    { id: "dve_red_sand" },
+    { id: "dve_moss_block" },
+    { id: "dve_soul_sand" },
+    // ── Nether & End ──────────────────────────────────────────────
+    { id: "dve_netherrack" },
+    { id: "dve_magma" },
+    { id: "dve_nether_wart_block" },
+    { id: "dve_warped_wart_block" },
+    { id: "dve_shroomlight" },
+    { id: "dve_crimson_nylium" },
+    { id: "dve_warped_nylium" },
+    { id: "dve_gilded_blackstone" },
+    // ── Ice & Glass ───────────────────────────────────────────────
+    { id: "dve_blue_ice" },
+    { id: "dve_packed_ice" },
+    { id: "dve_ice" },
+    { id: "dve_glass" },
+    // ── Decorative & Misc ─────────────────────────────────────────
+    { id: "dve_bookshelf" },
+    { id: "dve_honeycomb_block" },
+    { id: "dve_sea_lantern" },
+    { id: "dve_sponge" },
+    { id: "dve_wet_sponge" },
+    { id: "dve_slime_block" },
+    { id: "dve_resin_bricks" },
+    // ── Wool ──────────────────────────────────────────────────────
+    { id: "dve_white_wool" },
+    { id: "dve_orange_wool" },
+    { id: "dve_magenta_wool" },
+    { id: "dve_light_blue_wool" },
+    { id: "dve_yellow_wool" },
+    { id: "dve_lime_wool" },
+    { id: "dve_pink_wool" },
+    { id: "dve_gray_wool" },
+    { id: "dve_light_gray_wool" },
+    { id: "dve_cyan_wool" },
+    { id: "dve_purple_wool" },
+    { id: "dve_blue_wool" },
+    { id: "dve_brown_wool" },
+    { id: "dve_green_wool" },
+    { id: "dve_red_wool" },
+    { id: "dve_black_wool" },
+    // ── Terracotta ────────────────────────────────────────────────
+    { id: "dve_white_terracotta" },
+    { id: "dve_white_glazed_terracotta" },
+    { id: "dve_orange_glazed_terracotta" },
+    { id: "dve_cyan_glazed_terracotta" },
+    { id: "dve_blue_glazed_terracotta" },
+    { id: "dve_gray_glazed_terracotta" },
+    { id: "dve_green_glazed_terracotta" },
+    { id: "dve_magenta_glazed_terracotta" },
+    { id: "dve_yellow_glazed_terracotta" },
+    { id: "dve_light_gray_glazed_terracotta" },
+    // ── Leaves (flora) ────────────────────────────────────────────
+    { id: "dve_birch_leaves" },
+    { id: "dve_spruce_leaves" },
+    { id: "dve_jungle_leaves" },
+    { id: "dve_acacia_leaves" },
+    { id: "dve_dark_oak_leaves" },
+    { id: "dve_cherry_leaves" },
+    { id: "dve_mangrove_leaves" },
+    { id: "dve_azalea_leaves" },
+    { id: "dve_flowering_azalea_leaves" },
+    // ── Log sides + tops ──────────────────────────────────────────
+    { id: "dve_oak_log_side" },
+    { id: "dve_oak_log_top" },
+    { id: "dve_birch_log_side" },
+    { id: "dve_birch_log_top" },
+    { id: "dve_spruce_log_side" },
+    { id: "dve_spruce_log_top" },
+    { id: "dve_jungle_log_side" },
+    { id: "dve_jungle_log_top" },
+    { id: "dve_acacia_log_side" },
+    { id: "dve_acacia_log_top" },
+    { id: "dve_dark_oak_log_side" },
+    { id: "dve_dark_oak_log_top" },
+    { id: "dve_cherry_log_side" },
+    { id: "dve_cherry_log_top" },
+    { id: "dve_mangrove_log_side" },
+    { id: "dve_mangrove_log_top" },
+    { id: "dve_crimson_stem_side" },
+    { id: "dve_crimson_stem_top" },
+    { id: "dve_warped_stem_side" },
+    { id: "dve_warped_stem_top" },
+    { id: "dve_bamboo_log_side" },
+    { id: "dve_bamboo_log_top" },
+    // ── Stripped log sides + tops ─────────────────────────────────
+    { id: "dve_stripped_oak_log_side" },
+    { id: "dve_stripped_oak_log_top" },
+    { id: "dve_stripped_birch_log_side" },
+    { id: "dve_stripped_birch_log_top" },
+    { id: "dve_stripped_spruce_log_side" },
+    { id: "dve_stripped_spruce_log_top" },
+    { id: "dve_stripped_dark_oak_log_side" },
+    { id: "dve_stripped_dark_oak_log_top" },
+    { id: "dve_stripped_cherry_log_side" },
+    { id: "dve_stripped_cherry_log_top" },
+    { id: "dve_stripped_jungle_log_side" },
+    { id: "dve_stripped_jungle_log_top" },
+    { id: "dve_stripped_acacia_log_side" },
+    { id: "dve_stripped_acacia_log_top" },
+    { id: "dve_stripped_mangrove_log_side" },
+    { id: "dve_stripped_mangrove_log_top" },
 ];
 
 
@@ -19947,6 +24878,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DVEVoxelData: () => (/* binding */ DVEVoxelData)
 /* harmony export */ });
+/* harmony import */ var _ExpandedVoxelData__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ExpandedVoxelData */ "../../testing/VloxShared/dist/Data/ExpandedVoxelData.js");
+
 const DVEVoxelData = [
     {
         id: "dve_farmland",
@@ -20024,7 +24957,7 @@ const DVEVoxelData = [
         properties: {
             dve_substance: "dve_solid",
             dve_rendered_material: "dve_solid",
-            dve_is_transparent: true,
+            dve_is_transparent: false,
             dve_voxel_material: "sand",
             dve_collider_id: "dve_cube",
             dve_check_collisions: true,
@@ -20034,7 +24967,7 @@ const DVEVoxelData = [
                 modRelationSchema: [],
                 inputs: {
                     "*": {
-                        texture: "dve_dirt",
+                        texture: "dve_sand",
                     },
                 },
             },
@@ -20786,6 +25719,10 @@ const DVEVoxelData = [
             },
         },
     },
+    // ══════════════════════════════════════════════════════════════
+    // EXPANDED PALETTE (164 new voxel types)
+    // ══════════════════════════════════════════════════════════════
+    ..._ExpandedVoxelData__WEBPACK_IMPORTED_MODULE_0__.ExpandedVoxelData,
     //util
     /*
     {
@@ -20993,6 +25930,16 @@ const DVEVoxelData = [
     */
 ];
 
+
+/***/ },
+
+/***/ "../../static/assets/imported-materials-manifest.json"
+/*!************************************************************!*\
+  !*** ../../static/assets/imported-materials-manifest.json ***!
+  \************************************************************/
+(module) {
+
+module.exports = /*#__PURE__*/JSON.parse('{"source":"optimum-realism","sourceRoot":"assets/textures/imported-materials/optimum-realism","materials":[{"textureId":"dve_acacia_leaves","voxelIds":["dve_acacia_leaves"],"source":{"albedo":"acacia_leaves.png","normal":"acacia_leaves_n.png","material":"acacia_leaves_s.png"}},{"textureId":"dve_acacia_log_side","voxelIds":["dve_acacia_log"],"source":{"albedo":"acacia_log.png","normal":"acacia_log_n.png","material":"acacia_log_s.png"}},{"textureId":"dve_acacia_log_top","voxelIds":["dve_acacia_log"],"source":{"albedo":"acacia_log_top.png","normal":"acacia_log_top_n.png","material":"acacia_log_top_s.png"}},{"textureId":"dve_acacia_planks","voxelIds":["dve_acacia_planks"],"source":{"albedo":"acacia_planks.png","normal":"acacia_planks_n.png","material":"acacia_planks_s.png"}},{"textureId":"dve_amethyst_block","voxelIds":["dve_amethyst_block"],"source":{"albedo":"amethyst_block.png","normal":"amethyst_block_n.png","material":"amethyst_block_s.png"}},{"textureId":"dve_andesite","voxelIds":["dve_andesite"],"source":{"albedo":"andesite.png","normal":"andesite_n.png","material":"andesite_s.png"}},{"textureId":"dve_azalea_leaves","voxelIds":["dve_azalea_leaves"],"source":{"albedo":"azalea_leaves.png","normal":"azalea_leaves_n.png","material":"azalea_leaves_s.png"}},{"textureId":"dve_bamboo_log_side","voxelIds":["dve_bamboo_log"],"source":{"albedo":"bamboo_block.png","normal":"bamboo_block_n.png","material":"bamboo_block_s.png"}},{"textureId":"dve_bamboo_log_top","voxelIds":["dve_bamboo_log"],"source":{"albedo":"bamboo_block_top.png","normal":"bamboo_block_top_n.png","material":"bamboo_block_top_s.png"}},{"textureId":"dve_bamboo_mosaic","voxelIds":["dve_bamboo_mosaic"],"source":{"albedo":"bamboo_mosaic.png","normal":"bamboo_mosaic_n.png","material":"bamboo_mosaic_s.png"}},{"textureId":"dve_bamboo_planks","voxelIds":["dve_bamboo_planks"],"source":{"albedo":"bamboo_planks.png","normal":"bamboo_planks_n.png","material":"bamboo_planks_s.png"}},{"textureId":"dve_bedrock","voxelIds":["dve_bedrock"],"source":{"albedo":"bedrock.png","normal":"bedrock_n.png","material":"bedrock_s.png"}},{"textureId":"dve_birch_leaves","voxelIds":["dve_birch_leaves"],"source":{"albedo":"birch_leaves.png","normal":"birch_leaves_n.png","material":"birch_leaves_s.png"}},{"textureId":"dve_birch_log_side","voxelIds":["dve_birch_log"],"source":{"albedo":"birch_log.png","normal":"birch_log_n.png","material":"birch_log_s.png"}},{"textureId":"dve_birch_log_top","voxelIds":["dve_birch_log"],"source":{"albedo":"birch_log_top.png","normal":"birch_log_top_n.png","material":"birch_log_top_s.png"}},{"textureId":"dve_birch_planks","voxelIds":["dve_birch_planks"],"source":{"albedo":"birch_planks.png","normal":"birch_planks_n.png","material":"birch_planks_s.png"}},{"textureId":"dve_blackstone","voxelIds":["dve_blackstone"],"source":{"albedo":"blackstone.png","normal":"blackstone_n.png","material":"blackstone_s.png"}},{"textureId":"dve_black_wool","voxelIds":["dve_black_wool"],"source":{"albedo":"black_wool.png","normal":"black_wool_n.png","material":"black_wool_s.png"}},{"textureId":"dve_blue_glazed_terracotta","voxelIds":["dve_blue_glazed_terracotta"],"source":{"albedo":"blue_glazed_terracotta.png","normal":"blue_glazed_terracotta_n.png","material":"blue_glazed_terracotta_s.png"}},{"textureId":"dve_blue_ice","voxelIds":["dve_blue_ice"],"source":{"albedo":"blue_ice.png","normal":"blue_ice_n.png","material":"blue_ice_s.png"}},{"textureId":"dve_blue_wool","voxelIds":["dve_blue_wool"],"source":{"albedo":"blue_wool.png","normal":"blue_wool_n.png","material":"blue_wool_s.png"}},{"textureId":"dve_bookshelf","voxelIds":["dve_bookshelf"],"source":{"albedo":"bookshelf.png","normal":"bookshelf_n.png","material":"bookshelf_s.png"}},{"textureId":"dve_bricks","voxelIds":["dve_bricks"],"source":{"albedo":"bricks.png","normal":"bricks_n.png","material":"bricks_s.png"}},{"textureId":"dve_brown_wool","voxelIds":["dve_brown_wool"],"source":{"albedo":"brown_wool.png","normal":"brown_wool_n.png","material":"brown_wool_s.png"}},{"textureId":"dve_calcite","voxelIds":["dve_calcite"],"source":{"albedo":"calcite.png","normal":"calcite_n.png","material":"calcite_s.png"}},{"textureId":"dve_candle","voxelIds":["dve_dream_candle"],"atlas":{"default":{"albedo":"candle.png","normal":"candle_n.png","material":"candle_s.png"},"lit":{"albedo":"candle_lit.png","normal":"candle_lit_n.png","material":"candle_lit_s.png"}}},{"textureId":"dve_cherry_leaves","voxelIds":["dve_cherry_leaves"],"source":{"albedo":"cherry_leaves.png","normal":"cherry_leaves_n.png","material":"cherry_leaves_s.png"}},{"textureId":"dve_cherry_log_side","voxelIds":["dve_cherry_log"],"source":{"albedo":"cherry_log.png","normal":"cherry_log_n.png","material":"cherry_log_s.png"}},{"textureId":"dve_cherry_log_top","voxelIds":["dve_cherry_log"],"source":{"albedo":"cherry_log_top.png","normal":"cherry_log_top_n.png","material":"cherry_log_top_s.png"}},{"textureId":"dve_cherry_planks","voxelIds":["dve_cherry_planks"],"source":{"albedo":"cherry_planks.png","normal":"cherry_planks_n.png","material":"cherry_planks_s.png"}},{"textureId":"dve_chiseled_stone_bricks","voxelIds":["dve_chiseled_stone_bricks"],"source":{"albedo":"chiseled_stone_bricks.png","normal":"chiseled_stone_bricks_n.png","material":"chiseled_stone_bricks_s.png"}},{"textureId":"dve_clay","voxelIds":["dve_clay"],"source":{"albedo":"clay.png","normal":"clay_n.png","material":"clay_s.png"}},{"textureId":"dve_coal_ore","voxelIds":["dve_coal_ore"],"source":{"albedo":"coal_ore.png","normal":"coal_ore_n.png","material":"coal_ore_s.png"}},{"textureId":"dve_coarse_dirt","voxelIds":["dve_coarse_dirt"],"source":{"albedo":"coarse_dirt.png","normal":"coarse_dirt_n.png","material":"coarse_dirt_s.png"}},{"textureId":"dve_cobbled_deepslate","voxelIds":["dve_cobbled_deepslate"],"source":{"albedo":"cobbled_deepslate.png","normal":"cobbled_deepslate_n.png","material":"cobbled_deepslate_s.png"}},{"textureId":"dve_cobblestone","voxelIds":["dve_cobblestone"],"source":{"albedo":"cobblestone.png","normal":"cobblestone_n.png","material":"cobblestone_s.png"}},{"textureId":"dve_copper_block","voxelIds":["dve_copper_block"],"source":{"albedo":"copper_block.png","normal":"copper_block_n.png","material":"copper_block_s.png"}},{"textureId":"dve_copper_ore","voxelIds":["dve_copper_ore"],"source":{"albedo":"copper_ore.png","normal":"copper_ore_n.png","material":"copper_ore_s.png"}},{"textureId":"dve_dread_stone_pillar","voxelIds":["dve_dread_stone_pillar"],"atlas":{"side-down":{"albedo":"cracked_deepslate_bricks.png","normal":"cracked_deepslate_bricks_n.png","material":"cracked_deepslate_bricks_s.png"},"top":{"albedo":"polished_deepslate.png","normal":"polished_deepslate_n.png","material":"polished_deepslate_s.png"}}},{"textureId":"dve_cracked_stone_bricks","voxelIds":["dve_cracked_stone_bricks"],"source":{"albedo":"cracked_stone_bricks.png","normal":"cracked_stone_bricks_n.png","material":"cracked_stone_bricks_s.png"}},{"textureId":"dve_crimson_nylium","voxelIds":["dve_crimson_nylium"],"source":{"albedo":"crimson_nylium.png","normal":"crimson_nylium_n.png","material":"crimson_nylium_s.png"}},{"textureId":"dve_crimson_planks","voxelIds":["dve_crimson_planks"],"source":{"albedo":"crimson_planks.png","normal":"crimson_planks_n.png","material":"crimson_planks_s.png"}},{"textureId":"dve_crimson_stem_side","voxelIds":["dve_crimson_stem"],"source":{"albedo":"crimson_stem.png","normal":"crimson_stem_n.png","material":"crimson_stem_s.png"}},{"textureId":"dve_crimson_stem_top","voxelIds":["dve_crimson_stem"],"source":{"albedo":"crimson_stem_top.png","normal":"crimson_stem_top_n.png","material":"crimson_stem_top_s.png"}},{"textureId":"dve_crying_obsidian","voxelIds":["dve_crying_obsidian"],"source":{"albedo":"crying_obsidian.png","normal":"crying_obsidian_n.png","material":"crying_obsidian_s.png"}},{"textureId":"dve_cut_sandstone","voxelIds":["dve_cut_sandstone"],"source":{"albedo":"cut_sandstone.png","normal":"cut_sandstone_n.png","material":"cut_sandstone_s.png"}},{"textureId":"dve_cyan_glazed_terracotta","voxelIds":["dve_cyan_glazed_terracotta"],"source":{"albedo":"cyan_glazed_terracotta.png","normal":"cyan_glazed_terracotta_n.png","material":"cyan_glazed_terracotta_s.png"}},{"textureId":"dve_cyan_wool","voxelIds":["dve_cyan_wool"],"source":{"albedo":"cyan_wool.png","normal":"cyan_wool_n.png","material":"cyan_wool_s.png"}},{"textureId":"dve_dark_oak_leaves","voxelIds":["dve_dark_oak_leaves"],"source":{"albedo":"dark_oak_leaves.png","normal":"dark_oak_leaves_n.png","material":"dark_oak_leaves_s.png"}},{"textureId":"dve_dark_oak_log_side","voxelIds":["dve_dark_oak_log"],"source":{"albedo":"dark_oak_log.png","normal":"dark_oak_log_n.png","material":"dark_oak_log_s.png"}},{"textureId":"dve_dark_oak_log_top","voxelIds":["dve_dark_oak_log"],"source":{"albedo":"dark_oak_log_top.png","normal":"dark_oak_log_top_n.png","material":"dark_oak_log_top_s.png"}},{"textureId":"dve_dark_oak_planks","voxelIds":["dve_dark_oak_planks"],"source":{"albedo":"dark_oak_planks.png","normal":"dark_oak_planks_n.png","material":"dark_oak_planks_s.png"}},{"textureId":"dve_dark_prismarine","voxelIds":["dve_dark_prismarine"],"source":{"albedo":"dark_prismarine.png","normal":"dark_prismarine_n.png","material":"dark_prismarine_s.png"}},{"textureId":"dve_dread_grass","voxelIds":["dve_dread_grass"],"source":{"albedo":"dead_bush.png","normal":"dead_bush_n.png","material":"dead_bush_s.png"}},{"textureId":"dve_deepslate_bricks","voxelIds":["dve_deepslate_bricks"],"source":{"albedo":"deepslate_bricks.png","normal":"deepslate_bricks_n.png","material":"deepslate_bricks_s.png"}},{"textureId":"dve_deepslate_coal_ore","voxelIds":["dve_deepslate_coal_ore"],"source":{"albedo":"deepslate_coal_ore.png","normal":"deepslate_coal_ore_n.png","material":"deepslate_coal_ore_s.png"}},{"textureId":"dve_deepslate_copper_ore","voxelIds":["dve_deepslate_copper_ore"],"source":{"albedo":"deepslate_copper_ore.png","normal":"deepslate_copper_ore_n.png","material":"deepslate_copper_ore_s.png"}},{"textureId":"dve_deepslate_diamond_ore","voxelIds":["dve_deepslate_diamond_ore"],"source":{"albedo":"deepslate_diamond_ore.png","normal":"deepslate_diamond_ore_n.png","material":"deepslate_diamond_ore_s.png"}},{"textureId":"dve_deepslate_emerald_ore","voxelIds":["dve_deepslate_emerald_ore"],"source":{"albedo":"deepslate_emerald_ore.png","normal":"deepslate_emerald_ore_n.png","material":"deepslate_emerald_ore_s.png"}},{"textureId":"dve_deepslate_gold_ore","voxelIds":["dve_deepslate_gold_ore"],"source":{"albedo":"deepslate_gold_ore.png","normal":"deepslate_gold_ore_n.png","material":"deepslate_gold_ore_s.png"}},{"textureId":"dve_deepslate_iron_ore","voxelIds":["dve_deepslate_iron_ore"],"source":{"albedo":"deepslate_iron_ore.png","normal":"deepslate_iron_ore_n.png","material":"deepslate_iron_ore_s.png"}},{"textureId":"dve_deepslate_lapis_ore","voxelIds":["dve_deepslate_lapis_ore"],"source":{"albedo":"deepslate_lapis_ore.png","normal":"deepslate_lapis_ore_n.png","material":"deepslate_lapis_ore_s.png"}},{"textureId":"dve_deepslate_redstone_ore","voxelIds":["dve_deepslate_redstone_ore"],"source":{"albedo":"deepslate_redstone_ore.png","normal":"deepslate_redstone_ore_n.png","material":"deepslate_redstone_ore_s.png"}},{"textureId":"dve_deepslate_tiles","voxelIds":["dve_deepslate_tiles"],"source":{"albedo":"deepslate_tiles.png","normal":"deepslate_tiles_n.png","material":"deepslate_tiles_s.png"}},{"textureId":"dve_diamond_block","voxelIds":["dve_diamond_block"],"source":{"albedo":"diamond_block.png","normal":"diamond_block_n.png","material":"diamond_block_s.png"}},{"textureId":"dve_diamond_ore","voxelIds":["dve_diamond_ore"],"source":{"albedo":"diamond_ore.png","normal":"diamond_ore_n.png","material":"diamond_ore_s.png"}},{"textureId":"dve_diorite","voxelIds":["dve_diorite"],"source":{"albedo":"diorite.png","normal":"diorite_n.png","material":"diorite_s.png"}},{"textureId":"dve_dirt","voxelIds":["dve_dirt"],"source":{"albedo":"dirt.png","normal":"dirt_n.png","material":"dirt_s.png"}},{"textureId":"dve_dripstone","voxelIds":["dve_dripstone"],"source":{"albedo":"dripstone_block.png","normal":"dripstone_block_n.png","material":"dripstone_block_s.png"}},{"textureId":"dve_emerald_block","voxelIds":["dve_emerald_block"],"source":{"albedo":"emerald_block.png","normal":"emerald_block_n.png","material":"emerald_block_s.png"}},{"textureId":"dve_emerald_ore","voxelIds":["dve_emerald_ore"],"source":{"albedo":"emerald_ore.png","normal":"emerald_ore_n.png","material":"emerald_ore_s.png"}},{"textureId":"dve_end_stone","voxelIds":["dve_end_stone"],"source":{"albedo":"end_stone.png","normal":"end_stone_n.png","material":"end_stone_s.png"}},{"textureId":"dve_end_stone_bricks","voxelIds":["dve_end_stone_bricks"],"source":{"albedo":"end_stone_bricks.png","normal":"end_stone_bricks_n.png","material":"end_stone_bricks_s.png"}},{"textureId":"dve_exposed_copper","voxelIds":["dve_exposed_copper"],"source":{"albedo":"exposed_copper.png","normal":"exposed_copper_n.png","material":"exposed_copper_s.png"}},{"textureId":"dve_farmland","voxelIds":["dve_farmland"],"source":{"albedo":"farmland.png","normal":"farmland_n.png","material":"farmland_s.png"}},{"textureId":"dve_farmland_moist","voxelIds":["dve_farmland"],"source":{"albedo":"farmland_moist.png","normal":"farmland_moist_n.png","material":"farmland_moist_s.png"}},{"textureId":"dve_flowering_azalea_leaves","voxelIds":["dve_flowering_azalea_leaves"],"source":{"albedo":"flowering_azalea_leaves.png","normal":"flowering_azalea_leaves_n.png","material":"flowering_azalea_leaves_s.png"}},{"textureId":"dve_gilded_blackstone","voxelIds":["dve_gilded_blackstone"],"source":{"albedo":"gilded_blackstone.png","normal":"gilded_blackstone_n.png","material":"gilded_blackstone_s.png"}},{"textureId":"dve_glass","voxelIds":["dve_glass"],"source":{"albedo":"glass.png","normal":"glass_n.png","material":"glass_s.png"}},{"textureId":"dve_dream_lamp","voxelIds":["dve_dream_lamp"],"source":{"albedo":"glowstone.png","normal":"glowstone_n.png","material":"glowstone_s.png"}},{"textureId":"dve_gold_block","voxelIds":["dve_gold_block"],"source":{"albedo":"gold_block.png","normal":"gold_block_n.png","material":"gold_block_s.png"}},{"textureId":"dve_gold_ore","voxelIds":["dve_gold_ore"],"source":{"albedo":"gold_ore.png","normal":"gold_ore_n.png","material":"gold_ore_s.png"}},{"textureId":"dve_granite","voxelIds":["dve_granite"],"source":{"albedo":"granite.png","normal":"granite_n.png","material":"granite_s.png"}},{"textureId":"dve_dread_stone","voxelIds":["dve_dread_stone"],"atlas":{"grassy-side":{"albedo":"grass_block_side.png","normal":"grass_block_side_n.png","material":"grass_block_side_s.png"},"grassy-top":{"albedo":"grass_block_top.png","normal":"grass_block_top_n.png","material":"grass_block_top_s.png"}}},{"textureId":"dve_dream_grass_block","voxelIds":[],"source":{"albedo":"grass_block_side_overlay.png","normal":"grass_block_side_overlay_n.png","material":"grass_block_side_overlay_s.png"}},{"textureId":"dve_gravel","voxelIds":["dve_gravel"],"source":{"albedo":"gravel.png","normal":"gravel_n.png","material":"gravel_s.png"}},{"textureId":"dve_gray_glazed_terracotta","voxelIds":["dve_gray_glazed_terracotta"],"source":{"albedo":"gray_glazed_terracotta.png","normal":"gray_glazed_terracotta_n.png","material":"gray_glazed_terracotta_s.png"}},{"textureId":"dve_gray_wool","voxelIds":["dve_gray_wool"],"source":{"albedo":"gray_wool.png","normal":"gray_wool_n.png","material":"gray_wool_s.png"}},{"textureId":"dve_green_glazed_terracotta","voxelIds":["dve_green_glazed_terracotta"],"source":{"albedo":"green_glazed_terracotta.png","normal":"green_glazed_terracotta_n.png","material":"green_glazed_terracotta_s.png"}},{"textureId":"dve_green_wool","voxelIds":["dve_green_wool"],"source":{"albedo":"green_wool.png","normal":"green_wool_n.png","material":"green_wool_s.png"}},{"textureId":"dve_honeycomb_block","voxelIds":["dve_honeycomb_block"],"source":{"albedo":"honeycomb_block.png","normal":"honeycomb_block_n.png","material":"honeycomb_block_s.png"}},{"textureId":"dve_ice","voxelIds":["dve_ice"],"source":{"albedo":"ice.png","normal":"ice_n.png","material":"ice_s.png"}},{"textureId":"dve_iron_block","voxelIds":["dve_iron_block"],"source":{"albedo":"iron_block.png","normal":"iron_block_n.png","material":"iron_block_s.png"}},{"textureId":"dve_iron_ore","voxelIds":["dve_iron_ore"],"source":{"albedo":"iron_ore.png","normal":"iron_ore_n.png","material":"iron_ore_s.png"}},{"textureId":"dve_jungle_leaves","voxelIds":["dve_jungle_leaves"],"source":{"albedo":"jungle_leaves.png","normal":"jungle_leaves_n.png","material":"jungle_leaves_s.png"}},{"textureId":"dve_jungle_log_side","voxelIds":["dve_jungle_log"],"source":{"albedo":"jungle_log.png","normal":"jungle_log_n.png","material":"jungle_log_s.png"}},{"textureId":"dve_jungle_log_top","voxelIds":["dve_jungle_log"],"source":{"albedo":"jungle_log_top.png","normal":"jungle_log_top_n.png","material":"jungle_log_top_s.png"}},{"textureId":"dve_jungle_planks","voxelIds":["dve_jungle_planks"],"source":{"albedo":"jungle_planks.png","normal":"jungle_planks_n.png","material":"jungle_planks_s.png"}},{"textureId":"dve_lapis_block","voxelIds":["dve_lapis_block"],"source":{"albedo":"lapis_block.png","normal":"lapis_block_n.png","material":"lapis_block_s.png"}},{"textureId":"dve_lapis_ore","voxelIds":["dve_lapis_ore"],"source":{"albedo":"lapis_ore.png","normal":"lapis_ore_n.png","material":"lapis_ore_s.png"}},{"textureId":"dve_lever","voxelIds":["dve_dream_lever"],"source":{"albedo":"lever.png","normal":"lever_n.png","material":"lever_s.png"}},{"textureId":"dve_light_blue_wool","voxelIds":["dve_light_blue_wool"],"source":{"albedo":"light_blue_wool.png","normal":"light_blue_wool_n.png","material":"light_blue_wool_s.png"}},{"textureId":"dve_light_gray_glazed_terracotta","voxelIds":["dve_light_gray_glazed_terracotta"],"source":{"albedo":"light_gray_glazed_terracotta.png","normal":"light_gray_glazed_terracotta_n.png","material":"light_gray_glazed_terracotta_s.png"}},{"textureId":"dve_light_gray_wool","voxelIds":["dve_light_gray_wool"],"source":{"albedo":"light_gray_wool.png","normal":"light_gray_wool_n.png","material":"light_gray_wool_s.png"}},{"textureId":"dve_lime_wool","voxelIds":["dve_lime_wool"],"source":{"albedo":"lime_wool.png","normal":"lime_wool_n.png","material":"lime_wool_s.png"}},{"textureId":"dve_magenta_glazed_terracotta","voxelIds":["dve_magenta_glazed_terracotta"],"source":{"albedo":"magenta_glazed_terracotta.png","normal":"magenta_glazed_terracotta_n.png","material":"magenta_glazed_terracotta_s.png"}},{"textureId":"dve_magenta_wool","voxelIds":["dve_magenta_wool"],"source":{"albedo":"magenta_wool.png","normal":"magenta_wool_n.png","material":"magenta_wool_s.png"}},{"textureId":"dve_magma","voxelIds":["dve_magma"],"source":{"albedo":"magma.png","normal":"magma_n.png","material":"magma_s.png"}},{"textureId":"dve_mangrove_leaves","voxelIds":["dve_mangrove_leaves"],"source":{"albedo":"mangrove_leaves.png","normal":"mangrove_leaves_n.png","material":"mangrove_leaves_s.png"}},{"textureId":"dve_mangrove_log_side","voxelIds":["dve_mangrove_log"],"source":{"albedo":"mangrove_log.png","normal":"mangrove_log_n.png","material":"mangrove_log_s.png"}},{"textureId":"dve_mangrove_log_top","voxelIds":["dve_mangrove_log"],"source":{"albedo":"mangrove_log_top.png","normal":"mangrove_log_top_n.png","material":"mangrove_log_top_s.png"}},{"textureId":"dve_mangrove_planks","voxelIds":["dve_mangrove_planks"],"source":{"albedo":"mangrove_planks.png","normal":"mangrove_planks_n.png","material":"mangrove_planks_s.png"}},{"textureId":"dve_mossy_cobblestone","voxelIds":["dve_mossy_cobblestone"],"source":{"albedo":"mossy_cobblestone.png","normal":"mossy_cobblestone_n.png","material":"mossy_cobblestone_s.png"}},{"textureId":"dve_mossy_stone_bricks","voxelIds":["dve_mossy_stone_bricks"],"source":{"albedo":"mossy_stone_bricks.png","normal":"mossy_stone_bricks_n.png","material":"mossy_stone_bricks_s.png"}},{"textureId":"dve_moss_block","voxelIds":["dve_moss_block"],"source":{"albedo":"moss_block.png","normal":"moss_block_n.png","material":"moss_block_s.png"}},{"textureId":"dve_mud","voxelIds":["dve_mud"],"source":{"albedo":"mud.png","normal":"mud_n.png","material":"mud_s.png"}},{"textureId":"dve_mud_bricks","voxelIds":["dve_mud_bricks"],"source":{"albedo":"mud_bricks.png","normal":"mud_bricks_n.png","material":"mud_bricks_s.png"}},{"textureId":"dve_netherite_block","voxelIds":["dve_netherite_block"],"source":{"albedo":"netherite_block.png","normal":"netherite_block_n.png","material":"netherite_block_s.png"}},{"textureId":"dve_netherrack","voxelIds":["dve_netherrack"],"source":{"albedo":"netherrack.png","normal":"netherrack_n.png","material":"netherrack_s.png"}},{"textureId":"dve_nether_bricks","voxelIds":["dve_nether_bricks"],"source":{"albedo":"nether_bricks.png","normal":"nether_bricks_n.png","material":"nether_bricks_s.png"}},{"textureId":"dve_nether_gold_ore","voxelIds":["dve_nether_gold_ore"],"source":{"albedo":"nether_gold_ore.png","normal":"nether_gold_ore_n.png","material":"nether_gold_ore_s.png"}},{"textureId":"dve_nether_quartz_ore","voxelIds":["dve_nether_quartz_ore"],"source":{"albedo":"nether_quartz_ore.png","normal":"nether_quartz_ore_n.png","material":"nether_quartz_ore_s.png"}},{"textureId":"dve_nether_wart_block","voxelIds":["dve_nether_wart_block"],"source":{"albedo":"nether_wart_block.png","normal":"nether_wart_block_n.png","material":"nether_wart_block_s.png"}},{"textureId":"dve_dream_leaves","voxelIds":["dve_dream_leaves"],"source":{"albedo":"oak_leaves.png","normal":"oak_leaves_n.png","material":"oak_leaves_s.png"}},{"textureId":"dve_oak_log_side","voxelIds":["dve_oak_log"],"source":{"albedo":"oak_log.png","normal":"oak_log_n.png","material":"oak_log_s.png"}},{"textureId":"dve_oak_log_top","voxelIds":["dve_oak_log"],"source":{"albedo":"oak_log_top.png","normal":"oak_log_top_n.png","material":"oak_log_top_s.png"}},{"textureId":"dve_oak_planks","voxelIds":["dve_oak_planks"],"source":{"albedo":"oak_planks.png","normal":"oak_planks_n.png","material":"oak_planks_s.png"}},{"textureId":"dve_obsidian","voxelIds":["dve_obsidian"],"source":{"albedo":"obsidian.png","normal":"obsidian_n.png","material":"obsidian_s.png"}},{"textureId":"dve_orange_glazed_terracotta","voxelIds":["dve_orange_glazed_terracotta"],"source":{"albedo":"orange_glazed_terracotta.png","normal":"orange_glazed_terracotta_n.png","material":"orange_glazed_terracotta_s.png"}},{"textureId":"dve_orange_wool","voxelIds":["dve_orange_wool"],"source":{"albedo":"orange_wool.png","normal":"orange_wool_n.png","material":"orange_wool_s.png"}},{"textureId":"dve_oxidized_copper","voxelIds":["dve_oxidized_copper"],"source":{"albedo":"oxidized_copper.png","normal":"oxidized_copper_n.png","material":"oxidized_copper_s.png"}},{"textureId":"dve_packed_ice","voxelIds":["dve_packed_ice"],"source":{"albedo":"packed_ice.png","normal":"packed_ice_n.png","material":"packed_ice_s.png"}},{"textureId":"dve_pink_wool","voxelIds":["dve_pink_wool"],"source":{"albedo":"pink_wool.png","normal":"pink_wool_n.png","material":"pink_wool_s.png"}},{"textureId":"dve_dream_stone","voxelIds":["dve_dream_stone"],"atlas":{"grassy-side":{"albedo":"podzol_side.png","normal":"podzol_side_n.png","material":"podzol_side_s.png"},"grassy-top":{"albedo":"podzol_top.png","normal":"podzol_top_n.png","material":"podzol_top_s.png"}}},{"textureId":"dve_polished_andesite","voxelIds":["dve_polished_andesite"],"source":{"albedo":"polished_andesite.png","normal":"polished_andesite_n.png","material":"polished_andesite_s.png"}},{"textureId":"dve_polished_blackstone","voxelIds":["dve_polished_blackstone"],"source":{"albedo":"polished_blackstone.png","normal":"polished_blackstone_n.png","material":"polished_blackstone_s.png"}},{"textureId":"dve_polished_blackstone_bricks","voxelIds":["dve_polished_blackstone_bricks"],"source":{"albedo":"polished_blackstone_bricks.png","normal":"polished_blackstone_bricks_n.png","material":"polished_blackstone_bricks_s.png"}},{"textureId":"dve_polished_diorite","voxelIds":["dve_polished_diorite"],"source":{"albedo":"polished_diorite.png","normal":"polished_diorite_n.png","material":"polished_diorite_s.png"}},{"textureId":"dve_polished_granite","voxelIds":["dve_polished_granite"],"source":{"albedo":"polished_granite.png","normal":"polished_granite_n.png","material":"polished_granite_s.png"}},{"textureId":"dve_prismarine","voxelIds":["dve_prismarine"],"source":{"albedo":"prismarine.png","normal":"prismarine_n.png","material":"prismarine_s.png"}},{"textureId":"dve_prismarine_bricks","voxelIds":["dve_prismarine_bricks"],"source":{"albedo":"prismarine_bricks.png","normal":"prismarine_bricks_n.png","material":"prismarine_bricks_s.png"}},{"textureId":"dve_purple_wool","voxelIds":["dve_purple_wool"],"source":{"albedo":"purple_wool.png","normal":"purple_wool_n.png","material":"purple_wool_s.png"}},{"textureId":"dve_quartz_bricks","voxelIds":["dve_quartz_bricks"],"source":{"albedo":"quartz_bricks.png","normal":"quartz_bricks_n.png","material":"quartz_bricks_s.png"}},{"textureId":"dve_raw_copper_block","voxelIds":["dve_raw_copper_block"],"source":{"albedo":"raw_copper_block.png","normal":"raw_copper_block_n.png","material":"raw_copper_block_s.png"}},{"textureId":"dve_raw_gold_block","voxelIds":["dve_raw_gold_block"],"source":{"albedo":"raw_gold_block.png","normal":"raw_gold_block_n.png","material":"raw_gold_block_s.png"}},{"textureId":"dve_raw_iron_block","voxelIds":["dve_raw_iron_block"],"source":{"albedo":"raw_iron_block.png","normal":"raw_iron_block_n.png","material":"raw_iron_block_s.png"}},{"textureId":"dve_redstone_block","voxelIds":["dve_redstone_block"],"source":{"albedo":"redstone_block.png","normal":"redstone_block_n.png","material":"redstone_block_s.png"}},{"textureId":"dve_dread_lamp","voxelIds":["dve_dread_lamp"],"source":{"albedo":"redstone_lamp.png","normal":"redstone_lamp_n.png","material":"redstone_lamp_s.png"}},{"textureId":"dve_redstone_ore","voxelIds":["dve_redstone_ore"],"source":{"albedo":"redstone_ore.png","normal":"redstone_ore_n.png","material":"redstone_ore_s.png"}},{"textureId":"dve_red_nether_bricks","voxelIds":["dve_red_nether_bricks"],"source":{"albedo":"red_nether_bricks.png","normal":"red_nether_bricks_n.png","material":"red_nether_bricks_s.png"}},{"textureId":"dve_red_sand","voxelIds":["dve_red_sand"],"source":{"albedo":"red_sand.png","normal":"red_sand_n.png","material":"red_sand_s.png"}},{"textureId":"dve_red_wool","voxelIds":["dve_red_wool"],"source":{"albedo":"red_wool.png","normal":"red_wool_n.png","material":"red_wool_s.png"}},{"textureId":"dve_resin_bricks","voxelIds":["dve_resin_bricks"],"source":{"albedo":"resin_bricks.png","normal":"resin_bricks_n.png","material":"resin_bricks_s.png"}},{"textureId":"dve_sand","voxelIds":["dve_sand"],"source":{"albedo":"sand.png","normal":"sand_n.png","material":"sand_s.png"}},{"textureId":"dve_sandstone","voxelIds":["dve_sandstone"],"source":{"albedo":"sandstone.png","normal":"sandstone_n.png","material":"sandstone_s.png"}},{"textureId":"dve_sea_lantern","voxelIds":["dve_sea_lantern"],"source":{"albedo":"sea_lantern.png","normal":"sea_lantern_n.png","material":"sea_lantern_s.png"}},{"textureId":"dve_dream_grass","voxelIds":["dve_dream_grass"],"source":{"albedo":"short_grass.png","normal":"short_grass_n.png","material":"short_grass_s.png"}},{"textureId":"dve_shroomlight","voxelIds":["dve_shroomlight"],"source":{"albedo":"shroomlight.png","normal":"shroomlight_n.png","material":"shroomlight_s.png"}},{"textureId":"dve_slime_block","voxelIds":["dve_slime_block"],"source":{"albedo":"slime_block.png","normal":"slime_block_n.png","material":"slime_block_s.png"}},{"textureId":"dve_smooth_stone","voxelIds":["dve_smooth_stone"],"source":{"albedo":"smooth_stone.png","normal":"smooth_stone_n.png","material":"smooth_stone_s.png"}},{"textureId":"dve_snow","voxelIds":["dve_snow"],"source":{"albedo":"snow.png","normal":"snow_n.png","material":"snow_s.png"}},{"textureId":"dve_soul_sand","voxelIds":["dve_soul_sand"],"source":{"albedo":"soul_sand.png","normal":"soul_sand_n.png","material":"soul_sand_s.png"}},{"textureId":"dve_sponge","voxelIds":["dve_sponge"],"source":{"albedo":"sponge.png","normal":"sponge_n.png","material":"sponge_s.png"}},{"textureId":"dve_spruce_leaves","voxelIds":["dve_spruce_leaves"],"source":{"albedo":"spruce_leaves.png","normal":"spruce_leaves_n.png","material":"spruce_leaves_s.png"}},{"textureId":"dve_spruce_log_side","voxelIds":["dve_spruce_log"],"source":{"albedo":"spruce_log.png","normal":"spruce_log_n.png","material":"spruce_log_s.png"}},{"textureId":"dve_spruce_log_top","voxelIds":["dve_spruce_log"],"source":{"albedo":"spruce_log_top.png","normal":"spruce_log_top_n.png","material":"spruce_log_top_s.png"}},{"textureId":"dve_spruce_planks","voxelIds":["dve_spruce_planks"],"source":{"albedo":"spruce_planks.png","normal":"spruce_planks_n.png","material":"spruce_planks_s.png"}},{"textureId":"dve_stone","voxelIds":["dve_stone"],"source":{"albedo":"stone.png","normal":"stone_n.png","material":"stone_s.png"}},{"textureId":"dve_stone_bricks","voxelIds":["dve_stone_bricks"],"source":{"albedo":"stone_bricks.png","normal":"stone_bricks_n.png","material":"stone_bricks_s.png"}},{"textureId":"dve_stripped_acacia_log_side","voxelIds":["dve_stripped_acacia_log"],"source":{"albedo":"stripped_acacia_log.png","normal":"stripped_acacia_log_n.png","material":"stripped_acacia_log_s.png"}},{"textureId":"dve_stripped_acacia_log_top","voxelIds":["dve_stripped_acacia_log"],"source":{"albedo":"stripped_acacia_log_top.png","normal":"stripped_acacia_log_top_n.png","material":"stripped_acacia_log_top_s.png"}},{"textureId":"dve_stripped_birch_log_side","voxelIds":["dve_stripped_birch_log"],"source":{"albedo":"stripped_birch_log.png","normal":"stripped_birch_log_n.png","material":"stripped_birch_log_s.png"}},{"textureId":"dve_stripped_birch_log_top","voxelIds":["dve_stripped_birch_log"],"source":{"albedo":"stripped_birch_log_top.png","normal":"stripped_birch_log_top_n.png","material":"stripped_birch_log_top_s.png"}},{"textureId":"dve_stripped_cherry_log_side","voxelIds":["dve_stripped_cherry_log"],"source":{"albedo":"stripped_cherry_log.png","normal":"stripped_cherry_log_n.png","material":"stripped_cherry_log_s.png"}},{"textureId":"dve_stripped_cherry_log_top","voxelIds":["dve_stripped_cherry_log"],"source":{"albedo":"stripped_cherry_log_top.png","normal":"stripped_cherry_log_top_n.png","material":"stripped_cherry_log_top_s.png"}},{"textureId":"dve_stripped_dark_oak_log_side","voxelIds":["dve_stripped_dark_oak_log"],"source":{"albedo":"stripped_dark_oak_log.png","normal":"stripped_dark_oak_log_n.png","material":"stripped_dark_oak_log_s.png"}},{"textureId":"dve_stripped_dark_oak_log_top","voxelIds":["dve_stripped_dark_oak_log"],"source":{"albedo":"stripped_dark_oak_log_top.png","normal":"stripped_dark_oak_log_top_n.png","material":"stripped_dark_oak_log_top_s.png"}},{"textureId":"dve_stripped_jungle_log_side","voxelIds":["dve_stripped_jungle_log"],"source":{"albedo":"stripped_jungle_log.png","normal":"stripped_jungle_log_n.png","material":"stripped_jungle_log_s.png"}},{"textureId":"dve_stripped_jungle_log_top","voxelIds":["dve_stripped_jungle_log"],"source":{"albedo":"stripped_jungle_log_top.png","normal":"stripped_jungle_log_top_n.png","material":"stripped_jungle_log_top_s.png"}},{"textureId":"dve_stripped_mangrove_log_side","voxelIds":["dve_stripped_mangrove_log"],"source":{"albedo":"stripped_mangrove_log.png","normal":"stripped_mangrove_log_n.png","material":"stripped_mangrove_log_s.png"}},{"textureId":"dve_stripped_mangrove_log_top","voxelIds":["dve_stripped_mangrove_log"],"source":{"albedo":"stripped_mangrove_log_top.png","normal":"stripped_mangrove_log_top_n.png","material":"stripped_mangrove_log_top_s.png"}},{"textureId":"dve_stripped_oak_log_side","voxelIds":["dve_stripped_oak_log"],"source":{"albedo":"stripped_oak_log.png","normal":"stripped_oak_log_n.png","material":"stripped_oak_log_s.png"}},{"textureId":"dve_stripped_oak_log_top","voxelIds":["dve_stripped_oak_log"],"source":{"albedo":"stripped_oak_log_top.png","normal":"stripped_oak_log_top_n.png","material":"stripped_oak_log_top_s.png"}},{"textureId":"dve_stripped_spruce_log_side","voxelIds":["dve_stripped_spruce_log"],"source":{"albedo":"stripped_spruce_log.png","normal":"stripped_spruce_log_n.png","material":"stripped_spruce_log_s.png"}},{"textureId":"dve_stripped_spruce_log_top","voxelIds":["dve_stripped_spruce_log"],"source":{"albedo":"stripped_spruce_log_top.png","normal":"stripped_spruce_log_top_n.png","material":"stripped_spruce_log_top_s.png"}},{"textureId":"dve_tuff","voxelIds":["dve_tuff"],"source":{"albedo":"tuff.png","normal":"tuff_n.png","material":"tuff_s.png"}},{"textureId":"dve_dream_vine","voxelIds":[],"source":{"albedo":"vine.png","normal":"vine_n.png","material":"vine_s.png"}},{"textureId":"dve_warped_nylium","voxelIds":["dve_warped_nylium"],"source":{"albedo":"warped_nylium.png","normal":"warped_nylium_n.png","material":"warped_nylium_s.png"}},{"textureId":"dve_warped_planks","voxelIds":["dve_warped_planks"],"source":{"albedo":"warped_planks.png","normal":"warped_planks_n.png","material":"warped_planks_s.png"}},{"textureId":"dve_warped_stem_side","voxelIds":["dve_warped_stem"],"source":{"albedo":"warped_stem.png","normal":"warped_stem_n.png","material":"warped_stem_s.png"}},{"textureId":"dve_warped_stem_top","voxelIds":["dve_warped_stem"],"source":{"albedo":"warped_stem_top.png","normal":"warped_stem_top_n.png","material":"warped_stem_top_s.png"}},{"textureId":"dve_warped_wart_block","voxelIds":["dve_warped_wart_block"],"source":{"albedo":"warped_wart_block.png","normal":"warped_wart_block_n.png","material":"warped_wart_block_s.png"}},{"textureId":"dve_weathered_copper","voxelIds":["dve_weathered_copper"],"source":{"albedo":"weathered_copper.png","normal":"weathered_copper_n.png","material":"weathered_copper_s.png"}},{"textureId":"dve_wet_sponge","voxelIds":["dve_wet_sponge"],"source":{"albedo":"wet_sponge.png","normal":"wet_sponge_n.png","material":"wet_sponge_s.png"}},{"textureId":"dve_wheat","voxelIds":["dve_wheat"],"atlas":{"1":{"albedo":"wheat_stage0.png","normal":"wheat_stage0_n.png","material":"wheat_stage0_s.png"},"2":{"albedo":"wheat_stage1.png","normal":"wheat_stage1_n.png","material":"wheat_stage1_s.png"},"3":{"albedo":"wheat_stage2.png","normal":"wheat_stage2_n.png","material":"wheat_stage2_s.png"},"4":{"albedo":"wheat_stage3.png","normal":"wheat_stage3_n.png","material":"wheat_stage3_s.png"},"5":{"albedo":"wheat_stage4.png","normal":"wheat_stage4_n.png","material":"wheat_stage4_s.png"},"6":{"albedo":"wheat_stage5.png","normal":"wheat_stage5_n.png","material":"wheat_stage5_s.png"},"7":{"albedo":"wheat_stage6.png","normal":"wheat_stage6_n.png","material":"wheat_stage6_s.png"},"8":{"albedo":"wheat_stage7.png","normal":"wheat_stage7_n.png","material":"wheat_stage7_s.png"}}},{"textureId":"dve_white_glazed_terracotta","voxelIds":["dve_white_glazed_terracotta"],"source":{"albedo":"white_glazed_terracotta.png","normal":"white_glazed_terracotta_n.png","material":"white_glazed_terracotta_s.png"}},{"textureId":"dve_white_terracotta","voxelIds":["dve_white_terracotta"],"source":{"albedo":"white_terracotta.png","normal":"white_terracotta_n.png","material":"white_terracotta_s.png"}},{"textureId":"dve_white_wool","voxelIds":["dve_white_wool"],"source":{"albedo":"white_wool.png","normal":"white_wool_n.png","material":"white_wool_s.png"}},{"textureId":"dve_yellow_glazed_terracotta","voxelIds":["dve_yellow_glazed_terracotta"],"source":{"albedo":"yellow_glazed_terracotta.png","normal":"yellow_glazed_terracotta_n.png","material":"yellow_glazed_terracotta_s.png"}},{"textureId":"dve_yellow_wool","voxelIds":["dve_yellow_wool"],"source":{"albedo":"yellow_wool.png","normal":"yellow_wool_n.png","material":"yellow_wool_s.png"}}]}');
 
 /***/ }
 

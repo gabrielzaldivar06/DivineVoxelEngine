@@ -1846,17 +1846,66 @@ const vector1Metadata = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector4Like.Cre
 const vector2Metadata = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector4Like.Create();
 const vector3Metadata = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector4Like.Create();
 const vector4Metadata = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector4Like.Create();
+const worldContextCache = { x: 0, y: 0, z: 0 };
 function clamp01(value) {
     return Math.min(1, Math.max(0, value));
 }
-function createSurfaceMetadata(normal, aoValue, target) {
+function computeShelter(nVoxel, x, y, z) {
+    let solidCount = 0;
+    for (let dy = 1; dy <= 3; dy++) {
+        const cursor = nVoxel.getVoxel(x, y + dy, z);
+        if (cursor && cursor.isRenderable() && cursor.isOpaque())
+            solidCount++;
+    }
+    return solidCount / 3;
+}
+const cardinalOffsets = [
+    [1, 0, 0],
+    [-1, 0, 0],
+    [0, 1, 0],
+    [0, -1, 0],
+    [0, 0, 1],
+    [0, 0, -1],
+];
+function computeWorldContext(builder, x, y, z) {
+    let opaqueCount = 0;
+    let sameIdCount = 0;
+    let maxSun = 0;
+    const currentId = builder.voxel.getVoxelId();
+    for (let i = 0; i < 6; i++) {
+        const [dx, dy, dz] = cardinalOffsets[i];
+        const neighbor = builder.nVoxel.getVoxel(x + dx, y + dy, z + dz);
+        if (neighbor) {
+            if (neighbor.isRenderable() && neighbor.isOpaque()) {
+                opaqueCount++;
+                if (neighbor.getVoxelId() === currentId)
+                    sameIdCount++;
+            }
+            else {
+                const light = neighbor.getLight();
+                if (light >= 0) {
+                    const sun = light & 0xf;
+                    if (sun > maxSun)
+                        maxSun = sun;
+                }
+            }
+        }
+    }
+    worldContextCache.x = maxSun / 15;
+    worldContextCache.y = opaqueCount / 6;
+    worldContextCache.z = 1 - sameIdCount / 6;
+    return worldContextCache;
+}
+function createSurfaceMetadata(normal, aoValue, positionY, shelter, target) {
     const topExposure = clamp01(normal.y);
     const slope = clamp01(1 - Math.abs(normal.y));
-    const cavity = clamp01(aoValue / 3);
+    const rawCavity = clamp01(aoValue / 3);
+    const cavity = clamp01(rawCavity * 0.7 + shelter * 0.3);
+    const heightNorm = clamp01((positionY - 16) / 112);
     target.x = topExposure;
     target.y = slope;
     target.z = cavity;
-    target.w = normal.y > 0.5 ? 1 : 0;
+    target.w = heightNorm;
     return target;
 }
 function addVoxelTriangle(builder, tri) {
@@ -1868,6 +1917,9 @@ function addVoxelTriangle(builder, tri) {
     const animData = builder.vars.animation;
     const texture = builder.vars.textureIndex;
     const overlayTextures = builder.vars.overlayTextures;
+    const posY = builder.position.y;
+    const shelter = computeShelter(builder.nVoxel, builder.position.x, builder.position.y, builder.position.z);
+    const wctx = computeWorldContext(builder, builder.position.x, builder.position.y, builder.position.z);
     const topRightPos = tri.positions.vertices[0];
     const topLeftPos = tri.positions.vertices[1];
     const bottomLeftPos = tri.positions.vertices[2];
@@ -1875,11 +1927,11 @@ function addVoxelTriangle(builder, tri) {
     const topLeftNor = tri.normals.vertices[1];
     const bottomLeftNor = tri.normals.vertices[2];
     const topRightVoxelData = _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.create(worldLight.vertices[0 /* QuadVerticies.TopRight */], worldLight.vertices[1 /* QuadVerticies.TopLeft */], worldLight.vertices[2 /* QuadVerticies.BottomLeft */], worldLight.vertices[3 /* QuadVerticies.BottomRight */], worldAO.vertices[0 /* QuadVerticies.TopRight */], worldAO.vertices[1 /* QuadVerticies.TopLeft */], worldAO.vertices[2 /* QuadVerticies.BottomLeft */], worldAO.vertices[3 /* QuadVerticies.BottomRight */], animData.vertices[0 /* QuadVerticies.TopRight */], 0 /* QuadVerticies.TopRight */, vector1ShaderData);
-    const topRightMetadata = createSurfaceMetadata(topRightNor, worldAO.vertices[0 /* QuadVerticies.TopRight */], vector1Metadata);
+    const topRightMetadata = createSurfaceMetadata(topRightNor, worldAO.vertices[0 /* QuadVerticies.TopRight */], posY, shelter, vector1Metadata);
     const topLeftVoxelData = _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.create(worldLight.vertices[0 /* QuadVerticies.TopRight */], worldLight.vertices[1 /* QuadVerticies.TopLeft */], worldLight.vertices[2 /* QuadVerticies.BottomLeft */], worldLight.vertices[3 /* QuadVerticies.BottomRight */], worldAO.vertices[0 /* QuadVerticies.TopRight */], worldAO.vertices[1 /* QuadVerticies.TopLeft */], worldAO.vertices[2 /* QuadVerticies.BottomLeft */], worldAO.vertices[3 /* QuadVerticies.BottomRight */], animData.vertices[1 /* QuadVerticies.TopLeft */], 1 /* QuadVerticies.TopLeft */, vector2ShaderData);
-    const topLeftMetadata = createSurfaceMetadata(topLeftNor, worldAO.vertices[1 /* QuadVerticies.TopLeft */], vector2Metadata);
+    const topLeftMetadata = createSurfaceMetadata(topLeftNor, worldAO.vertices[1 /* QuadVerticies.TopLeft */], posY, shelter, vector2Metadata);
     const bottomLeftVoxelData = _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.create(worldLight.vertices[0 /* QuadVerticies.TopRight */], worldLight.vertices[1 /* QuadVerticies.TopLeft */], worldLight.vertices[2 /* QuadVerticies.BottomLeft */], worldLight.vertices[3 /* QuadVerticies.BottomRight */], worldAO.vertices[0 /* QuadVerticies.TopRight */], worldAO.vertices[1 /* QuadVerticies.TopLeft */], worldAO.vertices[2 /* QuadVerticies.BottomLeft */], worldAO.vertices[3 /* QuadVerticies.BottomRight */], animData.vertices[2 /* QuadVerticies.BottomLeft */], 2 /* QuadVerticies.BottomLeft */, vector3ShaderData);
-    const bottomLeftMetadata = createSurfaceMetadata(bottomLeftNor, worldAO.vertices[2 /* QuadVerticies.BottomLeft */], vector3Metadata);
+    const bottomLeftMetadata = createSurfaceMetadata(bottomLeftNor, worldAO.vertices[2 /* QuadVerticies.BottomLeft */], posY, shelter, vector3Metadata);
     const indices = builder.mesh.indices;
     let indIndex = builder.mesh.indicieCount;
     let sides = tri.doubleSided ? 2 : 1;
@@ -1887,11 +1939,11 @@ function addVoxelTriangle(builder, tri) {
     while (sides--) {
         const baseIndex = builder.mesh.vertexCount;
         builder.mesh.buffer.setIndex(baseIndex);
-        addVertex(builder.mesh.buffer.curentIndex, builder.mesh.buffer.currentArray, origin, topRightPos, topRightNor, tri.uvs.vertices[0 /* QuadVerticies.TopRight */], topRightVoxelData, topRightMetadata, texture, overlayTextures);
+        addVertex(builder.mesh.buffer.curentIndex, builder.mesh.buffer.currentArray, origin, topRightPos, topRightNor, tri.uvs.vertices[0 /* QuadVerticies.TopRight */], topRightVoxelData, topRightMetadata, wctx, texture, overlayTextures);
         builder.mesh.buffer.setIndex(baseIndex + 1);
-        addVertex(builder.mesh.buffer.curentIndex, builder.mesh.buffer.currentArray, origin, topLeftPos, topLeftNor, tri.uvs.vertices[1 /* QuadVerticies.TopLeft */], topLeftVoxelData, topLeftMetadata, texture, overlayTextures);
+        addVertex(builder.mesh.buffer.curentIndex, builder.mesh.buffer.currentArray, origin, topLeftPos, topLeftNor, tri.uvs.vertices[1 /* QuadVerticies.TopLeft */], topLeftVoxelData, topLeftMetadata, wctx, texture, overlayTextures);
         builder.mesh.buffer.setIndex(baseIndex + 2);
-        addVertex(builder.mesh.buffer.curentIndex, builder.mesh.buffer.currentArray, origin, bottomLeftPos, bottomLeftNor, tri.uvs.vertices[2 /* QuadVerticies.BottomLeft */], bottomLeftVoxelData, bottomLeftMetadata, texture, overlayTextures);
+        addVertex(builder.mesh.buffer.curentIndex, builder.mesh.buffer.currentArray, origin, bottomLeftPos, bottomLeftNor, tri.uvs.vertices[2 /* QuadVerticies.BottomLeft */], bottomLeftVoxelData, bottomLeftMetadata, wctx, texture, overlayTextures);
         builder.mesh.addVerticies(3, 3);
     }
     if (!tri.doubleSided) {
@@ -1928,6 +1980,9 @@ function addVoxelQuad(builder, quad, targetBuilder = builder) {
     const animData = builder.vars.animation;
     const texture = builder.vars.textureIndex;
     const overlayTextures = builder.vars.overlayTextures;
+    const posY = builder.position.y;
+    const shelter = computeShelter(builder.nVoxel, builder.position.x, builder.position.y, builder.position.z);
+    const wctx = computeWorldContext(builder, builder.position.x, builder.position.y, builder.position.z);
     const topRightPos = quad.positions.vertices[0];
     const topLeftPos = quad.positions.vertices[1];
     const bottomLeftPos = quad.positions.vertices[2];
@@ -1940,21 +1995,21 @@ function addVoxelQuad(builder, quad, targetBuilder = builder) {
     const topLeftVoxelData = _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.create(worldLight.vertices[0 /* QuadVerticies.TopRight */], worldLight.vertices[1 /* QuadVerticies.TopLeft */], worldLight.vertices[2 /* QuadVerticies.BottomLeft */], worldLight.vertices[3 /* QuadVerticies.BottomRight */], worldAO.vertices[0 /* QuadVerticies.TopRight */], worldAO.vertices[1 /* QuadVerticies.TopLeft */], worldAO.vertices[2 /* QuadVerticies.BottomLeft */], worldAO.vertices[3 /* QuadVerticies.BottomRight */], animData.vertices[1 /* QuadVerticies.TopLeft */], 1 /* QuadVerticies.TopLeft */, vector2ShaderData);
     const bottomLeftVoxelData = _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.create(worldLight.vertices[0 /* QuadVerticies.TopRight */], worldLight.vertices[1 /* QuadVerticies.TopLeft */], worldLight.vertices[2 /* QuadVerticies.BottomLeft */], worldLight.vertices[3 /* QuadVerticies.BottomRight */], worldAO.vertices[0 /* QuadVerticies.TopRight */], worldAO.vertices[1 /* QuadVerticies.TopLeft */], worldAO.vertices[2 /* QuadVerticies.BottomLeft */], worldAO.vertices[3 /* QuadVerticies.BottomRight */], animData.vertices[2 /* QuadVerticies.BottomLeft */], 2 /* QuadVerticies.BottomLeft */, vector3ShaderData);
     const bottomRightVoxelData = _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.create(worldLight.vertices[0 /* QuadVerticies.TopRight */], worldLight.vertices[1 /* QuadVerticies.TopLeft */], worldLight.vertices[2 /* QuadVerticies.BottomLeft */], worldLight.vertices[3 /* QuadVerticies.BottomRight */], worldAO.vertices[0 /* QuadVerticies.TopRight */], worldAO.vertices[1 /* QuadVerticies.TopLeft */], worldAO.vertices[2 /* QuadVerticies.BottomLeft */], worldAO.vertices[3 /* QuadVerticies.BottomRight */], animData.vertices[3 /* QuadVerticies.BottomRight */], 3 /* QuadVerticies.BottomRight */, vector4ShaderData);
-    const topRightMetadata = createSurfaceMetadata(topRightNor, worldAO.vertices[0 /* QuadVerticies.TopRight */], vector1Metadata);
-    const topLeftMetadata = createSurfaceMetadata(topLeftNor, worldAO.vertices[1 /* QuadVerticies.TopLeft */], vector2Metadata);
-    const bottomLeftMetadata = createSurfaceMetadata(bottomLeftNor, worldAO.vertices[2 /* QuadVerticies.BottomLeft */], vector3Metadata);
-    const bottomRightMetadata = createSurfaceMetadata(bottomRightNor, worldAO.vertices[3 /* QuadVerticies.BottomRight */], vector4Metadata);
+    const topRightMetadata = createSurfaceMetadata(topRightNor, worldAO.vertices[0 /* QuadVerticies.TopRight */], posY, shelter, vector1Metadata);
+    const topLeftMetadata = createSurfaceMetadata(topLeftNor, worldAO.vertices[1 /* QuadVerticies.TopLeft */], posY, shelter, vector2Metadata);
+    const bottomLeftMetadata = createSurfaceMetadata(bottomLeftNor, worldAO.vertices[2 /* QuadVerticies.BottomLeft */], posY, shelter, vector3Metadata);
+    const bottomRightMetadata = createSurfaceMetadata(bottomRightNor, worldAO.vertices[3 /* QuadVerticies.BottomRight */], posY, shelter, vector4Metadata);
     const indices = targetBuilder.mesh.indices;
     let indIndex = targetBuilder.mesh.indicieCount;
     const baseIndex = targetBuilder.mesh.vertexCount;
     targetBuilder.mesh.buffer.setIndex(baseIndex);
-    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, topRightPos, topRightNor, quad.uvs.vertices[0 /* QuadVerticies.TopRight */], topRightVoxelData, topRightMetadata, texture, overlayTextures);
+    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, topRightPos, topRightNor, quad.uvs.vertices[0 /* QuadVerticies.TopRight */], topRightVoxelData, topRightMetadata, wctx, texture, overlayTextures);
     targetBuilder.mesh.buffer.setIndex(baseIndex + 1);
-    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, topLeftPos, topLeftNor, quad.uvs.vertices[1 /* QuadVerticies.TopLeft */], topLeftVoxelData, topLeftMetadata, texture, overlayTextures);
+    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, topLeftPos, topLeftNor, quad.uvs.vertices[1 /* QuadVerticies.TopLeft */], topLeftVoxelData, topLeftMetadata, wctx, texture, overlayTextures);
     targetBuilder.mesh.buffer.setIndex(baseIndex + 2);
-    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, bottomLeftPos, bottomLeftNor, quad.uvs.vertices[2 /* QuadVerticies.BottomLeft */], bottomLeftVoxelData, bottomLeftMetadata, texture, overlayTextures);
+    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, bottomLeftPos, bottomLeftNor, quad.uvs.vertices[2 /* QuadVerticies.BottomLeft */], bottomLeftVoxelData, bottomLeftMetadata, wctx, texture, overlayTextures);
     targetBuilder.mesh.buffer.setIndex(baseIndex + 3);
-    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, bottomRightPos, bottomRightNor, quad.uvs.vertices[3 /* QuadVerticies.BottomRight */], bottomRightVoxelData, bottomRightMetadata, texture, overlayTextures);
+    addVertex(targetBuilder.mesh.buffer.curentIndex, targetBuilder.mesh.buffer.currentArray, origin, bottomRightPos, bottomRightNor, quad.uvs.vertices[3 /* QuadVerticies.BottomRight */], bottomRightVoxelData, bottomRightMetadata, wctx, texture, overlayTextures);
     indIndex = targetBuilder.mesh.indicieCount;
     if (!quad.doubleSided) {
         let index = baseIndex;
@@ -1997,7 +2052,7 @@ function addVoxelQuad(builder, quad, targetBuilder = builder) {
     }
     builder.vars.reset();
 }
-function addVertex(index, array, origin, position, normal, uvs, voxelData, metadata, texture, overlayTextures) {
+function addVertex(index, array, origin, position, normal, uvs, voxelData, metadata, worldContext, texture, overlayTextures) {
     index *= _VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.VertexFloatSize;
     array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.PositionOffset + index] =
         position.x + origin.x;
@@ -2016,6 +2071,9 @@ function addVertex(index, array, origin, position, normal, uvs, voxelData, metad
         _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.createTextureIndex(overlayTextures.y, overlayTextures.z);
     array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.TextureIndexOffset + index + 2] =
         _VoxelShaderData__WEBPACK_IMPORTED_MODULE_1__.VoxelShaderData.createTextureIndex(overlayTextures.w, 0);
+    array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.ColorOffset + index] = worldContext.x;
+    array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.ColorOffset + index + 1] = worldContext.y;
+    array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.ColorOffset + index + 2] = worldContext.z;
     array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.VoxelDataOFfset + index] = voxelData.x;
     array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.VoxelDataOFfset + index + 1] = voxelData.y;
     array[_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshVertexConstants.VoxelDataOFfset + index + 2] = voxelData.z;

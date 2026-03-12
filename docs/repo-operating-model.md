@@ -1,402 +1,457 @@
-# Repo Operating Model
+# Repo Operating Model — DivineVoxelEngine
+
+> Documento de contexto condensado. Objetivo: eliminar el costo de recuperar contexto entre sesiones.
+> Última actualización: 2026-03-13
+
+---
 
 ## Objetivo
 
-Este documento resume como funciona realmente este repo en la practica, no solo como esta organizado en carpetas. La meta es reducir tiempo perdido en iteraciones futuras, evitar repetir caminos muertos de depuracion y dar una base comun para decidir rapidamente en que capa esta un problema.
+Este documento resume como funciona realmente este repo en la practica: arquitectura, build, pipeline PBR, materiales importados, anti-patrones, estado actual. Sirve como mapa operativo para no redescubrir lecciones ya aprendidas.
 
-No reemplaza la documentacion de features concretas. Sirve como mapa operativo del monorepo.
+No reemplaza la documentacion de features concretas (ver `docs/material-layering-master-plan.md` para detalle de Etapas).
 
 ## Resumen Ejecutivo
 
-- Este repo es un monorepo TypeScript con una separacion fuerte entre motor, renderers, demos, testing data y librerias base.
-- El flujo real de trabajo no consume `src` directamente desde los demos: normalmente se edita `packages/*/src`, luego se regenera `dist`, y despues los demos/test consumen ese `dist`.
-- `packages/vlox` es el motor y la orquestacion multi-hilo.
-- `packages/vlox-babylon` es el adaptador/renderizador Babylon y contiene la mayor parte de la logica visual, materiales, texturas GPU y escenas voxel en Babylon.
-- `demos/Vlox` es una aplicacion host de validacion. No deberia cargarse con fixes permanentes del renderer salvo que el problema sea realmente del bootstrap del demo.
-- El roadmap de materiales ya no esta en fase teorica de import: `material-import` existe, arranca y es hoy un path experimental vivo del renderer PBR.
-- Muchos bugs que "parecen del mundo" en realidad viven en capas distintas:
-  - datos y voxel catalogo
-  - sincronizacion entre workers
-  - meshing / entrega de buffers
-  - inicializacion del renderer
-  - ciclo de vida de materiales Babylon
-  - escena / camara / benchmark shell
+- Monorepo TypeScript con separacion fuerte entre motor (`vlox`), renderers (`vlox-babylon`, `vlox-three`, `vlox-quantum`), demos y librerias base (`amodx`).
+- **Stack**: Babylon.js v7.34+ · GLSL ES 3.00 · Webpack 5 · TypeScript 5.8+
+- Build order: `vlox` → `vlox-babylon` (emite a `dist/`) → demo (webpack consume `dist/`, NO `src/`).
+- **5 presets PBR activos** con 0 errores shader, 82-120 FPS, todos validados estables.
+- **Pipeline de materiales importados** completo: manifest JSON canónico → ImportedMaterialManifest.ts → atlas creation → GPU sampler2DArray → shader sampling.
+- **19/24 texture layers** con PBR maps importados (37 mappings, 111 archivos). 5 placeholders = debug/liquids/foam.
+- **Etapas cumplidas**: 0A, 0B, 0, 1, 2, 3, 5, 6, 7. **En progreso**: Etapa 4 (metadata ampliada).
+- Bugs que "parecen del mundo" viven en capas distintas: datos/catálogo, sync workers, meshing, init renderer, ciclo de vida materiales Babylon, escena/cámara/benchmark.
 
-## Estructura Real Del Repo
+## Estructura Del Repo
 
-### 1. Capa Base: `libs/`
+```
+raíz/
+├─ libs/amodx/          → Librerías base (binary, threads, math, ncs, schemas, elm, flow, etc.)
+├─ libs/amodx-elms/     → Elementos UI (flow)
+├─ packages/
+│  ├─ vlox/             → Core engine (textures, voxels, mesher, workers, renderer contract)
+│  ├─ vlox-babylon/     → Renderer Babylon.js + materiales PBR + shaders
+│  ├─ vlox-three/       → Renderer Three.js
+│  ├─ vlox-quantum/     → Renderer Quantum
+│  ├─ magic/            → Parser de efectos
+│  └─ magic-quantum/    → Efectos post-procesado Quantum
+├─ demos/Vlox/          → Demo principal (entry point, benchmarks, presets, imported materials)
+├─ demos/VloxMinimal/   → Demo mínimo
+├─ testing/             → Vlox, VloxBuilder, VloxFlow, VloxShared (datos compartidos)
+├─ games/vlox*/         → Juegos experimentales
+├─ scripts/             → Generador manifest, validador assets, build helpers
+├─ static/assets/       → Texturas, JSON compactados, skybox, audio, imported materials
+└─ docs/                → Documentación técnica (este archivo, master plan)
+```
 
-`libs/amodx/*` y `libs/amodx-elms/*` contienen utilidades base del ecosistema:
+### Capas y responsabilidades
 
-- threads
-- math
-- binary
-- audio
-- schemas
-- flow
-- controles y utilidades varias
+| Capa | Paquete | Rol |
+|------|---------|-----|
+| **Base** | `libs/amodx/*` | Utilidades (threads, math, binary, schemas). Rara vez causa bugs visuales. |
+| **Motor** | `packages/vlox` | Núcleo: datos voxel, workers, mesher, textures, renderer contract. No es Babylon. |
+| **Renderer** | `packages/vlox-babylon` | Adaptador Babylon: materiales, shaders, texturas GPU, escena, culling, PBR plugin. |
+| **Demo** | `demos/Vlox` | Shell de validación: URL params, preset routing, benchmark UI, imported materials. |
+| **Datos** | `testing/VloxShared` | TextureData, VoxelData — consumidos por demos y tests. |
 
-Estas librerias soportan al motor, pero normalmente no son el primer lugar para depurar problemas visuales del renderer.
+**Regla**: si un fix es del renderer, debe vivir en `packages/vlox-babylon`, no en el demo.
 
-### 2. Capa Motor: `packages/vlox`
+---
 
-`packages/vlox/src` contiene el nucleo del engine:
+## Build & Dev Commands
 
-- `Contexts/`: runtime distribuido por tipo de worker
-- `World/`, `WorldSimulation/`: datos y simulacion del mundo
-- `Mesher/`: generacion de mallas voxel
-- `Textures/`: registro y compilacion de texturas lógicas
-- `Voxels/`: catalogo voxel, LUTs, reglas y modelos
-- `Renderer/`: contrato abstracto que implementan los adaptadores visuales
-- `Init/StartRenderer.ts`: punto real de arranque del lado render
+| Acción | Comando | Notas |
+|--------|---------|-------|
+| **Build vlox-babylon** | `cd packages/vlox-babylon/src; npx tsc` | Emite a `dist/`. Demo consume `dist/`, NO `src/`. En Windows usar comando directo (package.json usa `mkdir -p`). |
+| **Build stack completo** | `npm run build` (raíz) | Recompila `vlox` + `vlox-babylon` via `scripts/build-workspace-package.mjs` |
+| **Dev server demo** | `cd demos/Vlox; npm start` | `http://localhost:9002` (http, `open: false`) |
+| **Build demo prod** | `cd demos/Vlox; npm run build` | Webpack prod config |
+| **Upscale texturas** | `npm run assets:textures-upscale:all` | Genera `static/assets/textures-upscaled/x2`, `x3` |
+| **Validar assets** | `node scripts/validate-imported-materials.mjs` | Escanea manifest, verifica archivos, cobertura upscale |
+| **Generar manifest** | `node scripts/generate-material-manifest.mjs --source <dir> --mapping <file>` | `--dry-run` para preview. CLI flags: `--atlas-json`, `--source-label`, `--output`. |
 
-La idea central es que `vlox` no es Babylon. `vlox` coordina datos, workers, voxels, registros, sync y entrega al renderer una interfaz comun.
+### Configuración webpack/ts relevante
 
-### 3. Capa Renderer Babylon: `packages/vlox-babylon`
+- `tsconfig.json`: `resolveJsonModule: true` (para importar manifest JSON)
+- `webpack`: `.json` en `resolve.extensions`
+- Hot-reload activo en dev server
 
-`packages/vlox-babylon/src` es donde el motor se traduce a Babylon:
+### Consecuencia operativa
 
-- `Init/`: bootstrap de render classic y PBR
-- `Matereials/`: materiales Babylon por sustancia y variantes
-- `Scene/`: implementaciones de escena voxel y buffer modes
-- `Renderer/`: `DVEBabylonRenderer`, culling y managers propios
-- `Meshes/`, `Voxels/`: puente entre datos voxel y mallas Babylon
-- `Textures/`: arrays e integracion GPU
-- `Shaders/`: shader code y plugins del material path
+Editar `packages/vlox-babylon/src/...` NO cambia el demo hasta regenerar `dist`:
+1. Editar `packages/vlox-babylon/src/...`
+2. `cd packages/vlox-babylon/src && npx tsc`
+3. Webpack rebuild en `demos/Vlox`
+4. Recargar browser
 
-Este paquete es la capa correcta para bugs como:
+---
 
-- materiales negros
-- mapas PBR no aplicados
-- problemas de invalidacion de materiales
-- buffer mode / visibilidad / scene wiring Babylon
-- diferencias entre Classic y PBR con el mismo mundo
+## Arquitectura del Renderer PBR (Babylon.js)
 
-### 4. Capa Host De Validacion: `demos/Vlox`
+### Jerarquía de clases
 
-`demos/Vlox` es el shell mas importante para validar cambios del motor y renderer.
+```
+DVEBRPBRMaterial (implements MaterialInterface)
+├── PBRBaseMaterial (Babylon)
+├── DVEPBRMaterialPlugin (extends MaterialPluginBase)
+│   ├── Shader hooks: CUSTOM_VERTEX_DEFINITIONS, CUSTOM_VERTEX_UPDATE_POSITION,
+│   │   CUSTOM_FRAGMENT_DEFINITIONS, CUSTOM_FRAGMENT_UPDATE_ALBEDO,
+│   │   CUSTOM_FRAGMENT_BEFORE_LIGHTS, CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION
+│   ├── UBO bindings via onUBSet callback
+│   └── Feature gates: shouldUseImportedMaterialMaps(), hasImportedMaterialMapsEnabled()
+├── MaterialFamilyProfiles → perfiles PBR por familia (roughness, metallic, intensity, colores)
+└── ActiveTerrainPBRFlags → flags de features terrain
+```
 
-Su responsabilidad real:
+### GPU Texture Arrays (sampler2DArray)
 
-- crear `Engine`, `Scene`, `Camera` y workers del browser
-- leer URL params y elegir benchmark / renderer / preset
-- inicializar `InitDVEBRClassic` o `InitDVEPBR`
-- llamar a `StartRenderer(...)`
-- lanzar `start-world`
-- montar HUD, benchmark UI y banderas de debug
+| Sampler ID | Contenido |
+|-----------|-----------|
+| `dve_voxel` | Albedo atlas compactado (23 texturas) |
+| `dve_voxel_normal` | Normal maps importados |
+| `dve_voxel_material` | Material maps importados (roughness/metallic/AO) |
 
-No es el lugar ideal para fixes permanentes del renderer. Si un workaround en el demo arregla algo visual, normalmente solo demuestra el problema y luego debe bajar al paquete correcto.
+### Material Families
 
-### 5. Datos De Prueba Y Catalogo Compartido: `testing/VloxShared`
+`TerrainMaterialFamily` enum: Default · Soil · Rock · Flora · Liquid · Wood · Cultivated · Exotic
 
-`testing/VloxShared/dist/Data/*` provee datos usados por demos y tests:
+Profiles por preset: `getMaterialImportProfile`, `getOptimumInspiredProfile`, `getUniversalisInspiredProfile`, `getPBRPremiumProfile`, `getVisualV2Profile`, `getTriplanarProfile`, `getWetnessProfile`.
 
-- `VoxelData`
-- `TextureData`
+### Feature Flags (ActiveTerrainPBRFlags.ts)
 
-En la practica es una pieza clave para benchmarks. Si falta un material, una textura o una capa importada, muchas veces el origen esta aqui o en como esos datos son consumidos por `vlox-babylon`.
+`visualV2` · `macroVariation` · `materialTriplanar` · `materialWetness` · `surfaceMetadata` · `surfaceOverlays` · `nearCameraHighDetail` · `microVariation` · `surfaceHeightGradient`
 
-### 6. Otros Frentes
+Todas validadas estables (phase-3). `isUnstablePBRSurfaceContextPreset()` retorna `false`.
 
-- `demos/VloxMinimal`: ejemplo host mas simple
-- `testing/Vlox`: harness de pruebas mas orientado a validar integracion
-- `games/*`: capas de producto/lib de juego, no el primer lugar para depurar renderer base
-- `docs/*`: diseño, roadmaps y planes tecnicos por feature
-- `External/*`: material de referencia o apoyo. No debe convertirse en una segunda fuente de verdad para codigo que ya vive en `packages/*/src`.
+---
 
-Si aparece codigo duplicado en `External/*`, la fuente de verdad sigue siendo la implementacion interna del paquete correspondiente salvo que una decision explicita del repo diga lo contrario.
+## Archivos Clave — Mapa de Navegación
 
-## Modelo De Build Que Realmente Usa El Repo
+### Motor / Renderer
 
-## Lo Importante
+| Archivo | Rol |
+|---------|-----|
+| `packages/vlox-babylon/src/Matereials/PBR/DVEPBRMaterialPlugin.ts` | Plugin shader — hooks, uniforms, feature gates |
+| `packages/vlox-babylon/src/Matereials/PBR/DVEBRPBRMaterial.ts` | Clase material PBR — composición plugin + texturas |
+| `packages/vlox-babylon/src/Init/PBR/InitDVEBRPBR.ts` | Init PBR: HDR, pipeline, SSR, sombras, perfiles |
+| `packages/vlox-babylon/src/Init/Default/CreateDefaultRenderer.ts` | Init compartido Classic/PBR: texturas, sustancias, UBO |
+| `packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts` | Perfiles PBR por familia |
+| `packages/vlox-babylon/src/Matereials/PBR/ActiveTerrainPBRFlags.ts` | Feature flags terrain |
+| `packages/vlox/src/Init/StartRenderer.ts` | Arranque motor — sync workers, init renderer |
 
-La mayoria del repo funciona con este patron:
+### Demo / Benchmark
 
-1. Editar `src` dentro del paquete correspondiente.
-2. Regenerar su `dist` con el script raiz adecuado.
-3. Rebuild del demo o harness que consume ese `dist`.
-4. Validar en browser o prueba local.
+| Archivo | Rol |
+|---------|-----|
+| `demos/Vlox/src/Demo.ts` | Entry point — routing presets, URL params, init renderers |
+| `demos/Vlox/src/ImportedMaterialBenchmark.ts` | Carga texturas importadas, crea atlas, placeholders, validación |
+| `demos/Vlox/src/ImportedMaterialManifest.ts` | Importa JSON canónico, exporta Map por textureId |
+| `demos/Vlox/src/ImportedMaterialsPanel.ts` | UI panel materiales (toggle tecla `m`) |
+| `demos/Vlox/src/TerrainPhase0.ts` | Definiciones de presets benchmark |
 
-### Por Que Esto Importa
+### Datos / Assets
 
-El demo `Vlox` consume `../../packages/*/dist`, no los `src` vivos del paquete.
+| Archivo | Rol |
+|---------|-----|
+| `testing/VloxShared/src/Data/TextureData.ts` | 23 entradas textura — ⚠️ DEBE coincidir con atlas compactado |
+| `testing/VloxShared/src/Data/VoxelData.ts` | Definiciones voxel con modelo/textura |
+| `static/assets/imported-materials-manifest.json` | Manifest canónico (19 materiales, fuente única de verdad) |
+| `static/assets/imported-materials/optimum-realism-mapping.json` | Mapping explícito para atlas tiles |
+| `static/assets/compacted/dve_voxel.json` | Índice atlas compactado (23 nodos) |
 
-Eso significa que editar solo `packages/vlox-babylon/src/...` no cambia el comportamiento del demo hasta que se regenere `packages/vlox-babylon/dist`.
+### Scripts
 
-### Scripts Reales Clave
+| Archivo | Rol |
+|---------|-----|
+| `scripts/generate-material-manifest.mjs` | CLI generador de manifest desde pack externo |
+| `scripts/validate-imported-materials.mjs` | Validador de assets importados |
 
-Desde la raiz:
+---
 
-- `npm run init:divinevoxel:vlox`
-- `npm run init:divinevoxel:vlox-babylon`
-- `npm run init:all`
+## Pipeline de Materiales Importados
 
-Para rebuild del demo:
+### Flujo completo
 
-- desde `demos/Vlox`: `npx webpack --config webpack.config.dev.cjs`
+```
+Pack externo (Optimum Realism)
+    ↓ generate-material-manifest.mjs (--source, --mapping)
+imported-materials-manifest.json (fuente canónica)
+    ↓ ImportedMaterialManifest.ts (resolveJsonModule)
+Map<textureId, ManifestEntry>
+    ↓ ImportedMaterialBenchmark.ts
+    ├── createAtlasDataUrl() → canvas atlas 2×2 por textura atlas
+    ├── createBaseTextureSource() → carga individual por textura source
+    ├── placeholders → gray [128,128,128,255] (NO magenta)
+    └── validateManifestEntries() → validación al startup
+    ↓ DVEBRPBRMaterial
+    ├── Bind sampler2DArray: dve_voxel_normal, dve_voxel_material
+    └── shouldUseImportedMaterialMaps() → gate por preset
+    ↓ DVEPBRMaterialPlugin (shader)
+    └── Sample imported normal + material en fragment
+```
 
-### Consecuencia Operativa
+### Tipos de entrada en manifest
 
-Si el cambio es visual y esta en Babylon, la secuencia correcta suele ser:
+- **`source`**: Textura individual → `{ albedo, normal, material }` paths
+- **`atlas`**: Múltiples tiles por textura → `{ tileId: { albedo, normal, material } }`
 
-1. editar `packages/vlox-babylon/src/...`
-2. ejecutar `npm run init:divinevoxel:vlox-babylon`
-3. ejecutar webpack en `demos/Vlox`
-4. abrir o recargar la URL exacta del benchmark
+### Presets con imported maps activos
+
+`material-import` (x5) · `optimum-inspired` (x3) · `universalis-inspired` (x3) · `pbr-premium-v2` (x3)
+
+**Excluido**: `pbr-premium` — SSR samples=6 + imported maps = 0.96 FPS (anti-patrón #14).
+
+### Cobertura actual
+
+- 19/24 texture layers con PBR maps (37 mappings, 111 archivos)
+- 5 placeholders = debug/liquids/foam (no user-facing)
+- ~654 texturas block del pack externo disponibles pero no importadas aún
+
+---
+
+## Atlas Compactado — Regla Crítica
+
+El atlas compactado (`dve_voxel.json` / `dve_voxel.png`) y `TextureData.ts` deben estar **perfectamente sincronizados**:
+
+- `TextureData.ts` tiene 23 entradas con índices fijos
+- Cada índice mapea a un nodo en `dve_voxel.json`
+- **NUNCA modificar TextureData sin regenerar el atlas compactado** → violación = 1 FPS (anti-patrón #17)
+- `dve_sand` NO está en TextureData — funciona solo via inyección sintética en `getBenchmarkTextureBases()`
+
+---
+
+## Vertex Metadata System
+
+### Buffer layout (28 floats por vértice)
+
+| Offset | Dato |
+|--------|------|
+| 0-3 | Position |
+| 4-7 | Normal |
+| 8-11 | TextureIndex |
+| 12-13 | UV |
+| 14-17 | Color |
+| 18-21 | VoxelData |
+| 22-25 | **Metadata** (exposure, slope, cavity, topFlag) |
+
+### Surface metadata (4 canales)
+
+| Canal | Valor | Cómputo |
+|-------|-------|---------|
+| x | topExposure | `clamp01(normal.y)` |
+| y | slope | `clamp01(1 - abs(normal.y))` |
+| z | cavity | `clamp01(aoValue / 3)` |
+| w | topFaceFlag | `normal.y > 0.5 ? 1 : 0` |
+
+Consumido en shader via varying `dveMetadata` → drives surface overlays, micro/macro variation, cavity effects, slope masking.
+
+**Cambiar vertex layout → rebuild BOTH `vlox` AND `vlox-babylon` dist.**
+
+---
+
+## Presets y Benchmarks
+
+### Tabla de rendimiento (última validación 2026-03-13)
+
+| Preset | FPS | Meshes | SSR | Features | Imported Maps | Upscale |
+|--------|-----|--------|-----|----------|---------------|---------|
+| material-import | 120 | 146 | 4 samp, step 3, 48 max | 1 | ✅ 19 maps | x5 |
+| optimum-inspired | 120 | 102 | 4 samp, step 3, 48 max | 8 | ✅ 19 maps | x3 |
+| universalis-inspired | 120 | 102 | 4 samp, step 3, 48 max | 9 | ✅ 19 maps | x3 |
+| pbr-premium | 84 | 752 | 4→6 samp, step 3, 52 max | 11 | ❌ excluido | x3 |
+| pbr-premium-v2 | 82 | 646 | 4 samp, step 3, 50 max | 11 | ✅ 19 maps | x3 |
+
+**Todos**: Shadow 1024, Stable ✅, 0 errores shader.
+
+### URL de benchmark PBR
+
+```
+http://localhost:9002/?demo=beach&terrain-scene=sunlit-beach&terrain-benchmark=material-import&renderer=pbr&renderer-experimental=1
+```
+
+Parámetros: `terrain-benchmark=<preset>`, `terrain-texture-upscale=<2|3|5>`, `renderer=pbr`, `renderer-experimental=1`
+
+### pbr-premium-v2
+
+Universalis water/atmosphere + premium geometry (viewConeCulling, horizonCulling, transitionMeshes 20-44) + ACES tone mapping + envIntensity 0.68 + dual material profile layering.
+
+---
+
+## Water Shader (Etapa 5)
+
+Features implementados y validados:
+- Vertex wave displacement (3 sine waves) via `CUSTOM_VERTEX_UPDATE_POSITION`
+- `dve_time` uniform para animación
+- Dual-normal scrolling (noise-based)
+- Absorption tinting (shallow→deep)
+- SSS aproximado (Fresnel^3 edge glow + depth translucency)
+- Refraction depth + caustics animados (`dveNoise3()`)
+- Normal perturbation via `normalW` (`defines.NORMAL = true`)
+- Alpha por profundidad (0.82→0.92)
+- Fog filmico: fogColor profundo, contrast 1.08, exposure 1.22, bloom 0.54
+
+---
+
+## Hardening Aplicado (2026-03-13)
+
+### Placeholder colors (ImportedMaterialBenchmark.ts)
+
+| Canal | Color actual | Antes |
+|-------|-------------|-------|
+| albedo | `[128, 128, 128, 255]` (gray neutro) | `[255, 0, 255, 255]` (magenta) |
+| normal | `[128, 128, 255, 255]` (flat normal) | sin cambio |
+| material | `[96, 110, 128, 255]` (roughness media) | sin cambio |
+
+### Validaciones runtime
+
+- `validateManifestEntries()` — startup: valida atlas tiles, source entries, channel paths
+- Atlas loading: `Promise.allSettled` + conteo fulfilled/rejected, warn parcial, error colapso total
+- `createBaseTextureSource()` — valida paths de canales, fallback graceful
+
+---
+
+## Anti-Patrones Críticos — No Repetir
+
+### Shaders & Uniforms (1-6)
+
+1. **`ubo: []` vacío** → todo uniform necesita `{ name }` en `ubo[]`
+2. **`externalUniforms`** → no existe, solo `ubo`, `vertex`, `fragment`
+3. **Precision inconsistente** → siempre `uniform highp int` explícito en ambos stages
+4. **Uniforms fuera de `#ifdef`** → declarar dentro del guard del plugin
+5. **UV1 no disponible** → `prepareDefines()` debe setear `defines.UV1 = true`
+6. **Functions gateadas** → si el bloque siempre ejecuta, dependencias siempre emitidas
+
+### Debugging (7-12)
+
+7. **`isReady() === false`** → no es error, usar `isReadyForSubMesh(mesh, submesh)`
+8. **Negro ≠ albedo roto** → verificar `voxelData` lighting primero
+9. **`positionUpdated` en `MAIN_BEGIN`** → no existe, usar `CUSTOM_VERTEX_UPDATE_POSITION`
+10. **`normalW` en líquidos** → `defines.NORMAL = true` en `prepareDefines()` lo activa
+11. **`UPDATE_ALBEDO` scope** → corre en función separada, no en `main()`. Variables son locales.
+12. **`finalSpecular`** → no disponible en `BEFORE_FINALCOLORCOMPOSITION`, solo `finalDiffuse`
+
+### Performance (13-14)
+
+13. **SSR agresivo** → `step=2, maxSteps>=64, blurDownsample=1` = ~1 FPS. Seguro: `step>=3, maxSteps<=52, blurDownsample>=2`
+14. **Imported maps + SSR** → sampler2DArray extra + SSR samples>=6 = catástrofe. Excluir de presets SSR agresivo.
+
+### Pipeline de texturas (15-18)
+
+15. **`shouldUseImportedMaterialMaps()` con sustancias** → IDs genéricos (`"dve_solid"`) no matchean familias → early return explícito
+16. **Atlas `Promise.all`** → un 404 colapsa todo. Usar `Promise.allSettled` + rellenar celdas vacías con primera tile
+17. **TextureData vs atlas compactado** → DEBEN estar sincronizados. Violación = 1 FPS
+18. **Upscaled textures parciales** → copiar a TODOS los directorios (x2, x3, x5), si no los 404 cascadean
+
+---
 
 ## Flujo Real De Runtime
 
-## 1. Entrada Del Demo
+### Secuencia de arranque
 
-`demos/Vlox/src/index.ts`:
+```
+index.ts → DOMContentLoaded → lee URL params → Demo.ts
+    ↓
+Demo.ts:
+  1. Canvas + workers (World, Mesher, Generator)
+  2. Babylon Engine, Scene, Camera, luz base
+  3. Lee flags/preset desde URL
+  4. Sync EngineSettings
+  5. Init renderer (Classic o PBR)
+  6. StartRenderer(...) → sync workers → renderer.init()
+  7. start-world → generación de mundo
+  8. HUD + benchmark UI
+```
 
-- espera `DOMContentLoaded`
-- lee params de URL
-- si no hay `demo`, monta selector
-- si si hay, carga `Demo.ts`
+### Globals de debug (browser)
 
-## 2. Bootstrap Del Demo
+- `window.__DVE_SCENE__` — acceso a scene (no usar `BABYLON.Engine.LastCreatedEngine` — tree-shaken)
+- `window.__DVE_BOOT_STAGE__`, `window.__DVE_BABYLON_RENDERER__`, `window.__DVE_TERRAIN_BENCHMARK__`
+- Material readiness: `material.isReadyForSubMesh(mesh, sub)` (no `material.isReady()`)
+- GPU pixel read: dentro de `scene.onAfterRenderObservable` (preserveDrawingBuffer = false)
+- Material panel: tecla `m`
+- `scene.metadata.disableMeshCulling = true` en material-showcase
 
-`demos/Vlox/src/Demo.ts` hace lo siguiente:
-
-1. crea canvas y contenedor
-2. crea workers de `World`, `Mesher`, `Generator`
-3. crea `Babylon Engine`, `Scene`, `Camera`, luz base
-4. lee flags y preset desde URL
-5. sincroniza `EngineSettings`
-6. elige renderer Classic o PBR
-7. expone globals de debug en `window`
-8. llama `StartRenderer(...)`
-9. monta HUD y benchmark UI
-10. corre `start-world`
-
-Ademas publica señales muy utiles de debug:
-
-- `window.__DVE_BOOT_STAGE__`
-- `window.__DVE_SCENE__`
-- `window.__DVE_BABYLON_RENDERER__`
-- `window.__DVE_TERRAIN_BENCHMARK__`
-
-Estas globals son parte del flujo real de investigacion en browser y conviene mantenerlas.
-
-## 3. Arranque Del Motor Render
-
-`packages/vlox/src/Init/StartRenderer.ts` es el centro de arranque del lado render.
-
-Hace, en esencia:
-
-1. crea `DivineVoxelEngineRender`
-2. inicializa `Threads` para el contexto render
-3. sincroniza `EngineSettings`
-4. conecta world worker, meshers y generators
-5. espera que existan tareas base como `sync-data`
-6. genera el `syncData` inicial desde voxels/materials/substances
-7. inicializa tasks del renderer y mesher
-8. envia `sync-data` a threads relevantes
-9. llama `await DVER.renderer.init(DVER)`
-
-Esto marca una frontera clave:
-
-- Si el bug ocurre antes de `renderer.init`, suele ser un problema de arranque, sync, datos o workers.
-- Si ocurre despues y hay geometria pero no imagen correcta, suele ser del renderer.
-
-## 4. Adaptador Babylon
-
-`packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts` implementa `DVERenderer`.
-
-Responsabilidades:
-
-- mantener referencia singleton al renderer Babylon
-- elegir buffer mode (`single` o `multi`) segun `EngineSettings`
-- crear `sectorMeshes`
-- inicializar culling
-- inicializar la `voxelScene` cuando aplica
-
-No contiene toda la logica visual. Es el coordinador del adaptador Babylon.
-
-## 5. Creacion De Texturas Y Materiales Babylon
-
-`packages/vlox-babylon/src/Init/Default/CreateDefaultRenderer.ts` es el centro comun de Classic y PBR.
-
-Hace varias cosas importantes:
-
-1. compila y registra texturas mediante `TextureManager`
-2. crea image arrays y texturas de animacion GPU
-3. construye la lista de sustancias por defecto:
-   - `dve_glow`
-   - `dve_flora`
-   - `dve_flora_transparent`
-   - `dve_solid`
-   - `dve_transparent`
-   - `dve_liquid`
-4. agrega materiales especiales como `dve_item` y `dve_voxel_particle`
-5. registra materiales en `renderer.materials`
-6. instala un `onBeforeRenderObservable` para:
-   - tick de texturas animadas
-   - update de UBO / scene options
-   - sync de materiales cuando hace falta
-7. ejecuta `afterCreate(...)` del init concreto
-
-Este archivo es uno de los mejores puntos de inspeccion cuando un problema afecta tanto a Classic como a PBR o cuando parece haber un desfase entre datos GPU, texturas y materiales vivos.
-
-## 6. Inicializacion Classic Y PBR
-
-Classic y PBR comparten `CreateDefaultRenderer`, pero difieren en como crean el material y en las fases posteriores de perfilado de escena.
-
-### Classic
-
-Usa su propio material/shader path y suele ser mejor baseline de verificacion de mundo/camara/meshing.
-
-### PBR
-
-`packages/vlox-babylon/src/Init/PBR/InitDVEBRPBR.ts` hace ademas:
-
-- preparar entorno HDR
-- crear `DefaultRenderingPipeline`
-- crear SSR
-- crear luces y sombras
-- aplicar perfiles de atmosfera y renderer
-- ajustar materiales PBR por preset/benchmark
-
-En problemas de imported materials o beach benchmark, este archivo es uno de los centros mas importantes.
+---
 
 ## Donde Vive Cada Tipo De Problema
 
-## Si El Mundo No Existe O No Se Entrega
+### Si el mundo no existe o no se entrega
 
-Mirar primero:
+Mirar: `packages/vlox/src/Init/StartRenderer.ts`, `packages/vlox/src/Contexts/*`, `packages/vlox/src/World/*`, workers en `demos/Vlox/src/Contexts/*`
 
-- `packages/vlox/src/Init/StartRenderer.ts`
-- `packages/vlox/src/Contexts/*`
-- `packages/vlox/src/World/*`
-- workers del demo en `demos/Vlox/src/Contexts/*`
+Señales: `start-world` no hace nada, workers sin `sync-data`, no crecen meshes.
 
-Señales tipicas:
+### Si hay mundo pero la imagen es incorrecta
 
-- `start-world` no hace nada
-- workers no reciben `sync-data`
-- no crecen meshes reales
-- errores de buffers transferidos o snapshots
+Mirar: `CreateDefaultRenderer.ts`, `InitDVEBRPBR.ts`, `packages/vlox-babylon/src/Matereials/*`
 
-## Si Hay Mundo Pero La Imagen Es Incorrecta
+Señales: benchmark estable pero canvas negro, materiales sin mapas, diferencias Classic vs PBR.
 
-Mirar primero:
+### Si solo falla un preset
 
-- `packages/vlox-babylon/src/Init/Default/CreateDefaultRenderer.ts`
-- `packages/vlox-babylon/src/Init/PBR/InitDVEBRPBR.ts`
-- `packages/vlox-babylon/src/Matereials/*`
-- `packages/vlox-babylon/src/Renderer/*`
+Mirar: `TerrainPhase0.ts`, `TerrainBenchmarkScenes.ts`, `ImportedMaterialBenchmark.ts`, `EngineSettings.settings.terrain`
 
-Señales tipicas:
-
-- benchmark estable pero canvas negro
-- materiales sin mapas o sin textura correcta
-- diferencias Classic vs PBR con misma escena
-- reflejos, fog, atmosphere o SSR rotos
-
-## Si Solo Falla Un Benchmark O Preset
-
-Mirar primero:
-
-- `demos/Vlox/src/TerrainPhase0.ts`
-- `demos/Vlox/src/TerrainBenchmarkScenes.ts`
-- `demos/Vlox/src/ImportedMaterialBenchmark.ts`
-- `EngineSettings.settings.terrain`
-
-Muchas rutas visuales en este repo dependen de presets y flags, no solo del renderer base.
-
-## Estado Actual Del Camino De Materiales
-
-En este momento conviene pensar el roadmap asi:
-
-- `Etapa 0A` y `Etapa 0B` ya quedaron cubiertas de forma experimental para el caso `material-import`.
-- La fase activa real es `Etapa 1`: arrays PBR multiples ya conectadas, pero todavia con inestabilidad shader y fallbacks en Babylon.
-- Las features de layering mas ambiciosas (`macroVariation`, `wetness`, `surfaceOverlays`, `near detail`) ya existen como piezas del plugin, pero no deben tratarse como etapa cerrada mientras la base multi-array siga fragil.
-
-Eso evita una lectura equivocada del repo: hoy el problema principal ya no es "como meter materiales externos por primera vez", sino "como estabilizar y generalizar el path multi-array que ya esta corriendo".
+---
 
 ## Lecciones Duras Ya Ganadas
 
-Estas son conclusiones practicas que conviene no redescubrir.
+1. **`stable: true` no garantiza imagen correcta** — benchmark puede ser estable con canvas negro.
+2. **Separar "mundo entregado" de "material visible"** — mallas activas + stable no implica rendering correcto.
+3. **`markAsDirty(127)` fue la prueba clave** — demostró que el problema era invalidación de material, no geometría.
+4. **No confiar en `instanceof PBRMaterial`** — bundling rompe identidad de módulo. Usar `material.getClassName?.() === "PBRMaterial"`.
+5. **Fix del renderer no debe quedarse en el demo** — workaround en Demo.ts demuestra causa, solución va a `packages/vlox-babylon`.
+6. **Dev server viejo contamina** — confirmar puerto limpio, URL exacta, bundle recién reconstruido.
+7. **Verificar con medición, no solo a ojo** — leer overlay benchmark, inspeccionar globals, muestrear brillo canvas.
 
-### 1. `stable: true` No Significa Imagen Correcta
+---
 
-El benchmark puede marcarse estable mientras el canvas sigue negro. `stable` no es una señal suficiente para afirmar que el renderer PBR ya compilo o que la escena ya esta visible.
+## Licencias de Assets Externos
 
-### 2. Hay Que Separar "Mundo Entregado" De "Material Visible"
+| Fuente | Licencia | Uso permitido |
+|--------|----------|---------------|
+| **Optimum Realism** | Restrictiva | Solo referencia visual. No redistribuir texturas. |
+| **Universalis** | Restrictiva | Solo referencia. No incluir partes sin permiso. |
+| **Arc shader** | MIT | Adaptación directa permitida. |
+| **Noble shaders** | GPLv3 | Solo referencia. Copiar código = GPL obligations. |
 
-En la investigacion del beach benchmark PBR se confirmo que:
+---
 
-- habia mallas activas
-- el mundo si existia
-- el benchmark llegaba a `stable`
-- pero el canvas seguia negro
+## Context7 Library IDs (documentación vía MCP)
 
-Eso movio correctamente el foco desde world generation hacia el ciclo de vida de materiales Babylon.
+- **Babylon.js**: `/babylonjs/babylon-js` (docs), `/nicedoc-io/babylonjs-doc` (alt), `/nicedoc-io/babylonjs-havok-plugin`, `/nicedoc-io/babylonjs-toolkit`
+- **Three.js**: `/mrdoob/three-js`, `/gkjohnson/three-bvh-csg`, `/nicedoc-io/three-js-webgpu-tsl`
 
-### 3. `markAsDirty(127)` En Materiales Vivos De Babylon Fue La Prueba Clave
+---
 
-Cuando se llamo manualmente `markAsDirty(127)` sobre los `PBRMaterial` vivos en `scene.materials`, la playa aparecio inmediatamente.
+## Estado Actual y Próximos Pasos
 
-Eso demostro que el problema no era puramente de geometria, camara o HUD, sino de invalidacion/recompilacion efectiva del material en runtime.
+### Completado
 
-### 4. No Confiar En `instanceof PBRMaterial` En Este Bundle
+- ✅ Etapas 0A, 0B, 0, 1, 2, 3, 5, 6, 7 — todas cumplidas y validadas
+- ✅ 5 presets, 0 errores shader, 82-120 FPS
+- ✅ 19 materiales importados (111 archivos PBR)
+- ✅ Hardening anti-magenta (gray placeholders, Promise.allSettled, validación startup)
+- ✅ Pipeline CLI completo (generador + validador + mapping)
+- ✅ UI panel de materiales (toggle `m`)
+- ✅ Water shader completo (SSS, caustics, normal perturbation, fog filmico)
 
-En este repo hay suficiente complejidad de bundling como para que la identidad de modulo haga fallar `instanceof` en runtime aunque el material si sea un `PBRMaterial` funcional.
+### En progreso
 
-Para scans de runtime de materiales en escena conviene usar deteccion estructural, por ejemplo:
+- ⏳ **Etapa 4** — Metadata de superficie ampliada (humedad, altura, blending dirigido)
 
-- `material.getClassName?.() === "PBRMaterial"`
-- o `material.constructor?.name === "PBRMaterial"`
+### Pendiente
 
-### 5. Si El Fix Es Del Renderer, No Debe Quedarse En El Demo
+- Ampliar voxel palette (~654 texturas block disponibles, solo 37 mapeadas)
+- Transition geometry (Phase 4 preset definido pero experimental)
 
-Durante la investigacion PBR, un workaround en `demos/Vlox/src/Demo.ts` sirvio para demostrar la causa, pero no era el lugar correcto para dejar la solucion final. La solucion limpia quedo en `InitDVEBRPBR.ts`.
+### Reglas de oro
 
-### 6. El Demo Es Un Shell, No La Fuente De Verdad Del Renderer
-
-El demo es excelente para:
-
-- exponer globals
-- montar HUD
-- parametrizar benchmarks
-- reproducir bugs
-
-Pero cuando la raiz es del adaptador Babylon, la solucion estable debe vivir en `packages/vlox-babylon`.
-
-### 7. Display Index No Debe Volver A Bloquear Startup
-
-`CreateDisplayIndex(...)` debe mantenerse fuera del critical path del arranque visible. Sirve como tooling/inspeccion, no como requisito para que el mundo aparezca.
-
-### 8. Verificar Con Medicion, No Solo A Ojo
-
-Para problemas visuales intermitentes, el metodo mas fuerte usado aqui fue:
-
-- leer overlay del benchmark
-- inspeccionar `window.__DVE_*`
-- muestrear brillo del canvas en browser
-- comparar `avg/min/max`
-
-Eso evita confundir "parece roto" con "esta cargando lento" o "el HUD ya aparecio".
-
-### 9. `material-import` Puede Arrancar Y Seguir Inestable
-
-El beach benchmark PBR ya puede llegar a `demo:world-started`, marcar `stable: true` y mostrar HUD/fps correctos, pero aun asi emitir errores de compilacion y fallback shader en Babylon.
-
-Conclusion practica:
-
-- "ya arranca" no equivale a "Etapa 1 cerrada"
-- la validacion de este path debe incluir consola shader, no solo canvas visible
-
-### 10. Un Dev Server Viejo Puede Contaminar La Lectura Del Problema
-
-En este repo es facil reutilizar sin querer un webpack dev server con bundle viejo, overlay viejo o puerto ocupado.
-
-Cuando una validacion no cuadra con el codigo actual, conviene confirmar:
-
-- puerto realmente nuevo o proceso limpio
-- URL exacta
-- bundle recien reconstruido
+1. **No reabrir** Etapas 1, 2, 3 — estables y validadas
+2. **No reescribir** plomería de uniforms/shaders sin error de compilación confirmado en consola
+3. **No modificar** TextureData.ts sin regenerar atlas compactado
+4. **Siempre** copiar texturas importadas a x2/x3/x5
+5. **Siempre** validar con `validate-imported-materials.mjs` después de cambios en manifest
+6. **Siempre** verificar 0 errores shader y FPS estable después de cambios en renderer
 
 Abrir una instancia limpia en otro puerto puede ahorrar mas tiempo que seguir depurando sobre un host dudoso.
 

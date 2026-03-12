@@ -94,6 +94,13 @@ const benchmarkScenes = [
         terrainBenchmark: "universalis-inspired",
         renderer: "pbr",
     },
+    {
+        id: "material-showcase",
+        title: "Benchmark: Material Showcase",
+        demo: "classic",
+        terrainBenchmark: "baseline",
+        renderer: "pbr",
+    },
 ];
 function DemoOption(data, params) {
     const div = document.createElement("div");

@@ -126,7 +126,235 @@ body {
   margin-top: 8px;
   color: rgb(172, 191, 201);
 }
-`, "",{"version":3,"sources":["webpack://./src/core.css"],"names":[],"mappings":"AAAA;EACE,WAAW;EACX,YAAY;EACZ,SAAS;EACT,UAAU;AACZ;AACA;EACE,gBAAgB;EAChB,WAAW;EACX,YAAY;EACZ,SAAS;EACT,UAAU;EACV,iBAAiB;EACjB,YAAY;AACd;;AAEA;EACE,SAAS;EACT,UAAU;AACZ;;AAEA;EACE,cAAc;EACd,YAAY;EACZ,gBAAgB;EAChB,WAAW;EACX,YAAY;EACZ,kBAAkB;EAClB,UAAU;EACV,oBAAoB;AACtB;;AAEA;EACE,kBAAkB;EAClB,aAAa;EACb,eAAe;EACf,YAAY;EACZ,iBAAiB;EACjB,gBAAgB;EAChB,WAAW;EACX,YAAY;EACZ,kBAAkB;AACpB;;AAEA;EACE,kBAAkB;EAClB,yBAAyB;AAC3B;;AAEA;EACE,gCAAgC;EAChC,YAAY;EACZ,iBAAiB;EACjB,oBAAoB;EACpB,kBAAkB;AACpB;;AAEA;EACE,eAAe;EACf,kCAAkC;AACpC;;AAEA;EACE,YAAY;EACZ,UAAU;AACZ;;AAEA;EACE,iCAAiC;AACnC;;AAEA;EACE,mCAAmC;AACrC;;AAEA;EACE,kBAAkB;EAClB,SAAS;EACT,WAAW;EACX,YAAY;EACZ,kBAAkB;EAClB,kCAAkC;EAClC,2CAA2C;EAC3C,yBAAyB;EACzB,+CAA+C;EAC/C,eAAe;EACf,iBAAiB;EACjB,WAAW;EACX,0BAA0B;AAC5B;;AAEA;EACE,kBAAkB;EAClB,eAAe;EACf,yBAAyB;AAC3B;;AAEA;EACE,kBAAkB;AACpB;;AAEA;EACE,eAAe;EACf,yBAAyB;AAC3B","sourcesContent":["html {\r\n  width: 100%;\r\n  height: 100%;\r\n  margin: 0;\r\n  padding: 0;\r\n}\r\nbody {\r\n  overflow: hidden;\r\n  width: 100%;\r\n  height: 100%;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: black;\r\n  color: white;\r\n}\r\n\r\n* {\r\n  margin: 0;\r\n  padding: 0;\r\n}\r\n\r\n#render-canvas-container {\r\n  display: block;\r\n  border: none;\r\n  overflow: hidden;\r\n  width: 100%;\r\n  height: 100%;\r\n  position: absolute;\r\n  z-index: 0;\r\n  pointer-events: auto;\r\n}\r\n\r\n#render-canvas {\r\n  touch-action: none;\r\n  outline: none;\r\n  display: inline;\r\n  border: none;\r\n  user-select: none;\r\n  overflow: hidden;\r\n  width: 100%;\r\n  height: 100%;\r\n  position: relative;\r\n}\r\n\r\n.demo-title {\r\n  text-align: center;\r\n  color:    rgb(75, 3, 109);\r\n}\r\n\r\n.demo-container {\r\n  background-color: rgb(61, 5, 87);\r\n  color: white;\r\n  padding-top: 10px;\r\n  padding-bottom: 10px;\r\n  padding-left: 10px;\r\n}\r\n\r\n.demo-container:hover {\r\n  cursor: pointer;\r\n  background-color: rgb(106, 4, 153);\r\n}\r\n\r\n.demos {\r\n  margin: auto;\r\n  width: 80%;\r\n}\r\n\r\n.benchmark-option {\r\n  background-color: rgb(32, 75, 90);\r\n}\r\n\r\n.benchmark-option:hover {\r\n  background-color: rgb(45, 110, 132);\r\n}\r\n\r\n.terrain-benchmark-panel {\r\n  position: absolute;\r\n  top: 16px;\r\n  right: 16px;\r\n  width: 320px;\r\n  padding: 12px 14px;\r\n  background: rgba(10, 14, 18, 0.84);\r\n  border: 1px solid rgba(130, 189, 212, 0.35);\r\n  color: rgb(225, 238, 245);\r\n  font-family: Consolas, \"Courier New\", monospace;\r\n  font-size: 12px;\r\n  line-height: 1.45;\r\n  z-index: 10;\r\n  backdrop-filter: blur(8px);\r\n}\r\n\r\n.terrain-benchmark-panel h2 {\r\n  margin-bottom: 8px;\r\n  font-size: 14px;\r\n  color: rgb(148, 220, 255);\r\n}\r\n\r\n.terrain-benchmark-panel p {\r\n  margin-bottom: 4px;\r\n}\r\n\r\n.terrain-benchmark-note {\r\n  margin-top: 8px;\r\n  color: rgb(172, 191, 201);\r\n}\r\n"],"sourceRoot":""}]);
+
+/* ── Imported Materials Panel ── */
+.imported-materials-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  max-width: 340px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 10px 12px;
+  background: rgba(10, 14, 18, 0.88);
+  border: 1px solid rgba(130, 189, 212, 0.30);
+  color: rgb(225, 238, 245);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+.imp-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  color: rgb(148, 220, 255);
+  user-select: none;
+  padding-bottom: 4px;
+}
+
+.imp-header-collapsed {
+  padding-bottom: 0;
+}
+
+.imp-toggle {
+  font-size: 10px;
+  width: 12px;
+}
+
+.imp-count {
+  background: rgba(148, 220, 255, 0.18);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.imp-status {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.imp-status-active {
+  background: rgba(46, 204, 113, 0.22);
+  color: rgb(46, 204, 113);
+}
+
+.imp-status-inactive {
+  background: rgba(231, 76, 60, 0.22);
+  color: rgb(231, 76, 60);
+}
+
+.imp-section {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(130, 189, 212, 0.12);
+}
+
+.imp-section-title {
+  font-size: 11px;
+  color: rgb(148, 220, 255);
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.imp-pack-info {
+  color: rgb(172, 191, 201);
+  line-height: 1.55;
+}
+
+.imp-family-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.imp-family-stat {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.imp-family-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9px;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.imp-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.imp-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(130, 189, 212, 0.12);
+  border-radius: 3px;
+}
+
+.imp-card-placeholder {
+  opacity: 0.45;
+}
+
+.imp-thumb {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #111;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.imp-thumb-placeholder {
+  background: repeating-conic-gradient(#222 0% 25%, #333 0% 50%) 0 0 / 8px 8px;
+}
+
+.imp-card-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.imp-card-id {
+  font-weight: bold;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.imp-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.imp-atlas-tag {
+  font-size: 9px;
+  color: rgb(172, 191, 201);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+.imp-card-channels {
+  margin-top: 2px;
+  font-size: 10px;
+  color: rgb(172, 191, 201);
+  display: flex;
+  gap: 6px;
+}
+
+.imp-channel-ok {
+  color: rgb(46, 204, 113);
+}
+
+.imp-channel-miss {
+  color: rgb(231, 76, 60);
+}
+
+.imp-coverage {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: rgb(172, 191, 201);
+  margin-bottom: 4px;
+}
+
+.imp-coverage-bar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.imp-coverage-fill {
+  height: 100%;
+  background: rgb(46, 204, 113);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+.imp-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.imp-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(130, 189, 212, 0.3);
+  background: rgba(130, 189, 212, 0.1);
+  color: rgb(148, 220, 255);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.imp-btn:hover {
+  background: rgba(130, 189, 212, 0.22);
+}
+`, "",{"version":3,"sources":["webpack://./src/core.css"],"names":[],"mappings":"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","sourcesContent":["html {\r\n  width: 100%;\r\n  height: 100%;\r\n  margin: 0;\r\n  padding: 0;\r\n}\r\nbody {\r\n  overflow: hidden;\r\n  width: 100%;\r\n  height: 100%;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: black;\r\n  color: white;\r\n}\r\n\r\n* {\r\n  margin: 0;\r\n  padding: 0;\r\n}\r\n\r\n#render-canvas-container {\r\n  display: block;\r\n  border: none;\r\n  overflow: hidden;\r\n  width: 100%;\r\n  height: 100%;\r\n  position: absolute;\r\n  z-index: 0;\r\n  pointer-events: auto;\r\n}\r\n\r\n#render-canvas {\r\n  touch-action: none;\r\n  outline: none;\r\n  display: inline;\r\n  border: none;\r\n  user-select: none;\r\n  overflow: hidden;\r\n  width: 100%;\r\n  height: 100%;\r\n  position: relative;\r\n}\r\n\r\n.demo-title {\r\n  text-align: center;\r\n  color:    rgb(75, 3, 109);\r\n}\r\n\r\n.demo-container {\r\n  background-color: rgb(61, 5, 87);\r\n  color: white;\r\n  padding-top: 10px;\r\n  padding-bottom: 10px;\r\n  padding-left: 10px;\r\n}\r\n\r\n.demo-container:hover {\r\n  cursor: pointer;\r\n  background-color: rgb(106, 4, 153);\r\n}\r\n\r\n.demos {\r\n  margin: auto;\r\n  width: 80%;\r\n}\r\n\r\n.benchmark-option {\r\n  background-color: rgb(32, 75, 90);\r\n}\r\n\r\n.benchmark-option:hover {\r\n  background-color: rgb(45, 110, 132);\r\n}\r\n\r\n.terrain-benchmark-panel {\r\n  position: absolute;\r\n  top: 16px;\r\n  right: 16px;\r\n  width: 320px;\r\n  padding: 12px 14px;\r\n  background: rgba(10, 14, 18, 0.84);\r\n  border: 1px solid rgba(130, 189, 212, 0.35);\r\n  color: rgb(225, 238, 245);\r\n  font-family: Consolas, \"Courier New\", monospace;\r\n  font-size: 12px;\r\n  line-height: 1.45;\r\n  z-index: 10;\r\n  backdrop-filter: blur(8px);\r\n}\r\n\r\n.terrain-benchmark-panel h2 {\r\n  margin-bottom: 8px;\r\n  font-size: 14px;\r\n  color: rgb(148, 220, 255);\r\n}\r\n\r\n.terrain-benchmark-panel p {\r\n  margin-bottom: 4px;\r\n}\r\n\r\n.terrain-benchmark-note {\r\n  margin-top: 8px;\r\n  color: rgb(172, 191, 201);\r\n}\r\n\r\n/* ── Imported Materials Panel ── */\r\n.imported-materials-panel {\r\n  position: absolute;\r\n  top: 16px;\r\n  left: 16px;\r\n  max-width: 340px;\r\n  max-height: calc(100vh - 32px);\r\n  overflow-y: auto;\r\n  padding: 10px 12px;\r\n  background: rgba(10, 14, 18, 0.88);\r\n  border: 1px solid rgba(130, 189, 212, 0.30);\r\n  color: rgb(225, 238, 245);\r\n  font-family: Consolas, \"Courier New\", monospace;\r\n  font-size: 11px;\r\n  line-height: 1.4;\r\n  z-index: 10;\r\n  backdrop-filter: blur(8px);\r\n}\r\n\r\n.imp-header {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  cursor: pointer;\r\n  font-size: 13px;\r\n  font-weight: bold;\r\n  color: rgb(148, 220, 255);\r\n  user-select: none;\r\n  padding-bottom: 4px;\r\n}\r\n\r\n.imp-header-collapsed {\r\n  padding-bottom: 0;\r\n}\r\n\r\n.imp-toggle {\r\n  font-size: 10px;\r\n  width: 12px;\r\n}\r\n\r\n.imp-count {\r\n  background: rgba(148, 220, 255, 0.18);\r\n  padding: 1px 6px;\r\n  border-radius: 3px;\r\n  font-size: 11px;\r\n}\r\n\r\n.imp-status {\r\n  margin-left: auto;\r\n  padding: 1px 7px;\r\n  border-radius: 3px;\r\n  font-size: 10px;\r\n  font-weight: normal;\r\n  text-transform: uppercase;\r\n  letter-spacing: 0.5px;\r\n}\r\n\r\n.imp-status-active {\r\n  background: rgba(46, 204, 113, 0.22);\r\n  color: rgb(46, 204, 113);\r\n}\r\n\r\n.imp-status-inactive {\r\n  background: rgba(231, 76, 60, 0.22);\r\n  color: rgb(231, 76, 60);\r\n}\r\n\r\n.imp-section {\r\n  margin-top: 8px;\r\n  padding-top: 6px;\r\n  border-top: 1px solid rgba(130, 189, 212, 0.12);\r\n}\r\n\r\n.imp-section-title {\r\n  font-size: 11px;\r\n  color: rgb(148, 220, 255);\r\n  margin-bottom: 4px;\r\n  font-weight: bold;\r\n}\r\n\r\n.imp-pack-info {\r\n  color: rgb(172, 191, 201);\r\n  line-height: 1.55;\r\n}\r\n\r\n.imp-family-summary {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  gap: 4px;\r\n}\r\n\r\n.imp-family-stat {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 3px;\r\n  font-size: 11px;\r\n}\r\n\r\n.imp-family-badge {\r\n  display: inline-block;\r\n  padding: 1px 5px;\r\n  border-radius: 3px;\r\n  font-size: 9px;\r\n  color: white;\r\n  text-transform: uppercase;\r\n  letter-spacing: 0.3px;\r\n}\r\n\r\n.imp-grid {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 4px;\r\n}\r\n\r\n.imp-card {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 5px 6px;\r\n  background: rgba(255, 255, 255, 0.04);\r\n  border: 1px solid rgba(130, 189, 212, 0.12);\r\n  border-radius: 3px;\r\n}\r\n\r\n.imp-card-placeholder {\r\n  opacity: 0.45;\r\n}\r\n\r\n.imp-thumb {\r\n  width: 32px;\r\n  height: 32px;\r\n  image-rendering: pixelated;\r\n  border: 1px solid rgba(255, 255, 255, 0.1);\r\n  background: #111;\r\n  border-radius: 2px;\r\n  flex-shrink: 0;\r\n}\r\n\r\n.imp-thumb-placeholder {\r\n  background: repeating-conic-gradient(#222 0% 25%, #333 0% 50%) 0 0 / 8px 8px;\r\n}\r\n\r\n.imp-card-info {\r\n  min-width: 0;\r\n  flex: 1;\r\n}\r\n\r\n.imp-card-id {\r\n  font-weight: bold;\r\n  font-size: 11px;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n\r\n.imp-card-meta {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  margin-top: 2px;\r\n}\r\n\r\n.imp-atlas-tag {\r\n  font-size: 9px;\r\n  color: rgb(172, 191, 201);\r\n  background: rgba(255, 255, 255, 0.06);\r\n  padding: 0 4px;\r\n  border-radius: 2px;\r\n}\r\n\r\n.imp-card-channels {\r\n  margin-top: 2px;\r\n  font-size: 10px;\r\n  color: rgb(172, 191, 201);\r\n  display: flex;\r\n  gap: 6px;\r\n}\r\n\r\n.imp-channel-ok {\r\n  color: rgb(46, 204, 113);\r\n}\r\n\r\n.imp-channel-miss {\r\n  color: rgb(231, 76, 60);\r\n}\r\n\r\n.imp-coverage {\r\n  display: flex;\r\n  gap: 12px;\r\n  font-size: 11px;\r\n  color: rgb(172, 191, 201);\r\n  margin-bottom: 4px;\r\n}\r\n\r\n.imp-coverage-bar {\r\n  height: 4px;\r\n  background: rgba(255, 255, 255, 0.08);\r\n  border-radius: 2px;\r\n  overflow: hidden;\r\n}\r\n\r\n.imp-coverage-fill {\r\n  height: 100%;\r\n  background: rgb(46, 204, 113);\r\n  border-radius: 2px;\r\n  transition: width 0.3s;\r\n}\r\n\r\n.imp-actions {\r\n  display: flex;\r\n  gap: 6px;\r\n}\r\n\r\n.imp-btn {\r\n  padding: 4px 10px;\r\n  border: 1px solid rgba(130, 189, 212, 0.3);\r\n  background: rgba(130, 189, 212, 0.1);\r\n  color: rgb(148, 220, 255);\r\n  font-family: Consolas, \"Courier New\", monospace;\r\n  font-size: 10px;\r\n  border-radius: 3px;\r\n  cursor: pointer;\r\n}\r\n\r\n.imp-btn:hover {\r\n  background: rgba(130, 189, 212, 0.22);\r\n}\r\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -832,7 +1060,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.body.append(DemoSelect());
             return;
         }
-        const { Demo: App } = await Promise.all(/*! import() */[__webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_cubemapToSphericalPolynomial_js-nod-e9e15c"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-87cee8"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bakedVertexAnimation_js-node_modul-6efb6f"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bumpFragment_js-node_modules_babyl-34fa1e"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_hdr_js"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Animations_animatable_js-node_modules_babylonjs_core_Came-6437e0"), __webpack_require__.e("libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023"), __webpack_require__.e("packages_vlox_dist_Templates_Full_FullVoxelTemplate_js-packages_vlox_dist_Voxels_index_js"), __webpack_require__.e("packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Mesher_InitMe-38da6a"), __webpack_require__.e("src_Demo_ts")]).then(__webpack_require__.bind(__webpack_require__, /*! ./Demo */ "./src/Demo.ts"));
+        const { Demo: App } = await Promise.all(/*! import() */[__webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_cubemapToSphericalPolynomial_js-nod-e9e15c"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-87cee8"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bakedVertexAnimation_js-node_modul-6efb6f"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Shaders_ShadersInclude_bumpFragment_js-node_modules_babyl-34fa1e"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Misc_HighDynamicRange_hdr_js"), __webpack_require__.e("vendors-node_modules_babylonjs_core_Animations_animatable_js-node_modules_babylonjs_core_Came-05435c"), __webpack_require__.e("libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023"), __webpack_require__.e("packages_vlox_dist_Templates_Full_FullVoxelTemplate_js-packages_vlox_dist_Voxels_index_js"), __webpack_require__.e("packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Mesher_InitMe-38da6a"), __webpack_require__.e("src_Demo_ts")]).then(__webpack_require__.bind(__webpack_require__, /*! ./Demo */ "./src/Demo.ts"));
         document.body.append(await App());
     }
     catch (error) {

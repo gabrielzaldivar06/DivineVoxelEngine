@@ -1,0 +1,1282 @@
+{
+  "mappings": {
+    "dirt": {
+      "textureId": "dve_dirt",
+      "voxelIds": [
+        "dve_dirt"
+      ]
+    },
+    "sand": {
+      "textureId": "dve_sand",
+      "voxelIds": [
+        "dve_sand"
+      ]
+    },
+    "stone": {
+      "textureId": "dve_stone",
+      "voxelIds": [
+        "dve_stone"
+      ]
+    },
+    "grass_block_top": {
+      "textureId": "dve_dread_stone",
+      "voxelIds": [
+        "dve_dread_stone"
+      ],
+      "atlasTile": "grassy-top"
+    },
+    "grass_block_side": {
+      "textureId": "dve_dread_stone",
+      "voxelIds": [
+        "dve_dread_stone"
+      ],
+      "atlasTile": "grassy-side"
+    },
+    "granite": {
+      "textureId": "dve_granite",
+      "voxelIds": [
+        "dve_granite"
+      ]
+    },
+    "podzol_side": {
+      "textureId": "dve_dream_stone",
+      "voxelIds": [
+        "dve_dream_stone"
+      ],
+      "atlasTile": "grassy-side"
+    },
+    "podzol_top": {
+      "textureId": "dve_dream_stone",
+      "voxelIds": [
+        "dve_dream_stone"
+      ],
+      "atlasTile": "grassy-top"
+    },
+    "farmland": {
+      "textureId": "dve_farmland",
+      "voxelIds": [
+        "dve_farmland"
+      ]
+    },
+    "farmland_moist": {
+      "textureId": "dve_farmland_moist",
+      "voxelIds": [
+        "dve_farmland"
+      ]
+    },
+    "lever": {
+      "textureId": "dve_lever",
+      "voxelIds": [
+        "dve_dream_lever"
+      ]
+    },
+    "glowstone": {
+      "textureId": "dve_dream_lamp",
+      "voxelIds": [
+        "dve_dream_lamp"
+      ]
+    },
+    "redstone_lamp": {
+      "textureId": "dve_dread_lamp",
+      "voxelIds": [
+        "dve_dread_lamp"
+      ]
+    },
+    "oak_log": {
+      "textureId": "dve_oak_log_side",
+      "voxelIds": [
+        "dve_oak_log"
+      ]
+    },
+    "oak_leaves": {
+      "textureId": "dve_dream_leaves",
+      "voxelIds": [
+        "dve_dream_leaves"
+      ]
+    },
+    "short_grass": {
+      "textureId": "dve_dream_grass",
+      "voxelIds": [
+        "dve_dream_grass"
+      ]
+    },
+    "dead_bush": {
+      "textureId": "dve_dread_grass",
+      "voxelIds": [
+        "dve_dread_grass"
+      ]
+    },
+    "vine": {
+      "textureId": "dve_dream_vine",
+      "voxelIds": []
+    },
+    "grass_block_side_overlay": {
+      "textureId": "dve_dream_grass_block",
+      "voxelIds": []
+    },
+    "candle": {
+      "textureId": "dve_candle",
+      "voxelIds": [
+        "dve_dream_candle"
+      ],
+      "atlasTile": "default"
+    },
+    "candle_lit": {
+      "textureId": "dve_candle",
+      "voxelIds": [
+        "dve_dream_candle"
+      ],
+      "atlasTile": "lit"
+    },
+    "wheat_stage0": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "1"
+    },
+    "wheat_stage1": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "2"
+    },
+    "wheat_stage2": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "3"
+    },
+    "wheat_stage3": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "4"
+    },
+    "wheat_stage4": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "5"
+    },
+    "wheat_stage5": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "6"
+    },
+    "wheat_stage6": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "7"
+    },
+    "wheat_stage7": {
+      "textureId": "dve_wheat",
+      "voxelIds": [
+        "dve_wheat"
+      ],
+      "atlasTile": "8"
+    },
+    "chiseled_stone_bricks": {
+      "textureId": "dve_chiseled_stone_bricks",
+      "voxelIds": [
+        "dve_chiseled_stone_bricks"
+      ]
+    },
+    "stone_bricks": {
+      "textureId": "dve_stone_bricks",
+      "voxelIds": [
+        "dve_stone_bricks"
+      ]
+    },
+    "mossy_stone_bricks": {
+      "textureId": "dve_mossy_stone_bricks",
+      "voxelIds": [
+        "dve_mossy_stone_bricks"
+      ]
+    },
+    "cracked_stone_bricks": {
+      "textureId": "dve_cracked_stone_bricks",
+      "voxelIds": [
+        "dve_cracked_stone_bricks"
+      ]
+    },
+    "polished_deepslate": {
+      "textureId": "dve_dread_stone_pillar",
+      "voxelIds": [
+        "dve_dread_stone_pillar"
+      ],
+      "atlasTile": "top"
+    },
+    "deepslate_bricks": {
+      "textureId": "dve_deepslate_bricks",
+      "voxelIds": [
+        "dve_deepslate_bricks"
+      ]
+    },
+    "deepslate_tiles": {
+      "textureId": "dve_deepslate_tiles",
+      "voxelIds": [
+        "dve_deepslate_tiles"
+      ]
+    },
+    "cracked_deepslate_bricks": {
+      "textureId": "dve_dread_stone_pillar",
+      "voxelIds": [
+        "dve_dread_stone_pillar"
+      ],
+      "atlasTile": "side-down"
+    },
+    "cobblestone": {
+      "textureId": "dve_cobblestone",
+      "voxelIds": [
+        "dve_cobblestone"
+      ]
+    },
+    "mossy_cobblestone": {
+      "textureId": "dve_mossy_cobblestone",
+      "voxelIds": [
+        "dve_mossy_cobblestone"
+      ]
+    },
+    "andesite": {
+      "textureId": "dve_andesite",
+      "voxelIds": [
+        "dve_andesite"
+      ]
+    },
+    "polished_andesite": {
+      "textureId": "dve_polished_andesite",
+      "voxelIds": [
+        "dve_polished_andesite"
+      ]
+    },
+    "diorite": {
+      "textureId": "dve_diorite",
+      "voxelIds": [
+        "dve_diorite"
+      ]
+    },
+    "polished_diorite": {
+      "textureId": "dve_polished_diorite",
+      "voxelIds": [
+        "dve_polished_diorite"
+      ]
+    },
+    "polished_granite": {
+      "textureId": "dve_polished_granite",
+      "voxelIds": [
+        "dve_polished_granite"
+      ]
+    },
+    "bricks": {
+      "textureId": "dve_bricks",
+      "voxelIds": [
+        "dve_bricks"
+      ]
+    },
+    "obsidian": {
+      "textureId": "dve_obsidian",
+      "voxelIds": [
+        "dve_obsidian"
+      ]
+    },
+    "crying_obsidian": {
+      "textureId": "dve_crying_obsidian",
+      "voxelIds": [
+        "dve_crying_obsidian"
+      ]
+    },
+    "end_stone": {
+      "textureId": "dve_end_stone",
+      "voxelIds": [
+        "dve_end_stone"
+      ]
+    },
+    "end_stone_bricks": {
+      "textureId": "dve_end_stone_bricks",
+      "voxelIds": [
+        "dve_end_stone_bricks"
+      ]
+    },
+    "nether_bricks": {
+      "textureId": "dve_nether_bricks",
+      "voxelIds": [
+        "dve_nether_bricks"
+      ]
+    },
+    "red_nether_bricks": {
+      "textureId": "dve_red_nether_bricks",
+      "voxelIds": [
+        "dve_red_nether_bricks"
+      ]
+    },
+    "quartz_bricks": {
+      "textureId": "dve_quartz_bricks",
+      "voxelIds": [
+        "dve_quartz_bricks"
+      ]
+    },
+    "smooth_stone": {
+      "textureId": "dve_smooth_stone",
+      "voxelIds": [
+        "dve_smooth_stone"
+      ]
+    },
+    "tuff": {
+      "textureId": "dve_tuff",
+      "voxelIds": [
+        "dve_tuff"
+      ]
+    },
+    "calcite": {
+      "textureId": "dve_calcite",
+      "voxelIds": [
+        "dve_calcite"
+      ]
+    },
+    "dripstone_block": {
+      "textureId": "dve_dripstone",
+      "voxelIds": [
+        "dve_dripstone"
+      ]
+    },
+    "mud_bricks": {
+      "textureId": "dve_mud_bricks",
+      "voxelIds": [
+        "dve_mud_bricks"
+      ]
+    },
+    "cobbled_deepslate": {
+      "textureId": "dve_cobbled_deepslate",
+      "voxelIds": [
+        "dve_cobbled_deepslate"
+      ]
+    },
+    "blackstone": {
+      "textureId": "dve_blackstone",
+      "voxelIds": [
+        "dve_blackstone"
+      ]
+    },
+    "polished_blackstone": {
+      "textureId": "dve_polished_blackstone",
+      "voxelIds": [
+        "dve_polished_blackstone"
+      ]
+    },
+    "polished_blackstone_bricks": {
+      "textureId": "dve_polished_blackstone_bricks",
+      "voxelIds": [
+        "dve_polished_blackstone_bricks"
+      ]
+    },
+    "prismarine": {
+      "textureId": "dve_prismarine",
+      "voxelIds": [
+        "dve_prismarine"
+      ]
+    },
+    "dark_prismarine": {
+      "textureId": "dve_dark_prismarine",
+      "voxelIds": [
+        "dve_dark_prismarine"
+      ]
+    },
+    "prismarine_bricks": {
+      "textureId": "dve_prismarine_bricks",
+      "voxelIds": [
+        "dve_prismarine_bricks"
+      ]
+    },
+    "bedrock": {
+      "textureId": "dve_bedrock",
+      "voxelIds": [
+        "dve_bedrock"
+      ]
+    },
+    "sandstone": {
+      "textureId": "dve_sandstone",
+      "voxelIds": [
+        "dve_sandstone"
+      ]
+    },
+    "cut_sandstone": {
+      "textureId": "dve_cut_sandstone",
+      "voxelIds": [
+        "dve_cut_sandstone"
+      ]
+    },
+    "coal_ore": {
+      "textureId": "dve_coal_ore",
+      "voxelIds": [
+        "dve_coal_ore"
+      ]
+    },
+    "iron_ore": {
+      "textureId": "dve_iron_ore",
+      "voxelIds": [
+        "dve_iron_ore"
+      ]
+    },
+    "gold_ore": {
+      "textureId": "dve_gold_ore",
+      "voxelIds": [
+        "dve_gold_ore"
+      ]
+    },
+    "diamond_ore": {
+      "textureId": "dve_diamond_ore",
+      "voxelIds": [
+        "dve_diamond_ore"
+      ]
+    },
+    "emerald_ore": {
+      "textureId": "dve_emerald_ore",
+      "voxelIds": [
+        "dve_emerald_ore"
+      ]
+    },
+    "lapis_ore": {
+      "textureId": "dve_lapis_ore",
+      "voxelIds": [
+        "dve_lapis_ore"
+      ]
+    },
+    "redstone_ore": {
+      "textureId": "dve_redstone_ore",
+      "voxelIds": [
+        "dve_redstone_ore"
+      ]
+    },
+    "copper_ore": {
+      "textureId": "dve_copper_ore",
+      "voxelIds": [
+        "dve_copper_ore"
+      ]
+    },
+    "deepslate_coal_ore": {
+      "textureId": "dve_deepslate_coal_ore",
+      "voxelIds": [
+        "dve_deepslate_coal_ore"
+      ]
+    },
+    "deepslate_iron_ore": {
+      "textureId": "dve_deepslate_iron_ore",
+      "voxelIds": [
+        "dve_deepslate_iron_ore"
+      ]
+    },
+    "deepslate_gold_ore": {
+      "textureId": "dve_deepslate_gold_ore",
+      "voxelIds": [
+        "dve_deepslate_gold_ore"
+      ]
+    },
+    "deepslate_diamond_ore": {
+      "textureId": "dve_deepslate_diamond_ore",
+      "voxelIds": [
+        "dve_deepslate_diamond_ore"
+      ]
+    },
+    "deepslate_emerald_ore": {
+      "textureId": "dve_deepslate_emerald_ore",
+      "voxelIds": [
+        "dve_deepslate_emerald_ore"
+      ]
+    },
+    "deepslate_lapis_ore": {
+      "textureId": "dve_deepslate_lapis_ore",
+      "voxelIds": [
+        "dve_deepslate_lapis_ore"
+      ]
+    },
+    "deepslate_redstone_ore": {
+      "textureId": "dve_deepslate_redstone_ore",
+      "voxelIds": [
+        "dve_deepslate_redstone_ore"
+      ]
+    },
+    "deepslate_copper_ore": {
+      "textureId": "dve_deepslate_copper_ore",
+      "voxelIds": [
+        "dve_deepslate_copper_ore"
+      ]
+    },
+    "nether_gold_ore": {
+      "textureId": "dve_nether_gold_ore",
+      "voxelIds": [
+        "dve_nether_gold_ore"
+      ]
+    },
+    "nether_quartz_ore": {
+      "textureId": "dve_nether_quartz_ore",
+      "voxelIds": [
+        "dve_nether_quartz_ore"
+      ]
+    },
+    "iron_block": {
+      "textureId": "dve_iron_block",
+      "voxelIds": [
+        "dve_iron_block"
+      ]
+    },
+    "gold_block": {
+      "textureId": "dve_gold_block",
+      "voxelIds": [
+        "dve_gold_block"
+      ]
+    },
+    "diamond_block": {
+      "textureId": "dve_diamond_block",
+      "voxelIds": [
+        "dve_diamond_block"
+      ]
+    },
+    "emerald_block": {
+      "textureId": "dve_emerald_block",
+      "voxelIds": [
+        "dve_emerald_block"
+      ]
+    },
+    "lapis_block": {
+      "textureId": "dve_lapis_block",
+      "voxelIds": [
+        "dve_lapis_block"
+      ]
+    },
+    "redstone_block": {
+      "textureId": "dve_redstone_block",
+      "voxelIds": [
+        "dve_redstone_block"
+      ]
+    },
+    "netherite_block": {
+      "textureId": "dve_netherite_block",
+      "voxelIds": [
+        "dve_netherite_block"
+      ]
+    },
+    "copper_block": {
+      "textureId": "dve_copper_block",
+      "voxelIds": [
+        "dve_copper_block"
+      ]
+    },
+    "raw_copper_block": {
+      "textureId": "dve_raw_copper_block",
+      "voxelIds": [
+        "dve_raw_copper_block"
+      ]
+    },
+    "raw_iron_block": {
+      "textureId": "dve_raw_iron_block",
+      "voxelIds": [
+        "dve_raw_iron_block"
+      ]
+    },
+    "raw_gold_block": {
+      "textureId": "dve_raw_gold_block",
+      "voxelIds": [
+        "dve_raw_gold_block"
+      ]
+    },
+    "amethyst_block": {
+      "textureId": "dve_amethyst_block",
+      "voxelIds": [
+        "dve_amethyst_block"
+      ]
+    },
+    "exposed_copper": {
+      "textureId": "dve_exposed_copper",
+      "voxelIds": [
+        "dve_exposed_copper"
+      ]
+    },
+    "weathered_copper": {
+      "textureId": "dve_weathered_copper",
+      "voxelIds": [
+        "dve_weathered_copper"
+      ]
+    },
+    "oxidized_copper": {
+      "textureId": "dve_oxidized_copper",
+      "voxelIds": [
+        "dve_oxidized_copper"
+      ]
+    },
+    "oak_planks": {
+      "textureId": "dve_oak_planks",
+      "voxelIds": [
+        "dve_oak_planks"
+      ]
+    },
+    "birch_planks": {
+      "textureId": "dve_birch_planks",
+      "voxelIds": [
+        "dve_birch_planks"
+      ]
+    },
+    "spruce_planks": {
+      "textureId": "dve_spruce_planks",
+      "voxelIds": [
+        "dve_spruce_planks"
+      ]
+    },
+    "jungle_planks": {
+      "textureId": "dve_jungle_planks",
+      "voxelIds": [
+        "dve_jungle_planks"
+      ]
+    },
+    "acacia_planks": {
+      "textureId": "dve_acacia_planks",
+      "voxelIds": [
+        "dve_acacia_planks"
+      ]
+    },
+    "dark_oak_planks": {
+      "textureId": "dve_dark_oak_planks",
+      "voxelIds": [
+        "dve_dark_oak_planks"
+      ]
+    },
+    "cherry_planks": {
+      "textureId": "dve_cherry_planks",
+      "voxelIds": [
+        "dve_cherry_planks"
+      ]
+    },
+    "mangrove_planks": {
+      "textureId": "dve_mangrove_planks",
+      "voxelIds": [
+        "dve_mangrove_planks"
+      ]
+    },
+    "crimson_planks": {
+      "textureId": "dve_crimson_planks",
+      "voxelIds": [
+        "dve_crimson_planks"
+      ]
+    },
+    "warped_planks": {
+      "textureId": "dve_warped_planks",
+      "voxelIds": [
+        "dve_warped_planks"
+      ]
+    },
+    "bamboo_planks": {
+      "textureId": "dve_bamboo_planks",
+      "voxelIds": [
+        "dve_bamboo_planks"
+      ]
+    },
+    "bamboo_mosaic": {
+      "textureId": "dve_bamboo_mosaic",
+      "voxelIds": [
+        "dve_bamboo_mosaic"
+      ]
+    },
+    "clay": {
+      "textureId": "dve_clay",
+      "voxelIds": [
+        "dve_clay"
+      ]
+    },
+    "gravel": {
+      "textureId": "dve_gravel",
+      "voxelIds": [
+        "dve_gravel"
+      ]
+    },
+    "coarse_dirt": {
+      "textureId": "dve_coarse_dirt",
+      "voxelIds": [
+        "dve_coarse_dirt"
+      ]
+    },
+    "mud": {
+      "textureId": "dve_mud",
+      "voxelIds": [
+        "dve_mud"
+      ]
+    },
+    "snow": {
+      "textureId": "dve_snow",
+      "voxelIds": [
+        "dve_snow"
+      ]
+    },
+    "red_sand": {
+      "textureId": "dve_red_sand",
+      "voxelIds": [
+        "dve_red_sand"
+      ]
+    },
+    "moss_block": {
+      "textureId": "dve_moss_block",
+      "voxelIds": [
+        "dve_moss_block"
+      ]
+    },
+    "soul_sand": {
+      "textureId": "dve_soul_sand",
+      "voxelIds": [
+        "dve_soul_sand"
+      ]
+    },
+    "netherrack": {
+      "textureId": "dve_netherrack",
+      "voxelIds": [
+        "dve_netherrack"
+      ]
+    },
+    "magma": {
+      "textureId": "dve_magma",
+      "voxelIds": [
+        "dve_magma"
+      ]
+    },
+    "nether_wart_block": {
+      "textureId": "dve_nether_wart_block",
+      "voxelIds": [
+        "dve_nether_wart_block"
+      ]
+    },
+    "warped_wart_block": {
+      "textureId": "dve_warped_wart_block",
+      "voxelIds": [
+        "dve_warped_wart_block"
+      ]
+    },
+    "shroomlight": {
+      "textureId": "dve_shroomlight",
+      "voxelIds": [
+        "dve_shroomlight"
+      ]
+    },
+    "crimson_nylium": {
+      "textureId": "dve_crimson_nylium",
+      "voxelIds": [
+        "dve_crimson_nylium"
+      ]
+    },
+    "warped_nylium": {
+      "textureId": "dve_warped_nylium",
+      "voxelIds": [
+        "dve_warped_nylium"
+      ]
+    },
+    "gilded_blackstone": {
+      "textureId": "dve_gilded_blackstone",
+      "voxelIds": [
+        "dve_gilded_blackstone"
+      ]
+    },
+    "blue_ice": {
+      "textureId": "dve_blue_ice",
+      "voxelIds": [
+        "dve_blue_ice"
+      ]
+    },
+    "packed_ice": {
+      "textureId": "dve_packed_ice",
+      "voxelIds": [
+        "dve_packed_ice"
+      ]
+    },
+    "ice": {
+      "textureId": "dve_ice",
+      "voxelIds": [
+        "dve_ice"
+      ]
+    },
+    "glass": {
+      "textureId": "dve_glass",
+      "voxelIds": [
+        "dve_glass"
+      ]
+    },
+    "bookshelf": {
+      "textureId": "dve_bookshelf",
+      "voxelIds": [
+        "dve_bookshelf"
+      ]
+    },
+    "honeycomb_block": {
+      "textureId": "dve_honeycomb_block",
+      "voxelIds": [
+        "dve_honeycomb_block"
+      ]
+    },
+    "sea_lantern": {
+      "textureId": "dve_sea_lantern",
+      "voxelIds": [
+        "dve_sea_lantern"
+      ]
+    },
+    "sponge": {
+      "textureId": "dve_sponge",
+      "voxelIds": [
+        "dve_sponge"
+      ]
+    },
+    "wet_sponge": {
+      "textureId": "dve_wet_sponge",
+      "voxelIds": [
+        "dve_wet_sponge"
+      ]
+    },
+    "slime_block": {
+      "textureId": "dve_slime_block",
+      "voxelIds": [
+        "dve_slime_block"
+      ]
+    },
+    "resin_bricks": {
+      "textureId": "dve_resin_bricks",
+      "voxelIds": [
+        "dve_resin_bricks"
+      ]
+    },
+    "white_wool": {
+      "textureId": "dve_white_wool",
+      "voxelIds": [
+        "dve_white_wool"
+      ]
+    },
+    "orange_wool": {
+      "textureId": "dve_orange_wool",
+      "voxelIds": [
+        "dve_orange_wool"
+      ]
+    },
+    "magenta_wool": {
+      "textureId": "dve_magenta_wool",
+      "voxelIds": [
+        "dve_magenta_wool"
+      ]
+    },
+    "light_blue_wool": {
+      "textureId": "dve_light_blue_wool",
+      "voxelIds": [
+        "dve_light_blue_wool"
+      ]
+    },
+    "yellow_wool": {
+      "textureId": "dve_yellow_wool",
+      "voxelIds": [
+        "dve_yellow_wool"
+      ]
+    },
+    "lime_wool": {
+      "textureId": "dve_lime_wool",
+      "voxelIds": [
+        "dve_lime_wool"
+      ]
+    },
+    "pink_wool": {
+      "textureId": "dve_pink_wool",
+      "voxelIds": [
+        "dve_pink_wool"
+      ]
+    },
+    "gray_wool": {
+      "textureId": "dve_gray_wool",
+      "voxelIds": [
+        "dve_gray_wool"
+      ]
+    },
+    "light_gray_wool": {
+      "textureId": "dve_light_gray_wool",
+      "voxelIds": [
+        "dve_light_gray_wool"
+      ]
+    },
+    "cyan_wool": {
+      "textureId": "dve_cyan_wool",
+      "voxelIds": [
+        "dve_cyan_wool"
+      ]
+    },
+    "purple_wool": {
+      "textureId": "dve_purple_wool",
+      "voxelIds": [
+        "dve_purple_wool"
+      ]
+    },
+    "blue_wool": {
+      "textureId": "dve_blue_wool",
+      "voxelIds": [
+        "dve_blue_wool"
+      ]
+    },
+    "brown_wool": {
+      "textureId": "dve_brown_wool",
+      "voxelIds": [
+        "dve_brown_wool"
+      ]
+    },
+    "green_wool": {
+      "textureId": "dve_green_wool",
+      "voxelIds": [
+        "dve_green_wool"
+      ]
+    },
+    "red_wool": {
+      "textureId": "dve_red_wool",
+      "voxelIds": [
+        "dve_red_wool"
+      ]
+    },
+    "black_wool": {
+      "textureId": "dve_black_wool",
+      "voxelIds": [
+        "dve_black_wool"
+      ]
+    },
+    "white_terracotta": {
+      "textureId": "dve_white_terracotta",
+      "voxelIds": [
+        "dve_white_terracotta"
+      ]
+    },
+    "white_glazed_terracotta": {
+      "textureId": "dve_white_glazed_terracotta",
+      "voxelIds": [
+        "dve_white_glazed_terracotta"
+      ]
+    },
+    "orange_glazed_terracotta": {
+      "textureId": "dve_orange_glazed_terracotta",
+      "voxelIds": [
+        "dve_orange_glazed_terracotta"
+      ]
+    },
+    "cyan_glazed_terracotta": {
+      "textureId": "dve_cyan_glazed_terracotta",
+      "voxelIds": [
+        "dve_cyan_glazed_terracotta"
+      ]
+    },
+    "blue_glazed_terracotta": {
+      "textureId": "dve_blue_glazed_terracotta",
+      "voxelIds": [
+        "dve_blue_glazed_terracotta"
+      ]
+    },
+    "gray_glazed_terracotta": {
+      "textureId": "dve_gray_glazed_terracotta",
+      "voxelIds": [
+        "dve_gray_glazed_terracotta"
+      ]
+    },
+    "green_glazed_terracotta": {
+      "textureId": "dve_green_glazed_terracotta",
+      "voxelIds": [
+        "dve_green_glazed_terracotta"
+      ]
+    },
+    "magenta_glazed_terracotta": {
+      "textureId": "dve_magenta_glazed_terracotta",
+      "voxelIds": [
+        "dve_magenta_glazed_terracotta"
+      ]
+    },
+    "yellow_glazed_terracotta": {
+      "textureId": "dve_yellow_glazed_terracotta",
+      "voxelIds": [
+        "dve_yellow_glazed_terracotta"
+      ]
+    },
+    "light_gray_glazed_terracotta": {
+      "textureId": "dve_light_gray_glazed_terracotta",
+      "voxelIds": [
+        "dve_light_gray_glazed_terracotta"
+      ]
+    },
+    "birch_leaves": {
+      "textureId": "dve_birch_leaves",
+      "voxelIds": [
+        "dve_birch_leaves"
+      ]
+    },
+    "spruce_leaves": {
+      "textureId": "dve_spruce_leaves",
+      "voxelIds": [
+        "dve_spruce_leaves"
+      ]
+    },
+    "jungle_leaves": {
+      "textureId": "dve_jungle_leaves",
+      "voxelIds": [
+        "dve_jungle_leaves"
+      ]
+    },
+    "acacia_leaves": {
+      "textureId": "dve_acacia_leaves",
+      "voxelIds": [
+        "dve_acacia_leaves"
+      ]
+    },
+    "dark_oak_leaves": {
+      "textureId": "dve_dark_oak_leaves",
+      "voxelIds": [
+        "dve_dark_oak_leaves"
+      ]
+    },
+    "cherry_leaves": {
+      "textureId": "dve_cherry_leaves",
+      "voxelIds": [
+        "dve_cherry_leaves"
+      ]
+    },
+    "mangrove_leaves": {
+      "textureId": "dve_mangrove_leaves",
+      "voxelIds": [
+        "dve_mangrove_leaves"
+      ]
+    },
+    "azalea_leaves": {
+      "textureId": "dve_azalea_leaves",
+      "voxelIds": [
+        "dve_azalea_leaves"
+      ]
+    },
+    "flowering_azalea_leaves": {
+      "textureId": "dve_flowering_azalea_leaves",
+      "voxelIds": [
+        "dve_flowering_azalea_leaves"
+      ]
+    },
+    "oak_log_top": {
+      "textureId": "dve_oak_log_top",
+      "voxelIds": [
+        "dve_oak_log"
+      ]
+    },
+    "birch_log": {
+      "textureId": "dve_birch_log_side",
+      "voxelIds": [
+        "dve_birch_log"
+      ]
+    },
+    "birch_log_top": {
+      "textureId": "dve_birch_log_top",
+      "voxelIds": [
+        "dve_birch_log"
+      ]
+    },
+    "spruce_log": {
+      "textureId": "dve_spruce_log_side",
+      "voxelIds": [
+        "dve_spruce_log"
+      ]
+    },
+    "spruce_log_top": {
+      "textureId": "dve_spruce_log_top",
+      "voxelIds": [
+        "dve_spruce_log"
+      ]
+    },
+    "jungle_log": {
+      "textureId": "dve_jungle_log_side",
+      "voxelIds": [
+        "dve_jungle_log"
+      ]
+    },
+    "jungle_log_top": {
+      "textureId": "dve_jungle_log_top",
+      "voxelIds": [
+        "dve_jungle_log"
+      ]
+    },
+    "acacia_log": {
+      "textureId": "dve_acacia_log_side",
+      "voxelIds": [
+        "dve_acacia_log"
+      ]
+    },
+    "acacia_log_top": {
+      "textureId": "dve_acacia_log_top",
+      "voxelIds": [
+        "dve_acacia_log"
+      ]
+    },
+    "dark_oak_log": {
+      "textureId": "dve_dark_oak_log_side",
+      "voxelIds": [
+        "dve_dark_oak_log"
+      ]
+    },
+    "dark_oak_log_top": {
+      "textureId": "dve_dark_oak_log_top",
+      "voxelIds": [
+        "dve_dark_oak_log"
+      ]
+    },
+    "cherry_log": {
+      "textureId": "dve_cherry_log_side",
+      "voxelIds": [
+        "dve_cherry_log"
+      ]
+    },
+    "cherry_log_top": {
+      "textureId": "dve_cherry_log_top",
+      "voxelIds": [
+        "dve_cherry_log"
+      ]
+    },
+    "mangrove_log": {
+      "textureId": "dve_mangrove_log_side",
+      "voxelIds": [
+        "dve_mangrove_log"
+      ]
+    },
+    "mangrove_log_top": {
+      "textureId": "dve_mangrove_log_top",
+      "voxelIds": [
+        "dve_mangrove_log"
+      ]
+    },
+    "crimson_stem": {
+      "textureId": "dve_crimson_stem_side",
+      "voxelIds": [
+        "dve_crimson_stem"
+      ]
+    },
+    "crimson_stem_top": {
+      "textureId": "dve_crimson_stem_top",
+      "voxelIds": [
+        "dve_crimson_stem"
+      ]
+    },
+    "warped_stem": {
+      "textureId": "dve_warped_stem_side",
+      "voxelIds": [
+        "dve_warped_stem"
+      ]
+    },
+    "warped_stem_top": {
+      "textureId": "dve_warped_stem_top",
+      "voxelIds": [
+        "dve_warped_stem"
+      ]
+    },
+    "bamboo_block": {
+      "textureId": "dve_bamboo_log_side",
+      "voxelIds": [
+        "dve_bamboo_log"
+      ]
+    },
+    "bamboo_block_top": {
+      "textureId": "dve_bamboo_log_top",
+      "voxelIds": [
+        "dve_bamboo_log"
+      ]
+    },
+    "stripped_oak_log": {
+      "textureId": "dve_stripped_oak_log_side",
+      "voxelIds": [
+        "dve_stripped_oak_log"
+      ]
+    },
+    "stripped_oak_log_top": {
+      "textureId": "dve_stripped_oak_log_top",
+      "voxelIds": [
+        "dve_stripped_oak_log"
+      ]
+    },
+    "stripped_birch_log": {
+      "textureId": "dve_stripped_birch_log_side",
+      "voxelIds": [
+        "dve_stripped_birch_log"
+      ]
+    },
+    "stripped_birch_log_top": {
+      "textureId": "dve_stripped_birch_log_top",
+      "voxelIds": [
+        "dve_stripped_birch_log"
+      ]
+    },
+    "stripped_spruce_log": {
+      "textureId": "dve_stripped_spruce_log_side",
+      "voxelIds": [
+        "dve_stripped_spruce_log"
+      ]
+    },
+    "stripped_spruce_log_top": {
+      "textureId": "dve_stripped_spruce_log_top",
+      "voxelIds": [
+        "dve_stripped_spruce_log"
+      ]
+    },
+    "stripped_dark_oak_log": {
+      "textureId": "dve_stripped_dark_oak_log_side",
+      "voxelIds": [
+        "dve_stripped_dark_oak_log"
+      ]
+    },
+    "stripped_dark_oak_log_top": {
+      "textureId": "dve_stripped_dark_oak_log_top",
+      "voxelIds": [
+        "dve_stripped_dark_oak_log"
+      ]
+    },
+    "stripped_cherry_log": {
+      "textureId": "dve_stripped_cherry_log_side",
+      "voxelIds": [
+        "dve_stripped_cherry_log"
+      ]
+    },
+    "stripped_cherry_log_top": {
+      "textureId": "dve_stripped_cherry_log_top",
+      "voxelIds": [
+        "dve_stripped_cherry_log"
+      ]
+    },
+    "stripped_jungle_log": {
+      "textureId": "dve_stripped_jungle_log_side",
+      "voxelIds": [
+        "dve_stripped_jungle_log"
+      ]
+    },
+    "stripped_jungle_log_top": {
+      "textureId": "dve_stripped_jungle_log_top",
+      "voxelIds": [
+        "dve_stripped_jungle_log"
+      ]
+    },
+    "stripped_acacia_log": {
+      "textureId": "dve_stripped_acacia_log_side",
+      "voxelIds": [
+        "dve_stripped_acacia_log"
+      ]
+    },
+    "stripped_acacia_log_top": {
+      "textureId": "dve_stripped_acacia_log_top",
+      "voxelIds": [
+        "dve_stripped_acacia_log"
+      ]
+    },
+    "stripped_mangrove_log": {
+      "textureId": "dve_stripped_mangrove_log_side",
+      "voxelIds": [
+        "dve_stripped_mangrove_log"
+      ]
+    },
+    "stripped_mangrove_log_top": {
+      "textureId": "dve_stripped_mangrove_log_top",
+      "voxelIds": [
+        "dve_stripped_mangrove_log"
+      ]
+    }
+  }
+}
