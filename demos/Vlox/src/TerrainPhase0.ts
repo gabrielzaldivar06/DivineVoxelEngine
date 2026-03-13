@@ -33,6 +33,12 @@ type TerrainPhase0Settings = {
   defaultTextureUpscale: number;
   defaultSharpTextureSampling: boolean;
   defaultCameraFov: number;
+  dissolution: boolean;
+  dissolutionIntensity: number;
+  dissolutionSplats: boolean;
+  dissolutionTemporal: boolean;
+  atmosphericSplats: boolean;
+  lodMorph: boolean;
 };
 
 const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0Settings>> = {
@@ -83,6 +89,8 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 3,
     defaultSharpTextureSampling: true,
     defaultCameraFov: 60,
+    dissolution: true,
+    dissolutionIntensity: 1.0,
   },
   "universalis-inspired": {
     visualV2: true,
@@ -99,6 +107,12 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 3,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 58,
+    dissolution: true,
+    dissolutionIntensity: 1.0,
+    dissolutionSplats: true,
+    dissolutionTemporal: true,
+    atmosphericSplats: true,
+    lodMorph: true,
   },
   "phase-3-preview": {
     visualV2: true,
@@ -159,6 +173,12 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 3,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 58,
+    dissolution: true,
+    dissolutionIntensity: 1.0,
+    dissolutionSplats: true,
+    dissolutionTemporal: true,
+    atmosphericSplats: true,
+    lodMorph: true,
   },
   "pbr-surface-lod": {
     visualV2: true,
@@ -228,6 +248,12 @@ const defaultTerrainPhase0Settings: TerrainPhase0Settings = {
   defaultTextureUpscale: 1,
   defaultSharpTextureSampling: false,
   defaultCameraFov: 70,
+  dissolution: false,
+  dissolutionIntensity: 1.0,
+  dissolutionSplats: false,
+  dissolutionTemporal: false,
+  atmosphericSplats: false,
+  lodMorph: false,
 };
 
 function getNumberParam(params: URLSearchParams, key: string, fallback: number) {
@@ -332,6 +358,36 @@ export function getTerrainPhase0SettingsFromURL(
       params,
       "terrain-micro-variation",
       presetSettings.microVariation ?? nearCameraHighDetail
+    ),
+    dissolution: getBooleanParam(
+      params,
+      "dissolution",
+      presetSettings.dissolution ?? defaultTerrainPhase0Settings.dissolution
+    ),
+    dissolutionIntensity: getNumberParam(
+      params,
+      "dissolution-intensity",
+      presetSettings.dissolutionIntensity ?? defaultTerrainPhase0Settings.dissolutionIntensity
+    ),
+    dissolutionSplats: getBooleanParam(
+      params,
+      "dissolution-splats",
+      presetSettings.dissolutionSplats ?? defaultTerrainPhase0Settings.dissolutionSplats
+    ),
+    dissolutionTemporal: getBooleanParam(
+      params,
+      "dissolution-temporal",
+      presetSettings.dissolutionTemporal ?? defaultTerrainPhase0Settings.dissolutionTemporal
+    ),
+    atmosphericSplats: getBooleanParam(
+      params,
+      "atmospheric-splats",
+      presetSettings.atmosphericSplats ?? defaultTerrainPhase0Settings.atmosphericSplats
+    ),
+    lodMorph: getBooleanParam(
+      params,
+      "lod-morph",
+      presetSettings.lodMorph ?? defaultTerrainPhase0Settings.lodMorph
     ),
   };
 }

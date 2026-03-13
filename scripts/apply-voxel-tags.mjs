@@ -9,10 +9,10 @@ import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const TARGET = resolve(
-  __dirname,
-  "../testing/VloxShared/src/Data/ExpandedVoxelData.ts"
-);
+const TARGETS = [
+  resolve(__dirname, "../testing/VloxShared/src/Data/ExpandedVoxelData.ts"),
+  resolve(__dirname, "../testing/VloxShared/src/Data/VoxelData.ts"),
+];
 
 // ── Radiation sources ──────────────────────────────────────────────
 // Voxels that emit radiation (heat, magical, nuclear).
@@ -37,16 +37,16 @@ const RADIATION_SOURCES = {
 // adhesion=0, porosity=0, shearStrength=100, albedoValue=0.3
 
 // Helper for common profiles
-const STONE_HARD = { dve_friction: 0.7, dve_shear_strength: 200, dve_porosity: 0.02, dve_albedo_value: 0.25 };
-const STONE_MEDIUM = { dve_friction: 0.65, dve_shear_strength: 150, dve_porosity: 0.05, dve_albedo_value: 0.3 };
+const STONE_HARD = { dve_friction: 0.7, dve_shear_strength: 200, dve_porosity: 0.02, dve_adhesion: 0.08, dve_albedo_value: 0.25 };
+const STONE_MEDIUM = { dve_friction: 0.65, dve_shear_strength: 150, dve_porosity: 0.05, dve_adhesion: 0.12, dve_albedo_value: 0.3 };
 const DEEPSLATE = { dve_friction: 0.75, dve_shear_strength: 250, dve_porosity: 0.01, dve_albedo_value: 0.15 };
 const NETHER_STONE = { dve_friction: 0.6, dve_shear_strength: 120, dve_porosity: 0.08, dve_albedo_value: 0.2 };
 const ORE = { dve_friction: 0.7, dve_shear_strength: 180, dve_porosity: 0.03, dve_albedo_value: 0.22 };
 const METAL_BLOCK = { dve_friction: 0.4, dve_shear_strength: 500, dve_porosity: 0, dve_adhesion: 0.1, dve_albedo_value: 0.6 };
-const WOOD = { dve_friction: 0.55, dve_shear_strength: 60, dve_porosity: 0.15, dve_albedo_value: 0.35 };
-const LEAVES = { dve_friction: 0.3, dve_shear_strength: 5, dve_porosity: 0.8, dve_albedo_value: 0.4 };
-const DIRT_EARTH = { dve_friction: 0.5, dve_shear_strength: 20, dve_porosity: 0.35, dve_albedo_value: 0.3 };
-const SAND_MAT = { dve_friction: 0.4, dve_shear_strength: 10, dve_porosity: 0.4, dve_albedo_value: 0.55 };
+const WOOD = { dve_friction: 0.55, dve_shear_strength: 60, dve_porosity: 0.15, dve_adhesion: 0.5, dve_albedo_value: 0.35 };
+const LEAVES = { dve_friction: 0.3, dve_shear_strength: 5, dve_porosity: 0.8, dve_adhesion: 0.35, dve_albedo_value: 0.4 };
+const DIRT_EARTH = { dve_friction: 0.5, dve_shear_strength: 20, dve_porosity: 0.35, dve_adhesion: 0.4, dve_albedo_value: 0.3 };
+const SAND_MAT = { dve_friction: 0.4, dve_shear_strength: 10, dve_porosity: 0.4, dve_adhesion: 0.15, dve_albedo_value: 0.55 };
 const WOOL = { dve_friction: 0.6, dve_shear_strength: 5, dve_porosity: 0.7, dve_adhesion: 0.05, dve_albedo_value: 0.5 };
 const TERRACOTTA = { dve_friction: 0.65, dve_shear_strength: 90, dve_porosity: 0.1, dve_albedo_value: 0.35 };
 const ICE = { dve_friction: 0.05, dve_shear_strength: 40, dve_porosity: 0, dve_albedo_value: 0.7 };
@@ -109,6 +109,7 @@ const SPECIFIC_OVERRIDES = {
 // Material-based fallback profiles
 const MATERIAL_PROFILES = {
   stone: STONE_HARD,
+  "grassy-stone": STONE_MEDIUM,
   wood: WOOD,
   dirt: DIRT_EARTH,
   sand: SAND_MAT,
@@ -116,6 +117,11 @@ const MATERIAL_PROFILES = {
 };
 
 // ── Apply tags ─────────────────────────────────────────────────────
+let grandTotalRadiation = 0;
+let grandTotalPhysics = 0;
+let grandTotalModified = 0;
+
+for (const TARGET of TARGETS) {
 const src = readFileSync(TARGET, "utf8");
 
 // Match each voxel block: find the properties object for each id
@@ -148,7 +154,7 @@ while ((match = voxelPattern.exec(src)) !== null) {
 
   // 2. Physics
   const physicsProps = SPECIFIC_OVERRIDES[id];
-  const material = propsBlock.match(/dve_voxel_material:\s*"(\w+)"/)?.[1];
+  const material = propsBlock.match(/dve_voxel_material:\s*"([\w-]+)"/)?.[1];
   const profile = physicsProps || (material && MATERIAL_PROFILES[material]) || null;
 
   if (profile && !propsBlock.includes("dve_friction")) {
@@ -175,8 +181,15 @@ for (const rep of replacements.reverse()) {
 }
 
 writeFileSync(TARGET, output, "utf8");
+const fileName = TARGET.split(/[/\\]/).pop();
+const modified = new Set([...Object.keys(RADIATION_SOURCES), ...replacements.map(r => r.from.match(/id:\s*"(dve_[a-z_]+)"/)?.[1])].filter(Boolean)).size;
+console.log(`  ${fileName}: radiation=${totalRadiation}, physics=${totalPhysics}, modified=${modified}`);
+grandTotalRadiation += totalRadiation;
+grandTotalPhysics += totalPhysics;
+grandTotalModified += modified;
+}
 
-console.log(`\n✅ Tags applied to ExpandedVoxelData.ts`);
-console.log(`   Radiation sources: ${totalRadiation}`);
-console.log(`   Physics profiles:  ${totalPhysics}`);
-console.log(`   Total voxels modified: ${new Set([...Object.keys(RADIATION_SOURCES), ...replacements.map(r => r.from.match(/id:\s*"(dve_[a-z_]+)"/)?.[1])].filter(Boolean)).size}`);
+console.log(`\n✅ Tags applied.`);
+console.log(`   Total radiation sources: ${grandTotalRadiation}`);
+console.log(`   Total physics profiles:  ${grandTotalPhysics}`);
+console.log(`   Total voxels modified: ${grandTotalModified}`);

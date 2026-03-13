@@ -20,6 +20,11 @@ type TerrainBenchmarkSnapshot = {
   frameP95: number;
   drawCalls: number | string;
   activeMeshes: number;
+  /**
+   * Budget limit from terrain.maxSceneMeshes.
+   * activeMeshes should stay under this value.
+   */
+  meshBudget: number;
   flags: string[];
   notes: string;
   sampleCount: number;
@@ -54,6 +59,12 @@ export function mountTerrainBenchmarkHUD(
   let lastFrame = performance.now();
   let lastHUDUpdate = 0;
   let stableFrameCount = 0;
+  // Per-frame draw call tracking: compute delta between HUD updates rather than
+  // reading the cumulative PerfCounter total (which grows to millions over a session).
+  let _dcTotalFrames = 0;
+  let _dcTotalAtLastHUD = 0;
+  let _dcFramesAtLastHUD = 0;
+  let _dcPerFrame: number | string = "n/a";
 
   function getP95(values: number[]) {
     if (!values.length) return 0;
@@ -68,14 +79,28 @@ export function mountTerrainBenchmarkHUD(
       frameTimes.reduce((total, current) => total + current, 0) /
       Math.max(frameTimes.length, 1);
     const p95 = getP95(frameTimes);
-    const drawCalls = (engine as any)._drawCalls?.current ?? "n/a";
+    // Compute per-frame draw calls from the cumulative PerfCounter delta.
+    const rawDCTotal = (engine as any)._drawCalls?.current;
+    if (Number.isFinite(rawDCTotal)) {
+      const dcDelta = (rawDCTotal as number) - _dcTotalAtLastHUD;
+      const frameDelta = _dcTotalFrames - _dcFramesAtLastHUD;
+      if (frameDelta > 0 && dcDelta >= 0) {
+        _dcPerFrame = Math.round(dcDelta / frameDelta);
+      }
+      _dcTotalAtLastHUD = rawDCTotal as number;
+      _dcFramesAtLastHUD = _dcTotalFrames;
+    }
+    const drawCalls = _dcPerFrame;
     const activeMeshes = scene.getActiveMeshes().length;
+    const meshBudget = Number(
+      (options.terrainSettings as any).maxSceneMeshes ?? 800
+    );
     const sampleCount = frameTimes.length;
     const warmupRemaining = Math.max(0, 180 - sampleCount);
     const hasStableMetrics =
       activeMeshes > 0 &&
       Number.isFinite(Number(drawCalls)) &&
-      Number(drawCalls) > 100 &&
+      Number(drawCalls) > 0 &&
       sampleCount >= 120;
 
     stableFrameCount = hasStableMetrics ? stableFrameCount + 1 : 0;
@@ -92,6 +117,7 @@ export function mountTerrainBenchmarkHUD(
       frameP95: p95,
       drawCalls,
       activeMeshes,
+      meshBudget,
       flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
       notes: options.benchmarkScene.notes,
       sampleCount,
@@ -136,7 +162,7 @@ export function mountTerrainBenchmarkHUD(
       <p><strong>Frame Avg:</strong> ${formatNumber(snapshot.frameAvg)} ms</p>
       <p><strong>Frame P95:</strong> ${formatNumber(snapshot.frameP95)} ms</p>
       <p><strong>Draw Calls:</strong> ${snapshot.drawCalls}</p>
-      <p><strong>Active Meshes:</strong> ${snapshot.activeMeshes}</p>
+      <p><strong>Active Meshes:</strong> ${snapshot.activeMeshes} / ${snapshot.meshBudget}${snapshot.activeMeshes > snapshot.meshBudget ? ' ⚠️ OVER BUDGET' : ''}</p>
       <p><strong>Samples:</strong> ${snapshot.sampleCount}</p>
       <p><strong>Warmup:</strong> ${snapshot.warmupRemaining > 0 ? `warming (${snapshot.warmupRemaining})` : "ready"}</p>
       <p><strong>Stable:</strong> ${snapshot.stable ? "yes" : "no"}</p>
@@ -156,6 +182,7 @@ export function mountTerrainBenchmarkHUD(
       if (frameTimes.length > 240) {
         frameTimes.shift();
       }
+      _dcTotalFrames++;
       if (now - lastHUDUpdate > 300) {
         lastHUDUpdate = now;
         renderHUD();

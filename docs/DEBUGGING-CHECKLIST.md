@@ -8,10 +8,20 @@ Checklist corto para no repetir rutas de depuracion equivocadas en DivineVoxelEn
 
 Si el cambio fue en `packages/*` o `libs/*`, hay que regenerar el `dist` correcto antes de validar.
 
-Ejemplos comunes:
+**Comando canónico único (desde vlox-babylon/src):**
 
-- `npm run init:divinevoxel:vlox`
-- `npm run init:divinevoxel:vlox-babylon`
+```powershell
+cd packages/vlox-babylon/src; npx tsc -b
+```
+
+`tsc -b` usa TypeScript Project References — detecta automáticamente si `vlox` necesita recompilarse primero y lo hace antes de compilar `vlox-babylon`. Un solo comando siempre deja los dos dists al día.
+
+**Por qué funciona:**
+- `packages/vlox-babylon/src/tsconfig.json` tiene `references` apuntando a `packages/vlox/src`
+- `paths` en vlox-babylon apuntan a `@divinevoxel/vlox` → `../../vlox/src/*` (lee del src, no del dist viejo)
+- `composite: true` en vlox habilita el tracking de timestamps
+
+**Señal de que la config está rota:** si alguien reemplaza `tsc -b` por `tsc` en vlox-babylon, vuelve al problema anterior — vlox-babylon leerá tipos del junction en `node_modules/@divinevoxel/vlox` que apunta a `packages/vlox/dist`.
 
 Recordatorio: el demo consume `dist`, no los `src` vivos del paquete.
 

@@ -11,6 +11,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
       dve_simulation_behavior: "dve_farmland",
+      dve_friction: 0.5,
+      dve_shear_strength: 20,
+      dve_porosity: 0.35,
+      dve_adhesion: 0.4,
+      dve_albedo_value: 0.3,
+
       dve_model_data: {
         id: "dve_farmland",
         inputs: {
@@ -60,6 +66,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_voxel_material: "dirt",
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
+      dve_friction: 0.5,
+      dve_shear_strength: 20,
+      dve_porosity: 0.35,
+      dve_adhesion: 0.4,
+      dve_albedo_value: 0.3,
+
       dve_model_data: {
         id: "dve_simple_cube",
         modSchema: [],
@@ -81,6 +93,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_voxel_material: "sand",
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
+      dve_friction: 0.4,
+      dve_shear_strength: 10,
+      dve_porosity: 0.4,
+      dve_adhesion: 0.15,
+      dve_albedo_value: 0.55,
+
       dve_model_data: {
         id: "dve_simple_cube",
         modSchema: [],
@@ -116,6 +134,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.3,
+      dve_shear_strength: 5,
+      dve_porosity: 0.8,
+      dve_adhesion: 0.35,
+      dve_albedo_value: 0.4,
+
 
       dve_model_data: {
         id: "dve_simple_crossed_panels",
@@ -163,6 +187,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.65,
+      dve_shear_strength: 150,
+      dve_porosity: 0.05,
+      dve_adhesion: 0.12,
+      dve_albedo_value: 0.3,
+
 
       dve_model_data: {
         id: "dve_full_texture_cube",
@@ -205,6 +235,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
       dve_voxel_material: "stone",
+      dve_friction: 0.7,
+      dve_shear_strength: 200,
+      dve_porosity: 0.02,
+      dve_adhesion: 0.08,
+      dve_albedo_value: 0.25,
+
       dve_model_data: {
         id: "dve_oriented_cube",
         modRelationSchema: [],
@@ -342,6 +378,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.55,
+      dve_shear_strength: 60,
+      dve_porosity: 0.15,
+      dve_adhesion: 0.5,
+      dve_albedo_value: 0.35,
+
       dve_model_data: {
         id: "dve_fence",
         inputs: {
@@ -380,6 +422,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.55,
+      dve_shear_strength: 60,
+      dve_porosity: 0.15,
+      dve_adhesion: 0.5,
+      dve_albedo_value: 0.35,
+
 
       dve_model_data: {
         id: "dve_simple_crossed_panels",
@@ -426,6 +474,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.65,
+      dve_shear_strength: 150,
+      dve_porosity: 0.05,
+      dve_adhesion: 0.12,
+      dve_albedo_value: 0.3,
+
 
       dve_model_data: {
         id: "dve_full_texture_cube",
@@ -560,6 +614,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
       dve_voxel_material: "grassy-stone",
+      dve_friction: 0.65,
+      dve_shear_strength: 150,
+      dve_porosity: 0.05,
+      dve_adhesion: 0.12,
+      dve_albedo_value: 0.3,
+
 
       dve_model_data: {
         id: "dve_simple_thin_panel",
@@ -609,6 +669,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.65,
+      dve_shear_strength: 150,
+      dve_porosity: 0.05,
+      dve_adhesion: 0.12,
+      dve_albedo_value: 0.3,
+
 
       dve_model_data: {
         id: "dve_simple_half_cube",
@@ -657,6 +723,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.65,
+      dve_shear_strength: 150,
+      dve_porosity: 0.05,
+      dve_adhesion: 0.12,
+      dve_albedo_value: 0.3,
+
 
       dve_model_data: {
         id: "dve_simple_stair",
@@ -693,6 +765,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.7,
+      dve_shear_strength: 200,
+      dve_porosity: 0.02,
+      dve_adhesion: 0.08,
+      dve_albedo_value: 0.25,
+
 
       dve_model_data: {
         id: "dve_simple_cube",
@@ -726,6 +804,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.7,
+      dve_shear_strength: 200,
+      dve_porosity: 0.02,
+      dve_adhesion: 0.08,
+      dve_albedo_value: 0.25,
+
 
       dve_model_data: {
         id: "dve_simple_cube",
@@ -757,6 +841,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.55,
+      dve_shear_strength: 60,
+      dve_porosity: 0.15,
+      dve_adhesion: 0.5,
+      dve_albedo_value: 0.35,
+
       dve_model_data: {
         id: "dve_pillar_cube",
         modRelationSchema: [],
@@ -795,6 +885,12 @@ export const DVEVoxelData: VoxelData[] = [
           },
         },
       ],
+      dve_friction: 0.55,
+      dve_shear_strength: 60,
+      dve_porosity: 0.15,
+      dve_adhesion: 0.5,
+      dve_albedo_value: 0.35,
+
       dve_model_data: {
         id: "dve_pillar_cube",
         modRelationSchema: [],
@@ -820,6 +916,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
       dve_voxel_material: "wood",
+      dve_friction: 0.55,
+      dve_shear_strength: 60,
+      dve_porosity: 0.15,
+      dve_adhesion: 0.5,
+      dve_albedo_value: 0.35,
+
       dve_model_data: {
         id: "dve_chain",
         inputs: {
@@ -839,6 +941,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
       dve_voxel_material: "stone",
+      dve_friction: 0.7,
+      dve_shear_strength: 200,
+      dve_porosity: 0.02,
+      dve_adhesion: 0.08,
+      dve_albedo_value: 0.25,
+
       dve_model_data: {
         id: "dve_diamond",
         inputs: {
@@ -858,6 +966,12 @@ export const DVEVoxelData: VoxelData[] = [
       dve_collider_id: "dve_cube",
       dve_check_collisions: true,
       dve_voxel_material: "wood",
+      dve_friction: 0.55,
+      dve_shear_strength: 60,
+      dve_porosity: 0.15,
+      dve_adhesion: 0.5,
+      dve_albedo_value: 0.35,
+
       dve_model_data: {
         id: "dve_beach_shade",
         inputs: {

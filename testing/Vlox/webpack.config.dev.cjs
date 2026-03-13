@@ -79,7 +79,7 @@ module.exports = {
     historyApiFallback: true,
     port: 9002,
 
-  server: "https",
+  // server: "https",
     static: {
       directory: path.join(__dirname, "../../static"),
       publicPath: "/",

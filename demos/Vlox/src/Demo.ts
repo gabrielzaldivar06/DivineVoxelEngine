@@ -142,8 +142,12 @@ export async function Demo() {
   );
   const scene = new Scene(engine);
   scene.clearColor.set(1, 1, 1, 0);
-  const light = new HemisphericLight("", new Vector3(0, 0, 0), scene);
+  // direction=(0,1,0): sky hemisphere points up (BabylonJS convention).
+  // (0,0,0) is invalid and produces undefined lighting behaviour.
+  // groundColor provides ambient fill for downward-facing surfaces.
+  const light = new HemisphericLight("", new Vector3(0, 1, 0), scene);
   light.specular.set(0, 0, 0);
+  light.groundColor.set(0.3, 0.32, 0.36);
   const camera = new FreeCamera("", new Vector3(-1, 64, -1), scene);
 
   camera.setTarget(new Vector3(8, 0, 8));
