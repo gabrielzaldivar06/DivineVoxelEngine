@@ -6,7 +6,9 @@ export type TerrainBenchmarkSceneId =
   | "forest-canopy"
   | "ether-valley"
   | "sunlit-beach"
-  | "material-showcase";
+  | "material-showcase"
+  | "organic-hollow"
+  | "island";
 
 export type TerrainBenchmarkScene = {
   id: TerrainBenchmarkSceneId;
@@ -58,6 +60,22 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     cameraTarget: [24, 85, 18],
     notes: "Encuadre de inspeccion cercano y diagonal para leer grass, dirt, sand y rock sobre el showcase elevado sin depender del framing atmosferico del benchmark.",
   },
+  "organic-hollow": {
+    id: "organic-hollow",
+    title: "Organic Hollow",
+    demo: "forest",
+    cameraPosition: [36, 36, 24],
+    cameraTarget: [52, 28, 44],
+    notes: "Encuadre rasante a nivel de suelo sobre bloque organico deformado para validar: pillow displacement de SubdivisionBuilder, dveMicroAO en transiciones dirt/rock/grass, dissolution LOD morph y ausencia de seams en bordes expuestos.",
+  },
+  "island": {
+    id: "island",
+    title: "Island",
+    demo: "island",
+    cameraPosition: [70, 65, 70],
+    cameraTarget: [0, 30, 0],
+    notes: "Isla central circular rodeada de agua. Valida Surface Nets en geometria organica, transiciones sand/dirt/grassy-stone, arboles y shoreline.",
+  },
 };
 
 function applyCameraPose(
@@ -73,12 +91,15 @@ export function applyTerrainBenchmarkSceneFromURL(
   params: URLSearchParams,
   camera: FreeCamera
 ): TerrainBenchmarkScene {
+  const hasRequestedScene = params.has("terrain-scene");
   const requested =
     (params.get("terrain-scene") as TerrainBenchmarkSceneId) ||
     "rocky-overview";
   const scene = benchmarkScenes[requested] || benchmarkScenes["rocky-overview"];
 
-  if (!params.has("demo")) {
+  if (hasRequestedScene) {
+    params.set("demo", scene.demo);
+  } else if (!params.has("demo")) {
     params.set("demo", scene.demo);
   }
 

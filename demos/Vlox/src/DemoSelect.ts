@@ -97,6 +97,27 @@ const benchmarkScenes: BenchmarkSceneData[] = [
     renderer: "pbr",
   },
   {
+    id: "sunlit-beach",
+    title: "Benchmark: PBR Premium",
+    demo: "beach",
+    terrainBenchmark: "pbr-premium",
+    renderer: "pbr",
+  },
+  {
+    id: "sunlit-beach",
+    title: "Benchmark: PBR Premium V2",
+    demo: "beach",
+    terrainBenchmark: "pbr-premium-v2",
+    renderer: "pbr",
+  },
+  {
+    id: "sunlit-beach",
+    title: "Benchmark: Definitivo",
+    demo: "beach",
+    terrainBenchmark: "definitivo",
+    renderer: "pbr",
+  },
+  {
     id: "material-showcase",
     title: "Benchmark: Material Showcase",
     demo: "classic",

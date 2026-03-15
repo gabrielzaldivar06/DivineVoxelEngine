@@ -14,12 +14,12 @@ No reemplaza la documentacion de features concretas (ver `docs/material-layering
 ## Resumen Ejecutivo
 
 - Monorepo TypeScript con separacion fuerte entre motor (`vlox`), renderers (`vlox-babylon`, `vlox-three`, `vlox-quantum`), demos y librerias base (`amodx`).
-- **Stack**: Babylon.js v7.34+ · GLSL ES 3.00 · Webpack 5 · TypeScript 5.8+
+- **Stack**: Babylon.js v7.54.3 · GLSL ES 3.00 · Webpack 5 · TypeScript 5.8+
 - Build order: `vlox` → `vlox-babylon` (emite a `dist/`) → demo (webpack consume `dist/`, NO `src/`).
 - **5 presets PBR activos** con 0 errores shader, 82-120 FPS, todos validados estables.
 - **Pipeline de materiales importados** completo: manifest JSON canónico → ImportedMaterialManifest.ts → atlas creation → GPU sampler2DArray → shader sampling.
 - **19/24 texture layers** con PBR maps importados (37 mappings, 111 archivos). 5 placeholders = debug/liquids/foam.
-- **Etapas cumplidas**: 0A, 0B, 0, 1, 2, 3, 5, 6, 7. **En progreso**: Etapa 4 (metadata ampliada).
+- **Etapas cumplidas**: 0A, 0B, 0, 1, 2, 3, 4, 5, 6, 7, 8 — **todas completadas**. Dissolution Visual Quality sprints 1–6 (**R01-R22, G01-G03, E01-E04, F01-F04**) completados.
 - Bugs que "parecen del mundo" viven en capas distintas: datos/catálogo, sync workers, meshing, init renderer, ciclo de vida materiales Babylon, escena/cámara/benchmark.
 
 ## Estructura Del Repo
@@ -138,6 +138,9 @@ Todas validadas estables (phase-3). `isUnstablePBRSurfaceContextPreset()` retorn
 | `packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts` | Perfiles PBR por familia |
 | `packages/vlox-babylon/src/Matereials/PBR/ActiveTerrainPBRFlags.ts` | Feature flags terrain |
 | `packages/vlox/src/Init/StartRenderer.ts` | Arranque motor — sync workers, init renderer |
+| `packages/vlox-babylon/src/Matereials/PBR/DVEDissolutionPlugin.ts` | Plugin shader disolución (priority=21) — micro-desplazamiento, blue noise discard, SSS, Fresnel, pH weathering, wet film, emissive hot-glow, specular occlusion |
+| `packages/vlox-babylon/src/Splats/DVEGaussianSplatRenderer.ts` | Billboard gaussian splats — disolución, fractura, atmospheric. Lit (R05), SSS (G01), micro-movimiento (G02), normal transfer octahedral (G03) |
+| `packages/vlox-babylon/src/Splats/ErosionParticleEmitter.ts` | GPUParticleSystem para polvo de erosión — capacidad 200 |
 
 ### Demo / Benchmark
 
@@ -148,6 +151,7 @@ Todas validadas estables (phase-3). `isUnstablePBRSurfaceContextPreset()` retorn
 | `demos/Vlox/src/ImportedMaterialManifest.ts` | Importa JSON canónico, exporta Map por textureId |
 | `demos/Vlox/src/ImportedMaterialsPanel.ts` | UI panel materiales (toggle tecla `m`) |
 | `demos/Vlox/src/TerrainPhase0.ts` | Definiciones de presets benchmark |
+| `packages/vlox-babylon/src/Tools/TerrainAudioZones.ts` | Audio zones — `getMaterialFamilyAtWorldPos()` via pickWithRay para audio de pasos |
 
 ### Datos / Assets
 
@@ -260,20 +264,36 @@ Consumido en shader via varying `dveMetadata` → drives surface overlays, micro
 | universalis-inspired | 120 | 102 | 4 samp, step 3, 48 max | 9 | ✅ 19 maps | x3 |
 | pbr-premium | 84 | 752 | 4→6 samp, step 3, 52 max | 11 | ❌ excluido | x3 |
 | pbr-premium-v2 | 82 | 646 | 4 samp, step 3, 50 max | 11 | ✅ 19 maps | x3 |
+| **definitivo** 🔵 | 80–100 | ~646 | 4 samp, step 3, 50 max, str=0.88 | 11 | ✅ 19 maps | x3 |
 
-**Todos**: Shadow 1024, Stable ✅, 0 errores shader.
+**Todos**: Shadow 512 (CascadedShadowGenerator 2 cascadas, R13), Stable ✅, 0 errores shader.
 
 ### URL de benchmark PBR
 
+**definitivo** 🔵 (estándar de producción):
 ```
-http://localhost:9002/?demo=beach&terrain-scene=sunlit-beach&terrain-benchmark=material-import&renderer=pbr&renderer-experimental=1
+http://localhost:9002/?demo=beach&terrain-scene=sunlit-beach&terrain-benchmark=definitivo&renderer=pbr&renderer-experimental=1
+```
+
+**pbr-premium-v2** (referencia histórica):
+```
+http://localhost:9002/?demo=beach&terrain-scene=sunlit-beach&terrain-benchmark=pbr-premium-v2&renderer=pbr&renderer-experimental=1
+```
+
+**pbr-premium** (sin dissolution):
+```
+http://localhost:9002/?demo=beach&terrain-scene=sunlit-beach&terrain-benchmark=pbr-premium&renderer=pbr&renderer-experimental=1
 ```
 
 Parámetros: `terrain-benchmark=<preset>`, `terrain-texture-upscale=<2|3|5>`, `renderer=pbr`, `renderer-experimental=1`
 
-### pbr-premium-v2
+### definitivo — Nuevo estándar de producción
 
-Universalis water/atmosphere + premium geometry (viewConeCulling, horizonCulling, transitionMeshes 20-44) + ACES tone mapping + envIntensity 0.68 + dual material profile layering.
+Mismas features que `pbr-premium-v2` (dissolution, splats, temporal, atmospheric, lodMorph, imported maps, viewConeCulling) con parámetros de render ajustados: exposure=1.18, SSR strength=0.88, roughnessFactor=0.08, thickness=0.94, sunLight.intensity=9.2, horizonCulling=false.
+
+`pbr-premium-v2` queda como referencia histórica pero **`definitivo` es el preset que se usa para desarrollo y validación**.
+
+### pbr-premium-v2 (referencia histórica)
 
 ---
 
@@ -341,6 +361,12 @@ Features implementados y validados:
 16. **Atlas `Promise.all`** → un 404 colapsa todo. Usar `Promise.allSettled` + rellenar celdas vacías con primera tile
 17. **TextureData vs atlas compactado** → DEBEN estar sincronizados. Violación = 1 FPS
 18. **Upscaled textures parciales** → copiar a TODOS los directorios (x2, x3, x5), si no los 404 cascadean
+
+### Culling (19-21)
+
+19. **`viewConeCulling` sin near-bypass** → sectores cercanos tienen su centro perpendicular al forward vector → dot product < umbral → sectores culea aunque estén plenamente visibles. Fix: si `sectorLengthSquared < (2 × diagonal)²` → `return true` (near bypass).
+20. **Uniform declarado en GLSL pero nunca bound** (`dve_time`, `dve_weatherState`, etc.) → valor siempre 0 → ciclo de lluvia/animación siempre `sin(0 + ...)`. Verificar que GLSL decl + entrada en `getUniforms().ubo[]` + `effect.setFloat()` en `_bindResources()` existen los tres.
+21. **`CascadedShadowGenerator` `numCascades=3` + `autoCalcDepthBounds=true`** → ×5 draw calls → 12–20 FPS. Seguro: `numCascades=2, mapSize=512, stabilizeCascades=true, filteringQuality=QUALITY_MEDIUM`.
 
 ---
 
@@ -427,17 +453,24 @@ Mirar: `TerrainPhase0.ts`, `TerrainBenchmarkScenes.ts`, `ImportedMaterialBenchma
 
 ### Completado
 
-- ✅ Etapas 0A, 0B, 0, 1, 2, 3, 5, 6, 7 — todas cumplidas y validadas
-- ✅ 5 presets, 0 errores shader, 82-120 FPS
+- ✅ Etapas 0A, 0B, 0, 1, 2, 3, 4, 5, 6, 7, 8 — todas cumplidas y validadas
+- ✅ 5 presets, 0 errores shader, 82–120 FPS
 - ✅ 19 materiales importados (111 archivos PBR)
 - ✅ Hardening anti-magenta (gray placeholders, Promise.allSettled, validación startup)
 - ✅ Pipeline CLI completo (generador + validador + mapping)
 - ✅ UI panel de materiales (toggle `m`)
 - ✅ Water shader completo (SSS, caustics, normal perturbation, fog filmico)
+- ✅ Dissolution Visual Quality sprints 1–6 (R01-R22, G01-G03, E01-E04, F01-F04): SSAO2, PBR cross-boundary normals, lit splats, SSS en splats, normal transfer octahedral, emissive hot-glow, film grain/vignette filmic, tinte multiplicativo, specular occlusion
+- ✅ `DVEDissolutionPlugin`: dve_time correctamente bound, wet film, pH weathering, contact shadow
+- ✅ `ErosionParticleEmitter.ts` y `TerrainAudioZones.ts` creados
+- ✅ CascadedShadowGenerator optimizado: 2 cascadas 512px (era 3+autoCalcDepth = ×5 draw calls)
+- ✅ ViewConeCulling near-bypass (terreno desaparecía al avanzar cámara)
+- ✅ **SE-01** — bordes de cubo suavizados: `dFdx/dFdy` reconstruction en `CUSTOM_FRAGMENT_BEFORE_LIGHTS`. Pixels en aristas donde el derivative quad cruza dos orientaciones de cara reciben una normal interpolada → especular suave en esquinas, sin cambio de geometría ni de mesher.
+- ✅ **SE-02** — Filtro bilateral de normales post-proceso (`PostProcess/BilateralNormalSmooth.ts`). Detecta bordes de cara cúbica vía divergencia de normales 3×3; aplica blur bilateral 5×5 (Gaussian espacial × similitud normal^8 × proximidad profundidad) usando `PREPASS_NORMAL_TEXTURE_TYPE` (type-6) y `PREPASS_DEPTH_TEXTURE_TYPE` (type-5) del G-buffer que SSAO2 ya genera. `strength=0.65`. Activo en pbr-premium, pbr-premium-v2, definitivo. 0 coste G-buffer adicional.
 
 ### En progreso
 
-- ⏳ **Etapa 4** — Metadata de superficie ampliada (humedad, altura, blending dirigido)
+- ⏳ Fase 4 geometría — LOD camera gating, vertex count medido, transitionMesh final (preset `phase-4-geometry` abierto)
 
 ### Pendiente
 

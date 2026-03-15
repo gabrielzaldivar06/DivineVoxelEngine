@@ -525,20 +525,22 @@ Todos son `false` por defecto. Se activan vía URL query params en el demo o dir
 | `optimum-inspired` | visualV2, macro, triplanar, wetness, surfOverlays, nearDetail, microVar, importedMaps | 100–120 | Calidad Optimum Realism |
 | `universalis-inspired` | ídem + surfMetadata, heightGrad | 100–120 | Calidad Universalis |
 | `pbr-premium` | todo excepto dissolution* | 80–100 | Alta calidad sin disolución |
-| `pbr-premium-v2` | todo + dissolution + splats + temporal + atmospheric + lodMorph | 80–100 | Máxima calidad |
+| `pbr-premium-v2` | todo + dissolution + splats + temporal + atmospheric + lodMorph | 80–100 | Referencia anterior (sustituido por definitivo) |
+| `definitivo` 🔵 | ídem pbr-premium-v2 con params ajustados: exposure=1.18, SSR str=0.88/rf=0.08/thickness=0.94, horizonCulling=false | 80–100 | **Nuevo estándar de producción** |
 
-### Parámetros de Post-proceso por Preset (`pbr-premium-v2`)
+### Parámetros de Post-proceso por Preset (`definitivo` — estándar actual)
 
 | Parámetro | Valor |
 |-----------|-------|
 | `contrast` | 1.10 |
-| `exposure` | 1.24 |
+| `exposure` | 1.18 |
 | `toneMappingEnabled` | true (ACES) |
-| `bloomThreshold` | 0.52 |
+| `bloomThreshold` | 0.50 |
 | `SSR.samples` | 4 |
-| `SSR.strength` | 0.84 |
-| `SSR.roughnessFactor` | 0.10 |
+| `SSR.strength` | 0.88 |
+| `SSR.roughnessFactor` | 0.08 |
 | `SSR.maxDistance` | 128 |
+| `SSR.thickness` | 0.94 |
 | `SSAO.totalStrength` | 0.9 |
 | `SSAO.samples` | 16 |
 | `environmentIntensity` (IBL) | 0.68 |
@@ -611,6 +613,7 @@ GPU render loop:
             → DVEPBRMaterialPlugin: feature layering albedo
             → DVEPBRMaterialPlugin: microsurface/reflectivity
             → DVEPBRMaterialPlugin: normal update + G03 splat normals
+        → DVEPBRMaterialPlugin: SE-01 edge normal softening (dFdx/dFdy, BEFORE_LIGHTS)
             → Babylon PBR lights + shadows + IBL
             → DVEDissolutionPlugin: blue noise discard
             → DVEDissolutionPlugin: color shift, SSS, fresnel, glitter
@@ -622,6 +625,7 @@ GPU render loop:
 Post-process stack:
     SSAO2 → SSR → Bloom → FXAA → Sharpen
     → ColorCurves → Tonemapping ACES → Vignette → FilmGrain
+    → SE-02 BilateralNormalSmooth (edge colour blend at cube face boundaries)
 ```
 
 ---
@@ -640,26 +644,25 @@ Esta sección documenta limitaciones actuales y posibles mejoras identificadas d
 | G-04 | SSAO | Half-resolution (ratio 0.5). Artefactos de submuestreo en detalles finos. | AO menos preciso en geometría subdividida. |
 | G-05 | Dissolution | `dve_sunDir` tomado del primer `DirectionalLight` de la escena. Si hay múltiples luces, toma la primera. | Hardcodeado implícitamente al primer DirectionalLight. |
 | G-06 | Blue noise | Singleton compartido, generado una vez con Fisher-Yates determinístico. No es blue noise verdadero (void-and-cluster). | Puede generar alias si la cámara no se mueve. |
-| G-07 | Splats | `DVEGaussianSplatRenderer` sin lighting, sin normales, sin SSS. | Splats de disolución se ven "planos" y no responden a la iluminación de la escena. |
+| G-07 | Splats | **RESUELTO**: splats ahora lit (R05), SSS (G01), micro-movimiento (G02), normal transfer octahedral (G03). `DVEGaussianSplatRenderer` responde a la iluminación de la escena. | — |
 | G-08 | LOD | LOD morph suaviza subdivision level pero **no hace morph de normales**. | Salto visible en normales al cambiar LOD aunque posición sea suave. |
 | G-09 | Wetness | El rain cycle (`sin(dve_time * 0.7)`) es **global** — toda la escena moja/seca al mismo tiempo. | No hay variación espacial de sequedad (zonas bajo techo siguen igual que expuestas). |
 | G-10 | Post-proceso | `blurDownsample = 2` en SSR para premium. Borra detalles finos en reflejos de agua/roca pulida. | Reflejos SSR algo borrosos en superficies lisas. |
 | G-11 | Depth of Field | completamente deshabilitado (`depthOfFieldEnabled = false`). | Sin blur de profundidad — todo el campo en foco igual. |
-| G-12 | Geometry | Sin normal smoothing entre chunks vecinos: aristas de chunk visibles bajo luz rasante. | Seam visible en bordes de chunk con iluminación oblicua. |
+| G-12 | Geometry | **SE-01 + SE-02 aplicados**: SE-01 (`dFdx/dFdy`) suaviza normales intra-mesh en BEFORE_LIGHTS; SE-02 (filtro bilateral post-proceso, `BilateralNormalSmooth.ts`) detecta píxeles en bordes de cara cúbica y mezcla el color usando el G-buffer de SSAO2 (normal type-6 + depth type-5). Activo en pbr-premium, pbr-premium-v2 y definitivo. Inter-chunk seam mejorado. | Bordes de cubo visiblemente suavizados. Seams inter-chunk con misma orientación de cara aún pueden mostrar hairline bajo luz rasante muy extrema. |
 | G-13 | Materiales | 5/24 texture layers sin PBR maps importados (debug, liquids, foam) → fallback a albedo puro. | Líquidos y espuma sin normal/roughness maps reales. |
 
 ### Oportunidades de Mejora (Prioridad Alta)
 
 | Pos | Feature | Por qué | Coste estimado |
 |-----|---------|---------|----------------|
-| 1 | **Iluminación splats** | G-07: Los splats se ven planos. Añadir una muestra de irradiancia al billboard (+dot product con normal estimada) daría coherencia real. | Bajo — 1 shader change |
-| 2 | **Depth of Field** | G-11: DoF bokeh en zonas lejanas añadiría profundidad cinematográfica sin coste de geometría. `pipeline.depthOfFieldEnabled = true` con `focalLength` dinámico. | Bajo — 3 líneas |
-| 3 | **Normal morph en LOD** | G-08: Interpolar normales junto con posición en `CUSTOM_VERTEX_UPDATE_POSITION` elimina el seam visible. | Bajo — 4 líneas shader |
-| 4 | **PCSS (sombras suaves con penumbra real)** | G-01: `ShadowGenerator.useContactHardeningShadowMap = true`. Penumbra escala con distancia al caster. | Medio — coste GPU |
-| 5 | **Wetness espacial** | G-09: Usar `worldContext.x` (sunExposure) como máscara de shelter para que zonas cubiertas no se mojen. | Bajo — 1 shader change |
-| 6 | **Blue noise temporal** | G-06: Animar el offset de muestreo por frame (`gl_FragCoord + frame * vec2(π, e)`) para eliminar patrones estáticos. | Bajo — 1 línea shader |
-| 7 | **Normal smoothing inter-chunk** | G-12: Normal averaging por vértice en aristas compartidas entre chunks vecinos. Coste mesher. | Medio-alto |
-| 8 | **Contact hardening AO** | SSAO actual 0.5 ratio. Considerar ratio 0.75 en pbr-premium-v2 para más detalle, o cambiar a GTAO. | Medio |
+| 1 | **Depth of Field** | G-11: DoF bokeh en zonas lejanas añadiría profundidad cinematográfica sin coste de geometría. `pipeline.depthOfFieldEnabled = true` con `focalLength` dinámico. | Bajo — 3 líneas |
+| 2 | **Normal morph en LOD** | G-08: Interpolar normales junto con posición en `CUSTOM_VERTEX_UPDATE_POSITION` elimina el seam visible. | Bajo — 4 líneas shader |
+| 3 | **PCSS (sombras suaves con penumbra real)** | G-01: `ShadowGenerator.useContactHardeningShadowMap = true`. Penumbra escala con distancia al caster. | Medio — coste GPU |
+| 4 | **Wetness espacial** | G-09: Usar `worldContext.x` (sunExposure) como máscara de shelter para que zonas cubiertas no se mojen. | Bajo — 1 shader change |
+| 5 | **Blue noise temporal** | G-06: Animar el offset de muestreo por frame (`gl_FragCoord + frame * vec2(π, e)`) para eliminar patrones estáticos. | Bajo — 1 línea shader |
+| 6 | **Normal smoothing inter-chunk (bilateral post-process)** | **RESUELTO SE-02**: `BilateralNormalSmooth.ts` — detecta bordes de cara cúbica vía divergencia de normales 3×3, aplica blur bilateral 5×5 ponderado por similitud de normal + proximidad de profundidad. Lee `PREPASS_NORMAL_TEXTURE_TYPE` (type-6) y `PREPASS_DEPTH_TEXTURE_TYPE` (type-5) del G-buffer de SSAO2. `strength=0.65`. | — |
+| 7 | **Contact hardening AO** | SSAO actual 0.5 ratio. Considerar ratio 0.75 en pbr-premium-v2 para más detalle, o cambiar a GTAO. | Medio |
 
 ---
 

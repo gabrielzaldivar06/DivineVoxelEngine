@@ -78,7 +78,6 @@ function remapTextureAssetRoot(
           : { basePath: textureAssetRoot }),
       };
     });
-
     return next;
   });
 }
@@ -164,10 +163,13 @@ export async function Demo() {
     terrainPhase0Settings.benchmarkPreset === "optimum-inspired";
   const isUniversalisInspired =
     terrainPhase0Settings.benchmarkPreset === "universalis-inspired";
+  const isDefinitivo =
+    terrainPhase0Settings.benchmarkPreset === "definitivo";
   const isPBRBenchmarkPreset =
     terrainPhase0Settings.benchmarkPreset === "material-import" ||
     isOptimumInspired ||
     isUniversalisInspired ||
+    isDefinitivo ||
     terrainPhase0Settings.benchmarkPreset === "pbr-premium" ||
     terrainPhase0Settings.benchmarkPreset === "pbr-premium-v2" ||
     terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod";
@@ -365,7 +367,8 @@ export async function Demo() {
     terrainPhase0Settings.benchmarkPreset !== "universalis-inspired" &&
     terrainPhase0Settings.benchmarkPreset !== "pbr-premium" &&
     terrainPhase0Settings.benchmarkPreset !== "pbr-premium-v2" &&
-    terrainPhase0Settings.benchmarkPreset !== "pbr-surface-lod";
+    terrainPhase0Settings.benchmarkPreset !== "pbr-surface-lod" &&
+    terrainPhase0Settings.benchmarkPreset !== "definitivo";
   await DecorativeFoliageOverlay.init(
     scene,
     benchmarkScene,
@@ -386,6 +389,7 @@ export async function Demo() {
       "optimum-inspired",
       "universalis-inspired",
       "pbr-premium-v2",
+      "definitivo",
     ];
     mountImportedMaterialsPanel(appContainer, {
       preset: String(terrainPhase0Settings.benchmarkPreset || "off"),

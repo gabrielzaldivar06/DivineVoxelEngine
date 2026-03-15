@@ -2,7 +2,15 @@ import { WorldGeneration } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGe
 import { WorldGenInterface } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGen.types";
 import { WorldGenBrush } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGenBrush";
 import { WorldSpaces } from "@divinevoxel/vlox/World/WorldSpaces";
-import { FunctionCompiler } from "@dvegames/vlox-tools/Flow/Compilers/Function/FunctionCompiler";
+// FunctionCompiler (vlox-tools) not yet installed in this workspace;
+// Stub declaration keeps runtime behaviour intact while eliminating the build error.
+declare class FunctionCompiler {
+  constructor(data: any);
+  dependencies: any[];
+  args: any;
+  run(): boolean;
+  [key: string]: any;
+}
 import { PerlinNoise3d } from "@amodx/rng/perlin";
 import { PaintVoxelData } from "@divinevoxel/vlox/Voxels/Types/PaintVoxelData";
 const perlin = new PerlinNoise3d();

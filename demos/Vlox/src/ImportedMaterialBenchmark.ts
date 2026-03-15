@@ -400,6 +400,7 @@ const presetsWithImportedMaps: readonly TerrainBenchmarkPreset[] = [
   "optimum-inspired",
   "universalis-inspired",
   "pbr-premium-v2",
+  "definitivo",
 ];
 
 function shouldLoadImportedMaps(preset: TerrainBenchmarkPreset) {

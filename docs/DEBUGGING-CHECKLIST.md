@@ -18,8 +18,16 @@ cd packages/vlox-babylon/src; npx tsc -b
 
 **Por qué funciona:**
 - `packages/vlox-babylon/src/tsconfig.json` tiene `references` apuntando a `packages/vlox/src`
-- `paths` en vlox-babylon apuntan a `@divinevoxel/vlox` → `../../vlox/src/*` (lee del src, no del dist viejo)
+- `packages/vlox-babylon` solo necesita `tsc -b` (no `tsc` a secas)
 - `composite: true` en vlox habilita el tracking de timestamps
+
+**⚠️ CRÍTICO — El demo lee de dist, no de src:**
+```
+demos/Vlox/webpack.config.dev.cjs líneas 6-9:
+  vloxDistPath     = packages/vlox/dist
+  vloxBabylonDistPath = packages/vlox-babylon/dist
+```
+Si se corre webpack sin haber corrido `tsc -b` primero, el webpack usa el dist anterior (código viejo). Los cambios en `packages/*/src` se ignoran silenciosamente. Los shaders pueden compilar con código roto → meshes invisibles sin error aparente de webpack.
 
 **Señal de que la config está rota:** si alguien reemplaza `tsc -b` por `tsc` en vlox-babylon, vuelve al problema anterior — vlox-babylon leerá tipos del junction en `node_modules/@divinevoxel/vlox` que apunta a `packages/vlox/dist`.
 

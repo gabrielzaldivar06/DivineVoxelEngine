@@ -8,6 +8,7 @@ import { GenType } from "./Types/GenType.interface";
 import { Classic } from "./Types/Classic";
 import { Beach } from "./Types/Beach";
 import { DreadAndDreamWorld } from "./Types/DreadAndDreamWorld";
+import { Island } from "./Types/Island";
 const gen = new WorldGen();
 gen.init();
 await StartGenerator({});
@@ -32,6 +33,9 @@ Threads.registerTask("set-gen-type", (type) => {
       break;
     case "beach":
       genType = new Beach();
+      break;
+    case "island":
+      genType = new Island();
       break;
     default:
       console.error(`Unkown gen type ${type}`);

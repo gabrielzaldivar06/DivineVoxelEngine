@@ -1,0 +1,164 @@
+
+<style>
+  .plan { padding: 1rem 0; font-size: 14px; color: var(--color-text-primary); }
+  .phase { margin-bottom: 1.5rem; border-left: 2px solid var(--color-border-primary); padding-left: 1rem; }
+  .phase-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; }
+  .phase-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+  .p1 .phase-badge { background: #FCEBEB; color: #A32D2D; }
+  .p2 .phase-badge { background: #FAEEDA; color: #854F0B; }
+  .p3 .phase-badge { background: #E1F5EE; color: #0F6E56; }
+  .p4 .phase-badge { background: #E6F1FB; color: #185FA5; }
+  .phase-title { font-size: 15px; font-weight: 500; }
+  .phase-sub { font-size: 12px; color: var(--color-text-secondary); margin-left: auto; }
+  .task { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--color-border-tertiary); align-items: flex-start; }
+  .task:last-child { border-bottom: none; }
+  .task-file { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary); min-width: 180px; padding-top: 2px; }
+  .task-desc { flex: 1; line-height: 1.5; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-left: 6px; vertical-align: middle; font-weight: 500; }
+  .tag-bug { background: #FCEBEB; color: #A32D2D; }
+  .tag-perf { background: #FAEEDA; color: #854F0B; }
+  .tag-arch { background: #E6F1FB; color: #185FA5; }
+  .tag-refactor { background: #EAF3DE; color: #3B6D11; }
+  .blocker { font-size: 11px; color: var(--color-text-secondary); margin-top: 0.25rem; padding: 4px 8px; border-left: 2px solid var(--color-border-secondary); background: var(--color-background-secondary); border-radius: 0 4px 4px 0; }
+</style>
+<div class="plan">
+
+  <div class="phase p1">
+    <div class="phase-header">
+      <span class="phase-badge">Fase 1</span>
+      <span class="phase-title">Bugs críticos — BVHTool</span>
+      <span class="phase-sub">Hacer antes de cualquier otra cosa</span>
+    </div>
+    <div class="task">
+      <span class="task-file">BVHTool.ts<br>BVH_TriangleIntersect</span>
+      <div class="task-desc">
+        Corregir orden de vértices: pasar <code>v1, v2, v3</code> en lugar de <code>v2, v1, v3</code>. El orden actual invierte la orientación de cara en Möller-Trumbore — raycasts fallan silenciosamente en geometría orientada hacia la cámara.
+        <span class="tag tag-bug">bug crítico</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">BVHTool.ts<br>VoxelGeometryIntersect</span>
+      <div class="task-desc">
+        Corregir índices de normal post-hit: usar <code>indices[finalIndex]</code>, <code>indices[finalIndex+1]</code>, <code>indices[finalIndex+2]</code> para v1/v2/v3 respectivamente. Los tres usaban el mismo índice.
+        <span class="tag tag-bug">bug crítico</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">BVHTool.ts<br>VoxelGeometryIntersect</span>
+      <div class="task-desc">
+        Implementar interpolación baricéntrica real de la normal:<br>
+        <code>n = v1N*(1-u-v) + v2N*u + v3N*v</code> usando <code>finalTriResult.u/v</code>.
+        <span class="tag tag-bug">bug crítico</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">BVHTool.ts<br>VoxelGeometryIntersect</span>
+      <div class="task-desc">
+        Eliminar los dos <code>console.log</code> dentro del loop de triángulos. En escenas reales degradan el rendimiento del raycast varios órdenes de magnitud.
+        <span class="tag tag-bug">bug crítico</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase p2">
+    <div class="phase-header">
+      <span class="phase-badge">Fase 2</span>
+      <span class="phase-title">Offsets y datos de vértice</span>
+      <span class="phase-sub">Frágil hoy, roto mañana</span>
+    </div>
+    <div class="task">
+      <span class="task-file">VoxelMeshVertexStructCursor<br>(librería vlox)</span>
+      <div class="task-desc">
+        Exponer constantes estáticas para los offsets de disolución: <code>DissolutionProximityOffset</code>, <code>PullStrengthOffset</code>, <code>SubdivLevelOffset</code>, <code>PullDirectionBiasOffset</code>, <code>PhNormalizedOffset</code>, <code>SubdivAOOffset</code>. Mismo patrón que ya existe para <code>PositionOffset</code>, <code>NormalOffset</code>, etc.
+        <span class="tag tag-refactor">refactor</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">DVEBRVoxelMesh.ts</span>
+      <div class="task-desc">
+        Reemplazar los 6 números mágicos (<code>3, 7, 11, 17, 27, 26</code>) con las nuevas constantes del cursor. El orden actual tiene <code>subdivAO</code> en 26 y <code>phNormalized</code> en 27 — invertidos respecto al orden del código.
+        <span class="tag tag-refactor">refactor</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">DVEBRVoxelMesh.ts<br>DVEBRItemMesh.ts</span>
+      <div class="task-desc">
+        Añadir comentario explícito junto a <code>textureIndex</code> explicando por qué VoxelMesh usa 3 componentes e ItemMesh usa 1. Previene la "unificación" que lo romperá en 6 meses.
+        <span class="tag tag-arch">documentación</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase p3">
+    <div class="phase-header">
+      <span class="phase-badge">Fase 3</span>
+      <span class="phase-title">Acoplamiento implícito y clasificación de materiales</span>
+      <span class="phase-sub">Escalabilidad del sistema</span>
+    </div>
+    <div class="task">
+      <span class="task-file">SharedVoxelAttributes.ts<br>(archivo nuevo)</span>
+      <div class="task-desc">
+        Crear un archivo canónico que declare los atributos compartidos entre plugins. <code>DVEDissolutionPlugin</code> y <code>DVELODMorphPlugin</code> referencian el mismo <code>pullStrength</code> — actualmente solo uno lo declara y el otro asume que ya está registrado.
+        <span class="tag tag-arch">arquitectura</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">DVELODMorphPlugin.ts</span>
+      <div class="task-desc">
+        Declarar explícitamente <code>pullStrength</code> en <code>getAttributes()</code> del LOD plugin, o hacer que ambos plugins referencien <code>SharedVoxelAttributes</code>. El plugin no debe depender del orden de inicialización de otro plugin para funcionar.
+        <span class="tag tag-arch">arquitectura</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">MaterialFamilyProfiles.ts<br>classifyTerrainMaterial</span>
+      <div class="task-desc">
+        Reemplazar detección por <code>string.includes()</code> con una tabla de registro explícita: <code>Map&lt;string, TerrainMaterialFamily&gt;</code> o un enum con mapeo declarativo. Elimina ambigüedad en nombres como <code>"muddy_log"</code> que actualmente puede clasificarse como soil Y wood dependiendo del orden de evaluación.
+        <span class="tag tag-refactor">refactor</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase p4">
+    <div class="phase-header">
+      <span class="phase-badge">Fase 4</span>
+      <span class="phase-title">Performance y separación de responsabilidades</span>
+      <span class="phase-sub">Necesario antes de escalar el mundo</span>
+    </div>
+    <div class="task">
+      <span class="task-file">DVEBRVoxelMesh.ts<br>DVEBRItemMesh.ts</span>
+      <div class="task-desc">
+        Cambiar <code>new Buffer(engine, vertices, false)</code> a <code>updatable: true</code> y exponer método <code>updateBuffer(newData)</code>. Los chunks de terreno se regeneran constantemente — crear/descartar buffers GPU en cada actualización genera stalls de driver y GC.
+        <span class="tag tag-perf">performance</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">DVEBRVoxelMesh.ts</span>
+      <div class="task-desc">
+        Implementar un pool de buffers GPU por tamaño de chunk. Pre-asignar N buffers al inicio y reciclarlos en lugar de crear/destruir en cada rebuild. Crítico para mundos con erosión, disolución, o edición frecuente.
+        <span class="tag tag-perf">performance</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">BVHTool.ts → BVHRaycast.ts<br>+ BVHViewer.ts</span>
+      <div class="task-desc">
+        Separar <code>VoxelMeshIntersect</code> (física pura, sin referencias a <code>InstancedMesh</code>) en su propio archivo. <code>BVHViewer</code> y la lógica de visualización de debug van a un archivo separado que importa la función de raycast. La función de physics no debe crear objetos de escena.
+        <span class="tag tag-arch">arquitectura</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">BVHTool.ts<br>STACK_SIZE</span>
+      <div class="task-desc">
+        Documentar con comentario: <code>STACK_SIZE = ceil(log2(maxTriangles))</code> — para sector 16×16×16 con DC, calcular el máximo real. Añadir assert en desarrollo que detecte overflow antes de que <code>intersectResult.error</code> lo enmascare silenciosamente.
+        <span class="tag tag-arch">documentación</span>
+      </div>
+    </div>
+    <div class="task">
+      <span class="task-file">DVEDissolutionPlugin.ts<br>getOrCreateBlueNoiseTexture</span>
+      <div class="task-desc">
+        Reemplazar Fisher-Yates sobre <code>i &amp; 0xff</code> con void-and-cluster real o importar una textura blue noise pre-generada de 64×64. No urgente para disolución, pero necesario antes de usar la textura para TAA o dithering de transparencia.
+        <span class="tag tag-perf">calidad visual</span>
+      </div>
+    </div>
+  </div>
+
+</div>

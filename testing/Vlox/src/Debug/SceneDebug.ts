@@ -25,7 +25,6 @@ export function SceneDebug(gui: GUI, renderer: DVEBabylonRenderer) {
   });
   fogFolder.add(sceneOptions.fog, "density", 0, 1);
   fogFolder.add(sceneOptions.fog, "heightFactor", 0, 1);
-  fogFolder.add(sceneOptions.fog, "start", 0, 500, 5);
   fogFolder.add(sceneOptions.fog, "skyShade");
   fogFolder.add(sceneOptions.fog, "mode", {
     Off: 0,

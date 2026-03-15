@@ -9,7 +9,8 @@ export type TerrainBenchmarkPreset =
   | "pbr-premium"
   | "pbr-premium-v2"
   | "pbr-surface-lod"
-  | "phase-4-geometry";
+  | "phase-4-geometry"
+  | "definitivo";
 
 type TerrainPhase0Settings = {
   visualV2: boolean;
@@ -39,15 +40,17 @@ type TerrainPhase0Settings = {
   dissolutionTemporal: boolean;
   atmosphericSplats: boolean;
   lodMorph: boolean;
+  surfaceNets: boolean;
 };
 
 const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0Settings>> = {
-  off: {},
+  off: { surfaceNets: true },
   baseline: {
     benchmarkLabel: "baseline",
     defaultTextureUpscale: 1,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 70,
+    surfaceNets: true,
   },
   "material-preview": {
     visualV2: true,
@@ -60,6 +63,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 1,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 70,
+    surfaceNets: true,
   },
   "material-import": {
     visualV2: false,
@@ -74,6 +78,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 5,
     defaultSharpTextureSampling: true,
     defaultCameraFov: 62,
+    surfaceNets: true,
   },
   "optimum-inspired": {
     visualV2: true,
@@ -91,6 +96,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultCameraFov: 60,
     dissolution: true,
     dissolutionIntensity: 1.0,
+    surfaceNets: true,
   },
   "universalis-inspired": {
     visualV2: true,
@@ -113,6 +119,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     dissolutionTemporal: true,
     atmosphericSplats: true,
     lodMorph: true,
+    surfaceNets: true,
   },
   "phase-3-preview": {
     visualV2: true,
@@ -129,6 +136,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 1,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 70,
+    surfaceNets: true,
   },
   "pbr-premium": {
     visualV2: true,
@@ -151,6 +159,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 3,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 62,
+    surfaceNets: true,
   },
   "pbr-premium-v2": {
     visualV2: true,
@@ -179,6 +188,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     dissolutionTemporal: true,
     atmosphericSplats: true,
     lodMorph: true,
+    surfaceNets: true,
   },
   "pbr-surface-lod": {
     visualV2: true,
@@ -201,6 +211,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 3,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 58,
+    surfaceNets: true,
   },
   "phase-4-geometry": {
     visualV2: true,
@@ -223,6 +234,36 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     defaultTextureUpscale: 3,
     defaultSharpTextureSampling: false,
     defaultCameraFov: 62,
+    surfaceNets: true,
+  },
+  "definitivo": {
+    visualV2: true,
+    macroVariation: true,
+    materialTriplanar: true,
+    materialWetness: true,
+    surfaceMetadata: true,
+    surfaceHeightGradient: true,
+    surfaceOverlays: true,
+    transitionMeshes: true,
+    transitionMeshMinDistance: 18,
+    transitionMeshMaxDistance: 40,
+    viewConeCulling: true,
+    viewConeThreshold: 0.12,
+    horizonCulling: false,
+    horizonExtraHeight: 48,
+    nearCameraHighDetail: true,
+    microVariation: true,
+    dissolution: true,
+    dissolutionIntensity: 1.0,
+    dissolutionSplats: true,
+    dissolutionTemporal: true,
+    atmosphericSplats: true,
+    lodMorph: true,
+    benchmarkLabel: "definitivo",
+    defaultTextureUpscale: 5,
+    defaultSharpTextureSampling: true,
+    defaultCameraFov: 60,
+    surfaceNets: true,
   },
 };
 
@@ -254,6 +295,7 @@ const defaultTerrainPhase0Settings: TerrainPhase0Settings = {
   dissolutionTemporal: false,
   atmosphericSplats: false,
   lodMorph: false,
+  surfaceNets: false,
 };
 
 function getNumberParam(params: URLSearchParams, key: string, fallback: number) {
