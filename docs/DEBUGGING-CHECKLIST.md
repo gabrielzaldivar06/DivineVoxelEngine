@@ -65,6 +65,18 @@ Mirar primero:
 - `demos/Vlox/src/Contexts/*`
 - `packages/vlox/src/World/*`
 
+Si `surfaceNets=true` pero el terreno visible sigue saliendo cubico, revisar esta bifurcacion antes de culpar a `EngineSettings`:
+
+- `packages/vlox/src/WorldSimulation/Internal/WorldSimulationTasks.ts`
+- `packages/vlox/src/Mesher/Voxels/MeshSection.ts`
+- `packages/vlox/src/Mesher/Voxels/MeshSectionSnapShot.ts`
+
+Punto critico:
+
+- con `useSharedMemory=false`, el build visible entra por `BuildSectionSnapShot`
+- si `MeshSectionSnapShot` llama directo al mesher base, Surface Nets queda bypassed aunque la flag este activa
+- en ese caso la escena se ve cubica aunque el main thread muestre `surfaceNets=true`
+
 ### 6. Si sospechas renderer / materiales
 
 Mirar primero:

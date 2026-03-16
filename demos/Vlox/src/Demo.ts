@@ -214,10 +214,14 @@ export async function Demo() {
     benchmarkAssets.textures,
     textureAssetRoot,
   );
+  (terrainPhase0Settings as any).seaLevel = 30;
   EngineSettings.syncSettings({
     rendererSettings: {
       textureSize: textureResolution,
       sharpTextureSampling,
+    },
+    propagation: {
+      flowEnabled: false,
     },
     terrain: terrainPhase0Settings,
   } as any);

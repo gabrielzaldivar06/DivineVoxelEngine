@@ -36,6 +36,9 @@ export const Textures: TextureData[] = [
     id: "dve_dirt",
   },
   {
+    id: "dve_sand",
+  },
+  {
     id: "dve_farmland",
   },
   {

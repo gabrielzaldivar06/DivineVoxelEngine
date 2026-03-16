@@ -355,7 +355,8 @@ function CompactVoxelSectionMesh(location, tools, transfers = []) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   MeshSectionBase: () => (/* binding */ MeshSectionBase)
+/* harmony export */   MeshSectionBase: () => (/* binding */ MeshSectionBase),
+/* harmony export */   meshVoxel: () => (/* binding */ meshVoxel)
 /* harmony export */ });
 /* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
 /* harmony import */ var _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Models/VoxelGeometryBuilderCacheSpace.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/VoxelGeometryBuilderCacheSpace.js");
@@ -510,9 +511,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Geometry/Primitives/Quad */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Quad.js");
 /* harmony import */ var _Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Geometry/VoxelGeometryBuilder */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelGeometryBuilder.js");
 /* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
-/* harmony import */ var _Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../Models/Common/Faces/ShadeSurfaceNetsFace */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.js");
-/* harmony import */ var _Models_Common_GetTexture__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../Models/Common/GetTexture */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/GetTexture.js");
-/* harmony import */ var _Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../Models/Nodes/Types/QuadVoxelGometryNodeTypes */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes.js");
+/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../../Math/UtilFunctions */ "../../packages/vlox/dist/Math/UtilFunctions.js");
+/* harmony import */ var _Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../Models/Common/Faces/ShadeSurfaceNetsFace */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.js");
+/* harmony import */ var _Models_Common_GetTexture__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../Models/Common/GetTexture */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/GetTexture.js");
+/* harmony import */ var _Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../Models/Nodes/Types/QuadVoxelGometryNodeTypes */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes.js");
+
 
 
 
@@ -529,10 +532,18 @@ __webpack_require__.r(__webpack_exports__);
 
 let space;
 const bvhTool = new _Geometry_VoxelMeshBVHBuilder__WEBPACK_IMPORTED_MODULE_2__.VoxelMeshBVHBuilder();
-const ArgIndexes = _Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_13__.QuadVoxelGometryInputs.ArgIndexes;
+const ArgIndexes = _Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_14__.QuadVoxelGometryInputs.ArgIndexes;
 function getIsoThreshold() {
     return _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__.EngineSettings.settings.terrain.surfaceNetsIsoLevel / 15;
 }
+/**
+ * Fluid iso threshold.
+ * Water is painted with level=7 → density 7/15 ≈ 0.467.
+ * Threshold of 4/15 ≈ 0.267 ensures any voxel with level >= 4 counts as
+ * "inside" the fluid volume while still allowing the top fluid cell to
+ * terminate cleanly against real air above sea level.
+ */
+const FLUID_ISO_THRESHOLD = 4 / 15;
 // 8 corners of a 2x2x2 cube, starting from (0,0,0)
 const CORNER_OFFSETS = [
     [0, 0, 0], // 0
@@ -560,28 +571,36 @@ const AXIS_QUADS = [
     // axis 2 = Z: cells sharing edge at (x, y, z) along Z
     [[0, 0, 0], [-1, 0, 0], [-1, -1, 0], [0, -1, 0]],
 ];
-const AXIS_TO_FACE_POS = [
-    4 /* VoxelFaces.East */, 0 /* VoxelFaces.Up */, 2 /* VoxelFaces.North */,
-];
-const AXIS_TO_FACE_NEG = [
-    5 /* VoxelFaces.West */, 1 /* VoxelFaces.Down */, 3 /* VoxelFaces.South */,
-];
 const padding = _amodx_math__WEBPACK_IMPORTED_MODULE_3__.Vector3Like.Create(5, 5, 5);
 const emitQuad = _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__.Quad.Create();
-// --- Module-level reusable buffers (Fix #1: no per-call GC pressure) ---
+// Reusable quad corner positions (Fix: avoid 4 array allocations per quad)
+const _qPos = [
+    [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0],
+];
+// ─── Module-level typed buffers ───────────────────────────────────────────────
+// All reused across calls to avoid GC pressure.
+// Terrain solid density field
 let _densityGrid = null;
+let _lastDensitySize = 0;
+// Fluid density field (separate from terrain — different threshold, different material)
+let _fluidGrid = null;
+// Terrain surface vertices
 let _vertX = null;
 let _vertY = null;
 let _vertZ = null;
 let _vertMat = null;
 let _vertExists = null;
-let _lastDensitySize = 0;
 let _lastVertSize = 0;
-// Reusable array for corner densities (Fix #1: avoid per-cell allocation)
+// Fluid surface vertices (flat layer with wave displacement)
+let _fluidVertY = null;
+let _fluidVertMat = null;
+let _fluidVertExists = null;
+// Per-cell corner density scratch buffer
 const _cornerDensities = new Float64Array(8);
 function ensureBuffers(densitySize, vertSize) {
     if (densitySize > _lastDensitySize) {
         _densityGrid = new Float32Array(densitySize);
+        _fluidGrid = new Float32Array(densitySize);
         _lastDensitySize = densitySize;
     }
     if (vertSize > _lastVertSize) {
@@ -590,6 +609,9 @@ function ensureBuffers(densitySize, vertSize) {
         _vertZ = new Float32Array(vertSize);
         _vertMat = new Int16Array(vertSize);
         _vertExists = new Uint8Array(vertSize);
+        _fluidVertY = new Float32Array(vertSize);
+        _fluidVertMat = new Int16Array(vertSize);
+        _fluidVertExists = new Uint8Array(vertSize);
         _lastVertSize = vertSize;
     }
 }
@@ -605,14 +627,36 @@ function cellVertIndex(lx, ly, lz) {
     return (ly + 1) * _cvX * _cvZ + (lx + 1) * _cvZ + (lz + 1);
 }
 /**
- * Look up the density at a world position via the cache space.
- * Returns 0.0 for air, level/15 for solid (default 1.0 if level==0 on solid).
+ * Terrain solid density — reads opaque voxels only (foundHash == 2).
+ * Transparent/fluid voxels return 0 so they don't affect the terrain surface.
  */
-function getDensity(nVoxel, x, y, z) {
+function getSolidDensity(nVoxel, x, y, z) {
     const hashed = space.getHash(nVoxel, x, y, z);
-    if (space.foundHash[hashed] < 2)
+    if (space.foundHash[hashed] !== 2)
         return 0;
     return space.levelCache[hashed] / 15;
+}
+/**
+ * Fluid density — reads transparent voxels only (foundHash == 3).
+ * Solid terrain returns 0 so the fluid surface doesn't bleed into rock.
+ */
+function getFluidDensity(nVoxel, x, y, z) {
+    const hashed = space.getHash(nVoxel, x, y, z);
+    if (space.foundHash[hashed] !== 3)
+        return 0;
+    return space.levelCache[hashed] / 15;
+}
+/**
+ * Procedural wave displacement applied to fluid surface vertices.
+ *
+ * Uses two overlapping sine waves at different frequencies to produce
+ * natural-looking water surface variation without simulation.
+ * Displacement is purely Y so the fluid mesh stays flat in XZ.
+ */
+function waveDisplacement(wx, wz) {
+    const s1 = Math.sin(wx * 0.31 + wz * 0.17) * 0.11;
+    const s2 = Math.sin(wx * 0.19 - wz * 0.23) * 0.07;
+    return s1 + s2;
 }
 /**
  * Get the material index for a solid voxel at the given world position.
@@ -624,52 +668,241 @@ function getMaterialIndex(nVoxel, x, y, z) {
     return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.materialMap[space.trueVoxelCache[hashed]];
 }
 /**
+ * Get the material index for a fluid voxel (foundHash == 3) at the given
+ * position, or search the 6 face-neighbors for the nearest fluid voxel.
+ * Used for fluid quads at injected terrain cells where the cell itself
+ * is solid but the water surface extends over it.
+ */
+function getFluidMaterialNearby(nVoxel, x, y, z) {
+    // Direct lookup
+    let h = space.getHash(nVoxel, x, y, z);
+    if (space.foundHash[h] === 3)
+        return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.materialMap[space.trueVoxelCache[h]];
+    // Búsqueda extendida hacia el interior de la isla (para garantizar que el quad se emite)
+    for (let dy = 0; dy >= -1; dy--) {
+        for (let dx = -2; dx <= 2; dx++) {
+            for (let dz = -2; dz <= 2; dz++) {
+                h = space.getHash(nVoxel, x + dx, y + dy, z + dz);
+                if (space.foundHash[h] === 3)
+                    return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.materialMap[space.trueVoxelCache[h]];
+            }
+        }
+    }
+    return -1;
+}
+/**
+ * Find the world position of the nearest fluid voxel (foundHash == 3)
+ * for texture/shader lookup on coast-transition quads.
+ */
+function findNearbyFluidVoxel(nVoxel, x, y, z) {
+    let h = space.getHash(nVoxel, x, y, z);
+    if (space.foundHash[h] === 3)
+        return [x, y, z];
+    for (let dy = 0; dy >= -1; dy--) {
+        for (let dx = -2; dx <= 2; dx++) {
+            for (let dz = -2; dz <= 2; dz++) {
+                h = space.getHash(nVoxel, x + dx, y + dy, z + dz);
+                if (space.foundHash[h] === 3)
+                    return [x + dx, y + dy, z + dz];
+            }
+        }
+    }
+    return [x, y, z]; // fallback to self
+}
+/**
  * Resolve the texture index for a solid voxel via its geometry model.
  * Finds the compiled geometry node whose closestFace matches the given face,
  * then calls GetTexture with that node's texture arg.
  */
 function resolveTexture(builder, nVoxel, solidX, solidY, solidZ, closestFace, quad) {
+    const trySetTexture = (textureArg) => {
+        if (typeof textureArg === "number") {
+            builder.vars.textureIndex = textureArg;
+            return true;
+        }
+        if (!textureArg || typeof textureArg !== "object") {
+            return false;
+        }
+        const procedureData = textureArg;
+        if (typeof procedureData.type === "string") {
+            (0,_Models_Common_GetTexture__WEBPACK_IMPORTED_MODULE_13__.GetTexture)(builder, procedureData, closestFace, quad);
+            return true;
+        }
+        if (typeof procedureData.texture === "number") {
+            builder.vars.textureIndex = procedureData.texture;
+            return true;
+        }
+        return false;
+    };
     const hashed = space.getHash(nVoxel, solidX, solidY, solidZ);
+    const trueVoxelId = space.trueVoxelCache[hashed];
     const voxelId = space.voxelCache[hashed];
     const relVoxelId = space.reltionalVoxelCache[hashed];
     if (!voxelId) {
         builder.vars.textureIndex = 0;
         return;
     }
-    const geoIdx = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.getGeometryIndex(voxelId, relVoxelId);
-    const inputIdx = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.getGeometryInputIndex(voxelId, relVoxelId);
-    const compiledNodes = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.compiledGeometry[geoIdx];
-    const inputsIndices = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryInputsIndex[inputIdx];
-    if (!compiledNodes || !inputsIndices) {
-        builder.vars.textureIndex = 0;
-        return;
-    }
-    // Search for a quad node with matching closestFace
-    for (let n = 0; n < compiledNodes.length; n++) {
-        const node = compiledNodes[n];
-        if (node.type !== "quad")
-            continue;
-        if (node.closestFace === closestFace) {
-            const nodeInputs = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryInputs[inputsIndices[n]];
-            if (nodeInputs) {
-                (0,_Models_Common_GetTexture__WEBPACK_IMPORTED_MODULE_12__.GetTexture)(builder, nodeInputs[ArgIndexes.Texture], closestFace, quad);
+    const tryGeometrySet = (geometryPaletteId, geometryInputPaletteId) => {
+        const compiledNodes = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.compiledGeometry[geometryPaletteId];
+        const nodeInputs = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryInputs[geometryInputPaletteId];
+        if (!compiledNodes || !nodeInputs)
+            return false;
+        for (let nodeIndex = 0; nodeIndex < compiledNodes.length; nodeIndex++) {
+            const node = compiledNodes[nodeIndex];
+            if (node.type !== "quad")
+                continue;
+            const args = nodeInputs[nodeIndex];
+            if (!args)
+                continue;
+            if (node.closestFace === closestFace &&
+                trySetTexture(args[ArgIndexes.Texture])) {
+                return true;
             }
-            return;
+        }
+        for (let nodeIndex = 0; nodeIndex < compiledNodes.length; nodeIndex++) {
+            const node = compiledNodes[nodeIndex];
+            if (node.type !== "quad")
+                continue;
+            const args = nodeInputs[nodeIndex];
+            if (!args)
+                continue;
+            if (trySetTexture(args[ArgIndexes.Texture])) {
+                return true;
+            }
+        }
+        return false;
+    };
+    const geometryStateIndex = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.getGeometryIndex(voxelId, relVoxelId);
+    const geometryPaletteIds = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryIndex[geometryStateIndex];
+    const inputStateIndex = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.getGeometryInputIndex(voxelId, relVoxelId);
+    const geometryInputPaletteIds = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryInputsIndex[inputStateIndex];
+    if (geometryPaletteIds && geometryInputPaletteIds) {
+        for (let geometrySlot = 0; geometrySlot < geometryPaletteIds.length; geometrySlot++) {
+            if (tryGeometrySet(geometryPaletteIds[geometrySlot], geometryInputPaletteIds[geometrySlot])) {
+                return;
+            }
         }
     }
-    // Fallback: use the first quad node's texture
-    for (let n = 0; n < compiledNodes.length; n++) {
-        const node = compiledNodes[n];
-        if (node.type !== "quad")
-            continue;
-        const nodeInputs = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryInputs[inputsIndices[n]];
-        if (nodeInputs) {
-            (0,_Models_Common_GetTexture__WEBPACK_IMPORTED_MODULE_12__.GetTexture)(builder, nodeInputs[ArgIndexes.Texture], closestFace, quad);
+    const conditionalNodes = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.getConditionalGeometryNodes(_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.modelsIndex[trueVoxelId]);
+    if (conditionalNodes) {
+        const modelState = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.voxelIdToState[voxelId];
+        const relationalState = space.reltionalStateCache[hashed];
+        for (let i = 0; i < conditionalNodes.length; i++) {
+            const [geometryPaletteId, requiredModelState, requiredRelationalState] = conditionalNodes[i];
+            if (requiredModelState !== modelState ||
+                !requiredRelationalState[relationalState]) {
+                continue;
+            }
+            const conditionalInputStateIndex = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.getConditionalGeometryInputIndex(geometryPaletteId, voxelId, relVoxelId);
+            const conditionalGeometryPaletteIds = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryIndex[geometryPaletteId];
+            const conditionalGeometryInputPaletteIds = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryInputsIndex[conditionalInputStateIndex];
+            if (!conditionalGeometryPaletteIds ||
+                !conditionalGeometryInputPaletteIds) {
+                continue;
+            }
+            for (let geometrySlot = 0; geometrySlot < conditionalGeometryPaletteIds.length; geometrySlot++) {
+                if (tryGeometrySet(conditionalGeometryPaletteIds[geometrySlot], conditionalGeometryInputPaletteIds[geometrySlot])) {
+                    return;
+                }
+            }
         }
-        return;
+    }
+    // Surface Nets produces quads at arbitrary orientations that may not match
+    // any face in the voxel's geometry definition. Try ALL faces as fallback
+    // before giving up — the visual difference between face textures is minimal
+    // on smooth isosurfaces.
+    const allFaces = [0 /* VoxelFaces.Up */, 1 /* VoxelFaces.Down */, 2 /* VoxelFaces.North */, 3 /* VoxelFaces.South */, 4 /* VoxelFaces.East */, 5 /* VoxelFaces.West */];
+    for (const fallbackFace of allFaces) {
+        if (fallbackFace === closestFace)
+            continue;
+        if (geometryPaletteIds && geometryInputPaletteIds) {
+            for (let gs = 0; gs < geometryPaletteIds.length; gs++) {
+                const compiled = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.compiledGeometry[geometryPaletteIds[gs]];
+                const inputs = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__.GeometryLUT.geometryInputs[geometryInputPaletteIds[gs]];
+                if (!compiled || !inputs)
+                    continue;
+                for (let ni = 0; ni < compiled.length; ni++) {
+                    const nd = compiled[ni];
+                    if (nd.type !== "quad")
+                        continue;
+                    const args = inputs[ni];
+                    if (!args)
+                        continue;
+                    if (nd.closestFace === fallbackFace && trySetTexture(args[ArgIndexes.Texture]))
+                        return;
+                }
+            }
+        }
     }
     builder.vars.textureIndex = 0;
 }
+// ─── Quad emitter helpers ──────────────────────────────────────────────────────
+function emitSolidQuad(builder, worldCursor, positions, inside0, axis, wx, wy, wz, solidX, solidY, solidZ) {
+    if (!inside0) {
+        const t0 = positions[1][0], t1 = positions[1][1], t2 = positions[1][2];
+        positions[1][0] = positions[3][0];
+        positions[1][1] = positions[3][1];
+        positions[1][2] = positions[3][2];
+        positions[3][0] = t0;
+        positions[3][1] = t1;
+        positions[3][2] = t2;
+    }
+    emitQuad.setPositions(positions);
+    emitQuad.setUVs(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__.Quad.FullUVs);
+    emitQuad.doubleSided = false;
+    const dominantFace = (0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_11__.closestVoxelFace)(emitQuad.normals.vertices[0]);
+    builder.origin.x = 0;
+    builder.origin.y = 0;
+    builder.origin.z = 0;
+    builder.position.x = wx;
+    builder.position.y = wy;
+    builder.position.z = wz;
+    builder.nVoxel = worldCursor;
+    const solidVoxel = worldCursor.getVoxel(solidX, solidY, solidZ);
+    if (!solidVoxel)
+        return;
+    builder.voxel = solidVoxel;
+    builder.vars.light.setAll(0);
+    builder.vars.ao.setAll(0);
+    (0,_Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_12__.ShadeSurfaceNetsFace)(builder, dominantFace, positions);
+    resolveTexture(builder, worldCursor, solidX, solidY, solidZ, dominantFace, emitQuad);
+    builder.startConstruction();
+    (0,_Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__.addVoxelQuad)(builder, emitQuad);
+    builder.updateBounds(emitQuad.bounds);
+    builder.endConstruction();
+}
+/**
+ * Emit a fluid surface quad (Y-axis only — water top face).
+ *
+ * Fluid quads are always horizontal (VoxelFaces.Up). AO is skipped —
+ * the PBR liquid shader handles its own shading.
+ */
+function emitFluidQuad(builder, worldCursor, positions, wx, wy, wz, fluidX, fluidY, fluidZ) {
+    emitQuad.setPositions(positions);
+    emitQuad.setUVs(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__.Quad.FullUVs);
+    emitQuad.doubleSided = false;
+    const dominantFace = (0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_11__.closestVoxelFace)(emitQuad.normals.vertices[0]);
+    builder.origin.x = 0;
+    builder.origin.y = 0;
+    builder.origin.z = 0;
+    builder.position.x = wx;
+    builder.position.y = wy;
+    builder.position.z = wz;
+    builder.nVoxel = worldCursor;
+    const fluidVoxel = worldCursor.getVoxel(fluidX, fluidY, fluidZ);
+    if (!fluidVoxel)
+        return;
+    builder.voxel = fluidVoxel;
+    builder.vars.light.setAll(15);
+    builder.vars.ao.setAll(0);
+    (0,_Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_12__.ShadeSurfaceNetsFace)(builder, dominantFace, positions);
+    resolveTexture(builder, worldCursor, fluidX, fluidY, fluidZ, dominantFace, emitQuad);
+    builder.startConstruction();
+    (0,_Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__.addVoxelQuad)(builder, emitQuad);
+    builder.updateBounds(emitQuad.bounds);
+    builder.endConstruction();
+}
+// ─── Main mesher ──────────────────────────────────────────────────────────────
 function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers = []) {
     if (!space) {
         space = new _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_1__.VoxelGeometryBuilderCacheSpace({
@@ -712,14 +945,63 @@ function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers 
     ensureBuffers(densitySize, vertSize);
     // Reset only the used portion of each buffer
     _densityGrid.fill(0, 0, densitySize);
+    _fluidGrid.fill(0, 0, densitySize);
     _vertExists.fill(0, 0, vertSize);
     _vertMat.fill(-1, 0, vertSize);
-    // --- Phase 0: Pre-compute density grid (Fix #3: no redundant getDensity) ---
-    // Grid points span lx ∈ [-1, gridX], ly ∈ [-1, gridY], lz ∈ [-1, gridZ].
+    _fluidVertExists.fill(0, 0, vertSize);
+    _fluidVertMat.fill(-1, 0, vertSize);
+    const seaLevel = _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__.EngineSettings.settings.terrain.seaLevel ?? 32;
+    // ── Phase 0: Pre-compute both density grids ──────────────────────────────
+    // Terrain solid and fluid are sampled separately so their fields don't
+    // interfere. A single world position contributes to at most one field.
     for (let ly = -1; ly <= gridY; ly++) {
         for (let lx = -1; lx <= gridX; lx++) {
             for (let lz = -1; lz <= gridZ; lz++) {
-                _densityGrid[densityPointIndex(lx, ly, lz)] = getDensity(worldCursor, cx + lx, cy + ly, cz + lz);
+                const wx = cx + lx, wy = cy + ly, wz = cz + lz;
+                const di = densityPointIndex(lx, ly, lz);
+                _densityGrid[di] = getSolidDensity(worldCursor, wx, wy, wz);
+                _fluidGrid[di] = getFluidDensity(worldCursor, wx, wy, wz);
+            }
+        }
+    }
+    // ── Phase 0.5: Inject fluid density for coastal water surface ───────────
+    // Only inject fluid in columns where terrain stays BELOW seaLevel.
+    // Columns where terrain emerges above seaLevel get NO injection so the
+    // shoreline is still determined by the real terrain silhouette.
+    for (let lx = -1; lx <= gridX; lx++) {
+        for (let lz = -1; lz <= gridZ; lz++) {
+            // Find the topmost solid point in this cached section column.
+            // Phase 0 already populated _densityGrid for the current section plus
+            // padding, so scanning that grid is the farthest we can go without
+            // querying uncached world Y values and falsely reading all zeros.
+            let topSolidWy = -Infinity;
+            for (let ly = gridY; ly >= -1; ly--) {
+                const di = densityPointIndex(lx, ly, lz);
+                if (_densityGrid[di] >= isoThreshold) {
+                    topSolidWy = cy + ly;
+                    break;
+                }
+            }
+            // Skip injection only if terrain emerges above seaLevel in this column.
+            // Columns whose top solid point sits exactly at sea level are part of
+            // the shoreline and should still receive coastal fluid so the water can
+            // meet the terrain instead of leaving a one-voxel moat.
+            if (topSolidWy > seaLevel)
+                continue;
+            // Skip empty columns with no solid terrain anywhere in the world column.
+            if (topSolidWy === -Infinity)
+                continue;
+            // Fill fluid through seaLevel. Phase 1b will place the water vertex on
+            // the top face of the highest inside cell, so no artificial shell is
+            // needed above the water volume.
+            for (let ly = -1; ly <= gridY; ly++) {
+                const wy = cy + ly;
+                if (wy > seaLevel)
+                    continue;
+                const di = densityPointIndex(lx, ly, lz);
+                if (_fluidGrid[di] < FLUID_ISO_THRESHOLD) {
+                    _fluidGrid[di] = 1;
+                }
             }
         }
     }
@@ -784,9 +1066,38 @@ function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers 
             }
         }
     }
-    // --- Phase 2: Emit quads at sign-change edges ---
-    // For each cell in the section [0, gridN), check +X/+Y/+Z edges.
-    // AXIS_QUADS offsets go to -1, which is now within the padded grid (Fix #4+#8).
+    // ── Phase 1b: Compute fluid surface vertices ─────────────────────────────
+    //
+    // Fluid vertices are only placed for Y-axis sign changes (horizontal surface).
+    // The Y position includes wave displacement for natural undulation.
+    // Vertical/lateral fluid faces are intentionally omitted — the underwater
+    // interior is never visible.
+    for (let ly = -1; ly < gridY; ly++) {
+        for (let lx = -1; lx < gridX; lx++) {
+            for (let lz = -1; lz < gridZ; lz++) {
+                const dBot = _fluidGrid[densityPointIndex(lx, ly, lz)];
+                const dTop = _fluidGrid[densityPointIndex(lx, ly + 1, lz)];
+                const botInside = dBot >= FLUID_ISO_THRESHOLD;
+                const topInside = dTop >= FLUID_ISO_THRESHOLD;
+                // We want the top surface: fluid below, air/terrain above
+                if (!botInside || topInside)
+                    continue;
+                // Water is authored as filled voxels capped by air, so place the
+                // surface on the top face of the highest inside cell instead of using
+                // a synthetic sub-threshold shell above sea level.
+                const surfaceY = cy + ly + 1;
+                const wx = cx + lx, wz = cz + lz;
+                const idx = cellVertIndex(lx, ly, lz);
+                // Apply wave displacement — subtle sinusoidal undulation in Y only
+                _fluidVertY[idx] = surfaceY + waveDisplacement(wx, wz);
+                _fluidVertExists[idx] = 1;
+                // Material: prefer nearby fluid voxel (water) over terrain
+                const mat = getFluidMaterialNearby(worldCursor, wx, cy + ly, wz);
+                _fluidVertMat[idx] = mat;
+            }
+        }
+    }
+    // ── Phase 2a: Emit terrain quads ─────────────────────────────────────────
     for (let ly = 0; ly < gridY; ly++) {
         for (let lx = 0; lx < gridX; lx++) {
             for (let lz = 0; lz < gridZ; lz++) {
@@ -823,58 +1134,97 @@ function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers 
                     const builder = _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__.RenderedMaterials.meshers[matIndex];
                     if (!builder)
                         continue;
-                    // Build quad positions (local to section origin)
-                    const positions = [
-                        [0, 0, 0],
-                        [0, 0, 0],
-                        [0, 0, 0],
-                        [0, 0, 0],
-                    ];
                     for (let q = 0; q < 4; q++) {
                         const qi = cellVertIndex(lx + quadCells[q][0], ly + quadCells[q][1], lz + quadCells[q][2]);
-                        positions[q][0] = _vertX[qi] - cx;
-                        positions[q][1] = _vertY[qi] - cy;
-                        positions[q][2] = _vertZ[qi] - cz;
+                        _qPos[q][0] = _vertX[qi] - cx;
+                        _qPos[q][1] = _vertY[qi] - cy;
+                        _qPos[q][2] = _vertZ[qi] - cz;
                     }
-                    // Face direction for winding & shading
-                    const face = inside0
-                        ? AXIS_TO_FACE_POS[axis]
-                        : AXIS_TO_FACE_NEG[axis];
-                    // Flip winding when solid is on the +axis side
-                    if (!inside0) {
-                        const tmp = positions[1];
-                        positions[1] = positions[3];
-                        positions[3] = tmp;
-                    }
-                    emitQuad.setPositions(positions);
-                    emitQuad.setUVs(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__.Quad.FullUVs);
-                    emitQuad.doubleSided = false;
-                    builder.origin.x = 0;
-                    builder.origin.y = 0;
-                    builder.origin.z = 0;
-                    builder.position.x = wx;
-                    builder.position.y = wy;
-                    builder.position.z = wz;
-                    builder.nVoxel = worldCursor;
-                    const solidVoxel = worldCursor.getVoxel(solidX, solidY, solidZ);
-                    if (!solidVoxel)
-                        continue;
-                    builder.voxel = solidVoxel;
-                    // Shade the face (AO + lighting)
-                    (0,_Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_11__.ShadeSurfaceNetsFace)(builder, face, positions);
-                    // Resolve texture from the voxel's geometry model (Fix #6)
-                    resolveTexture(builder, worldCursor, solidX, solidY, solidZ, face, emitQuad);
-                    builder.startConstruction();
-                    (0,_Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__.addVoxelQuad)(builder, emitQuad);
-                    builder.updateBounds(emitQuad.bounds);
-                    builder.vars.light.setAll(0);
-                    builder.vars.ao.setAll(0);
-                    builder.endConstruction();
+                    emitSolidQuad(builder, worldCursor, _qPos, inside0, axis, wx, wy, wz, solidX, solidY, solidZ);
                 }
             }
         }
     }
-    // Phase 3: Collect and compact results
+    // ── Phase 2b: Emit fluid surface quads ───────────────────────────────────
+    //
+    // Fluid quads connect 4 neighboring fluid-vertex cells around each Y-axis
+    // sign change in the fluid field. Uses AXIS_QUADS[1] (Y axis) offsets.
+    // Coastline quads come from the injected top-of-column fluid cap plus real
+    // fluid voxels, both expressed as proper Y-axis transitions in the field.
+    for (let ly = 0; ly < gridY; ly++) {
+        for (let lx = 0; lx < gridX; lx++) {
+            for (let lz = 0; lz < gridZ; lz++) {
+                const d0 = _fluidGrid[densityPointIndex(lx, ly, lz)];
+                const d1 = _fluidGrid[densityPointIndex(lx, ly + 1, lz)];
+                // Only emit where fluid transitions from inside → outside going up
+                if (!(d0 >= FLUID_ISO_THRESHOLD) || d1 >= FLUID_ISO_THRESHOLD)
+                    continue;
+                // Gather 4 neighboring vertices (Y-axis quad ring).
+                // On the coastline, some corners are dry terrain cells and therefore
+                // don't have a fluid vertex. Use the terrain surface vertex as a
+                // fallback instead of discarding the whole quad.
+                const quadCells = AXIS_QUADS[1]; // Y axis
+                let allExist = true;
+                let fluidCornerCount = 0;
+                let avgFluidY = 0;
+                for (let q = 0; q < 4; q++) {
+                    const qi = cellVertIndex(lx + quadCells[q][0], ly + quadCells[q][1], lz + quadCells[q][2]);
+                    if (_fluidVertExists[qi]) {
+                        fluidCornerCount++;
+                        avgFluidY += _fluidVertY[qi] - cy;
+                        continue;
+                    }
+                    if (!_vertExists[qi]) {
+                        allExist = false;
+                        break;
+                    }
+                }
+                if (!allExist)
+                    continue;
+                if (fluidCornerCount < 2)
+                    continue;
+                avgFluidY /= fluidCornerCount;
+                const wx = cx + lx, wy = cy + ly, wz = cz + lz;
+                // Material: prefer nearby fluid voxel (water) over terrain at injected cells
+                const matIndex = getFluidMaterialNearby(worldCursor, wx, wy, wz);
+                if (matIndex < 0)
+                    continue;
+                const builder = _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__.RenderedMaterials.meshers[matIndex];
+                if (!builder)
+                    continue;
+                // Find actual fluid voxel for texture/shader (may differ from cell position if injected)
+                const [fvx, fvy, fvz] = findNearbyFluidVoxel(worldCursor, wx, wy, wz);
+                for (let q = 0; q < 4; q++) {
+                    const qlx = lx + quadCells[q][0];
+                    const qly = ly + quadCells[q][1];
+                    const qlz = lz + quadCells[q][2];
+                    const qi = cellVertIndex(qlx, qly, qlz);
+                    if (_fluidVertExists[qi]) {
+                        _qPos[q][0] = qlx;
+                        _qPos[q][1] = _fluidVertY[qi] - cy;
+                        _qPos[q][2] = qlz;
+                    }
+                    else {
+                        const terrainX = _vertX[qi] - cx;
+                        const terrainZ = _vertZ[qi] - cz;
+                        _qPos[q][0] = terrainX;
+                        _qPos[q][1] = avgFluidY;
+                        _qPos[q][2] = terrainZ;
+                    }
+                }
+                // Reverse winding to face upward correctly
+                const t0 = _qPos[1][0], t1 = _qPos[1][1], t2 = _qPos[1][2];
+                _qPos[1][0] = _qPos[3][0];
+                _qPos[1][1] = _qPos[3][1];
+                _qPos[1][2] = _qPos[3][2];
+                _qPos[3][0] = t0;
+                _qPos[3][1] = t1;
+                _qPos[3][2] = t2;
+                emitFluidQuad(builder, worldCursor, _qPos, wx, wy, wz, fvx, fvy, fvz);
+            }
+        }
+    }
+    // ── Phase 3: Collect, cull degenerate micro-meshes, and compact ───────────
     const meshed = [];
     for (let i = 0; i < _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__.RenderedMaterials.meshers.length; i++) {
         const mesher = _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__.RenderedMaterials.meshers[i];
@@ -884,6 +1234,15 @@ function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers 
             continue;
         }
         const { min, max } = mesher.bvhTool.getMeshBounds();
+        // Cull only genuine zero-volume fragments. Flat slabs and water sheets are
+        // valid visible geometry even when one bound axis is close to zero.
+        const bw = max[0] - min[0], bh = max[1] - min[1], bd = max[2] - min[2];
+        const isDegenerate = mesher.mesh.vertexCount < 4 || (bw < 0.05 && bh < 0.05 && bd < 0.05);
+        if (isDegenerate) {
+            mesher.clear();
+            mesher.bvhTool = null;
+            continue;
+        }
         mesher.mesh.minBounds.x = min[0];
         mesher.mesh.minBounds.y = min[1];
         mesher.mesh.minBounds.z = min[2];
@@ -1072,7 +1431,8 @@ class VoxelMeshBVHStructCursor {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   MeshSection: () => (/* binding */ MeshSection)
+/* harmony export */   MeshSection: () => (/* binding */ MeshSection),
+/* harmony export */   MeshSectionWithCursors: () => (/* binding */ MeshSectionWithCursors)
 /* harmony export */ });
 /* harmony import */ var _World_Cursor_WorldCursor_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/Cursor/WorldCursor.js */ "../../packages/vlox/dist/World/Cursor/WorldCursor.js");
 /* harmony import */ var _World_Cursor_SectionCursor_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/Cursor/SectionCursor.js */ "../../packages/vlox/dist/World/Cursor/SectionCursor.js");
@@ -1089,16 +1449,20 @@ __webpack_require__.r(__webpack_exports__);
 
 const sectionCursor = new _World_Cursor_SectionCursor_js__WEBPACK_IMPORTED_MODULE_1__.SectionCursor();
 const worldCursor = new _World_Cursor_WorldCursor_js__WEBPACK_IMPORTED_MODULE_0__.WorldCursor();
+function MeshSectionWithCursors(worldCursor, sectionCursor, location, transfers = []) {
+    const useSurfaceNets = !!_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_5__.EngineSettings.settings.terrain.surfaceNets;
+    if (useSurfaceNets) {
+        return (0,_Base_MeshSectionSurfaceNets__WEBPACK_IMPORTED_MODULE_4__.MeshSectionSurfaceNets)(worldCursor, sectionCursor, location, transfers);
+    }
+    return (0,_Base_MeshSectionBase__WEBPACK_IMPORTED_MODULE_3__.MeshSectionBase)(worldCursor, sectionCursor, location, transfers);
+}
 function MeshSection(location, transfers = []) {
     const sector = _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.getAt(location);
     if (!sector)
         return null;
     worldCursor.setFocalPoint(...location);
     sectionCursor.loadSection(...location);
-    if (_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_5__.EngineSettings.settings.terrain.surfaceNets) {
-        return (0,_Base_MeshSectionSurfaceNets__WEBPACK_IMPORTED_MODULE_4__.MeshSectionSurfaceNets)(worldCursor, sectionCursor, location, transfers);
-    }
-    return (0,_Base_MeshSectionBase__WEBPACK_IMPORTED_MODULE_3__.MeshSectionBase)(worldCursor, sectionCursor, location, transfers);
+    return MeshSectionWithCursors(worldCursor, sectionCursor, location, transfers);
 }
 
 
@@ -1114,21 +1478,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshSectionSnapShot: () => (/* binding */ MeshSectionSnapShot)
 /* harmony export */ });
-/* harmony import */ var _Base_MeshSectionBase__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Base/MeshSectionBase */ "../../packages/vlox/dist/Mesher/Voxels/Base/MeshSectionBase.js");
-/* harmony import */ var _World_SnapShot_SectionSnapShotCursor__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/SnapShot/SectionSnapShotCursor */ "../../packages/vlox/dist/World/SnapShot/SectionSnapShotCursor.js");
-//tools
+/* harmony import */ var _World_SnapShot_SectionSnapShotCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/SnapShot/SectionSnapShotCursor */ "../../packages/vlox/dist/World/SnapShot/SectionSnapShotCursor.js");
+/* harmony import */ var _MeshSection__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MeshSection */ "../../packages/vlox/dist/Mesher/Voxels/MeshSection.js");
 
 
 let snapShotCursor;
 function MeshSectionSnapShot(snapShot, transfers = []) {
     if (!snapShotCursor)
-        snapShotCursor = new _World_SnapShot_SectionSnapShotCursor__WEBPACK_IMPORTED_MODULE_1__.SectionSnapshotCursor();
+        snapShotCursor = new _World_SnapShot_SectionSnapShotCursor__WEBPACK_IMPORTED_MODULE_0__.SectionSnapshotCursor();
     const location = snapShot.location;
     snapShotCursor.setSectionSnapShot(snapShot);
     const sectionCursor = snapShotCursor.getCenteralCursor();
     if (!sectionCursor)
         return null;
-    return (0,_Base_MeshSectionBase__WEBPACK_IMPORTED_MODULE_0__.MeshSectionBase)(snapShotCursor, sectionCursor, location, transfers);
+    return (0,_MeshSection__WEBPACK_IMPORTED_MODULE_1__.MeshSectionWithCursors)(snapShotCursor, sectionCursor, location, transfers);
 }
 
 
@@ -1771,7 +2134,7 @@ class SectionSnapshotCursor {
 /******/ 	__webpack_require__.x = () => {
 /******/ 		// Load entry module and return exports
 /******/ 		// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Mesher_InitMe-38da6a"], () => (__webpack_require__("./src/Contexts/Mesher/index.ts")))
+/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Math_UtilFunc-9b8692"], () => (__webpack_require__("./src/Contexts/Mesher/index.ts")))
 /******/ 		__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 		return __webpack_exports__;
 /******/ 	};
@@ -1985,7 +2348,7 @@ class SectionSnapshotCursor {
 /******/ 	(() => {
 /******/ 		var next = __webpack_require__.x;
 /******/ 		__webpack_require__.x = () => {
-/******/ 			return Promise.all(["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Mesher_InitMe-38da6a"].map(__webpack_require__.e, __webpack_require__)).then(next);
+/******/ 			return Promise.all(["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Math_UtilFunc-9b8692"].map(__webpack_require__.e, __webpack_require__)).then(next);
 /******/ 		};
 /******/ 	})();
 /******/ 	

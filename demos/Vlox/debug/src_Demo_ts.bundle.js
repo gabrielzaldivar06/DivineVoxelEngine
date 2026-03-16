@@ -366,6 +366,7 @@ async function Demo() {
     const cameraFovDegrees = clampNumber(getNumericParam(params, "terrain-camera-fov", terrainPhase0Settings.defaultCameraFov), 42, 90);
     const benchmarkAssets = await (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_19__.getBenchmarkAssets)(terrainPhase0Settings.benchmarkPreset, textureUpscale);
     const benchmarkTextures = remapTextureAssetRoot(benchmarkAssets.textures, textureAssetRoot);
+    terrainPhase0Settings.seaLevel = 30;
     _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__.EngineSettings.syncSettings({
         rendererSettings: {
             textureSize: textureResolution,
@@ -1595,10 +1596,14 @@ function applyCameraPose(camera, position, target) {
     camera.setTarget(new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__.Vector3(target[0], target[1], target[2]));
 }
 function applyTerrainBenchmarkSceneFromURL(params, camera) {
+    const hasRequestedScene = params.has("terrain-scene");
     const requested = params.get("terrain-scene") ||
         "rocky-overview";
     const scene = benchmarkScenes[requested] || benchmarkScenes["rocky-overview"];
-    if (!params.has("demo")) {
+    if (hasRequestedScene) {
+        params.set("demo", scene.demo);
+    }
+    else if (!params.has("demo")) {
         params.set("demo", scene.demo);
     }
     applyCameraPose(camera, scene.cameraPosition, scene.cameraTarget);
@@ -3866,6 +3871,9 @@ async function InitDVEPBR(initData) {
         substances: initData.substances,
         afterCreate: async (_renderer, materials) => {
             scene.ambientColor.set(1, 1, 1);
+            // Prevenir que el depth buffer se limpie entre render groups, permitiendo 
+            // que el shader de líquidos (Group 1) colisione con el terreno (Group 0).
+            scene.setRenderingAutoClearDepthStencil(1, false, false, false);
             {
                 // direction=(0,1,0): sky is "up", ground hemisphere is "down".
                 // (0,0,0) is an invalid direction that produces undefined behaviour in some GL drivers.
@@ -3903,6 +3911,8 @@ async function InitDVEPBR(initData) {
             // sun glint and specular highlights. Previously disabled (0,0,0) which caused
             // the water to appear uniformly flat with no solar sparkle.
             sunLight.specular.set(1, 0.95, 0.88);
+            // R14: Enable Scene Depth Renderer for soft liquid intersection and wet shores
+            scene.enableDepthRenderer(scene.activeCamera || undefined, false, true);
             if (isMaterialImport) {
                 // Imported material arrays still destabilize the shadow compile path here.
                 // Keep this disabled until Etapa 1 can re-enable shadows without black-world startup regressions.
@@ -4924,6 +4934,7 @@ class DVEBRPBRMaterial {
         new _DVELODMorphPlugin__WEBPACK_IMPORTED_MODULE_7__.DVELODMorphPlugin(material, `lodmorph_${pluginId}`, data.scene);
         if (this.data.alphaTesting) {
             material.alphaMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHATEST;
+            material.transparencyMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHATEST;
         }
         /*   if (this.data.stencil) {
           material.stencil.enabled = true;
@@ -4940,7 +4951,11 @@ class DVEBRPBRMaterial {
             material.reflectivityColor.set(0.8, 0.8, 0.8);
             //  material.wireframe = true;
             material.alphaMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHABLEND;
-            material.alpha = 0.7;
+            material.transparencyMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHABLEND;
+            material.needAlphaBlending = () => true;
+            material.needDepthPrePass = false;
+            material.backFaceCulling = false;
+            material.alpha = 1.0;
         }
         else {
             material.metallic = 0.0;
@@ -4952,6 +4967,12 @@ class DVEBRPBRMaterial {
             material.backFaceCulling = false;
             material.twoSidedLighting = true;
             material.forceNormalForward = true;
+            if (this.data.alphaTesting) {
+                material.transparencyMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHATEST;
+            }
+            else {
+                material.transparencyMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_OPAQUE;
+            }
         }
         material.useVertexColors = false;
         material.hasVertexAlpha = false;
@@ -5595,7 +5616,7 @@ if (vDissolutionProximity > 0.01 && dve_dissolveStartTime > -900.0) {
 #endif
 // R02: Shore transition zone — wet sand darkening + foam ring at waterline.
 // Uses world-Y vs dve_seaLevel as water-adjacency proxy (no extra vertex attribute needed).
-#ifdef DVE_FAMILY_SAND
+#if defined(DVE_FAMILY_SAND) || defined(DVE_FAMILY_ROCK)
 {
   float dve_shoreProx = clamp(1.0 - smoothstep(dve_seaLevel, dve_seaLevel + 3.5, vPositionW.y), 0.0, 1.0);
   if (dve_shoreProx > 0.02) {
@@ -5623,8 +5644,8 @@ if (vDissolutionProximity > 0.01) {
   // Slight reflectivity increase for wet/exposed mineral surfaces
   reflectivityOut *= (1.0 + vDissolutionProximity * 0.15);
 }
-// R02: Shore zone microSurface gloss — sand near sea level is always glossy (wet surface).
-#ifdef DVE_FAMILY_SAND
+// R02: Shore zone microSurface gloss — sand and rock near sea level is always glossy (wet surface).
+#if defined(DVE_FAMILY_SAND) || defined(DVE_FAMILY_ROCK)
 {
   float dve_shoreGloss = clamp(1.0 - smoothstep(dve_seaLevel, dve_seaLevel + 3.5, vPositionW.y), 0.0, 1.0);
   microSurface = mix(microSurface, 0.89, dve_shoreGloss * 0.65);
@@ -5881,13 +5902,14 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
         if (this.hasImportedMaterialMapsEnabled()) {
             samplers.push("dve_voxel_normal", "dve_voxel_material");
         }
+        samplers.push("dve_depthTexture");
     }
     getAttributes(attributes) {
         attributes.push("textureIndex", "uv", "voxelData", "metadata");
     }
     getUniforms() {
         return {
-            ubo: [{ name: "dve_voxel_animation_size" }, { name: "dve_time" }],
+            ubo: [{ name: "dve_voxel_animation_size" }, { name: "dve_time" }, { name: "dve_cameraNearFar", size: 2 }, { name: "dve_screenSize", size: 2 }],
         };
     }
     /*   getUniforms() {
@@ -5946,10 +5968,10 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
    */
     _textureBound = false;
     bindForSubMesh(uniformBuffer, scene, engine) {
-        this.bindResources(uniformBuffer);
+        this.bindResources(uniformBuffer, scene);
     }
     hardBindForSubMesh(uniformBuffer, scene, engine) {
-        this.bindResources(uniformBuffer);
+        this.bindResources(uniformBuffer, scene);
     }
     isReadyForSubMesh() {
         for (const [, texture] of this.dveMaterial.textures) {
@@ -5959,7 +5981,7 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
         }
         return true;
     }
-    bindResources(uniformBuffer) {
+    bindResources(uniformBuffer, scene) {
         if (!this.uniformBuffer) {
             this.uniformBuffer = uniformBuffer;
             this.onUBSet(uniformBuffer);
@@ -5974,6 +5996,15 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
             effect.setInt(uniformId, size);
         }
         effect.setFloat("dve_time", performance.now() * 0.001);
+        if (scene) {
+            const activeCamera = scene.activeCamera;
+            if (activeCamera) {
+                const depthRenderer = scene.enableDepthRenderer(activeCamera, false, true);
+                effect.setTexture("dve_depthTexture", depthRenderer.getDepthMap());
+                effect.setFloat2("dve_cameraNearFar", activeCamera.minZ, activeCamera.maxZ);
+                effect.setFloat2("dve_screenSize", scene.getEngine().getRenderWidth(), scene.getEngine().getRenderHeight());
+            }
+        }
     }
     //@ts-ignore
     getCustomCode(shaderType) {
@@ -6049,6 +6080,9 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
 uniform sampler2DArray dve_voxel;
 uniform highp usampler2D dve_voxel_animation;
 uniform highp int dve_voxel_animation_size;
+uniform sampler2D dve_depthTexture;
+uniform vec2 dve_cameraNearFar;
+uniform vec2 dve_screenSize;
   ${enableImportedMaterialMaps ? "uniform sampler2DArray dve_voxel_normal;\nuniform sampler2DArray dve_voxel_material;" : ""}
 `;
         const varying = /* glsl */ `
@@ -6273,12 +6307,7 @@ vec3 dveDecodeLightValue(uint value) {
 #endif
         `,
                 CUSTOM_VERTEX_UPDATE_POSITION: /*glsl*/ `
-${isLiquid ? `
-  float dveWaveA = sin(position.x * 1.8 + dve_time * 1.2) * 0.04;
-  float dveWaveB = sin(position.z * 2.4 + dve_time * 0.9 + 1.7) * 0.03;
-  float dveWaveC = sin((position.x + position.z) * 1.1 + dve_time * 1.6) * 0.02;
-  positionUpdated.y += dveWaveA + dveWaveB + dveWaveC;
-` : ""}
+${isLiquid ? `` : ""}
 `,
             };
         }
@@ -6707,6 +6736,7 @@ ${visualV2Code}
 ${macroVariationCode}
 ${triplanarCode}
 ${wetnessAlbedoCode}
+
 ${microVariationCode}
 ${surfaceOverlaysCode}
 ${nearCameraHighDetailCode}
@@ -6730,27 +6760,45 @@ if (dveOverlayTextureIndex.x > 0.) {
   vec4 oRGB = texture(dve_voxel, vec3(dveBaseUV, dveOverlayTextureIndex.x));
   if (oRGB.a > 0.5) dveLiquidSample = oRGB;
 }
-// Dual-normal scrolling for wave detail
-vec2 dveWaterUV1 = vPositionW.xz * 0.08 + vec2(dve_time * 0.03, dve_time * 0.02);
-vec2 dveWaterUV2 = vPositionW.xz * 0.12 + vec2(-dve_time * 0.025, dve_time * 0.035);
-float dveWaveN1 = dveNoise3(vec3(dveWaterUV1 * 8.0, dve_time * 0.4)) * 2.0 - 1.0;
-float dveWaveN2 = dveNoise3(vec3(dveWaterUV2 * 6.0, dve_time * 0.3 + 5.0)) * 2.0 - 1.0;
-float dveDualWave = (dveWaveN1 + dveWaveN2) * 0.5;
-// Absorption tinting — deeper water gets darker and bluer
+// Keep liquid shading stable while geometry is being debugged.
+vec2 dveWaterUV = vPositionW.xz * 0.08;
+float dveDualWave = dveNoise3(vec3(dveWaterUV * 6.0, 0.0)) * 2.0 - 1.0;
+// Simple world-Y absorption tinting
 float dveWaterDepthFactor = clamp((64.0 - vPositionW.y) * 0.02, 0.0, 1.0);
 vec3 dveShallowColor = vec3(0.22, 0.52, 0.72);
 vec3 dveDeepColor = vec3(0.06, 0.18, 0.34);
 vec3 dveAbsorptionColor = mix(dveShallowColor, dveDeepColor, dveWaterDepthFactor);
-// Blend texture with absorption-tinted water
 vec3 dveLiquidColor = mix(dveLiquidSample.rgb * vec3(0.3, 0.6, 0.82), dveAbsorptionColor, 0.6);
-// Micro-shimmer from wave interaction
-float dveShimmer = dveDualWave * 0.08 + 0.04;
-dveLiquidColor += vec3(dveShimmer * 0.3, dveShimmer * 0.4, dveShimmer * 0.5);
+float dveShimmer = dveDualWave * 0.015 + 0.01;
+dveLiquidColor += vec3(dveShimmer * 0.2, dveShimmer * 0.3, dveShimmer * 0.4);
+
+// ── Depth buffer feature 1: shore edge alpha ──
+float dveSceneDepth = abs(texture(dve_depthTexture, gl_FragCoord.xy / dve_screenSize).r);
+float dveWaterViewZ = abs((view * vec4(vPositionW, 1.0)).z);
+float dveDepthDiff = max(0.0, dveSceneDepth - dveWaterViewZ);
+
+// Base visibility stays robust; only valid overlap with terrain fades the edge.
+float dveEdgeAlpha = 0.85;
+if (dveDepthDiff > 0.0) {
+  float dveEdgeFade = smoothstep(0.0, 1.5, dveDepthDiff);
+  dveEdgeAlpha = mix(0.04, 0.85, dveEdgeFade);
+}
+
+// Procedural shoreline foam driven by the same view-space depth difference.
+float dveFoamFade = 0.0;
+if (dveDepthDiff > 0.0 && dveDepthDiff < 0.8) {
+  dveFoamFade = pow(1.0 - (dveDepthDiff / 0.8), 2.0);
+  dveLiquidColor = mix(
+    dveLiquidColor,
+    vec3(0.95, 0.98, 1.0) * dveDecodeLightValue(15u),
+    dveFoamFade * 0.9
+  );
+}
+
 vec4 voxelBaseColor = vec4(dveLiquidColor, 1.0);
 surfaceAlbedo = toLinearSpace(voxelBaseColor.rgb);
-alpha = ${benchmarkPreset === "material-import" ? "1.0" : "mix(0.82, 0.92, dveWaterDepthFactor)"};
-
-#endif
+float dveFinalAlpha = max(dveEdgeAlpha, dveFoamFade * 0.8);
+alpha = ${benchmarkPreset === "material-import" ? "1.0" : "dveFinalAlpha"};
 
 
 #endif
@@ -6825,6 +6873,7 @@ ${liquidSSSCode}
 `,
                 CUSTOM_FRAGMENT_MAIN_END: /*glsl*/ `
 #ifdef  DVE_${this.name}
+
 if (glFragColor.a < 0.05) {
   discard;
 }
@@ -8023,7 +8072,7 @@ class DVEBRSectionMeshesMultiBuffer extends _divinevoxel_vlox_Renderer__WEBPACK_
             }
             else {
                 const newMesh = new _babylonjs_core_Meshes_mesh_js__WEBPACK_IMPORTED_MODULE_3__.Mesh("", this.scene);
-                newMesh.renderingGroupId = 1;
+                newMesh.renderingGroupId = subMeshMaterial.includes("liquid") ? 1 : 0;
                 newMesh.isPickable = false;
                 newMesh.checkCollisions = false;
                 newMesh.doNotSerialize = true;
@@ -12757,73 +12806,6 @@ async function StartRenderer(initData) {
     await progress.wait(100);
     progress.endTask();
     return DVER;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Math/UtilFunctions.js"
-/*!******************************************************!*\
-  !*** ../../packages/vlox/dist/Math/UtilFunctions.js ***!
-  \******************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   closestUnitNormal: () => (/* binding */ closestUnitNormal),
-/* harmony export */   closestVoxelFace: () => (/* binding */ closestVoxelFace)
-/* harmony export */ });
-/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-
-const unitNormals = [
-    [0, 1, 0],
-    [0, -1, 0],
-    [0, 0, 1],
-    [0, 0, -1],
-    [1, 0, 0],
-    [-1, 0, 0],
-];
-const tempPosition = [0, 0, 0];
-const tempNormal = [0, 0, 0];
-function closestUnitNormal(v) {
-    const [x, y, z] = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Deconstruct(v);
-    tempPosition[0] = x;
-    tempPosition[1] = y;
-    tempPosition[2] = z;
-    let closestIndex = -1;
-    let closestDistance = Infinity;
-    for (let i = 0; i < unitNormals.length; i++) {
-        _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vec3ArrayLike.SubtractToRef(tempPosition, unitNormals[i], tempNormal);
-        const distance = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vec3ArrayLike.Length(tempNormal);
-        if (distance < closestDistance) {
-            closestDistance = distance;
-            closestIndex = i;
-        }
-    }
-    if (closestIndex == -1)
-        return [0, 0, 0];
-    return [
-        unitNormals[closestIndex][0],
-        unitNormals[closestIndex][1],
-        unitNormals[closestIndex][2],
-    ];
-}
-function closestVoxelFace(v) {
-    const unitNormal = closestUnitNormal(v);
-    let closestFace = 0 /* VoxelFaces.Up */;
-    if (unitNormal[0] == 1)
-        closestFace = 4 /* VoxelFaces.East */;
-    if (unitNormal[0] == -1)
-        closestFace = 5 /* VoxelFaces.West */;
-    if (unitNormal[1] == 1)
-        closestFace = 0 /* VoxelFaces.Up */;
-    if (unitNormal[1] == -1)
-        closestFace = 1 /* VoxelFaces.Down */;
-    if (unitNormal[2] == 1)
-        closestFace = 2 /* VoxelFaces.North */;
-    if (unitNormal[2] == -1)
-        closestFace = 3 /* VoxelFaces.South */;
-    return closestFace;
 }
 
 
@@ -27892,6 +27874,9 @@ const Textures = [
     },
     {
         id: "dve_dirt",
+    },
+    {
+        id: "dve_sand",
     },
     {
         id: "dve_farmland",

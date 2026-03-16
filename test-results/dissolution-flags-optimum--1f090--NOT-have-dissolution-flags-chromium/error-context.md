@@ -1,0 +1,56 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - complementary [ref=e4]:
+    - heading "Terrain Benchmark" [level=2] [ref=e5]
+    - paragraph [ref=e6]:
+      - strong [ref=e7]: "Scene:"
+      - text: Rocky Overview
+    - paragraph [ref=e8]:
+      - strong [ref=e9]: "Demo:"
+      - text: classic
+    - paragraph [ref=e10]:
+      - strong [ref=e11]: "Renderer:"
+      - text: pbr
+    - paragraph [ref=e12]:
+      - strong [ref=e13]: "Label:"
+      - text: optimum-inspired
+    - paragraph [ref=e14]:
+      - strong [ref=e15]: "FPS:"
+      - text: "0.81"
+    - paragraph [ref=e16]:
+      - strong [ref=e17]: "Frame Avg:"
+      - text: 1126.69 ms
+    - paragraph [ref=e18]:
+      - strong [ref=e19]: "Frame P95:"
+      - text: 2260.10 ms
+    - paragraph [ref=e20]:
+      - strong [ref=e21]: "Draw Calls:"
+      - text: "21"
+    - paragraph [ref=e22]:
+      - strong [ref=e23]: "Active Meshes:"
+      - text: 2 / 800
+    - paragraph [ref=e24]:
+      - strong [ref=e25]: "Samples:"
+      - text: "11"
+    - paragraph [ref=e26]:
+      - strong [ref=e27]: "Warmup:"
+      - text: warming (169)
+    - paragraph [ref=e28]:
+      - strong [ref=e29]: "Stable:"
+      - text: "no"
+    - paragraph [ref=e30]:
+      - strong [ref=e31]: "Preset:"
+      - text: optimum-inspired
+    - paragraph [ref=e32]:
+      - strong [ref=e33]: "Flags:"
+      - text: visualV2, macroVariation, materialTriplanar, surfaceMetadata, surfaceHeightGradient, surfaceOverlays, nearCameraHighDetail, microVariation, defaultSharpTextureSampling, dissolution, surfaceNets
+    - paragraph [ref=e34]: Exterior baseline para relieve general, horizonte y materiales de roca/suelo.
+  - complementary [ref=e35]:
+    - generic [ref=e36] [cursor=pointer]:
+      - generic [ref=e37]: ▶
+      - generic [ref=e38]: Imported Materials
+      - generic [ref=e39]: "200"
+      - generic [ref=e40]: Active
+```

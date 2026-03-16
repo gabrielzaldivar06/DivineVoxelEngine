@@ -1600,6 +1600,290 @@ function GenerateTree(brush, sx, sy, sz, logId, leafId) {
 
 /***/ },
 
+/***/ "./src/Contexts/Generator/Types/HydraulicErosion.ts"
+/*!**********************************************************!*\
+  !*** ./src/Contexts/Generator/Types/HydraulicErosion.ts ***!
+  \**********************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DEFAULT_EROSION_PARAMS: () => (/* binding */ DEFAULT_EROSION_PARAMS),
+/* harmony export */   ErosionMap: () => (/* binding */ ErosionMap),
+/* harmony export */   simulateErosion: () => (/* binding */ simulateErosion)
+/* harmony export */ });
+/**
+ * HydraulicErosion — generator-time hydraulic erosion for Island terrain.
+ *
+ * Operates on a 2D heightmap extracted from the island density field.
+ * Simulates virtual water droplets that erode steep slopes and deposit
+ * sediment in basins. The output is a 2D delta map that the Island
+ * generator applies to voxel `level` values before Surface Nets meshing.
+ *
+ * All work happens inside the generator thread — no new tasks or threads.
+ */
+/** Calibrated defaults for a 16×16 sector. */
+const DEFAULT_EROSION_PARAMS = {
+    dropletsPerSector: 200,
+    maxDropletLifetime: 40,
+    erosionRate: 0.4,
+    depositionRate: 0.35,
+    sedimentCapacityFactor: 5.0,
+    minSlope: 0.01,
+    inertia: 0.3,
+    gravity: 6.0,
+    evaporationRate: 0.01,
+    brushRadius: 3,
+    maxDelta: 3.0,
+    minHeightFloor: 0,
+};
+/**
+ * Simple seeded LCG for deterministic droplet placement.
+ * Keeps erosion reproducible across runs.
+ */
+class SeededRng {
+    state;
+    constructor(seed) {
+        this.state = seed | 0 || 1;
+    }
+    /** Returns a float in [0, 1). */
+    next() {
+        this.state = (this.state * 1664525 + 1013904223) | 0;
+        return (this.state >>> 0) / 4294967296;
+    }
+}
+/** Holds a padded 2D heightmap and the erosion delta grid. */
+class ErosionMap {
+    /** Heights including border padding (width = sectorW + 2*pad). */
+    heights;
+    /** Accumulated erosion / deposition deltas (same size as heights). */
+    deltas;
+    /** Padded grid width. */
+    width;
+    /** Padded grid depth. */
+    depth;
+    /** Border padding in voxels. */
+    pad;
+    /** World X of the (0,0) cell in the padded grid. */
+    originX;
+    /** World Z of the (0,0) cell in the padded grid. */
+    originZ;
+    constructor(sectorW, sectorD, pad, originX, originZ) {
+        this.pad = pad;
+        this.width = sectorW + pad * 2;
+        this.depth = sectorD + pad * 2;
+        this.originX = originX;
+        this.originZ = originZ;
+        this.heights = new Float32Array(this.width * this.depth);
+        this.deltas = new Float32Array(this.width * this.depth);
+    }
+    idx(lx, lz) {
+        return lz * this.width + lx;
+    }
+    getHeight(lx, lz) {
+        return this.heights[this.idx(lx, lz)];
+    }
+    setHeight(lx, lz, h) {
+        this.heights[this.idx(lx, lz)] = h;
+    }
+    getDelta(lx, lz) {
+        return this.deltas[this.idx(lx, lz)];
+    }
+    addDelta(lx, lz, d) {
+        this.deltas[this.idx(lx, lz)] += d;
+    }
+    /** Bilinear interpolated height at fractional local coords. */
+    sampleHeight(fx, fz) {
+        const x0 = Math.floor(fx);
+        const z0 = Math.floor(fz);
+        const x1 = Math.min(x0 + 1, this.width - 1);
+        const z1 = Math.min(z0 + 1, this.depth - 1);
+        const tx = fx - x0;
+        const tz = fz - z0;
+        const h00 = this.heights[this.idx(x0, z0)];
+        const h10 = this.heights[this.idx(x1, z0)];
+        const h01 = this.heights[this.idx(x0, z1)];
+        const h11 = this.heights[this.idx(x1, z1)];
+        return (h00 * (1 - tx) * (1 - tz) +
+            h10 * tx * (1 - tz) +
+            h01 * (1 - tx) * tz +
+            h11 * tx * tz);
+    }
+    /** Gradient at fractional local coords (returns [gx, gz]). */
+    sampleGradient(fx, fz) {
+        const x0 = Math.floor(fx);
+        const z0 = Math.floor(fz);
+        const x1 = Math.min(x0 + 1, this.width - 1);
+        const z1 = Math.min(z0 + 1, this.depth - 1);
+        const tx = fx - x0;
+        const tz = fz - z0;
+        const h00 = this.heights[this.idx(x0, z0)];
+        const h10 = this.heights[this.idx(x1, z0)];
+        const h01 = this.heights[this.idx(x0, z1)];
+        const h11 = this.heights[this.idx(x1, z1)];
+        const gx = (h10 - h00) * (1 - tz) + (h11 - h01) * tz;
+        const gz = (h01 - h00) * (1 - tx) + (h11 - h10) * tx;
+        return [gx, gz];
+    }
+}
+/**
+ * Precomputes a circular weight kernel for erosion/deposition brush.
+ * Weights fall off linearly from center. Sum is normalized to 1.
+ */
+function buildBrushWeights(radius) {
+    const cells = [];
+    let total = 0;
+    for (let dz = -radius; dz <= radius; dz++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+            const dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist > radius)
+                continue;
+            const w = Math.max(0, radius - dist);
+            cells.push({ dx, dz, w });
+            total += w;
+        }
+    }
+    const inv = total > 0 ? 1 / total : 0;
+    const offsets = new Int8Array(cells.length * 2);
+    const weights = new Float32Array(cells.length);
+    for (let i = 0; i < cells.length; i++) {
+        offsets[i * 2] = cells[i].dx;
+        offsets[i * 2 + 1] = cells[i].dz;
+        weights[i] = cells[i].w * inv;
+    }
+    return { offsets, weights };
+}
+/**
+ * Run hydraulic erosion on a populated ErosionMap.
+ *
+ * After this call, `map.deltas` contains per-cell height changes that the
+ * caller should apply to voxel levels.
+ */
+function simulateErosion(map, params, seed) {
+    const rng = new SeededRng(seed);
+    const brush = buildBrushWeights(params.brushRadius);
+    const numBrushCells = brush.weights.length;
+    const maxDelta = params.maxDelta;
+    const minFloor = params.minHeightFloor;
+    // Usable spawning region — stay inside the padding so droplets always
+    // have room to sample gradients around them.
+    const safeMin = map.pad;
+    const safeMaxX = map.width - map.pad - 1;
+    const safeMaxZ = map.depth - map.pad - 1;
+    const spanX = safeMaxX - safeMin;
+    const spanZ = safeMaxZ - safeMin;
+    if (spanX <= 0 || spanZ <= 0)
+        return;
+    for (let d = 0; d < params.dropletsPerSector; d++) {
+        // Spawn droplet at random position inside safe region.
+        let posX = safeMin + rng.next() * spanX;
+        let posZ = safeMin + rng.next() * spanZ;
+        let dirX = 0;
+        let dirZ = 0;
+        let speed = 1;
+        let water = 1;
+        let sediment = 0;
+        for (let step = 0; step < params.maxDropletLifetime; step++) {
+            const cellX = Math.floor(posX);
+            const cellZ = Math.floor(posZ);
+            // Abort if the droplet has left the safe zone.
+            if (cellX < 1 || cellX >= map.width - 2 || cellZ < 1 || cellZ >= map.depth - 2)
+                break;
+            const oldHeight = map.sampleHeight(posX, posZ);
+            const [gx, gz] = map.sampleGradient(posX, posZ);
+            // Blend direction with inertia.
+            dirX = dirX * params.inertia - gx * (1 - params.inertia);
+            dirZ = dirZ * params.inertia - gz * (1 - params.inertia);
+            // Normalize direction.
+            const len = Math.sqrt(dirX * dirX + dirZ * dirZ);
+            if (len < 1e-6) {
+                // No gradient — pick a random direction.
+                const angle = rng.next() * Math.PI * 2;
+                dirX = Math.cos(angle);
+                dirZ = Math.sin(angle);
+            }
+            else {
+                dirX /= len;
+                dirZ /= len;
+            }
+            // Move droplet by one unit.
+            const newPosX = posX + dirX;
+            const newPosZ = posZ + dirZ;
+            // New position out of safe zone — stop.
+            if (newPosX < 1 || newPosX >= map.width - 2 || newPosZ < 1 || newPosZ >= map.depth - 2)
+                break;
+            const newHeight = map.sampleHeight(newPosX, newPosZ);
+            const heightDiff = newHeight - oldHeight;
+            // Sediment capacity — higher speed and water → more carrying power.
+            const sedimentCapacity = Math.max(-heightDiff, params.minSlope) *
+                speed *
+                water *
+                params.sedimentCapacityFactor;
+            if (sediment > sedimentCapacity || heightDiff > 0) {
+                // -- DEPOSIT --
+                // Going uphill or over-saturated: drop sediment.
+                let depositAmount = heightDiff > 0
+                    ? Math.min(sediment, heightDiff)
+                    : (sediment - sedimentCapacity) * params.depositionRate;
+                // Guard against NaN / negative.
+                if (!(depositAmount > 0))
+                    depositAmount = 0;
+                sediment -= depositAmount;
+                // Deposit with brush kernel.
+                for (let b = 0; b < numBrushCells; b++) {
+                    const bx = cellX + brush.offsets[b * 2];
+                    const bz = cellZ + brush.offsets[b * 2 + 1];
+                    if (bx >= 0 && bx < map.width && bz >= 0 && bz < map.depth) {
+                        const delta = depositAmount * brush.weights[b];
+                        const newDelta = map.getDelta(bx, bz) + delta;
+                        // Clamp cumulative delta.
+                        if (newDelta > maxDelta)
+                            continue;
+                        map.heights[map.idx(bx, bz)] += delta;
+                        map.addDelta(bx, bz, delta);
+                    }
+                }
+            }
+            else {
+                // -- ERODE --
+                let erodeAmount = Math.min((sedimentCapacity - sediment) * params.erosionRate, -heightDiff);
+                // Guard against NaN / negative.
+                if (!(erodeAmount > 0))
+                    erodeAmount = 0;
+                for (let b = 0; b < numBrushCells; b++) {
+                    const bx = cellX + brush.offsets[b * 2];
+                    const bz = cellZ + brush.offsets[b * 2 + 1];
+                    if (bx >= 0 && bx < map.width && bz >= 0 && bz < map.depth) {
+                        // Don't erode below height floor.
+                        const curH = map.heights[map.idx(bx, bz)];
+                        if (curH <= minFloor)
+                            continue;
+                        const delta = erodeAmount * brush.weights[b];
+                        const clamped = Math.min(delta, curH - minFloor);
+                        const newDelta = map.getDelta(bx, bz) - clamped;
+                        // Clamp cumulative delta.
+                        if (newDelta < -maxDelta)
+                            continue;
+                        map.heights[map.idx(bx, bz)] -= clamped;
+                        map.addDelta(bx, bz, -clamped);
+                    }
+                }
+                sediment += erodeAmount;
+            }
+            // Update droplet physics.
+            // heightDiff = newHeight - oldHeight, negative when going downhill.
+            // Negate so droplets accelerate downhill, decelerate uphill.
+            speed = Math.sqrt(Math.max(0, speed * speed - heightDiff * params.gravity));
+            water *= 1 - params.evaporationRate;
+            posX = newPosX;
+            posZ = newPosZ;
+        }
+    }
+}
+
+
+/***/ },
+
 /***/ "./src/Contexts/Generator/Types/Island.ts"
 /*!************************************************!*\
   !*** ./src/Contexts/Generator/Types/Island.ts ***!
@@ -1614,6 +1898,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
 /* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
 /* harmony import */ var _Functions_Tree__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Functions/Tree */ "./src/Contexts/Generator/Types/Functions/Tree.ts");
+/* harmony import */ var _HydraulicErosion__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./HydraulicErosion */ "./src/Contexts/Generator/Types/HydraulicErosion.ts");
+
 
 
 
@@ -1633,10 +1919,17 @@ const BEACH_WIDTH = 7;
 const SAND_DEPTH = 3;
 // Dirt depth layers below surface (non-sand zones)
 const DIRT_DEPTH = 4;
-// Surface Nets default iso level is 8/15. Partial solid voxels must stay at or above
-// this threshold, otherwise they still classify as outside and smoothing is negligible.
-const SURFACE_NETS_ISO_LEVEL = 8;
 class Island {
+    /** Enable/disable hydraulic erosion during generation (feature flag). */
+    hydraulicErosion = true;
+    /** Override erosion parameters for tuning. */
+    erosionParams = {
+        ..._HydraulicErosion__WEBPACK_IMPORTED_MODULE_4__.DEFAULT_EROSION_PARAMS,
+        minHeightFloor: WATER_LEVEL,
+        maxDelta: 8,
+        dropletsPerSector: 500,
+        erosionRate: 0.6,
+    };
     voxels = {
         stone: "dve_dream_stone",
         dirt: "dve_dirt",
@@ -1647,6 +1940,7 @@ class Island {
         leaves: "dve_dream_leaves",
     };
     raws;
+    erosionFieldCache = new Map();
     // Noise layers
     shapeNoise = new _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__.PerlinNoise3d(); // island silhouette warping
     heightNoise = new _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__.PerlinNoise3d(); // terrain elevation detail
@@ -1667,6 +1961,7 @@ class Island {
         this.heightNoise.noiseSeed(1193421);
         this.bumpNoise.noiseSeed(88231);
         this.rockNoise.noiseSeed(4412799);
+        this.erosionFieldCache.clear();
     }
     /**
      * Effective island radius at (x, z), warped by noise so the
@@ -1751,21 +2046,123 @@ class Island {
         return bodyField + coastNoise;
     }
     /**
-     * Encode a shell density into the voxel level field.
-     * Important: Surface Nets uses iso=8/15 by default, so shell voxels must stay
-     * within [8..15]. Values below 8 still classify as outside and won't smooth.
+     * Map a signed density field value to the voxel level (0–15).
+     *
+     * The iso-surface threshold used by Surface Nets is 8/15 ≈ 0.533.
+     * To produce smooth geometry, voxels on BOTH sides of the threshold
+     * must carry non-zero level values:
+     *
+     *   bodyField  >  0.35  →  level 0  (cache→15, density 1.0 — deep inside)
+     *   bodyField  ≈  0     →  level 8  (density ≈ 0.533 — right on iso)
+     *   bodyField  ≈ -0.4   →  level 1  (density ≈ 0.067 — outer shell)
+     *   bodyField  < -0.5   →  not painted (air, density 0)
+     *
+     * This ensures the 2×2×2 Surface Nets cells have edge crossings in
+     * all three axes, producing genuinely smooth diagonal quads.
      */
-    fracToLevel(frac) {
-        if (frac >= 0.98)
+    bodyFieldToLevel(bodyField) {
+        // Deep interior — fully solid
+        if (bodyField > 0.35)
             return 0;
-        const clamped = Math.max(0, Math.min(1, frac));
-        return Math.max(SURFACE_NETS_ISO_LEVEL, Math.min(15, Math.round(SURFACE_NETS_ISO_LEVEL + clamped * (15 - SURFACE_NETS_ISO_LEVEL))));
+        // Map bodyField ∈ [-0.5, 0.35] → level ∈ [1, 15]
+        // Linear remap: t = (bodyField - (-0.5)) / (0.35 - (-0.5)) = (bodyField + 0.5) / 0.85
+        const t = (bodyField + 0.5) / 0.85;
+        const clamped = Math.max(0, Math.min(1, t));
+        return Math.max(1, Math.min(15, Math.round(1 + clamped * 14)));
+    }
+    getErosionCacheKey(sx, sz) {
+        return `${sx}:${sz}`;
+    }
+    buildErosionField(sx, sz, sectorWidth, sectorDepth) {
+        const scx = sx + sectorWidth / 2 - ISLAND_CX;
+        const scz = sz + sectorDepth / 2 - ISLAND_CZ;
+        const sectorDist = Math.sqrt(scx * scx + scz * scz);
+        const maxIslandReach = ISLAND_RADIUS + 30;
+        if (sectorDist >= maxIslandReach)
+            return null;
+        const pad = this.erosionParams.brushRadius + 2;
+        const map = new _HydraulicErosion__WEBPACK_IMPORTED_MODULE_4__.ErosionMap(sectorWidth, sectorDepth, pad, sx - pad, sz - pad);
+        for (let lz = 0; lz < map.depth; lz++) {
+            for (let lx = 0; lx < map.width; lx++) {
+                const wx = map.originX + lx;
+                const wz = map.originZ + lz;
+                map.setHeight(lx, lz, this.getTerrainHeight(wx, wz));
+            }
+        }
+        const seed = ((sx * 73856093) ^ (sz * 19349663)) | 0;
+        (0,_HydraulicErosion__WEBPACK_IMPORTED_MODULE_4__.simulateErosion)(map, this.erosionParams, seed);
+        const width = map.width;
+        const depth = map.depth;
+        const maxDelta = this.erosionParams.maxDelta;
+        const pass1 = new Float32Array(width * depth);
+        for (let lz = 0; lz < depth; lz++) {
+            for (let lx = 0; lx < width; lx++) {
+                let sum = 0;
+                let weight = 0;
+                for (let dz = -2; dz <= 2; dz++) {
+                    for (let dx = -2; dx <= 2; dx++) {
+                        const nlx = lx + dx;
+                        const nlz = lz + dz;
+                        if (nlx >= 0 && nlx < width && nlz >= 0 && nlz < depth) {
+                            let delta = map.getDelta(nlx, nlz);
+                            delta = Math.max(-maxDelta, Math.min(maxDelta, delta));
+                            const dist = Math.abs(dx) + Math.abs(dz);
+                            const sampleWeight = dist === 0 ? 4 : dist === 1 ? 2 : dist === 2 ? 1 : 0.5;
+                            sum += delta * sampleWeight;
+                            weight += sampleWeight;
+                        }
+                    }
+                }
+                pass1[lz * width + lx] = sum / weight;
+            }
+        }
+        const smoothedDeltas = new Float32Array(width * depth);
+        for (let lz = 0; lz < depth; lz++) {
+            for (let lx = 0; lx < width; lx++) {
+                let sum = 0;
+                let weight = 0;
+                for (let dz = -1; dz <= 1; dz++) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const nlx = lx + dx;
+                        const nlz = lz + dz;
+                        if (nlx >= 0 && nlx < width && nlz >= 0 && nlz < depth) {
+                            const sampleWeight = dx === 0 && dz === 0 ? 2 : (Math.abs(dx) + Math.abs(dz) === 1 ? 1 : 0.707);
+                            sum += pass1[nlz * width + nlx] * sampleWeight;
+                            weight += sampleWeight;
+                        }
+                    }
+                }
+                smoothedDeltas[lz * width + lx] = sum / weight;
+            }
+        }
+        return { map, smoothedDeltas };
+    }
+    getSharedErosionField(sx, sz, sectorWidth, sectorDepth) {
+        if (!this.hydraulicErosion)
+            return null;
+        const key = this.getErosionCacheKey(sx, sz);
+        const cached = this.erosionFieldCache.get(key);
+        if (cached)
+            return cached;
+        const field = this.buildErosionField(sx, sz, sectorWidth, sectorDepth);
+        if (!field)
+            return null;
+        this.erosionFieldCache.set(key, field);
+        if (this.erosionFieldCache.size > 64) {
+            const oldestKey = this.erosionFieldCache.keys().next().value;
+            if (oldestKey)
+                this.erosionFieldCache.delete(oldestKey);
+        }
+        return field;
     }
     async generate(sx, sy, sz, brush) {
         const sectorWidth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.x;
         const sectorDepth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.z;
         const sectorHeight = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.y;
         const maxY = sy + sectorHeight;
+        const erosionField = this.getSharedErosionField(sx, sz, sectorWidth, sectorDepth);
+        const erosionMap = erosionField?.map ?? null;
+        const smoothedDeltas = erosionField?.smoothedDeltas ?? null;
         for (let x = sx; x < sx + sectorWidth; x++) {
             for (let z = sz; z < sz + sectorDepth; z++) {
                 const terrainH = this.getTerrainHeight(x, z);
@@ -1773,12 +2170,37 @@ class Island {
                 const shoreDistance = this.getShoreDistance(x, z);
                 const beachZone = shoreDistance < BEACH_WIDTH;
                 const nearShore = !beachZone && tFloor <= WATER_LEVEL + 4;
+                // Erosion height delta for this column (0 when disabled).
+                let erosionDelta = 0;
+                if (smoothedDeltas && erosionMap) {
+                    const lx = x - erosionMap.originX;
+                    const lz = z - erosionMap.originZ;
+                    erosionDelta = smoothedDeltas[lz * erosionMap.width + lx];
+                    // Sprint 2: Reduce erosion on beaches so material bands stay readable.
+                    if (beachZone)
+                        erosionDelta *= 0.3;
+                }
+                // Effective terrain height after erosion (used for material depth).
+                const effectiveH = terrainH + erosionDelta;
+                const effectiveFloor = Math.floor(effectiveH);
                 for (let y = sy; y < maxY; y++) {
                     const bodyField = this.getIslandDensity(x, y, z);
-                    if (bodyField >= 0) {
-                        const density = Math.max(0, Math.min(1, bodyField * 2.4 + 0.08));
-                        const level = this.fracToLevel(density);
-                        const depthFromTop = Math.max(0, tFloor - y);
+                    if (bodyField > -0.5) {
+                        // Voxel is solid per density field.
+                        // Erosion: carve away voxels above the eroded surface.
+                        if (erosionDelta < -0.5 && y > effectiveFloor) {
+                            if (y <= WATER_LEVEL) {
+                                brush.setId(this.voxels.water).setLevel(7).setXYZ(x, y, z).paint().setLevel(0);
+                            }
+                            continue;
+                        }
+                        let level = this.bodyFieldToLevel(bodyField);
+                        // At the new eroded surface, set fractional level for smooth SN mesh.
+                        if (erosionDelta < -0.5 && y === effectiveFloor) {
+                            const frac = effectiveH - effectiveFloor;
+                            level = Math.max(1, Math.min(15, Math.round(1 + frac * 14)));
+                        }
+                        const depthFromTop = Math.max(0, effectiveFloor - y);
                         let raw;
                         if (beachZone || (nearShore && depthFromTop <= SAND_DEPTH)) {
                             raw = this.raws.sand;
@@ -1789,6 +2211,17 @@ class Island {
                         else {
                             raw = this.raws.stone;
                         }
+                        brush.setRaw(raw).setLevel(level).setXYZ(x, y, z).paint().setLevel(0);
+                        continue;
+                    }
+                    // Deposition: fill air voxels between original top and deposited top.
+                    if (erosionDelta > 0.5 && y <= effectiveFloor && y > tFloor) {
+                        let level = 0;
+                        if (y === effectiveFloor) {
+                            const frac = effectiveH - effectiveFloor;
+                            level = Math.max(1, Math.min(15, Math.round(1 + frac * 14)));
+                        }
+                        const raw = this.raws.sand; // deposited sediment
                         brush.setRaw(raw).setLevel(level).setXYZ(x, y, z).paint().setLevel(0);
                         continue;
                     }
@@ -1803,6 +2236,9 @@ class Island {
     async decorate(sx, sy, sz, brush) {
         const sectorWidth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.x;
         const sectorDepth = _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.bounds.z;
+        const erosionField = this.getSharedErosionField(sx, sz, sectorWidth, sectorDepth);
+        const erosionMap = erosionField?.map ?? null;
+        const smoothedDeltas = erosionField?.smoothedDeltas ?? null;
         for (let x = sx; x < sx + sectorWidth; x++) {
             for (let z = sz; z < sz + sectorDepth; z++) {
                 const shoreDistance = this.getShoreDistance(x, z);
@@ -1811,8 +2247,19 @@ class Island {
                     continue;
                 const terrainH = this.getTerrainHeight(x, z);
                 const tFloor = Math.floor(terrainH);
-                const frac = terrainH - tFloor;
-                const surfaceLevel = this.fracToLevel(frac);
+                // Skip decoration on columns that remained materially eroded after the
+                // same smoothing pass used by generate().
+                if (erosionMap && smoothedDeltas) {
+                    const lx = x - erosionMap.originX;
+                    const lz = z - erosionMap.originZ;
+                    if (lx >= 0 && lx < erosionMap.width && lz >= 0 && lz < erosionMap.depth) {
+                        const delta = smoothedDeltas[lz * erosionMap.width + lx];
+                        if (delta < -0.5)
+                            continue;
+                    }
+                }
+                const surfaceBodyField = this.getIslandDensity(x, tFloor, z);
+                const surfaceLevel = this.bodyFieldToLevel(surfaceBodyField);
                 // Surface must be above water and not sand zone
                 if (tFloor <= WATER_LEVEL)
                     continue;
