@@ -22,6 +22,9 @@
 - Ajuste geometrico en evaluacion: la altura fisica costera ahora aplica continuidad horizontal local para rellenar pits costeros y reducir el borde cuadriculado sin tocar renderer ni mesher
 - Estado corregido: el sesgo de cierre costero resulto demasiado agresivo y hacia retroceder el agua visible
 - Ajuste geometrico en evaluacion: la costa ahora deja que el agua recupere solo superficies superiores debiles cerca de `seaLevel`, en lugar de seguir anadiendo masa solida de cierre
+- Ajuste geometrico en evaluacion: la recuperacion costera ahora usa promedio local de altura fisica para evitar aperturas checkerboard y asimetricas entre columnas vecinas
+- Hallazgo corregido: `generate()` seguia pudiendo pintar masa solida por encima de la superficie fisica efectiva; ahora los voxeles sobre `effectiveFloor` ya no se materializan como terreno real
+- Cambio de estrategia en evaluacion: la franja costera ahora usa un modo de ocupacion heightfield fisica en `generate()` y `decorate()`, para que `legacy` no materialice como cubos una shell volumetrica pensada para suavizado
 - Pendiente siguiente: Fase 6 (validacion cruzada por preset / renderer) y luego ajuste fino solo en generador o mesher
 
 ## Protocolo Seguro De Continuacion
