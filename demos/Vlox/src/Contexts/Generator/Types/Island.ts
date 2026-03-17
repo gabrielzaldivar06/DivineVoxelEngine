@@ -127,11 +127,15 @@ export class Island implements GenType {
       normalizedCenter *
       (normalizedCenter * (normalizedCenter * 6 - 15) + 10);
 
+    const coastDetailFade =
+      this.smoothstep(-8, 2, shoreDistance) *
+      (1 - this.smoothstep(10, 24, shoreDistance));
+
     const detailA = this.heightNoise.get(x / 48, 0.4, z / 48) * 8;
-    const detailB = this.heightNoise.get(x / 18, 1.1, z / 18) * 3.5;
-    const bump    = this.bumpNoise.get(x / 7,   2.0, z / 7)   * 1.2;
+    const detailB = this.heightNoise.get(x / 18, 1.1, z / 18) * 3.5 * (1 - coastDetailFade * 0.45);
+    const bump    = this.bumpNoise.get(x / 7,   2.0, z / 7)   * 1.2 * (1 - coastDetailFade * 0.8);
     const rock    = this.rockNoise.get(x / 14,  0.7, z / 14);
-    const shelfNoise = this.shapeNoise.get(x / 28, 2.6, z / 28) * 1.4;
+    const shelfNoise = this.shapeNoise.get(x / 28, 2.6, z / 28) * 1.4 * (1 - coastDetailFade * 0.7);
 
     // Central rocky spire bonus
     const rockSpire = bell > 0.72 ? (bell - 0.72) * 18 * rock : 0;
@@ -148,9 +152,9 @@ export class Island implements GenType {
     // Lift the beach band so the shoreline actually meets sea level instead of
     // resolving several voxels below it.
     const coastalLift =
-      this.smoothstep(-4, 3, shoreDistance) *
-      (1 - this.smoothstep(8, 18, shoreDistance)) *
-      4.25;
+      this.smoothstep(-5, 4, shoreDistance) *
+      (1 - this.smoothstep(10, 20, shoreDistance)) *
+      4.6;
 
     // Blend across a wide coastal band, from seabed to beach to inland mass.
     const coastT = Math.max(0, Math.min(1, (shoreDistance + 14) / 22));
@@ -179,6 +183,147 @@ export class Island implements GenType {
     );
   }
 
+  /**
+   * Returns the amount of near-surface shell that should be treated as visual
+   * smoothing support rather than physical coastline mass.
+   */
+  private getPhysicalCoastShellDepth(shoreDistance: number): number {
+    return (
+      this.smoothstep(-4, 3, shoreDistance) *
+      (1 - this.smoothstep(8, 20, shoreDistance)) *
+      1.8
+    );
+  }
+
+  private getBasePhysicalTerrainHeight(x: number, z: number): number {
+    const shoreDistance = this.getShoreDistance(x, z);
+    return this.getTerrainHeight(x, z) - this.getPhysicalCoastShellDepth(shoreDistance);
+  }
+
+  /**
+   * Physical coastline surface used by world generation, water fill, and
+   * decoration. This excludes the extra outer shell that is useful for smooth
+   * rendering but should not block shoreline contact in the logical world.
+   */
+  getPhysicalTerrainHeight(x: number, z: number): number {
+    const shoreDistance = this.getShoreDistance(x, z);
+    const physicalHeight = this.getBasePhysicalTerrainHeight(x, z);
+    const shoreAnchorMask =
+      this.smoothstep(-5, 2, shoreDistance) *
+      (1 - this.smoothstep(5, 12, shoreDistance));
+    const shoreAnchorHeight =
+      WATER_LEVEL +
+      0.9 +
+      this.bumpNoise.get(x / 18, 3.3, z / 18) * 0.2;
+
+    let resolvedHeight = Math.max(
+      physicalHeight,
+      physicalHeight * (1 - shoreAnchorMask) + shoreAnchorHeight * shoreAnchorMask,
+    );
+
+    const shoreContinuityMask =
+      this.smoothstep(-4, 1.5, shoreDistance) *
+      (1 - this.smoothstep(6, 14, shoreDistance));
+
+    if (shoreContinuityMask > 0.001) {
+      const continuityAverage =
+        (physicalHeight +
+          this.getBasePhysicalTerrainHeight(x - 1, z) +
+          this.getBasePhysicalTerrainHeight(x + 1, z) +
+          this.getBasePhysicalTerrainHeight(x, z - 1) +
+          this.getBasePhysicalTerrainHeight(x, z + 1)) /
+        5;
+      const continuityHeight = continuityAverage - 0.1;
+      resolvedHeight = Math.max(
+        resolvedHeight,
+        resolvedHeight * (1 - shoreContinuityMask) + continuityHeight * shoreContinuityMask,
+      );
+    }
+
+    return resolvedHeight;
+  }
+
+  private getEffectivePhysicalTerrainHeight(
+    x: number,
+    z: number,
+    erosionDelta: number,
+  ): number {
+    return this.getPhysicalTerrainHeight(x, z) + erosionDelta;
+  }
+
+  /**
+   * Physical occupancy field. Starts from the full island body field and then
+   * removes a shallow coastal shell near the visible surface so the world truth
+   * matches the intended shoreline contact.
+   */
+  getPhysicalOccupancyField(x: number, y: number, z: number): number {
+    const bodyField = this.getIslandDensity(x, y, z);
+    const shoreDistance = this.getShoreDistance(x, z);
+    const physicalTopHeight = this.getPhysicalTerrainHeight(x, z);
+    const depthBelowPhysicalTop = Math.max(0, physicalTopHeight - y);
+    const coastBand =
+      this.smoothstep(-4, 4, shoreDistance) *
+      (1 - this.smoothstep(6, 18, shoreDistance));
+    const nearSurface = 1 - this.smoothstep(0.5, 4.5, depthBelowPhysicalTop);
+    const shellBias = coastBand * nearSurface * 0.55;
+    const detachedNoiseBias = coastBand * nearSurface * 0.16;
+    return bodyField - shellBias - detachedNoiseBias;
+  }
+
+  private isPhysicalSolidField(bodyField: number): boolean {
+    return bodyField > -0.5;
+  }
+
+  private shouldCullWeakCoastalSurface(
+    y: number,
+    bodyField: number,
+    effectiveH: number,
+    effectiveFloor: number,
+    shoreDistance: number,
+  ): boolean {
+    if (y !== effectiveFloor) return false;
+    if (y > WATER_LEVEL + 1) return false;
+
+    const coastRecoveryBand =
+      this.smoothstep(-4, 2, shoreDistance) *
+      (1 - this.smoothstep(5, 11, shoreDistance));
+
+    if (coastRecoveryBand <= 0.001) return false;
+
+    const heightBelowSea = WATER_LEVEL + 0.75 - effectiveH;
+    if (heightBelowSea <= 0) return false;
+
+    const weakSurfaceBias = 0.02 + coastRecoveryBand * 0.16;
+    return bodyField < weakSurfaceBias;
+  }
+
+  private shouldFillWater(
+    y: number,
+    isPhysicalSolid: boolean,
+    effectiveFloor: number,
+    erosionDelta: number,
+  ): boolean {
+    if (y > WATER_LEVEL) return false;
+    if (!isPhysicalSolid) return true;
+    if (erosionDelta < -0.5 && y > effectiveFloor) return true;
+    return false;
+  }
+
+  private hasDepositionalSupport(
+    previousFilledY: number,
+    y: number,
+    originalFloor: number,
+  ): boolean {
+    if (y <= originalFloor + 1) return true;
+    return previousFilledY === y - 1;
+  }
+
+  private getDepositedSurfaceLevel(y: number, effectiveH: number, effectiveFloor: number): number {
+    if (y !== effectiveFloor) return 0;
+    const frac = effectiveH - effectiveFloor;
+    return Math.max(1, Math.min(15, Math.round(1 + frac * 14)));
+  }
+
   getIslandDensity(x: number, y: number, z: number): number {
     const dx = x - ISLAND_CX;
     const dz = z - ISLAND_CZ;
@@ -192,8 +337,17 @@ export class Island implements GenType {
     const baseRadius = this.getRadius(x, z);
 
     // Broaden the body as it goes down so the island reads as a real mass,
-    // not as vertical columns under a top surface.
-    const lowerBulgeStrength = 0.78 + this.smoothstep(2, 14, shoreDistance) * 0.57;
+    // not as vertical columns under a top surface. Near the shoreline and
+    // around water level, that deep mass needs to back off so the ocean can
+    // physically meet the beach instead of being pushed outward by a hidden
+    // underwater overhang.
+    const inlandBulgeStrength = 0.78 + this.smoothstep(2, 14, shoreDistance) * 0.57;
+    const coastBulgeFade = 1 - this.smoothstep(-2, 12, shoreDistance);
+    const depthBelowSeaLevel = Math.max(0, WATER_LEVEL - y);
+    const deepMassRecovery = this.smoothstep(3, 18, depthBelowSeaLevel);
+    const coastBulgeScale = 0.18 + deepMassRecovery * 0.82;
+    const lowerBulgeStrength =
+      inlandBulgeStrength * ((1 - coastBulgeFade) + coastBulgeFade * coastBulgeScale);
     const lowerBulge = Math.max(0, centerY - y) * lowerBulgeStrength;
     const upperPinch = Math.max(0, y - centerY) * 0.28;
     const effectiveRadius = Math.max(6, baseRadius + lowerBulge - upperPinch);
@@ -203,7 +357,10 @@ export class Island implements GenType {
     const bodyField = 1 - radial * radial - vertical * vertical;
 
     // Slight erosion near the coast so the silhouette is less perfect.
-    const coastNoise = this.bumpNoise.get(x / 10, y / 18, z / 10) * 0.12;
+    const coastNoiseFade =
+      this.smoothstep(-6, 2, shoreDistance) *
+      (1 - this.smoothstep(8, 18, shoreDistance));
+    const coastNoise = this.bumpNoise.get(x / 10, y / 18, z / 10) * 0.12 * (1 - coastNoiseFade * 0.85);
     return bodyField + coastNoise;
   }
 
@@ -263,7 +420,7 @@ export class Island implements GenType {
       for (let lx = 0; lx < map.width; lx++) {
         const wx = map.originX + lx;
         const wz = map.originZ + lz;
-        map.setHeight(lx, lz, this.getTerrainHeight(wx, wz));
+        map.setHeight(lx, lz, this.getPhysicalTerrainHeight(wx, wz));
       }
     }
 
@@ -357,7 +514,7 @@ export class Island implements GenType {
 
     for (let x = sx; x < sx + sectorWidth; x++) {
       for (let z = sz; z < sz + sectorDepth; z++) {
-        const terrainH      = this.getTerrainHeight(x, z);
+        const terrainH      = this.getPhysicalTerrainHeight(x, z);
         const tFloor        = Math.floor(terrainH);
         const shoreDistance = this.getShoreDistance(x, z);
         const beachZone     = shoreDistance < BEACH_WIDTH;
@@ -374,17 +531,27 @@ export class Island implements GenType {
         }
 
         // Effective terrain height after erosion (used for material depth).
-        const effectiveH = terrainH + erosionDelta;
+        const effectiveH = this.getEffectivePhysicalTerrainHeight(x, z, erosionDelta);
         const effectiveFloor = Math.floor(effectiveH);
+        let previousFilledY = Number.NEGATIVE_INFINITY;
 
         for (let y = sy; y < maxY; y++) {
-          const bodyField = this.getIslandDensity(x, y, z);
+          const bodyField = this.getPhysicalOccupancyField(x, y, z);
+          const isPhysicalSolid =
+            this.isPhysicalSolidField(bodyField) &&
+            !this.shouldCullWeakCoastalSurface(
+              y,
+              bodyField,
+              effectiveH,
+              effectiveFloor,
+              shoreDistance,
+            );
 
-          if (bodyField > -0.5) {
+          if (isPhysicalSolid) {
             // Voxel is solid per density field.
             // Erosion: carve away voxels above the eroded surface.
             if (erosionDelta < -0.5 && y > effectiveFloor) {
-              if (y <= WATER_LEVEL) {
+              if (this.shouldFillWater(y, isPhysicalSolid, effectiveFloor, erosionDelta)) {
                 brush.setId(this.voxels.water).setLevel(7).setXYZ(x, y, z).paint().setLevel(0);
               }
               continue;
@@ -407,23 +574,23 @@ export class Island implements GenType {
               raw = this.raws.stone;
             }
             brush.setRaw(raw).setLevel(level).setXYZ(x, y, z).paint().setLevel(0);
+            previousFilledY = y;
             continue;
           }
 
           // Deposition: fill air voxels between original top and deposited top.
           if (erosionDelta > 0.5 && y <= effectiveFloor && y > tFloor) {
-            let level = 0;
-            if (y === effectiveFloor) {
-              const frac = effectiveH - effectiveFloor;
-              level = Math.max(1, Math.min(15, Math.round(1 + frac * 14)));
-            }
+            if (!this.hasDepositionalSupport(previousFilledY, y, tFloor)) continue;
+            const level = this.getDepositedSurfaceLevel(y, effectiveH, effectiveFloor);
             const raw = this.raws.sand; // deposited sediment
             brush.setRaw(raw).setLevel(level).setXYZ(x, y, z).paint().setLevel(0);
+            previousFilledY = y;
             continue;
           }
 
-          if (y <= WATER_LEVEL) {
-            // --- Ocean / lake water above terrain ---
+          if (this.shouldFillWater(y, isPhysicalSolid, effectiveFloor, erosionDelta)) {
+            // Ocean / lake water exists anywhere below sea level where physical
+            // terrain does not occupy the voxel after erosion/deposition.
             brush.setId(this.voxels.water).setLevel(7).setXYZ(x, y, z).paint().setLevel(0);
           }
         }
@@ -446,8 +613,21 @@ export class Island implements GenType {
         // Only decorate clearly inland areas
         if (shoreDistance < BEACH_WIDTH + 1) continue;
 
-        const terrainH = this.getTerrainHeight(x, z);
-        const tFloor   = Math.floor(terrainH);
+        const terrainH = this.getPhysicalTerrainHeight(x, z);
+        const tFloor = Math.floor(terrainH);
+
+        let erosionDelta = 0;
+        if (erosionMap && smoothedDeltas) {
+          const lx = x - erosionMap.originX;
+          const lz = z - erosionMap.originZ;
+          if (lx >= 0 && lx < erosionMap.width && lz >= 0 && lz < erosionMap.depth) {
+            erosionDelta = smoothedDeltas[lz * erosionMap.width + lx];
+            if (shoreDistance < BEACH_WIDTH) erosionDelta *= 0.3;
+          }
+        }
+
+        const effectiveH = this.getEffectivePhysicalTerrainHeight(x, z, erosionDelta);
+        const effectiveFloor = Math.floor(effectiveH);
 
         // Skip decoration on columns that remained materially eroded after the
         // same smoothing pass used by generate().
@@ -460,13 +640,16 @@ export class Island implements GenType {
           }
         }
 
-        const surfaceBodyField = this.getIslandDensity(x, tFloor, z);
-        const surfaceLevel = this.bodyFieldToLevel(surfaceBodyField);
+        const surfaceBodyField = this.getPhysicalOccupancyField(x, effectiveFloor, z);
+        const hasDepositedSurface = erosionDelta > 0.5 && effectiveFloor > tFloor;
+        const surfaceLevel = hasDepositedSurface
+          ? this.getDepositedSurfaceLevel(effectiveFloor, effectiveH, effectiveFloor)
+          : this.bodyFieldToLevel(surfaceBodyField);
 
         // Surface must be above water and not sand zone
-        if (tFloor <= WATER_LEVEL) continue;
+        if (effectiveFloor <= WATER_LEVEL) continue;
 
-        const surfaceY = tFloor;
+        const surfaceY = effectiveFloor;
         if (!brush.dataCursor.inBounds(x, surfaceY, z)) continue;
 
         // Paint grassy stone on the surface, preserving fractional density level
