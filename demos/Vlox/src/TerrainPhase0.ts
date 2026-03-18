@@ -247,7 +247,7 @@ const terrainPhase0Presets: Record<TerrainBenchmarkPreset, Partial<TerrainPhase0
     transitionMeshes: true,
     transitionMeshMinDistance: 18,
     transitionMeshMaxDistance: 40,
-    viewConeCulling: true,
+    viewConeCulling: false,
     viewConeThreshold: 0.12,
     horizonCulling: false,
     horizonExtraHeight: 48,

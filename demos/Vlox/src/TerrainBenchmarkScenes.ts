@@ -72,9 +72,9 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     id: "island",
     title: "Island",
     demo: "island",
-    cameraPosition: [70, 65, 70],
-    cameraTarget: [0, 30, 0],
-    notes: "Isla central circular rodeada de agua. Valida Surface Nets en geometria organica, transiciones sand/dirt/grassy-stone, arboles y shoreline.",
+    cameraPosition: [-55, 38, 0],
+    cameraTarget: [10, 28, 0],
+    notes: "Isla central circular (ISLAND_CX=0, ISLAND_CZ=0, radius=38) rodeada de agua. Vista lateral costanera. Valida Surface Nets, transiciones sand/dirt/grassy-stone, arboles y shoreline.",
   },
 };
 

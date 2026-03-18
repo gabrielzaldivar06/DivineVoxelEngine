@@ -5765,20 +5765,26 @@ class VoxelGeometryBuilderCacheSpace {
     fullBlock;
     //cache of voxel level (0-15 density for surface nets)
     levelCache;
+    //cache of whether transparent voxel is liquid (vs flora/glass/etc)
+    liquidCache;
     offset = [0, 0, 0];
+    outOfBoundsIndex = 0;
     voxelCursor = new _Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_0__.VoxelCursor();
     constructor(bounds) {
         this.bounds = bounds;
         const volume = bounds.x * bounds.y * bounds.z;
-        this.foundHash = new Uint8Array(volume);
-        this.voxelCache = new Uint16Array(volume);
-        this.trueVoxelCache = new Uint16Array(volume);
-        this.reltionalVoxelCache = new Uint16Array(volume);
-        this.lightCache = new Int32Array(volume);
-        this.reltionalStateCache = new Uint16Array(volume);
-        this.fullBlock = new Uint8Array(volume);
-        this.noCastAO = new Uint8Array(volume);
-        this.levelCache = new Uint8Array(volume);
+        const cacheSize = volume + 1;
+        this.foundHash = new Uint8Array(cacheSize);
+        this.voxelCache = new Uint16Array(cacheSize);
+        this.trueVoxelCache = new Uint16Array(cacheSize);
+        this.reltionalVoxelCache = new Uint16Array(cacheSize);
+        this.lightCache = new Int32Array(cacheSize);
+        this.reltionalStateCache = new Uint16Array(cacheSize);
+        this.fullBlock = new Uint8Array(cacheSize);
+        this.noCastAO = new Uint8Array(cacheSize);
+        this.levelCache = new Uint8Array(cacheSize);
+        this.liquidCache = new Uint8Array(cacheSize);
+        this.outOfBoundsIndex = volume;
     }
     start(x, y, z) {
         this.offset[0] = x;
@@ -5793,11 +5799,26 @@ class VoxelGeometryBuilderCacheSpace {
         this.reltionalStateCache.fill(0);
         this.noCastAO.fill(0);
         this.levelCache.fill(0);
+        this.liquidCache.fill(0);
+        // Any query outside the cache resolves to an air-like sentinel instead of
+        // silently indexing outside the typed arrays.
+        this.foundHash[this.outOfBoundsIndex] = 1;
+    }
+    isInBounds(x, y, z) {
+        const lx = x - this.offset[0];
+        const ly = y - this.offset[1];
+        const lz = z - this.offset[2];
+        return (lx >= 0 && lx < this.bounds.x &&
+            ly >= 0 && ly < this.bounds.y &&
+            lz >= 0 && lz < this.bounds.z);
     }
     getIndex(x, y, z) {
         return (0,_Math_Indexing__WEBPACK_IMPORTED_MODULE_1__.GetYXZOrderArrayIndex)(x - this.offset[0], y - this.offset[1], z - this.offset[2], this.bounds.x, this.bounds.y, this.bounds.z);
     }
     getHash(dataCursor, x, y, z) {
+        if (!this.isInBounds(x, y, z)) {
+            return this.outOfBoundsIndex;
+        }
         const hashed = this.getIndex(x, y, z);
         if (this.foundHash[hashed] == 0) {
             this.hashState(dataCursor, hashed, x, y, z);
@@ -5832,6 +5853,8 @@ class VoxelGeometryBuilderCacheSpace {
         //no ao
         this.noCastAO[index] = voxel.isLightSource() || voxel.noAO() ? 1 : 0;
         this.voxelCursor.copy(voxel).process();
+        //cache liquid flag from substance tags
+        this.liquidCache[index] = this.voxelCursor.substanceTags["dve_is_liquid"] ? 1 : 0;
         const relationalBuilder = _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_2__.VoxelSchemas.reltionalStateBuilderMap[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.modelsIndex[trueVoxelId]];
         relationalBuilder.position.x = x;
         relationalBuilder.position.y = y;

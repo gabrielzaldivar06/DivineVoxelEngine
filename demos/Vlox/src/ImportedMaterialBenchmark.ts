@@ -373,15 +373,23 @@ async function createImportedBenchmarkTextures(
   validateManifestEntries();
   const benchmarkTextures = getBenchmarkTextureBases(textures);
   const sourceRoot = getImportedMaterialSourceRoot(textureUpscale);
-  const albedo = await Promise.all(
-    benchmarkTextures.map((texture) => buildTextureVariant(texture, "albedo", sourceRoot))
-  );
-  const normal = await Promise.all(
-    benchmarkTextures.map((texture) => buildTextureVariant(texture, "normal", sourceRoot))
-  );
-  const material = await Promise.all(
-    benchmarkTextures.map((texture) => buildTextureVariant(texture, "material", sourceRoot))
-  );
+  const [albedo, normal, material] = await Promise.all([
+    Promise.all(
+      benchmarkTextures.map((texture) =>
+        buildTextureVariant(texture, "albedo", sourceRoot)
+      )
+    ),
+    Promise.all(
+      benchmarkTextures.map((texture) =>
+        buildTextureVariant(texture, "normal", sourceRoot)
+      )
+    ),
+    Promise.all(
+      benchmarkTextures.map((texture) =>
+        buildTextureVariant(texture, "material", sourceRoot)
+      )
+    ),
+  ]);
   return { albedo, normal, material };
 }
 

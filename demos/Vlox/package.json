@@ -3,7 +3,13 @@
   "version": "0.0.0",
   "main": "index.js",
   "scripts": {
+    "build:packages": "node ../../scripts/build-workspace-package.mjs vlox vlox-babylon",
+    "watch:packages": "node ./scripts/dev-with-package-watch.cjs --packages-only",
+    "prestart": "npm run build:packages",
     "start": "npx webpack  serve --mode development --env development  --config webpack.config.dev.cjs  ",
+    "predev": "npm run build:packages",
+    "dev": "node ./scripts/dev-with-package-watch.cjs",
+    "prebuild": "npm run build:packages",
     "build": "npx webpack --mode production --env production --config webpack.config.prod.cjs && node ./scripts/copy-static-assets.cjs"
   },
   "author": "",

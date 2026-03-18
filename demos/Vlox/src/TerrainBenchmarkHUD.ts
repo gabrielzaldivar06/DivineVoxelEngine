@@ -20,6 +20,9 @@ type TerrainBenchmarkSnapshot = {
   frameP95: number;
   drawCalls: number | string;
   activeMeshes: number;
+  liquidMeshes: number;
+  liquidVisibleMeshes: number;
+  liquidVertices: number;
   /**
    * Budget limit from terrain.maxSceneMeshes.
    * activeMeshes should stay under this value.
@@ -34,6 +37,11 @@ type TerrainBenchmarkSnapshot = {
 
 function formatNumber(value: number) {
   return Number.isFinite(value) ? value.toFixed(2) : "n/a";
+}
+
+function isLiquidMesh(mesh: any) {
+  const materialId = mesh?.material?.id || mesh?.material?.name || "";
+  return typeof materialId === "string" && materialId.includes("liquid");
 }
 
 function getEffectiveTerrainFlagNames(
@@ -92,6 +100,12 @@ export function mountTerrainBenchmarkHUD(
     }
     const drawCalls = _dcPerFrame;
     const activeMeshes = scene.getActiveMeshes().length;
+    const liquidMeshes = scene.meshes.filter((mesh) => isLiquidMesh(mesh));
+    const liquidVisibleMeshes = liquidMeshes.filter((mesh) => mesh.isVisible).length;
+    const liquidVertices = liquidMeshes.reduce(
+      (total, mesh) => total + (mesh.getTotalVertices?.() ?? 0),
+      0
+    );
     const meshBudget = Number(
       (options.terrainSettings as any).maxSceneMeshes ?? 800
     );
@@ -117,6 +131,9 @@ export function mountTerrainBenchmarkHUD(
       frameP95: p95,
       drawCalls,
       activeMeshes,
+      liquidMeshes: liquidMeshes.length,
+      liquidVisibleMeshes,
+      liquidVertices,
       meshBudget,
       flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
       notes: options.benchmarkScene.notes,
@@ -163,6 +180,8 @@ export function mountTerrainBenchmarkHUD(
       <p><strong>Frame P95:</strong> ${formatNumber(snapshot.frameP95)} ms</p>
       <p><strong>Draw Calls:</strong> ${snapshot.drawCalls}</p>
       <p><strong>Active Meshes:</strong> ${snapshot.activeMeshes} / ${snapshot.meshBudget}${snapshot.activeMeshes > snapshot.meshBudget ? ' ⚠️ OVER BUDGET' : ''}</p>
+      <p><strong>Liquid Meshes:</strong> ${snapshot.liquidVisibleMeshes} visible / ${snapshot.liquidMeshes} total</p>
+      <p><strong>Liquid Vertices:</strong> ${snapshot.liquidVertices}</p>
       <p><strong>Samples:</strong> ${snapshot.sampleCount}</p>
       <p><strong>Warmup:</strong> ${snapshot.warmupRemaining > 0 ? `warming (${snapshot.warmupRemaining})` : "ready"}</p>
       <p><strong>Stable:</strong> ${snapshot.stable ? "yes" : "no"}</p>

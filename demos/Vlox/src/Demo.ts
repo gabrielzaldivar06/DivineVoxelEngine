@@ -82,6 +82,50 @@ function remapTextureAssetRoot(
   });
 }
 
+type StartupWorldConfig = {
+  initialLoad: {
+    renderRadius: number;
+    generationRadius: number;
+    maxRadius: number;
+  };
+  streaming: {
+    renderRadius: number;
+    generationRadius: number;
+    maxRadius: number;
+  };
+};
+
+function getStartupWorldConfig(
+  benchmarkSceneId: string,
+  benchmarkPreset: string,
+): StartupWorldConfig {
+  const baseStreaming = {
+    renderRadius: 150,
+    generationRadius: 250,
+    maxRadius: 300,
+  };
+
+  if (benchmarkSceneId === "island") {
+    return {
+      initialLoad: {
+        renderRadius: benchmarkPreset === "definitivo" ? 88 : 96,
+        generationRadius: benchmarkPreset === "definitivo" ? 120 : 128,
+        maxRadius: benchmarkPreset === "definitivo" ? 160 : 176,
+      },
+      streaming: baseStreaming,
+    };
+  }
+
+  return {
+    initialLoad: {
+      renderRadius: 112,
+      generationRadius: 160,
+      maxRadius: 208,
+    },
+    streaming: baseStreaming,
+  };
+}
+
 export async function Demo() {
   (window as any).__DVE_BOOT_STAGE__ = "demo:start";
   const appContainer = document.createElement("div");
@@ -139,6 +183,7 @@ export async function Demo() {
   const params = new URLSearchParams(
     new URL(window.location.href).searchParams
   );
+  const requestedBenchmarkSceneId = params.get("terrain-scene") || "rocky-overview";
   const scene = new Scene(engine);
   scene.clearColor.set(1, 1, 1, 0);
   // direction=(0,1,0): sky hemisphere points up (BabylonJS convention).
@@ -206,8 +251,15 @@ export async function Demo() {
     42,
     90,
   );
+  const useImportedBenchmarkAssets = !(
+    requestedBenchmarkSceneId === "island" &&
+    terrainPhase0Settings.benchmarkPreset === "definitivo"
+  );
+  const assetBenchmarkPreset = useImportedBenchmarkAssets
+    ? terrainPhase0Settings.benchmarkPreset
+    : "off";
   const benchmarkAssets = await getBenchmarkAssets(
-    terrainPhase0Settings.benchmarkPreset,
+    assetBenchmarkPreset,
     textureUpscale,
   );
   const benchmarkTextures = remapTextureAssetRoot(
@@ -311,6 +363,10 @@ export async function Demo() {
   console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
 
   const benchmarkScene = applyTerrainBenchmarkSceneFromURL(params, camera);
+  const startupWorldConfig = getStartupWorldConfig(
+    benchmarkScene.id,
+    String(terrainPhase0Settings.benchmarkPreset || "off"),
+  );
   if (benchmarkScene.id !== "material-showcase") {
     InitSkybox({
       renderer,
@@ -397,7 +453,9 @@ export async function Demo() {
     ];
     mountImportedMaterialsPanel(appContainer, {
       preset: String(terrainPhase0Settings.benchmarkPreset || "off"),
-      hasImportedMaps: presetsWithImportedMaps.includes(
+      hasImportedMaps:
+        useImportedBenchmarkAssets &&
+        presetsWithImportedMaps.includes(
         String(terrainPhase0Settings.benchmarkPreset)
       ),
       textures: benchmarkAssets.textures,
@@ -421,7 +479,7 @@ export async function Demo() {
 
   DVER.threads.generators.runTaskForAll("set-gen-type", demo);
 
-  DVER.threads.world.runTask("start-world", []);
+  DVER.threads.world.runTask("start-world", startupWorldConfig);
   (window as any).__DVE_BOOT_STAGE__ = "demo:world-started";
 
   if (enableDisplayIndex) {

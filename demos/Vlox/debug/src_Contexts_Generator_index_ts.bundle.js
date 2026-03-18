@@ -2,6 +2,2609 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
+/***/ "../../packages/vlox/src/Contexts/Base/Remote/InitWorldDataSync.ts"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox/src/Contexts/Base/Remote/InitWorldDataSync.ts ***!
+  \*************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/Types/WorldDataSyncIds.js */ "../../packages/vlox/src/World/Types/WorldDataSyncIds.ts");
+/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/WorldRegister.js */ "../../packages/vlox/src/World/WorldRegister.ts");
+
+
+
+/* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__(worldThread) {
+    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.SyncDimension, (data) => {
+        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.dimensions.add(data.index, data.id);
+    });
+    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.UnSyncDimension, (data) => {
+        //  register.dimensions.re(data.id);
+    });
+    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.SyncSector, (data) => {
+        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.add(data[0][0], data[0][1], data[0][2], data[0][3], data[1]);
+    });
+    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.UnSyncSector, (data) => {
+        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.remove(...data);
+    });
+    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.CheckInSector, (data) => {
+        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.add(data[0][0], data[0][1], data[0][2], data[0][3], data[1]);
+    });
+    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.CheckOutSector, (location) => {
+        const buffer = _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.remove(...location);
+        if (!buffer) {
+            console.warn("Not buffer returned when checking out sector", location);
+            return;
+        }
+        worldThread.runTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.CheckInSector, [location, buffer], [buffer]);
+    });
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Contexts/Generator/DivineVoxelEngineGenerator.ts"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox/src/Contexts/Generator/DivineVoxelEngineGenerator.ts ***!
+  \********************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DivineVoxelEngineGenerator: () => (/* binding */ DivineVoxelEngineGenerator)
+/* harmony export */ });
+/* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _GeneratorThreads_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./GeneratorThreads.js */ "../../packages/vlox/src/Contexts/Generator/GeneratorThreads.ts");
+//threadcomm
+
+
+class DivineVoxelEngineGenerator {
+    static environment = "browser";
+    static instance;
+    TC = _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads;
+    threads = new _GeneratorThreads_js__WEBPACK_IMPORTED_MODULE_1__.GeneratorThreadsManager();
+    constructor() {
+        if (DivineVoxelEngineGenerator.instance)
+            return DivineVoxelEngineGenerator.instance;
+        DivineVoxelEngineGenerator.instance = this;
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Contexts/Generator/GeneratorThreads.ts"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/src/Contexts/Generator/GeneratorThreads.ts ***!
+  \**********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   GeneratorThreadsManager: () => (/* binding */ GeneratorThreadsManager)
+/* harmony export */ });
+/* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager */ "../../packages/vlox/src/Contexts/Base/ThreadManager.ts");
+
+
+const world = _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.createThread("world");
+class GeneratorThreadsManager extends _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__.ThreadManager {
+    static instnace;
+    parent = _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.parent;
+    world = world;
+    constructor() {
+        super();
+        GeneratorThreadsManager.instnace = this;
+        this.addThread(this.world);
+        this.addThread(this.parent);
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Contexts/Generator/index.ts"
+/*!***********************************************************!*\
+  !*** ../../packages/vlox/src/Contexts/Generator/index.ts ***!
+  \***********************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DivineVoxelEngineGenerator: () => (/* reexport safe */ _DivineVoxelEngineGenerator_js__WEBPACK_IMPORTED_MODULE_0__.DivineVoxelEngineGenerator)
+/* harmony export */ });
+/* harmony import */ var _DivineVoxelEngineGenerator_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DivineVoxelEngineGenerator.js */ "../../packages/vlox/src/Contexts/Generator/DivineVoxelEngineGenerator.ts");
+
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Init/StartGenerator.ts"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/src/Init/StartGenerator.ts ***!
+  \******************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   StartGenerator: () => (/* binding */ StartGenerator)
+/* harmony export */ });
+/* harmony import */ var _Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitDataSync */ "../../packages/vlox/src/Contexts/Base/Remote/InitDataSync.ts");
+/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _Util_Environment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Util/Environment */ "../../packages/vlox/src/Util/Environment.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _Tasks_Paint_InitTasks__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Tasks/Paint/InitTasks */ "../../packages/vlox/src/Tasks/Paint/InitTasks.ts");
+/* harmony import */ var _Tasks_Propagation_InitTasks__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Tasks/Propagation/InitTasks */ "../../packages/vlox/src/Tasks/Propagation/InitTasks.ts");
+/* harmony import */ var _Tasks_WorldGeneration_InitTasks__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Tasks/WorldGeneration/InitTasks */ "../../packages/vlox/src/Tasks/WorldGeneration/InitTasks.ts");
+/* harmony import */ var _Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitWorldDataSync */ "../../packages/vlox/src/Contexts/Base/Remote/InitWorldDataSync.ts");
+/* harmony import */ var _World_Archive_InitTasks__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../World/Archive/InitTasks */ "../../packages/vlox/src/World/Archive/InitTasks.ts");
+/* harmony import */ var _Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Contexts/Generator */ "../../packages/vlox/src/Contexts/Generator/index.ts");
+
+
+
+
+
+
+
+
+
+
+async function StartGenerator(data = {}) {
+    _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__.WorldRegister.proxy = true;
+    const DVEG = new _Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__.DivineVoxelEngineGenerator();
+    _Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__.DivineVoxelEngineGenerator.environment = _Util_Environment__WEBPACK_IMPORTED_MODULE_2__.Environment.isNode()
+        ? "node"
+        : "browser";
+    let parent = "render";
+    if (_Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__.DivineVoxelEngineGenerator.environment == "node") {
+        parent = "server";
+    }
+    await _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.init("generator", self, parent);
+    let ready = false;
+    (0,_Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__["default"])({
+        onSync(data) {
+            ready = true;
+        },
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("clear-all", () => {
+        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__.WorldRegister.clearAll();
+    });
+    await new Promise((resolve) => {
+        const readyCheck = () => {
+            if (ready)
+                return resolve(true);
+            setTimeout(readyCheck, 10);
+        };
+        readyCheck();
+    });
+    (0,_World_Archive_InitTasks__WEBPACK_IMPORTED_MODULE_8__["default"])({ worldThread: DVEG.threads.world });
+    (0,_Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_7__["default"])(DVEG.threads.world);
+    (0,_Tasks_Propagation_InitTasks__WEBPACK_IMPORTED_MODULE_5__["default"])();
+    (0,_Tasks_Paint_InitTasks__WEBPACK_IMPORTED_MODULE_4__["default"])();
+    (0,_Tasks_WorldGeneration_InitTasks__WEBPACK_IMPORTED_MODULE_6__["default"])({ worldThread: DVEG.threads.world });
+    return DVEG;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Math/VisitAll.ts"
+/*!************************************************!*\
+  !*** ../../packages/vlox/src/Math/VisitAll.ts ***!
+  \************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VisitAll: () => (/* binding */ VisitAll)
+/* harmony export */ });
+/** # Visit All
+ * ---
+ * Given a starting point and an end point it will visit all voxels that are between them.
+ * @param startPoint
+ * @param endPoint
+ * @param visitor
+ * @returns an array of numbers with a stride of 3 for positions
+ */
+const VisitAll = (startPoint, endPoint, visitor = (x, y, z) => {
+    return true;
+}) => {
+    const gx0 = startPoint.x;
+    const gy0 = startPoint.y;
+    const gz0 = startPoint.z;
+    const gx1 = endPoint.x;
+    const gy1 = endPoint.y;
+    const gz1 = endPoint.z;
+    const positons = [];
+    const gx0idx = Math.floor(gx0);
+    const gy0idx = Math.floor(gy0);
+    const gz0idx = Math.floor(gz0);
+    const gx1idx = Math.floor(gx1);
+    const gy1idx = Math.floor(gy1);
+    const gz1idx = Math.floor(gz1);
+    const sx = gx1idx > gx0idx ? 1 : gx1idx < gx0idx ? -1 : 0;
+    const sy = gy1idx > gy0idx ? 1 : gy1idx < gy0idx ? -1 : 0;
+    const sz = gz1idx > gz0idx ? 1 : gz1idx < gz0idx ? -1 : 0;
+    let gx = gx0idx;
+    let gy = gy0idx;
+    let gz = gz0idx;
+    const gxp = gx0idx + (gx1idx > gx0idx ? 1 : 0);
+    const gyp = gy0idx + (gy1idx > gy0idx ? 1 : 0);
+    const gzp = gz0idx + (gz1idx > gz0idx ? 1 : 0);
+    const vx = gx1 === gx0 ? 1 : gx1 - gx0;
+    const vy = gy1 === gy0 ? 1 : gy1 - gy0;
+    const vz = gz1 === gz0 ? 1 : gz1 - gz0;
+    const vxvy = vx * vy;
+    const vxvz = vx * vz;
+    const vyvz = vy * vz;
+    let errx = (gxp - gx0) * vyvz;
+    let erry = (gyp - gy0) * vxvz;
+    let errz = (gzp - gz0) * vxvy;
+    const derrx = sx * vyvz;
+    const derry = sy * vxvz;
+    const derrz = sz * vxvy;
+    do {
+        if (!visitor(gx, gy, gz))
+            break;
+        positons.push(gx, gy, gz);
+        if (gx === gx1idx && gy === gy1idx && gz === gz1idx)
+            break;
+        let xr = Math.abs(errx);
+        let yr = Math.abs(erry);
+        let zr = Math.abs(errz);
+        if (sx !== 0 && (sy === 0 || xr < yr) && (sz === 0 || xr < zr)) {
+            gx += sx;
+            errx += derrx;
+        }
+        else if (sy !== 0 && (sz === 0 || yr < zr)) {
+            gy += sy;
+            erry += derry;
+        }
+        else if (sz !== 0) {
+            gz += sz;
+            errz += derrz;
+        }
+    } while (true);
+    return positons;
+};
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/Paint/InitTasks.ts"
+/*!********************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/Paint/InitTasks.ts ***!
+  \********************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _TasksIds__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../TasksIds */ "../../packages/vlox/src/Tasks/TasksIds.ts");
+/* harmony import */ var _Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Erase/EraseVoxel */ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxel.ts");
+/* harmony import */ var _Paint_PaintVoxel__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Paint/PaintVoxel */ "../../packages/vlox/src/Tasks/Paint/Paint/PaintVoxel.ts");
+/* harmony import */ var _Paint_PaintVoxelTemplate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Paint/PaintVoxelTemplate */ "../../packages/vlox/src/Tasks/Paint/Paint/PaintVoxelTemplate.ts");
+/* harmony import */ var _Erase_EraseVoxelTemplate__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Erase/EraseVoxelTemplate */ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxelTemplate.ts");
+/* harmony import */ var _Paint_PaintVoxelPath__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Paint/PaintVoxelPath */ "../../packages/vlox/src/Tasks/Paint/Paint/PaintVoxelPath.ts");
+/* harmony import */ var _Erase_EraseVoxelPath__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Erase/EraseVoxelPath */ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxelPath.ts");
+
+
+
+
+
+
+
+
+/* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__() {
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.PaintVoxel, (data) => (0,_Paint_PaintVoxel__WEBPACK_IMPORTED_MODULE_3__.PaintVoxel)(...data));
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.PaintVoxelTemplate, (data) => (0,_Paint_PaintVoxelTemplate__WEBPACK_IMPORTED_MODULE_4__["default"])(...data));
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.PaintVoxelPath, (data) => (0,_Paint_PaintVoxelPath__WEBPACK_IMPORTED_MODULE_6__["default"])(...data));
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.EraseVoxel, (data) => {
+        return [(0,_Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_2__.EraseVoxel)(...data)];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.EraseVoxelTemplate, (data) => (0,_Erase_EraseVoxelTemplate__WEBPACK_IMPORTED_MODULE_5__["default"])(...data));
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.EraseVoxelPath, (data) => (0,_Erase_EraseVoxelPath__WEBPACK_IMPORTED_MODULE_7__["default"])(...data));
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/Propagation/Illumanation/WorldRGB.ts"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/Propagation/Illumanation/WorldRGB.ts ***!
+  \**************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   WorldRGB: () => (/* binding */ WorldRGB)
+/* harmony export */ });
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/Cursor/SectionCursor */ "../../packages/vlox/src/World/Cursor/SectionCursor.ts");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _RGBUpdate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./RGBUpdate */ "../../packages/vlox/src/Tasks/Propagation/Illumanation/RGBUpdate.ts");
+
+
+
+
+
+const sectionCursor = new _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__.SectionCursor();
+function WorldRGB(task) {
+    if (!_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__.EngineSettings.doLight)
+        return false;
+    const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__.WorldRegister.sectors.get(task.origin[0], task.origin[1], task.origin[2], task.origin[3]);
+    if (!sector) {
+        console.error(`Tried running world rgb on a sector that does not exist ${task.origin.toString()}`);
+        return false;
+    }
+    let maxX = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.x + sector.position[0];
+    let maxZ = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.z + sector.position[2];
+    for (let i = 0; i < sector.sections.length; i++) {
+        const section = sector.sections[i];
+        if (!section)
+            continue;
+        sectionCursor.setSection(section);
+        let [minY, maxY] = section.getMinMax();
+        const cx = sector.position[0];
+        const cy = sector.position[1] + i * _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.y;
+        const cz = sector.position[2];
+        if (Math.abs(minY) == Infinity && Math.abs(maxY) == Infinity)
+            continue;
+        for (let y = cy + minY; y <= cy + maxY; y++) {
+            for (let x = cx; x < maxX; x++) {
+                for (let z = cz; z < maxZ; z++) {
+                    const voxel = sectionCursor.getVoxel(x, y, z);
+                    if (!voxel || voxel.isAir())
+                        continue;
+                    if (voxel.isLightSource()) {
+                        task.rgb.update.push(x, y, z);
+                    }
+                }
+            }
+        }
+    }
+    (0,_RGBUpdate__WEBPACK_IMPORTED_MODULE_4__.RGBUpdate)(task);
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/Propagation/Illumanation/WorldSun.ts"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/Propagation/Illumanation/WorldSun.ts ***!
+  \**************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   RunWorldSun: () => (/* binding */ RunWorldSun)
+/* harmony export */ });
+/* harmony import */ var _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Math/CardinalNeighbors.js */ "../../packages/vlox/src/Math/CardinalNeighbors.ts");
+/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/WorldSpaces.js */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _World_Sector_SectorHeightMap_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/Sector/SectorHeightMap.js */ "../../packages/vlox/src/World/Sector/SectorHeightMap.ts");
+/* harmony import */ var _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Voxels/Cursor/VoxelLightData.js */ "../../packages/vlox/src/Voxels/Cursor/VoxelLightData.ts");
+/* harmony import */ var _CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./CommonFunctions.js */ "../../packages/vlox/src/Tasks/Propagation/Illumanation/CommonFunctions.ts");
+
+
+
+
+
+const queue = [];
+const lightData = new _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_3__.VoxelLightData();
+function RunWorldSun(tasks) {
+    const origin = tasks.origin;
+    const cx = origin[1];
+    const cy = origin[2];
+    const cz = origin[3];
+    const sectorBoundsX = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.sector.bounds.x;
+    const sectorBoundsY = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.sector.bounds.y;
+    const sectorBoundsZ = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.sector.bounds.z;
+    const sectionBoundsY = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.section.bounds.y;
+    const RmaxY = _World_Sector_SectorHeightMap_js__WEBPACK_IMPORTED_MODULE_2__.SectorHeightMap.getRelative(origin);
+    const AmaxY = _World_Sector_SectorHeightMap_js__WEBPACK_IMPORTED_MODULE_2__.SectorHeightMap.getAbsolute(origin[0], origin[1], origin[2], origin[3]);
+    const maxX = cx + sectorBoundsX;
+    const maxY = cy + sectorBoundsY;
+    const maxZ = cz + sectorBoundsZ;
+    const sectorCursor = tasks.nDataCursor.getSector(origin[1], origin[2], origin[3]);
+    if (!sectorCursor) {
+        console.warn("Could not load sector when running world sun at ", origin.toString());
+        return;
+    }
+    const t = performance.now();
+    const minY = AmaxY - 1 < 0 ? 0 : AmaxY;
+    const section = sectorCursor.getSection(cx, minY, cz);
+    const sectionY = section.getPosition()[1] + sectionBoundsY;
+    const sunFallOff = _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_3__.VoxelLightData.SunFallOffValue;
+    const nDataCursor = tasks.nDataCursor;
+    const sDataCursor = tasks.sDataCursor;
+    for (let iy = minY; iy < sectionY; iy++) {
+        for (let ix = cx; ix < maxX; ix++) {
+            for (let iz = cz; iz < maxZ; iz++) {
+                const voxel = sectorCursor.getVoxel(ix, iy, iz);
+                if (!voxel)
+                    continue;
+                const l = voxel.getLight();
+                if (l < 0)
+                    continue;
+                voxel.setLight(lightData.setS(0xf, l));
+            }
+        }
+    }
+    for (let iy = sectionY; iy < maxY; iy += sectionBoundsY) {
+        const sec = sectorCursor.getSection(cx, iy, cz);
+        const light = sec.light;
+        const length = light.length;
+        for (let i = 0; i < length; i++) {
+            light[i] = lightData.setS(0xf, light[i]);
+        }
+    }
+    const maxAcculamteY = AmaxY == RmaxY ? RmaxY + 1 : RmaxY;
+    let queueIndex = 0;
+    queue.length = 0;
+    for (let iy = minY; iy <= maxAcculamteY; iy++) {
+        for (let ix = cx; ix < maxX; ix++) {
+            for (let iz = cz; iz < maxZ; iz++) {
+                const voxel = sectorCursor.getVoxel(ix, iy, iz);
+                if (!voxel)
+                    continue;
+                const l = voxel.getLight();
+                if (l < 0 || lightData.getS(l) != 0xf)
+                    continue;
+                for (let i = 0; i < _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D.length; i++) {
+                    const n = _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i];
+                    const nx = ix + n[0];
+                    const ny = iy + n[1];
+                    const nz = iz + n[2];
+                    const nVoxel = nDataCursor.getVoxel(nx, ny, nz);
+                    if (!nVoxel)
+                        continue;
+                    const nl = nVoxel.getLight();
+                    if (nl > -1 && lightData.getS(nl) < 0xf) {
+                        queue.push(ix, iy, iz);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    while (queueIndex < queue.length) {
+        const x = queue[queueIndex++];
+        const y = queue[queueIndex++];
+        const z = queue[queueIndex++];
+        const voxel = sDataCursor.getVoxel(x, y, z);
+        if (!voxel)
+            continue;
+        const sl = voxel.getLight();
+        if (sl < 0)
+            continue;
+        let nx, ny, nz, nVoxel, nl;
+        nx = x + 1;
+        nVoxel = nDataCursor.getVoxel(nx, y, z);
+        if (nVoxel) {
+            nl = nVoxel.getLight();
+            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
+                queue.push(nx, y, z);
+                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
+            }
+        }
+        nx = x - 1;
+        nVoxel = nDataCursor.getVoxel(nx, y, z);
+        if (nVoxel) {
+            nl = nVoxel.getLight();
+            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
+                queue.push(nx, y, z);
+                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
+            }
+        }
+        nz = z + 1;
+        nVoxel = nDataCursor.getVoxel(x, y, nz);
+        if (nVoxel) {
+            nl = nVoxel.getLight();
+            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
+                queue.push(x, y, nz);
+                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
+            }
+        }
+        nz = z - 1;
+        nVoxel = nDataCursor.getVoxel(x, y, nz);
+        if (nVoxel) {
+            nl = nVoxel.getLight();
+            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
+                queue.push(x, y, nz);
+                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
+            }
+        }
+        ny = y + 1;
+        nVoxel = nDataCursor.getVoxel(x, ny, z);
+        if (nVoxel) {
+            nl = nVoxel.getLight();
+            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
+                queue.push(x, ny, z);
+                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
+            }
+        }
+        ny = y - 1;
+        nVoxel = nDataCursor.getVoxel(x, ny, z);
+        if (nVoxel) {
+            nl = nVoxel.getLight();
+            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAddDown)(nl, sl, sunFallOff)) {
+                if (nVoxel.isAir()) {
+                    queue.push(x, ny, z);
+                    nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getSunLightForUnderVoxel)(sl, nl, sunFallOff));
+                }
+                else if (!nVoxel.isOpaque()) {
+                    queue.push(x, ny, z);
+                    nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
+                }
+            }
+        }
+    }
+    queue.length = 0;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/Propagation/InitTasks.ts"
+/*!**************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/Propagation/InitTasks.ts ***!
+  \**************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ InitTasks)
+/* harmony export */ });
+/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _TasksIds__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../TasksIds */ "../../packages/vlox/src/Tasks/TasksIds.ts");
+/* harmony import */ var _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../VoxelUpdateTask */ "../../packages/vlox/src/Tasks/VoxelUpdateTask.ts");
+/* harmony import */ var _Illumanation_WorldSun__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Illumanation/WorldSun */ "../../packages/vlox/src/Tasks/Propagation/Illumanation/WorldSun.ts");
+/* harmony import */ var _Illumanation_WorldRGB__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Illumanation/WorldRGB */ "../../packages/vlox/src/Tasks/Propagation/Illumanation/WorldRGB.ts");
+/* harmony import */ var _Radiation_WorldRadiation__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Radiation/WorldRadiation */ "../../packages/vlox/src/Tasks/Propagation/Radiation/WorldRadiation.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _World__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../World */ "../../packages/vlox/src/World/index.ts");
+/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/src/Util/LocationData.ts");
+
+
+
+
+
+
+
+
+
+function InitTasks() {
+    const task = new _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_2__.VoxelUpdateTask();
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.WorldPropagation, (view) => {
+        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_8__.getLocationData)(view);
+        task.setOrigin(...location);
+        (0,_Illumanation_WorldRGB__WEBPACK_IMPORTED_MODULE_4__.WorldRGB)(task);
+        (0,_Radiation_WorldRadiation__WEBPACK_IMPORTED_MODULE_5__.WorldRadiation)(task);
+        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__.WorldRegister.sectors
+            .get(...location)
+            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_7__.Sector.FlagIds.isWorldPropagationDone, true);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.WorldSun, (view) => {
+        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_8__.getLocationData)(view);
+        task.setOrigin(...location);
+        (0,_Illumanation_WorldSun__WEBPACK_IMPORTED_MODULE_3__.RunWorldSun)(task);
+        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__.WorldRegister.sectors
+            .get(...location)
+            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_7__.Sector.FlagIds.isWorldSunDone, true);
+    });
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/Propagation/Radiation/WorldRadiation.ts"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/Propagation/Radiation/WorldRadiation.ts ***!
+  \*****************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   WorldRadiation: () => (/* binding */ WorldRadiation)
+/* harmony export */ });
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/Cursor/SectionCursor */ "../../packages/vlox/src/World/Cursor/SectionCursor.ts");
+/* harmony import */ var _RadiationUpdate__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./RadiationUpdate */ "../../packages/vlox/src/Tasks/Propagation/Radiation/RadiationUpdate.ts");
+/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/src/Voxels/Data/VoxelTagsRegister.ts");
+
+
+
+
+
+const sectionCursor = new _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__.SectionCursor();
+/**
+ * World-level radiation propagation.
+ * Scans all sections in a sector for radiation sources and queues them for flood-fill.
+ * Follows the same pattern as WorldRGB.
+ */
+function WorldRadiation(task) {
+    const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__.WorldRegister.sectors.get(task.origin[0], task.origin[1], task.origin[2], task.origin[3]);
+    if (!sector) {
+        console.error(`Tried running world radiation on a sector that does not exist ${task.origin.toString()}`);
+        return false;
+    }
+    // Skip the entire sector scan if no voxel type is a radiation source
+    if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__.VoxelTagsRegister.RadiationSourceIds.size === 0)
+        return;
+    const radiationIds = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__.VoxelTagsRegister.RadiationSourceIds;
+    for (let i = 0; i < sector.sections.length; i++) {
+        const section = sector.sections[i];
+        if (!section)
+            continue;
+        sectionCursor.setSection(section);
+        let [minY, maxY] = section.getMinMax();
+        const cx = sector.position[0];
+        const cy = sector.position[1] + i * _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.y;
+        const cz = sector.position[2];
+        const maxX = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.x + cx;
+        const maxZ = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.z + cz;
+        if (Math.abs(minY) == Infinity && Math.abs(maxY) == Infinity)
+            continue;
+        for (let y = cy + minY; y <= cy + maxY; y++) {
+            for (let x = cx; x < maxX; x++) {
+                for (let z = cz; z < maxZ; z++) {
+                    const voxel = sectionCursor.getVoxel(x, y, z);
+                    if (!voxel || voxel.isAir())
+                        continue;
+                    // Fast ID check instead of per-voxel tag lookup
+                    if (!radiationIds.has(voxel.getVoxelId()))
+                        continue;
+                    const sourceVal = voxel.getRadiationSourceValue();
+                    if (sourceVal > 0) {
+                        voxel.setRadiation(sourceVal);
+                        task.radiation.update.push(x, y, z);
+                    }
+                }
+            }
+        }
+    }
+    (0,_RadiationUpdate__WEBPACK_IMPORTED_MODULE_3__.RadiationUpdate)(task);
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/WorldGeneration/InitTasks.ts"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/WorldGeneration/InitTasks.ts ***!
+  \******************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _WorldGeneration__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldGeneration */ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGeneration.ts");
+/* harmony import */ var _Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Tasks/TasksIds */ "../../packages/vlox/src/Tasks/TasksIds.ts");
+/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/src/Util/LocationData.ts");
+/* harmony import */ var _WorldGenRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./WorldGenRegister */ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGenRegister.ts");
+
+
+
+
+
+/* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__(props) {
+    _WorldGenRegister__WEBPACK_IMPORTED_MODULE_4__.WorldGenRegister._worldThread = props.worldThread;
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_2__.TasksIds.Generate, (data) => new Promise((resolve) => _WorldGeneration__WEBPACK_IMPORTED_MODULE_1__.WorldGeneration.generate((0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_3__.getLocationData)(data), "generate", resolve)));
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_2__.TasksIds.Decorate, (data) => new Promise((resolve) => {
+        _WorldGeneration__WEBPACK_IMPORTED_MODULE_1__.WorldGeneration.generate((0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_3__.getLocationData)(data), "decorate", resolve);
+    }));
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGenBrush.ts"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/WorldGeneration/WorldGenBrush.ts ***!
+  \**********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   WorldGenBrush: () => (/* binding */ WorldGenBrush)
+/* harmony export */ });
+/* harmony import */ var _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./WorldGenRegister.js */ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGenRegister.ts");
+/* harmony import */ var _Tools_Brush_Brush_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Tools/Brush/Brush.js */ "../../packages/vlox/src/Tools/Brush/Brush.ts");
+/* harmony import */ var _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelLightData.js */ "../../packages/vlox/src/Voxels/Cursor/VoxelLightData.ts");
+/* harmony import */ var _WorldGeneration_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./WorldGeneration.js */ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGeneration.ts");
+/* harmony import */ var _VoxelUpdateTask_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../VoxelUpdateTask.js */ "../../packages/vlox/src/Tasks/VoxelUpdateTask.ts");
+/* harmony import */ var _Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Propagation/Illumanation/RGBUpdate.js */ "../../packages/vlox/src/Tasks/Propagation/Illumanation/RGBUpdate.ts");
+/* harmony import */ var _Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Propagation/Illumanation/SunUpdate.js */ "../../packages/vlox/src/Tasks/Propagation/Illumanation/SunUpdate.ts");
+
+
+
+
+
+
+
+const lightData = new _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_2__.VoxelLightData();
+class WorldGenBrush extends _Tools_Brush_Brush_js__WEBPACK_IMPORTED_MODULE_1__.BrushTool {
+    constructor() {
+        super();
+        _WorldGeneration_js__WEBPACK_IMPORTED_MODULE_3__.WorldGeneration._brushes.push(this);
+    }
+    requestsId;
+    tasks = new _VoxelUpdateTask_js__WEBPACK_IMPORTED_MODULE_4__.VoxelUpdateTask();
+    start(dimension, x, y, z) {
+        this.dataCursor.setFocalPoint(dimension, x, y, z);
+        this.tasks.setOriginAt([dimension, x, y, z]);
+        this.dimension = dimension;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        return this;
+    }
+    paintRaw(raw) {
+        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
+        if (!voxel) {
+            if (this.requestsId != "") {
+                _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.addToRequest(this.requestsId, [this.dimension, this.x, this.y, this.z], this.voxelCursor.getRaw());
+                return this;
+            }
+            throw new Error(`Tried painting in an unloaded location ${[
+                this.dimension,
+                this.x,
+                this.y,
+                this.z,
+            ].toString()}`);
+        }
+        const sl = voxel.getLight();
+        if (sl > 0 || !voxel.isAir()) {
+            this._erase();
+            voxel.setLight(sl < 0 ? 0 : sl);
+            if (lightData.hasRGBLight(sl)) {
+                this.tasks.rgb.remove.push(this.x, this.y, this.z);
+                (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBRemove)(this.tasks);
+            }
+            if (lightData.hasSunLight(sl)) {
+                this.tasks.sun.remove.push(this.x, this.y, this.z);
+                (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunRemove)(this.tasks);
+            }
+        }
+        this._paintRaw(raw);
+        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
+        return this;
+    }
+    paint() {
+        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
+        if (!voxel) {
+            if (this.requestsId != "") {
+                _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.addToRequest(this.requestsId, [this.dimension, this.x, this.y, this.z], this.voxelCursor.getRaw());
+                return this;
+            }
+            throw new Error(`Tried painting in an unloaded location ${[
+                this.dimension,
+                this.x,
+                this.y,
+                this.z,
+            ].toString()}`);
+        }
+        const sl = voxel.getLight();
+        if (sl > 0 || !voxel.isAir()) {
+            this._erase();
+            voxel.setLight(sl < 0 ? 0 : sl);
+            if (lightData.hasRGBLight(sl)) {
+                this.tasks.rgb.remove.push(this.x, this.y, this.z);
+                (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBRemove)(this.tasks);
+            }
+            if (lightData.hasSunLight(sl)) {
+                this.tasks.sun.remove.push(this.x, this.y, this.z);
+                (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunRemove)(this.tasks);
+            }
+        }
+        this._paint();
+        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
+        return this;
+    }
+    getUpdatedSections() {
+        const queue = this.tasks.bounds.getSections();
+        this.tasks.bounds.start();
+        return queue;
+    }
+    update() {
+        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
+        if (!voxel)
+            return false;
+        const sl = voxel.getLight();
+        voxel.updateVoxel(2);
+        if (lightData.hasRGBLight(sl)) {
+            this.tasks.rgb.update.push(this.x, this.y, this.z);
+            //    Propagation.instance.rgbUpdate(this.tasks);
+        }
+        if (lightData.hasSunLight(sl)) {
+            this.tasks.sun.update.push(this.x, this.y, this.z);
+            //  Propagation.instance.sunUpdate(this.tasks);
+        }
+        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
+    }
+    erase() {
+        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
+        if (!voxel)
+            return this;
+        const sl = voxel.getLight();
+        this._erase();
+        voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
+        voxel.setLight(sl > 0 ? sl : 0);
+        if (lightData.hasRGBLight(sl)) {
+            this.tasks.rgb.remove.push(this.x, this.y, this.z);
+            (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBRemove)(this.tasks);
+        }
+        if (lightData.hasSunLight(sl)) {
+            this.tasks.sun.remove.push(this.x, this.y, this.z);
+            (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunRemove)(this.tasks);
+        }
+        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
+        return this;
+    }
+    runUpdates() {
+        (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBUpdate)(this.tasks);
+        (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunUpdate)(this.tasks);
+        this.tasks.rgb.removeMap.clear();
+        this.tasks.sun.removeMap.clear();
+    }
+    worldAlloc(start, end) {
+        return _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister._worldThread.runTaskAsync("world-alloc", [this.dimension, start, end]);
+    }
+    worldDealloc(start, end) {
+        return _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister._worldThread.runTaskAsync("world-dealloc", [this.dimension, start, end]);
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGenRegister.ts"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/WorldGeneration/WorldGenRegister.ts ***!
+  \*************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   WorldGenRegister: () => (/* binding */ WorldGenRegister)
+/* harmony export */ });
+/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces.js */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Tools/Brush/Brush */ "../../packages/vlox/src/Tools/Brush/Brush.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+
+
+
+const brush = new _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_1__.BrushTool();
+const dataTool = brush.voxelCursor;
+class WorldGenRegister {
+    static _worldThread;
+    static MAX_ATTEMPTS = 1000;
+    static _requests = new Map();
+    static registerRequest(location) {
+        const id = location.toString();
+        this._requests.set(id, {
+            attempts: 0,
+            sections: new Map(),
+            dimension: location[0],
+            voxels: [],
+        });
+        return id;
+    }
+    static addToRequest(registerId, location, rawData) {
+        if (location[2] < _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.world.bounds.MinY ||
+            location[2] >= _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.world.bounds.MaxY)
+            return false;
+        const requests = this._requests.get(registerId);
+        if (!requests)
+            return;
+        const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(location[0], location[1], location[2], location[3]);
+        if (!sector) {
+            const sectorPos = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.sector.getPosition(location[1], location[2], location[3]);
+            const sectorKey = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.hash.hashVec3(sectorPos);
+            if (!requests.sections.has(sectorKey)) {
+                this._worldThread.runTask("add-sector", [
+                    requests.dimension,
+                    sectorPos.x,
+                    sectorPos.y,
+                    sectorPos.z,
+                ]);
+                requests.sections.set(sectorKey, [
+                    sectorPos.x,
+                    sectorPos.y,
+                    sectorPos.z,
+                ]);
+            }
+        }
+        const [dim, x, y, z] = location;
+        requests.voxels.push([x, y, z, rawData]);
+    }
+    static attemptRequestFullFill(registerId) {
+        const requests = this._requests.get(registerId);
+        if (!requests || !requests.voxels.length)
+            return true;
+        let done = true;
+        for (const [key, pos] of requests.sections) {
+            if (!_World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.world.inBounds(pos[0], pos[1], pos[2]))
+                continue;
+            const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(requests.dimension, pos[0], pos[1], pos[2]);
+            if (!sector) {
+                done = false;
+                this._worldThread.runTask("add-sector", [
+                    requests.dimension,
+                    pos[0],
+                    pos[1],
+                    pos[2],
+                ]);
+            }
+        }
+        if (!done) {
+            requests.attempts++;
+            if (requests.attempts >= this.MAX_ATTEMPTS) {
+                console.error(`World gen requests cancled after max attempts`, requests);
+                this._requests.delete(registerId);
+                return true;
+            }
+            return false;
+        }
+        /*     brush.setDimension(requests.dimension);
+        dataTool.setDimension(requests.dimension);
+        const voxels = requests.voxels;
+        brush.start();
+        while (voxels.length) {
+          const data = voxels.shift();
+          if (!data) break;
+          dataTool.loadInAt(data[0], data[1], data[2]);
+          brush.setXYZ(data[0], data[1], data[2]).setRaw(data[3]).paint();
+        } */
+        brush.stop();
+        this._requests.delete(registerId);
+        return true;
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGeneration.ts"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/src/Tasks/WorldGeneration/WorldGeneration.ts ***!
+  \************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   WorldGeneration: () => (/* binding */ WorldGeneration)
+/* harmony export */ });
+/* harmony import */ var _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./WorldGenRegister.js */ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGenRegister.ts");
+/* harmony import */ var _WorldGenBrush_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldGenBrush.js */ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGenBrush.ts");
+/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister.js */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _World_index_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../World/index.js */ "../../packages/vlox/src/World/index.ts");
+//types
+//objects
+
+//tools
+
+
+
+class WorldGeneration {
+    static worldGen = null;
+    static register = _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister;
+    static _brushes = [];
+    static setWorldGen(worldGen) {
+        this.worldGen = worldGen;
+    }
+    static async generate(data, mode, onDone) {
+        if (!this.worldGen) {
+            throw new Error(`A World Generator must be set.`);
+        }
+        const requestsId = _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.registerRequest(data);
+        for (const brush of this._brushes) {
+            brush.requestsId = requestsId;
+        }
+        const sector = _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(...data);
+        if (!sector) {
+            console.error(`Error when attempting wolrd gen at [${data.join(",")}] Sector does not exist`);
+            return;
+        }
+        if (mode == "generate") {
+            await this.worldGen.generate(...data);
+        }
+        if (mode == "decorate") {
+            await this.worldGen.decorate(...data);
+        }
+        if (!_WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.attemptRequestFullFill(requestsId)) {
+            const readyCheck = () => {
+                if (_WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.attemptRequestFullFill(requestsId)) {
+                    if (mode == "generate") {
+                        sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldGenDone, true);
+                    }
+                    if (mode == "decorate") {
+                        sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldDecorDone, true);
+                    }
+                    onDone();
+                    return;
+                }
+                setTimeout(readyCheck, 10);
+            };
+            readyCheck();
+        }
+        else {
+            if (mode == "generate") {
+                sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldGenDone, true);
+            }
+            if (mode == "decorate") {
+                sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldDecorDone, true);
+            }
+            onDone();
+        }
+    }
+    static getBrush() {
+        return new _WorldGenBrush_js__WEBPACK_IMPORTED_MODULE_1__.WorldGenBrush();
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Util/BinaryObject.ts"
+/*!****************************************************!*\
+  !*** ../../packages/vlox/src/Util/BinaryObject.ts ***!
+  \****************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   compressBinaryObject: () => (/* binding */ compressBinaryObject),
+/* harmony export */   expandBinaryObject: () => (/* binding */ expandBinaryObject)
+/* harmony export */ });
+/* harmony import */ var _amodx_binary__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/binary */ "../../libs/amodx/binary/dist/index.js");
+
+async function compressBinaryObject(object) {
+    const compressedArrayBuffer = await new Response(new Blob([_amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.objectToBuffer(object)])
+        .stream()
+        .pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+    return compressedArrayBuffer;
+}
+async function expandBinaryObject(buffer, useSharedMemory = false) {
+    const decompressedBuffer = await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    _amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.setUseSharedMemory(useSharedMemory);
+    const object = _amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.bufferToObject(decompressedBuffer);
+    _amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.setUseSharedMemory(false);
+    return object;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Voxels/Archive/VoxelArchive.types.ts"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox/src/Voxels/Archive/VoxelArchive.types.ts ***!
+  \********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VoxelPaletteCompents: () => (/* binding */ VoxelPaletteCompents)
+/* harmony export */ });
+var VoxelPaletteCompents;
+(function (VoxelPaletteCompents) {
+    VoxelPaletteCompents["VoxelId"] = "voxelId";
+    VoxelPaletteCompents["ModValue"] = "modValue";
+    VoxelPaletteCompents["StateValue"] = "stateValue";
+})(VoxelPaletteCompents || (VoxelPaletteCompents = {}));
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/Voxels/Archive/VoxelPaletteArechive.ts"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/src/Voxels/Archive/VoxelPaletteArechive.ts ***!
+  \**********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VoxelArchivePalette: () => (/* binding */ VoxelArchivePalette)
+/* harmony export */ });
+/* harmony import */ var _Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Util/BinaryBuffer */ "../../packages/vlox/src/Util/BinaryBuffer/index.ts");
+/* harmony import */ var _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Util/BinaryBuffer/BinaryBuffer */ "../../packages/vlox/src/Util/BinaryBuffer/BinaryBuffer.ts");
+/* harmony import */ var _Util_StringPalette__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Util/StringPalette */ "../../packages/vlox/src/Util/StringPalette.ts");
+/* harmony import */ var _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
+/* harmony import */ var _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../State/VoxelSchemas */ "../../packages/vlox/src/Voxels/State/VoxelSchemas.ts");
+/* harmony import */ var _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./VoxelArchive.types */ "../../packages/vlox/src/Voxels/Archive/VoxelArchive.types.ts");
+
+
+
+
+
+
+class VoxelArchivePalette {
+    static GetVoxelPaletteDataKey() {
+        return {
+            stride: 3,
+            components: [
+                {
+                    type: _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__.VoxelPaletteCompents.VoxelId,
+                    index: 0,
+                },
+                {
+                    type: _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__.VoxelPaletteCompents.StateValue,
+                    index: 1,
+                },
+                {
+                    type: _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__.VoxelPaletteCompents.ModValue,
+                    index: 2,
+                },
+            ],
+        };
+    }
+    get size() {
+        return this._voxelCount;
+    }
+    _voxelsRegistered = new Map();
+    _ids = new _Util_StringPalette__WEBPACK_IMPORTED_MODULE_2__.StringPalette();
+    _voxels = [];
+    _stateShemas = {};
+    _voxelPalette = [];
+    _voxelCount = 0;
+    register(id) {
+        if (this._voxelsRegistered.has(id))
+            return this._voxelsRegistered.get(id);
+        const stringId = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIds.getStringId(_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIdToTrueId[id]);
+        let voxelId = 0;
+        if (!this._ids.isRegistered(stringId)) {
+            voxelId = this._ids.register(stringId);
+            const modelId = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.models.getStringId(_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.modelsIndex[_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIds.getNumberId(stringId)]);
+            const stateData = _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__.VoxelSchemas.getStateSchema(stringId)?.getSchema();
+            const modData = _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__.VoxelSchemas.mod.get(stringId)?.getSchema();
+            if (stateData && stateData?.length) {
+                this._stateShemas[modelId] = stateData;
+            }
+            const voxelData = {
+                id: stringId,
+                ...(modData && modData.length ? { modSchema: modData } : {}),
+                ...(this._stateShemas[modelId] ? { stateSchemaId: modelId } : {}),
+            };
+            const name = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelNametoIdMap.get(stringId);
+            if (name !== undefined && name !== stringId) {
+                voxelData.name = name;
+            }
+            this._voxels[voxelId] = voxelData;
+        }
+        else {
+            voxelId = this._ids.getNumberId(stringId);
+        }
+        const state = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIdToState[id];
+        const mod = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIdToMod[id];
+        this._voxelPalette.push(voxelId, state, mod);
+        const paletteId = this._voxelCount;
+        this._voxelsRegistered.set(id, paletteId);
+        this._voxelCount++;
+        return paletteId;
+    }
+    toJSON() {
+        return {
+            voxels: this._voxels,
+            voxelPalette: _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                format: _Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
+                byteLength: this._voxelPalette.length,
+                buffer: new Uint16Array(this._voxelPalette).buffer,
+            }),
+            stateSchemas: this._stateShemas,
+        };
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Classes/ArchiveClasses.ts"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Classes/ArchiveClasses.ts ***!
+  \***********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   ProcessedSection: () => (/* binding */ ProcessedSection),
+/* harmony export */   SectorPalette: () => (/* binding */ SectorPalette),
+/* harmony export */   VoxelStateObjectMap: () => (/* binding */ VoxelStateObjectMap)
+/* harmony export */ });
+/* harmony import */ var _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/NumberPalette */ "../../packages/vlox/src/Util/NumberPalette.ts");
+/* harmony import */ var _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Voxels/Archive/VoxelPaletteArechive */ "../../packages/vlox/src/Voxels/Archive/VoxelPaletteArechive.ts");
+
+
+class ProcessedData {
+    buffer;
+    constructor(buffer) {
+        this.buffer = buffer;
+    }
+    allTheSame = true;
+    isPaletted = false;
+    remapped = false;
+    value = 0;
+}
+class SectionPalette {
+    voxels = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+    level = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+    light = new LightPalette();
+    secondaryVoxels = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+}
+class ProcessedSection {
+    original;
+    palettes = new SectionPalette();
+    light;
+    level;
+    voxels;
+    secondaryVoxels;
+    constructor(original) {
+        this.original = original;
+        this.voxels = new ProcessedData(new Uint16Array(original.ids.length));
+        this.level = new ProcessedData(new Uint8Array(original.level.length));
+        this.light = {
+            sun: new ProcessedData(new Uint8Array(original.light.length)),
+            red: new ProcessedData(new Uint8Array(original.light.length)),
+            green: new ProcessedData(new Uint8Array(original.light.length)),
+            blue: new ProcessedData(new Uint8Array(original.light.length)),
+        };
+        this.secondaryVoxels = new ProcessedData(new Uint16Array(original.secondary.length));
+    }
+}
+class LightPalette {
+    sun = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+    red = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+    green = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+    blue = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+}
+class VoxelStateObjectMap {
+    palette = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+    states = [];
+}
+class SectorPalette {
+    voxels = new _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_1__.VoxelArchivePalette();
+    level = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
+    light = new LightPalette();
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Classes/ImportedSection.ts"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Classes/ImportedSection.ts ***!
+  \************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   ImportedSection: () => (/* binding */ ImportedSection)
+/* harmony export */ });
+/* harmony import */ var _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/NumberPalette */ "../../packages/vlox/src/Util/NumberPalette.ts");
+/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Util/BinaryBuffer/index */ "../../packages/vlox/src/Util/BinaryBuffer/index.ts");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
+/* harmony import */ var _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Functions/Shared/LightSegments */ "../../packages/vlox/src/World/Archive/Functions/Shared/LightSegments.ts");
+/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/src/Voxels/Data/VoxelTagsRegister.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+
+
+
+
+
+
+class ImportedSectionBuffers {
+    ids;
+    level;
+    light;
+    secondary;
+    constructor(section) {
+        this.ids = section.buffers.id
+            ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.id)
+            : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
+                buffer: 0,
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.Uint16,
+            }));
+        this.secondary = section.buffers.secondary
+            ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.secondary)
+            : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
+                buffer: 0,
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.Uint16,
+            }));
+        this.level = section.buffers.level
+            ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.level)
+            : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
+                buffer: 0,
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.Uint8,
+            }));
+        this.light = {
+            sun: section.buffers.light?.sun
+                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.sun)
+                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
+                    buffer: 0,
+                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
+                })),
+            red: section.buffers.light?.red
+                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.red)
+                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
+                    buffer: 0,
+                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
+                })),
+            green: section.buffers.light?.green
+                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.green)
+                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
+                    buffer: 0,
+                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
+                })),
+            blue: section.buffers.light?.blue
+                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.blue)
+                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
+                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
+                    buffer: 0,
+                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
+                })),
+        };
+    }
+}
+class ImportedSectionPalettes {
+    voxels;
+    level;
+    light;
+    secondaryVoxels;
+    constructor(section) {
+        this.voxels = section.palettes?.id
+            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.id))
+            : undefined;
+        this.light = {
+            sun: section.palettes?.light?.sun
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.sun))
+                : null,
+            red: section.palettes?.light?.red
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.red))
+                : null,
+            green: section.palettes?.light?.green
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.green))
+                : null,
+            blue: section.palettes?.light?.blue
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.blue))
+                : null,
+        };
+        this.level = section.palettes?.level
+            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.level))
+            : undefined;
+        this.secondaryVoxels = section.palettes?.secondary
+            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.secondary))
+            : undefined;
+    }
+}
+class ImportedSection {
+    sectionIndex;
+    sector;
+    section;
+    buffers;
+    palettes;
+    constructor(sectionIndex, sector, section) {
+        this.sectionIndex = sectionIndex;
+        this.sector = sector;
+        this.section = section;
+        this.buffers = new ImportedSectionBuffers(section);
+        this.palettes = new ImportedSectionPalettes(section);
+    }
+    getId(index) {
+        const value = this.buffers.ids.getValue(index);
+        if (this.buffers.ids.isValue) {
+            return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
+        }
+        if (this.palettes.voxels) {
+            return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(this.palettes.voxels.getValue(value)));
+        }
+        return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
+    }
+    getLight(index) {
+        let finalLight = 0;
+        for (let l = 0; l < _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__.lightSegments.length; l++) {
+            const segment = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__.lightSegments[l];
+            let value = 0;
+            if (this.buffers.light[segment].isValue) {
+                value = this.buffers.light[segment].getValue(index);
+            }
+            else {
+                if (this.buffers.light[segment].format == _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray) {
+                    value = this.buffers.light[segment].getValue(index);
+                }
+                else {
+                    if (this.palettes.light[segment]) {
+                        value = this.palettes.light[segment].getValue(this.buffers.light[segment].getValue(index));
+                    }
+                    else if (this.sector.palettes.light[segment]) {
+                        value = this.sector.palettes.light[segment].getValue(this.buffers.light[segment].getValue(index));
+                    }
+                }
+            }
+            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__.lightSemgnetSet[segment](value, finalLight);
+        }
+        return finalLight;
+    }
+    getLevel(index) {
+        const value = this.buffers.level.getValue(index);
+        if (this.palettes.level) {
+            return this.palettes.level.getValue(value);
+        }
+        if (this.sector.palettes.level) {
+            return this.sector.palettes.level.getValue(value);
+        }
+        return value;
+    }
+    getSecondary(index) {
+        const trueVoxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.voxelIdToTrueId[this.getId(index)];
+        const value = this.buffers.secondary.getValue(index);
+        if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__.VoxelTagsRegister.VoxelTags[trueVoxelId]["dve_can_have_secondary"]) {
+            if (this.buffers.ids.isValue) {
+                return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
+            }
+            if (this.palettes.secondaryVoxels) {
+                return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(this.palettes.secondaryVoxels.getValue(value)));
+            }
+            return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
+        }
+        return value;
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Classes/ImportedSector.ts"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Classes/ImportedSector.ts ***!
+  \***********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   ImportedSector: () => (/* binding */ ImportedSector)
+/* harmony export */ });
+/* harmony import */ var _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/NumberPalette */ "../../packages/vlox/src/Util/NumberPalette.ts");
+/* harmony import */ var _ImportedSection__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ImportedSection */ "../../packages/vlox/src/World/Archive/Classes/ImportedSection.ts");
+/* harmony import */ var _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Util/BinaryBuffer/BinaryBuffer */ "../../packages/vlox/src/Util/BinaryBuffer/BinaryBuffer.ts");
+/* harmony import */ var _Voxels_Archive_VoxelPaletteArchiveReader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Voxels/Archive/VoxelPaletteArchiveReader */ "../../packages/vlox/src/Voxels/Archive/VoxelPaletteArchiveReader.ts");
+
+
+
+
+class ImportedSectorPalettes {
+    voxelPalette;
+    stateSchemas = new Map();
+    modSchema = new Map();
+    level;
+    light;
+    constructor(sector) {
+        this.voxelPalette = _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.voxelPalette);
+        this.level = sector.palettes.level
+            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.level))
+            : undefined;
+        this.light = {
+            sun: sector.palettes.light?.sun
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.sun))
+                : null,
+            red: sector.palettes.light?.red
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.red))
+                : null,
+            green: sector.palettes.light?.green
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.green))
+                : null,
+            blue: sector.palettes.light?.blue
+                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.blue))
+                : null,
+        };
+    }
+}
+class ImportedSector {
+    sector;
+    sections = [];
+    palettes;
+    voxels;
+    constructor(sector) {
+        this.sector = sector;
+        this.palettes = new ImportedSectorPalettes(sector);
+        this.voxels = new _Voxels_Archive_VoxelPaletteArchiveReader__WEBPACK_IMPORTED_MODULE_3__.VoxelPaletteArchiveReader(sector.palettes);
+        for (let sectionIndex = 0; sectionIndex < sector.sections.length; sectionIndex++) {
+            const archivedSectionValue = sector.sections[sectionIndex];
+            const archivedSection = typeof archivedSectionValue == "string"
+                ? sector.duplicates?.sections?.[archivedSectionValue]
+                : archivedSectionValue;
+            this.sections[sectionIndex] = new _ImportedSection__WEBPACK_IMPORTED_MODULE_1__.ImportedSection(sectionIndex, this, archivedSection);
+        }
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Sector/ArchiveSector.ts"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Sector/ArchiveSector.ts ***!
+  \*******************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ ArchiveSector)
+/* harmony export */ });
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/src/Voxels/Data/VoxelTagsRegister.ts");
+/* harmony import */ var _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Voxels/Cursor/VoxelLightData */ "../../packages/vlox/src/Voxels/Cursor/VoxelLightData.ts");
+/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer/index */ "../../packages/vlox/src/Util/BinaryBuffer/index.ts");
+/* harmony import */ var _Shared_index__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Shared/index */ "../../packages/vlox/src/World/Archive/Functions/Shared/index.ts");
+/* harmony import */ var _Classes_ArchiveClasses__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Classes/ArchiveClasses */ "../../packages/vlox/src/World/Archive/Classes/ArchiveClasses.ts");
+/* harmony import */ var _CreateArchivedSection__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./CreateArchivedSection */ "../../packages/vlox/src/World/Archive/Functions/Sector/CreateArchivedSection.ts");
+/* harmony import */ var _RemoveDuplicateSections__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./RemoveDuplicateSections */ "../../packages/vlox/src/World/Archive/Functions/Sector/RemoveDuplicateSections.ts");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
+
+
+
+
+
+
+
+
+
+const lightData = new _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_2__.VoxelLightData();
+function ArchiveSector(archiveData) {
+    const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__.WorldRegister.sectors.get(archiveData.location[0], archiveData.location[1], archiveData.location[2], archiveData.location[3]);
+    if (!sector)
+        throw new Error(`Sector at location ${location} does not exist when trying to arhicve it.`);
+    const sectorPalettes = new _Classes_ArchiveClasses__WEBPACK_IMPORTED_MODULE_5__.SectorPalette();
+    const processedSections = [];
+    for (let sectionIndex = 0; sectionIndex < sector.sections.length; sectionIndex++) {
+        const section = sector.sections[sectionIndex];
+        const processedSection = new _Classes_ArchiveClasses__WEBPACK_IMPORTED_MODULE_5__.ProcessedSection(section);
+        const firstId = section.ids[0];
+        const firstLight = section.light[0];
+        const firstLevel = section.level[0];
+        const firstSecondary = section.secondary[0];
+        const firstLightLevels = {
+            sun: lightData.getS(firstLight),
+            red: lightData.getR(firstLight),
+            green: lightData.getG(firstLight),
+            blue: lightData.getB(firstLight),
+        };
+        const length = section.ids.length;
+        for (let i = 0; i < length; i++) {
+            const voxelId = sectorPalettes.voxels.register(section.ids[i]);
+            processedSection.voxels.value = voxelId;
+            if (!processedSection.palettes.voxels.isRegistered(voxelId))
+                processedSection.palettes.voxels.register(voxelId);
+            let voxelSecondary = 0;
+            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_1__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_8__.VoxelLUT.voxelIdToTrueId[section.ids[i]]]["dve_can_have_secondary"]) {
+                voxelSecondary = sectorPalettes.voxels.register(section.secondary[i]);
+                if (!processedSection.palettes.secondaryVoxels.isRegistered(voxelSecondary))
+                    processedSection.palettes.secondaryVoxels.register(voxelSecondary);
+            }
+            const voxelLevel = !sectorPalettes.level.isRegistered(section.level[i])
+                ? sectorPalettes.level.register(section.level[i])
+                : sectorPalettes.level.getId(section.level[i]);
+            if (!processedSection.palettes.level.isRegistered(section.level[i]))
+                processedSection.palettes.level.register(section.level[i]);
+            for (let l = 0; l < _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments.length; l++) {
+                const segment = _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments[l];
+                const light = _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSemgnetGet[segment](section.light[i]);
+                if (light != firstLightLevels[segment])
+                    processedSection.light[segment].allTheSame = false;
+                processedSection.light[segment].value = light;
+                const voxelLight = !sectorPalettes.light[segment].isRegistered(light)
+                    ? sectorPalettes.light[segment].register(light)
+                    : sectorPalettes.light[segment].getId(light);
+                if (!processedSection.palettes.light[segment].isRegistered(light))
+                    processedSection.palettes.light[segment].register(light);
+                processedSection.light[segment].buffer[i] = voxelLight;
+            }
+            if (section.ids[i] != firstId)
+                processedSection.voxels.allTheSame = false;
+            if (section.level[i] != firstLevel)
+                processedSection.level.allTheSame = false;
+            if (section.secondary[i] != firstSecondary)
+                processedSection.secondaryVoxels.allTheSame = false;
+            processedSection.voxels.buffer[i] = voxelId;
+            processedSection.level.buffer[i] = voxelLevel;
+            processedSection.secondaryVoxels.buffer[i] = voxelSecondary;
+        }
+        processedSections[sectionIndex] = processedSection;
+    }
+    let neededPalettes = {
+        level: false,
+        light: {
+            sun: false,
+            red: false,
+            green: false,
+            blue: false,
+        },
+    };
+    for (const archivedSection of processedSections) {
+        //ids
+        archivedSection.voxels.isPaletted =
+            sectorPalettes.voxels.size <= _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax ||
+                archivedSection.palettes.voxels.size <=
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax;
+        archivedSection.voxels.remapped =
+            sectorPalettes.voxels.size > _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
+                archivedSection.palettes.voxels.size <=
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
+                !archivedSection.voxels.allTheSame;
+        //level
+        archivedSection.level.isPaletted =
+            sectorPalettes.level.size <= _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax &&
+                archivedSection.palettes.level.size <=
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax;
+        archivedSection.level.remapped =
+            sectorPalettes.level.size > _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax &&
+                archivedSection.palettes.level.size <=
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax &&
+                !archivedSection.level.allTheSame;
+        if (archivedSection.level.isPaletted && !archivedSection.level.remapped) {
+            neededPalettes.level = true;
+        }
+        for (const semgnet of _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments) {
+            archivedSection.light[semgnet].isPaletted =
+                sectorPalettes.light[semgnet].size <=
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax ||
+                    archivedSection.palettes.light[semgnet].size <=
+                        _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax;
+            archivedSection.light[semgnet].remapped =
+                sectorPalettes.light[semgnet].size >
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax &&
+                    archivedSection.palettes.light[semgnet].size <=
+                        _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax &&
+                    !archivedSection.light[semgnet].allTheSame;
+            if (archivedSection.light[semgnet].isPaletted &&
+                !archivedSection.light[semgnet].remapped) {
+                neededPalettes.light[semgnet] = true;
+            }
+        }
+        //secondary
+        archivedSection.secondaryVoxels.isPaletted =
+            sectorPalettes.voxels.size <= _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax ||
+                archivedSection.palettes.secondaryVoxels.size <=
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax;
+        archivedSection.secondaryVoxels.remapped =
+            sectorPalettes.voxels.size > _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
+                archivedSection.palettes.secondaryVoxels.size <=
+                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
+                !archivedSection.secondaryVoxels.allTheSame;
+        if (!archivedSection.voxels.remapped &&
+            !archivedSection.light.sun.remapped &&
+            !archivedSection.light.red.remapped &&
+            !archivedSection.light.green.remapped &&
+            !archivedSection.light.blue.remapped &&
+            !archivedSection.secondaryVoxels.remapped &&
+            !archivedSection.level.remapped)
+            continue;
+        const length = archivedSection.original.ids.length;
+        for (let i = 0; i < length; i++) {
+            let secondary = false;
+            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_1__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_8__.VoxelLUT.voxelIdToTrueId[archivedSection.original.ids[i]]]["dve_can_have_secondary"] &&
+                archivedSection.original.secondary[i] !== 0) {
+                secondary = true;
+            }
+            let voxelId = archivedSection.voxels.buffer[i];
+            if (archivedSection.voxels.remapped)
+                archivedSection.voxels.buffer[i] =
+                    archivedSection.palettes.voxels.getId(voxelId);
+            for (let l = 0; l < _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments.length; l++) {
+                const segment = _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments[l];
+                if (archivedSection.light[segment].remapped) {
+                    archivedSection.light[segment].buffer[i] =
+                        archivedSection.palettes.light[segment].getId(_Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSemgnetGet[segment](archivedSection.original.light[i]));
+                }
+            }
+            if (archivedSection.level.remapped)
+                archivedSection.level.buffer[i] = archivedSection.palettes.level.getId(archivedSection.original.level[i]);
+            if (archivedSection.secondaryVoxels.remapped) {
+                if (secondary) {
+                    archivedSection.secondaryVoxels.buffer[i] =
+                        archivedSection.palettes.secondaryVoxels.getId(voxelId);
+                }
+            }
+        }
+    }
+    const palettes = {
+        ...sectorPalettes.voxels.toJSON(),
+    };
+    const sections = [];
+    for (let sectionIndex = 0; sectionIndex < processedSections.length; sectionIndex++) {
+        sections[sectionIndex] = (0,_CreateArchivedSection__WEBPACK_IMPORTED_MODULE_6__.CreateArchivedSection)(processedSections[sectionIndex], sectorPalettes);
+    }
+    if (neededPalettes.level &&
+        !(sectorPalettes.level.size == 1 && sectorPalettes.level._palette[0] == 0)) {
+        palettes.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBuffer.Create({
+            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferFormat.Uint8,
+            buffer: new Uint8Array(sectorPalettes.level._palette).buffer,
+        });
+    }
+    for (const segment of _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments) {
+        if (neededPalettes.light[segment]) {
+            if (sectorPalettes.light[segment].size == 1 &&
+                sectorPalettes.light[segment]._palette[0] == 0)
+                continue;
+            palettes.light ??= {};
+            palettes.light[segment] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBuffer.Create({
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferFormat.Uint8,
+                buffer: new Uint8Array(sectorPalettes.light[segment]._palette).buffer,
+            });
+        }
+    }
+    const archivedSector = {
+        ...(0,_Shared_index__WEBPACK_IMPORTED_MODULE_4__.getBaseData)(_World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__.WorldRegister.dimensions.get(archiveData.location[0]).id || "main"),
+        position: {
+            x: archiveData.location[1],
+            y: archiveData.location[2],
+            z: archiveData.location[3],
+        },
+        flags: sector.storeFlags(),
+        timestamps: sector.storeTimestamps(),
+        palettes,
+        duplicates: {},
+        sections,
+    };
+    (0,_RemoveDuplicateSections__WEBPACK_IMPORTED_MODULE_7__.RemoveDuplicateSections)(archivedSector);
+    return archivedSector;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Sector/CreateArchivedSection.ts"
+/*!***************************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Sector/CreateArchivedSection.ts ***!
+  \***************************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   CreateArchivedSection: () => (/* binding */ CreateArchivedSection)
+/* harmony export */ });
+/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer/index */ "../../packages/vlox/src/Util/BinaryBuffer/index.ts");
+/* harmony import */ var _Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Shared/LightSegments */ "../../packages/vlox/src/World/Archive/Functions/Shared/LightSegments.ts");
+
+
+function CreateArchivedSection(archiveSection, sectorPalettes) {
+    const palettes = {};
+    if (archiveSection.voxels.remapped) {
+        palettes.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
+            buffer: Uint16Array.from(archiveSection.palettes.voxels._palette).buffer,
+        });
+    }
+    if (archiveSection.level.remapped) {
+        palettes.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
+            buffer: Uint8Array.from(archiveSection.palettes.level._palette).buffer,
+        });
+    }
+    for (const segment of _Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__.lightSegments) {
+        if (archiveSection.light[segment].remapped) {
+            palettes.light ??= {};
+            palettes.light[segment] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
+                buffer: Uint8Array.from(archiveSection.palettes.light[segment]._palette)
+                    .buffer,
+            });
+        }
+    }
+    if (archiveSection.secondaryVoxels.remapped) {
+        palettes.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
+            buffer: Uint16Array.from(archiveSection.palettes.secondaryVoxels._palette)
+                .buffer,
+        });
+    }
+    const buffers = {};
+    //id
+    if (archiveSection.voxels.allTheSame) {
+        if (archiveSection.voxels.buffer[0] !== 0) {
+            buffers.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
+                byteLength: archiveSection.original.ids.length,
+                buffer: archiveSection.voxels.buffer[0],
+            });
+        }
+    }
+    else if (archiveSection.voxels.isPaletted) {
+        const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.voxels.remapped
+            ? archiveSection.palettes.voxels.size
+            : sectorPalettes.voxels.size);
+        buffers.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.voxels.buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16, type).buffer,
+            format: type,
+        });
+    }
+    else {
+        buffers.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            buffer: archiveSection.voxels.buffer.buffer,
+            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
+        });
+    }
+    //level
+    if (archiveSection.level.allTheSame) {
+        if (archiveSection.level.buffer[0] !== 0) {
+            buffers.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
+                byteLength: archiveSection.original.level.length,
+                buffer: archiveSection.voxels.buffer[0],
+            });
+        }
+    }
+    else if (archiveSection.level.isPaletted) {
+        const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.level.remapped
+            ? archiveSection.palettes.level.size
+            : sectorPalettes.level.size);
+        buffers.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.level.buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8, type).buffer,
+            format: type,
+        });
+    }
+    else {
+        buffers.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            buffer: archiveSection.original.level.slice().buffer,
+            byteLength: archiveSection.original.level.length,
+            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
+        });
+    }
+    for (const semgnet of _Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__.lightSegments) {
+        if (archiveSection.light[semgnet].allTheSame) {
+            if (archiveSection.light[semgnet].value !== 0) {
+                buffers.light ??= {};
+                buffers.light[semgnet] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.NibbleArray,
+                    buffer: archiveSection.light[semgnet].value,
+                    byteLength: archiveSection.original.light.length,
+                });
+            }
+        }
+        else if (archiveSection.light[semgnet].isPaletted) {
+            const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.light[semgnet].remapped
+                ? archiveSection.palettes.light[semgnet].size
+                : sectorPalettes.light[semgnet].size);
+            buffers.light ??= {};
+            buffers.light[semgnet] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+                buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.light[semgnet].buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8, type).buffer,
+                format: type,
+            });
+        }
+        else {
+            buffers.light ??= {};
+            buffers.light[semgnet] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+                buffer: (0,_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__.getLightBuffer)(semgnet, archiveSection.original.light).buffer,
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.NibbleArray,
+                byteLength: archiveSection.original.light.length,
+            });
+        }
+    }
+    if (archiveSection.secondaryVoxels.allTheSame) {
+        if (archiveSection.secondaryVoxels.buffer[0] !== 0) {
+            buffers.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
+                byteLength: archiveSection.original.level.length,
+                buffer: archiveSection.secondaryVoxels.buffer[0],
+            });
+        }
+    }
+    else if (archiveSection.secondaryVoxels.isPaletted) {
+        const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.secondaryVoxels.remapped
+            ? archiveSection.palettes.secondaryVoxels.size
+            : sectorPalettes.voxels.size);
+        buffers.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.secondaryVoxels.buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16, type).buffer,
+            format: type,
+        });
+    }
+    else {
+        buffers.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
+            buffer: archiveSection.secondaryVoxels.buffer.buffer,
+            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
+            byteLength: archiveSection.original.secondary.length,
+        });
+    }
+    const flags = archiveSection.original.storeFlags();
+    return {
+        ...(Object.keys(flags).length ? { flags } : {}),
+        ...(Object.keys(palettes).length ? { palettes } : {}),
+        buffers,
+    };
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Sector/ImportSector.ts"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Sector/ImportSector.ts ***!
+  \******************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ ImportSector)
+/* harmony export */ });
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../index */ "../../packages/vlox/src/World/index.ts");
+/* harmony import */ var _Classes_ImportedSector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Classes/ImportedSector */ "../../packages/vlox/src/World/Archive/Classes/ImportedSector.ts");
+/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
+/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/src/Voxels/Data/VoxelTagsRegister.ts");
+/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer/index */ "../../packages/vlox/src/Util/BinaryBuffer/index.ts");
+/* harmony import */ var _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../Functions/Shared/LightSegments */ "../../packages/vlox/src/World/Archive/Functions/Shared/LightSegments.ts");
+
+
+
+
+
+
+
+
+function ImportSector(archivedSector, archiveData) {
+    const sector = new _index__WEBPACK_IMPORTED_MODULE_1__.Sector();
+    sector.setBuffer(_index__WEBPACK_IMPORTED_MODULE_1__.Sector.CreateNewBuffer());
+    sector.position[0] = archivedSector.position.x;
+    sector.position[1] = archivedSector.position.y;
+    sector.position[2] = archivedSector.position.z;
+    sector.loadFlags(archivedSector.flags);
+    sector.loadTimestamps(archivedSector.timestamps);
+    const importedSector = new _Classes_ImportedSector__WEBPACK_IMPORTED_MODULE_2__.ImportedSector(archivedSector);
+    const position = _amodx_math__WEBPACK_IMPORTED_MODULE_3__.Vector3Like.Create();
+    const sectionVolume = _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.volumne;
+    for (const importedSection of importedSector.sections) {
+        const archivedSection = importedSection.section;
+        const section = sector.sections[importedSection.sectionIndex];
+        archivedSection.flags && section.loadFlags(archivedSection.flags);
+        section.dirtyMap.fill(0xff);
+        const idsBuffer = importedSection.buffers.ids;
+        const levelBuffer = importedSection.buffers.level;
+        const secondaryBuffer = importedSection.buffers.secondary;
+        const lightBuffers = importedSection.buffers.light;
+        const sectionPalettes = importedSection.palettes;
+        const sectorPalettes = importedSection.sector.palettes;
+        const voxelReader = importedSection.sector.voxels;
+        let voxelIdLUT = null;
+        if (!idsBuffer.isValue && sectionPalettes.voxels) {
+            const paletteSize = sectionPalettes.voxels.size;
+            voxelIdLUT = new Uint16Array(paletteSize);
+            for (let p = 0; p < paletteSize; p++) {
+                const paletteValue = sectionPalettes.voxels.getValue(p);
+                voxelIdLUT[p] = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(paletteValue));
+            }
+        }
+        let secondaryIdLUT = null;
+        if (!secondaryBuffer.isValue && sectionPalettes.secondaryVoxels) {
+            const paletteSize = sectionPalettes.secondaryVoxels.size;
+            secondaryIdLUT = new Uint16Array(paletteSize);
+            for (let p = 0; p < paletteSize; p++) {
+                const paletteValue = sectionPalettes.secondaryVoxels.getValue(p);
+                secondaryIdLUT[p] = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(paletteValue));
+            }
+        }
+        if (idsBuffer.isValue) {
+            const voxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(idsBuffer.getValue(0)));
+            section.ids.fill(voxelId);
+        }
+        if (levelBuffer.isValue) {
+            let levelValue = levelBuffer.getValue(0);
+            if (sectionPalettes.level) {
+                levelValue = sectionPalettes.level.getValue(levelValue);
+            }
+            else if (sectorPalettes.level) {
+                levelValue = sectorPalettes.level.getValue(levelValue);
+            }
+            section.level.fill(levelValue);
+        }
+        const sunIsValue = lightBuffers.sun.isValue;
+        const redIsValue = lightBuffers.red.isValue;
+        const greenIsValue = lightBuffers.green.isValue;
+        const blueIsValue = lightBuffers.blue.isValue;
+        if (sunIsValue && redIsValue && greenIsValue && blueIsValue) {
+            let finalLight = 0;
+            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.sun(lightBuffers.sun.getValue(0), finalLight);
+            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.red(lightBuffers.red.getValue(0), finalLight);
+            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.green(lightBuffers.green.getValue(0), finalLight);
+            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.blue(lightBuffers.blue.getValue(0), finalLight);
+            section.light.fill(finalLight);
+        }
+        const needsPerVoxelIds = !idsBuffer.isValue;
+        const needsPerVoxelLevel = !levelBuffer.isValue;
+        const needsPerVoxelSecondary = !secondaryBuffer.isValue;
+        const needsPerVoxelLight = !(sunIsValue &&
+            redIsValue &&
+            greenIsValue &&
+            blueIsValue);
+        if (!needsPerVoxelIds &&
+            !needsPerVoxelLevel &&
+            !needsPerVoxelSecondary &&
+            !needsPerVoxelLight) {
+            const staticId = section.ids[0];
+            const trueVoxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIdToTrueId[staticId];
+            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_5__.VoxelTagsRegister.VoxelTags[trueVoxelId]?.["dve_can_have_secondary"]) {
+                const secondaryValue = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(secondaryBuffer.getValue(0)));
+                section.secondary.fill(secondaryValue);
+            }
+            const staticSecondary = section.secondary[0];
+            if (staticId !== 0 || staticSecondary !== 0) {
+                for (let i = 0; i < sectionVolume; i++) {
+                    section.setHasVoxel(_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.voxel.getPositionFromIndex(i, position).y - 1, true);
+                }
+            }
+            continue;
+        }
+        const sunPalette = sectionPalettes.light.sun || sectorPalettes.light.sun;
+        const redPalette = sectionPalettes.light.red || sectorPalettes.light.red;
+        const greenPalette = sectionPalettes.light.green || sectorPalettes.light.green;
+        const bluePalette = sectionPalettes.light.blue || sectorPalettes.light.blue;
+        const sunIsNibble = lightBuffers.sun.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
+        const redIsNibble = lightBuffers.red.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
+        const greenIsNibble = lightBuffers.green.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
+        const blueIsNibble = lightBuffers.blue.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
+        for (let i = 0; i < sectionVolume; i++) {
+            let voxelId;
+            if (needsPerVoxelIds) {
+                const rawValue = idsBuffer.getValue(i);
+                if (voxelIdLUT) {
+                    voxelId = voxelIdLUT[rawValue];
+                }
+                else {
+                    voxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(rawValue));
+                }
+                section.ids[i] = voxelId;
+            }
+            else {
+                voxelId = section.ids[i];
+            }
+            if (needsPerVoxelLevel) {
+                let levelValue = levelBuffer.getValue(i);
+                if (sectionPalettes.level) {
+                    levelValue = sectionPalettes.level.getValue(levelValue);
+                }
+                else if (sectorPalettes.level) {
+                    levelValue = sectorPalettes.level.getValue(levelValue);
+                }
+                section.level[i] = levelValue;
+            }
+            if (needsPerVoxelLight) {
+                let finalLight = 0;
+                if (!sunIsValue) {
+                    let sunValue = lightBuffers.sun.getValue(i);
+                    if (!sunIsNibble && sunPalette) {
+                        sunValue = sunPalette.getValue(sunValue);
+                    }
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.sun(sunValue, finalLight);
+                }
+                else {
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.sun(lightBuffers.sun.getValue(0), finalLight);
+                }
+                if (!redIsValue) {
+                    let redValue = lightBuffers.red.getValue(i);
+                    if (!redIsNibble && redPalette) {
+                        redValue = redPalette.getValue(redValue);
+                    }
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.red(redValue, finalLight);
+                }
+                else {
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.red(lightBuffers.red.getValue(0), finalLight);
+                }
+                if (!greenIsValue) {
+                    let greenValue = lightBuffers.green.getValue(i);
+                    if (!greenIsNibble && greenPalette) {
+                        greenValue = greenPalette.getValue(greenValue);
+                    }
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.green(greenValue, finalLight);
+                }
+                else {
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.green(lightBuffers.green.getValue(0), finalLight);
+                }
+                if (!blueIsValue) {
+                    let blueValue = lightBuffers.blue.getValue(i);
+                    if (!blueIsNibble && bluePalette) {
+                        blueValue = bluePalette.getValue(blueValue);
+                    }
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.blue(blueValue, finalLight);
+                }
+                else {
+                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.blue(lightBuffers.blue.getValue(0), finalLight);
+                }
+                section.light[i] = finalLight;
+            }
+            const trueVoxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIdToTrueId[voxelId];
+            const rawSecondary = secondaryBuffer.getValue(i);
+            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_5__.VoxelTagsRegister.VoxelTags[trueVoxelId]?.["dve_can_have_secondary"]) {
+                if (secondaryIdLUT) {
+                    section.secondary[i] = secondaryIdLUT[rawSecondary];
+                }
+                else {
+                    section.secondary[i] = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(rawSecondary));
+                }
+            }
+            else {
+                section.secondary[i] = 0;
+            }
+            if (section.ids[i] !== 0 || section.secondary[i] !== 0) {
+                section.setHasVoxel(_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.voxel.getPositionFromIndex(i, position).y - 1, true);
+            }
+        }
+    }
+    sector.setBitFlag(_index__WEBPACK_IMPORTED_MODULE_1__.Sector.FlagIds.stored, true);
+    return sector;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Sector/RemoveDuplicateSections.ts"
+/*!*****************************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Sector/RemoveDuplicateSections.ts ***!
+  \*****************************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   RemoveDuplicateSections: () => (/* binding */ RemoveDuplicateSections)
+/* harmony export */ });
+/* harmony import */ var _Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer */ "../../packages/vlox/src/Util/BinaryBuffer/index.ts");
+/* harmony import */ var _Shared_IntToString__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Shared/IntToString */ "../../packages/vlox/src/World/Archive/Functions/Shared/IntToString.ts");
+/* harmony import */ var _Shared__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Shared */ "../../packages/vlox/src/World/Archive/Functions/Shared/index.ts");
+
+
+
+function compareSection(section1, section2) {
+    if (Object.keys(section1).length != Object.keys(section2).length)
+        return false;
+    if (Object.keys(section1.buffers).length != Object.keys(section2.buffers).length)
+        return false;
+    if (section1.palettes &&
+        section2.palettes &&
+        Object.keys(section1.palettes).length !=
+            Object.keys(section2.palettes).length)
+        return false;
+    if (section1.palettes && !section2.palettes)
+        return false;
+    if (!section1.palettes && section2.palettes)
+        return false;
+    if (section1.palettes) {
+        if (section1.palettes.id && section2.palettes?.id) {
+            if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.id, section2.palettes.id))
+                return false;
+        }
+        else if ((!section1.palettes.id && section2.palettes?.id) ||
+            (section1.palettes.id && !section2.palettes?.id))
+            return false;
+        if (section1.palettes.secondary && section2.palettes?.secondary) {
+            if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.secondary, section2.palettes.secondary))
+                return false;
+        }
+        else if ((!section1.palettes.secondary && section2.palettes?.secondary) ||
+            (section1.palettes.secondary && !section2.palettes?.secondary))
+            return false;
+        if (section1.palettes.level && section2.palettes?.level) {
+            if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.level, section2.palettes.level))
+                return false;
+        }
+        else if ((!section1.palettes.level && section2.palettes?.level) ||
+            (section1.palettes.level && !section2.palettes?.level))
+            return false;
+        if (section1.palettes.light && section2.palettes?.light) {
+            for (const segment of _Shared__WEBPACK_IMPORTED_MODULE_2__.lightSegments) {
+                if (section1.palettes.light?.[segment] &&
+                    section2.palettes.light?.[segment]) {
+                    if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.light[segment], section2.palettes.light[segment]))
+                        return false;
+                }
+                else if ((!section1.palettes.light[segment] &&
+                    section2.palettes.light[segment]) ||
+                    (section1.palettes.light[segment] &&
+                        !section2.palettes.light[segment]))
+                    return false;
+            }
+        }
+        else if (!section1.palettes.light && section2.palettes?.light)
+            return false;
+    }
+    if (section1.buffers.id && section2.buffers.id) {
+        if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.id, section2.buffers.id))
+            return false;
+    }
+    else if ((!section1.buffers.id && section2.buffers.id) ||
+        (section1.buffers.id && !section2.buffers.id))
+        return false;
+    if (section1.buffers.secondary && section2.buffers.secondary) {
+        if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.secondary, section2.buffers.secondary))
+            return false;
+    }
+    else if ((!section1.buffers.secondary && section2.buffers.secondary) ||
+        (section1.buffers.secondary && !section2.buffers.secondary))
+        return false;
+    if (section1.buffers.light && section2.buffers?.light) {
+        for (const segment of _Shared__WEBPACK_IMPORTED_MODULE_2__.lightSegments) {
+            if (section1.buffers.light?.[segment] &&
+                section2.buffers.light?.[segment]) {
+                if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.light[segment], section2.buffers.light[segment]))
+                    return false;
+            }
+            else if ((!section1.buffers.light[segment] && section2.buffers.light[segment]) ||
+                (section1.buffers.light[segment] && !section2.buffers.light[segment]))
+                return false;
+        }
+    }
+    else if ((!section1.buffers.light && section2.buffers?.light) ||
+        (section1.buffers.light && !section2.buffers?.light))
+        return false;
+    if (section1.buffers.level && section2.buffers?.level) {
+        if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.level, section2.buffers.level))
+            return false;
+    }
+    else if ((!section1.buffers.level && section2.buffers?.level) ||
+        (section1.buffers.level && !section2.buffers?.level))
+        return false;
+    return true;
+}
+function RemoveDuplicateSections(sector) {
+    const sectionsLength = sector.sections.length;
+    const sections = (sector.sections);
+    const newSections = [];
+    const added = new Set();
+    const duplicates = new Map();
+    for (let i = 0; i < sectionsLength; i++) {
+        const sectionA = sections[i];
+        newSections[i] = sectionA;
+        if (added.has(i))
+            continue;
+        for (let j = 0; j < sectionsLength; j++) {
+            if (i == j)
+                continue;
+            if (added.has(j))
+                continue;
+            const sectionB = sections[j];
+            if (compareSection(sectionA, sectionB)) {
+                let array = duplicates.get(sectionA);
+                if (!array) {
+                    array = [i];
+                    added.add(i);
+                    duplicates.set(sectionA, array);
+                }
+                added.add(j);
+                array.push(j);
+            }
+        }
+    }
+    const duplicateSections = {};
+    let dupIndex = 0;
+    for (const [section, indexes] of duplicates) {
+        const key = (0,_Shared_IntToString__WEBPACK_IMPORTED_MODULE_1__.uint16To4CharString)(dupIndex);
+        duplicateSections[key] = section;
+        for (const index of indexes) {
+            newSections[index] = key;
+        }
+        dupIndex++;
+    }
+    sector.sections = newSections;
+    sector.duplicates ??= {};
+    sector.duplicates.sections = duplicateSections;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Shared/BaseData.ts"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Shared/BaseData.ts ***!
+  \**************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getBaseData: () => (/* binding */ getBaseData)
+/* harmony export */ });
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Voxels/Archive/VoxelPaletteArechive */ "../../packages/vlox/src/Voxels/Archive/VoxelPaletteArechive.ts");
+
+
+
+function getBaseData(dimension) {
+    return {
+        dimension,
+        formatVersion: "",
+        engineVersion: _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__.EngineSettings.version,
+        dataKey: {
+            voxelPalette: _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_2__.VoxelArchivePalette.GetVoxelPaletteDataKey(),
+            ..._WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.getDataKey(),
+        },
+    };
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Shared/IntToString.ts"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Shared/IntToString.ts ***!
+  \*****************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   uint16To4CharString: () => (/* binding */ uint16To4CharString)
+/* harmony export */ });
+const charset = "0123456789ABCDEF";
+function uint16To4CharString(value) {
+    if (value < 0 || value > 0xffff) {
+        throw new RangeError("Value must be a 16-bit unsigned integer.");
+    }
+    const chars = [];
+    for (let i = 0; i < 4; i++) {
+        const charCode = (value >> (i * 4)) & 0x0f;
+        chars.unshift(charset[charCode]);
+    }
+    const result = chars.join("").replace(/^0+(?!$)/, "");
+    return result;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Shared/LightSegments.ts"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Shared/LightSegments.ts ***!
+  \*******************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getLightBuffer: () => (/* binding */ getLightBuffer),
+/* harmony export */   lightSegments: () => (/* binding */ lightSegments),
+/* harmony export */   lightSemgnetGet: () => (/* binding */ lightSemgnetGet),
+/* harmony export */   lightSemgnetSet: () => (/* binding */ lightSemgnetSet)
+/* harmony export */ });
+/* harmony import */ var _Util_Binary_BinaryArrays__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/Binary/BinaryArrays */ "../../packages/vlox/src/Util/Binary/BinaryArrays.ts");
+/* harmony import */ var _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/Cursor/VoxelLightData */ "../../packages/vlox/src/Voxels/Cursor/VoxelLightData.ts");
+
+
+const lightData = new _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_1__.VoxelLightData();
+const lightSegments = [
+    "sun",
+    "red",
+    "green",
+    "blue",
+];
+const lightSemgnetGet = {
+    sun: (value) => lightData.getS(value),
+    red: (value) => lightData.getR(value),
+    green: (value) => lightData.getG(value),
+    blue: (value) => lightData.getB(value),
+};
+const lightSemgnetSet = {
+    sun: (value, source) => lightData.setS(value, source),
+    red: (value, source) => lightData.setR(value, source),
+    green: (value, source) => lightData.setG(value, source),
+    blue: (value, source) => lightData.setB(value, source),
+};
+function getLightBuffer(light, buffer) {
+    const array = new Uint8Array(buffer.length / 2);
+    for (let i = 0; i < buffer.length; i++) {
+        let l = 0;
+        if (light == "sun")
+            l = lightData.getS(buffer[i]);
+        if (light == "red")
+            l = lightData.getR(buffer[i]);
+        if (light == "green")
+            l = lightData.getG(buffer[i]);
+        if (light == "blue")
+            l = lightData.getB(buffer[i]);
+        (0,_Util_Binary_BinaryArrays__WEBPACK_IMPORTED_MODULE_0__.setNibbleArrayIndex)(array, i, l);
+    }
+    return array;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/Functions/Shared/index.ts"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/Functions/Shared/index.ts ***!
+  \***********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getBaseData: () => (/* reexport safe */ _BaseData__WEBPACK_IMPORTED_MODULE_0__.getBaseData),
+/* harmony export */   getLightBuffer: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.getLightBuffer),
+/* harmony export */   lightSegments: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.lightSegments),
+/* harmony export */   lightSemgnetGet: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.lightSemgnetGet),
+/* harmony export */   lightSemgnetSet: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.lightSemgnetSet),
+/* harmony export */   uint16To4CharString: () => (/* reexport safe */ _IntToString__WEBPACK_IMPORTED_MODULE_1__.uint16To4CharString)
+/* harmony export */ });
+/* harmony import */ var _BaseData__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BaseData */ "../../packages/vlox/src/World/Archive/Functions/Shared/BaseData.ts");
+/* harmony import */ var _IntToString__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./IntToString */ "../../packages/vlox/src/World/Archive/Functions/Shared/IntToString.ts");
+/* harmony import */ var _LightSegments__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./LightSegments */ "../../packages/vlox/src/World/Archive/Functions/Shared/LightSegments.ts");
+
+
+
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Archive/InitTasks.ts"
+/*!**********************************************************!*\
+  !*** ../../packages/vlox/src/World/Archive/InitTasks.ts ***!
+  \**********************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ InitTasks)
+/* harmony export */ });
+/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _Functions_Sector_ArchiveSector__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Functions/Sector/ArchiveSector */ "../../packages/vlox/src/World/Archive/Functions/Sector/ArchiveSector.ts");
+/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _Functions_Sector_ImportSector__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Functions/Sector/ImportSector */ "../../packages/vlox/src/World/Archive/Functions/Sector/ImportSector.ts");
+/* harmony import */ var _Util_BinaryObject__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Util/BinaryObject */ "../../packages/vlox/src/Util/BinaryObject.ts");
+
+
+
+
+
+function runArchiveSector(location) {
+    const sector = _WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(...location);
+    if (!sector) {
+        console.warn([...location], _WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister._dimensions.get(0).sectors, sector);
+        throw new Error(`Sector at location ${location.toString()} does not exist`);
+    }
+    const archived = (0,_Functions_Sector_ArchiveSector__WEBPACK_IMPORTED_MODULE_1__["default"])({
+        location,
+    });
+    const transfers = [];
+    for (const section of archived.sections) {
+        if (typeof section == "string")
+            continue;
+        if (ArrayBuffer.isView(section.buffers.id?.buffer))
+            transfers.push(section.buffers.id.buffer);
+        if (ArrayBuffer.isView(section.buffers.light?.sun?.buffer))
+            transfers.push((section.buffers.light?.sun).buffer);
+        if (ArrayBuffer.isView(section.buffers.light?.red?.buffer))
+            transfers.push((section.buffers.light?.red).buffer);
+        if (ArrayBuffer.isView(section.buffers.light?.green?.buffer))
+            transfers.push((section.buffers.light?.green).buffer);
+        if (ArrayBuffer.isView(section.buffers.light?.blue?.buffer))
+            transfers.push((section.buffers.light?.blue).buffer);
+        if (ArrayBuffer.isView(section.buffers.secondary?.buffer))
+            transfers.push(section.buffers.secondary.buffer);
+        if (!section.palettes)
+            continue;
+        if (section.palettes.id)
+            transfers.push(section.palettes.id.buffer);
+    }
+    return [archived, transfers];
+}
+function InitTasks(props) {
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("archive-sector", async (location) => {
+        return runArchiveSector(location);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("archive-sector-binary", async (location) => {
+        const [archived] = runArchiveSector(location);
+        try {
+            const compressed = await (0,_Util_BinaryObject__WEBPACK_IMPORTED_MODULE_4__.compressBinaryObject)(archived);
+            return [compressed, [compressed]];
+        }
+        catch (error) {
+            console.log(archived);
+            console.error(error);
+        }
+        return [null, []];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("import-sector", async (archived) => {
+        const importedSector = (0,_Functions_Sector_ImportSector__WEBPACK_IMPORTED_MODULE_3__["default"])(archived, {});
+        props.worldThread.runTask("load-sector", [
+            [
+                _WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.dimensions._dimensionMap.get(archived.dimension) || 0,
+                archived.position.x,
+                archived.position.y,
+                archived.position.z,
+            ],
+            importedSector.buffer,
+        ], importedSector.buffer instanceof ArrayBuffer
+            ? [importedSector.buffer]
+            : []);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("import-sector-binary", async ([location, archived]) => {
+        const archivedSector = await (0,_Util_BinaryObject__WEBPACK_IMPORTED_MODULE_4__.expandBinaryObject)(archived, true);
+        const importedSector = (0,_Functions_Sector_ImportSector__WEBPACK_IMPORTED_MODULE_3__["default"])(archivedSector, {});
+        props.worldThread.runTask("load-sector", [location, importedSector.buffer], importedSector.buffer instanceof ArrayBuffer
+            ? [importedSector.buffer]
+            : []);
+    });
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/src/World/Sector/SectorHeightMap.ts"
+/*!***************************************************************!*\
+  !*** ../../packages/vlox/src/World/Sector/SectorHeightMap.ts ***!
+  \***************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   SectorHeightMap: () => (/* binding */ SectorHeightMap)
+/* harmony export */ });
+/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Math/CardinalNeighbors */ "../../packages/vlox/src/Math/CardinalNeighbors.ts");
+/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+
+
+
+class SectorHeightMap {
+    /**
+     * Gets the relative height of the sector. Meaning will get the tallest sector in a square around it.
+     */
+    static getRelative(location) {
+        location = [...location];
+        const sectionWidth = _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.section.bounds.x;
+        const sectionDepth = _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.section.bounds.z;
+        let maxHeight = -Infinity;
+        const [dimension, x, y, z] = location;
+        for (const check of _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.MooreNeighborhood2D) {
+            location[1] = check[0] * sectionWidth + x;
+            location[3] = check[1] * sectionDepth + z;
+            const height = this.getAbsolute(...location);
+            if (height > maxHeight) {
+                maxHeight = height;
+            }
+        }
+        return maxHeight;
+    }
+    /**
+     * Gets the exact heigh of the single sector.
+     */
+    static getAbsolute(dimension, x, sy, z) {
+        const sector = _WorldRegister__WEBPACK_IMPORTED_MODULE_1__.WorldRegister.sectors.get(dimension, x, sy, z);
+        if (!sector)
+            return _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.world.bounds.MinY;
+        if (sector.sections.length == 0)
+            return _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.world.bounds.MinY;
+        let maxHeight = _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.world.bounds.MinY;
+        const positon = [x, sy, z];
+        let y = positon[1];
+        for (let i = 0; i < sector.sections.length; i++) {
+            const section = sector.sections[i];
+            if (!section)
+                continue;
+            const sectionPOS = section.getPosition();
+            let [sectionMin, sectionMax] = section.getMinMax();
+            if (Math.abs(sectionMax) == Infinity)
+                continue;
+            sectionMax = sectionPOS[1] + sectionMax;
+            if (maxHeight < sectionMax) {
+                maxHeight = sectionMax;
+            }
+        }
+        return maxHeight + 1;
+    }
+}
+
+
+/***/ },
+
 /***/ "./src/Contexts/Generator/Types/Beach.ts"
 /*!***********************************************!*\
   !*** ./src/Contexts/Generator/Types/Beach.ts ***!
@@ -13,8 +2616,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Beach: () => (/* binding */ Beach)
 /* harmony export */ });
 /* harmony import */ var _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/rng/perlin/index */ "../../libs/amodx/rng/dist/perlin/index.js");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 
 
 
@@ -345,8 +2948,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Classic: () => (/* binding */ Classic)
 /* harmony export */ });
 /* harmony import */ var _RNG_WorldSpaceRandom__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./RNG/WorldSpaceRandom */ "./src/Contexts/Generator/Types/RNG/WorldSpaceRandom.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 
 
 
@@ -751,10 +3354,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   DreadAndDreamWorld: () => (/* binding */ DreadAndDreamWorld)
 /* harmony export */ });
 /* harmony import */ var _RNG_WorldSpaceRandom__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./RNG/WorldSpaceRandom */ "./src/Contexts/Generator/Types/RNG/WorldSpaceRandom.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
 /* harmony import */ var _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @amodx/rng/perlin/index */ "../../libs/amodx/rng/dist/perlin/index.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 
 
 
@@ -1083,8 +3686,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _Functions_GenereateSpikePond__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Functions/GenereateSpikePond */ "./src/Contexts/Generator/Types/Functions/GenereateSpikePond.ts");
 /* harmony import */ var _RNG_WorldSpaceRandom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./RNG/WorldSpaceRandom */ "./src/Contexts/Generator/Types/RNG/WorldSpaceRandom.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 
 
 
@@ -1156,8 +3759,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _Functions_GenereateSpikePond__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Functions/GenereateSpikePond */ "./src/Contexts/Generator/Types/Functions/GenereateSpikePond.ts");
 /* harmony import */ var _RNG_WorldSpaceRandom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./RNG/WorldSpaceRandom */ "./src/Contexts/Generator/Types/RNG/WorldSpaceRandom.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 
 
 
@@ -1228,8 +3831,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Forest: () => (/* binding */ Forest)
 /* harmony export */ });
 /* harmony import */ var _RNG_WorldSpaceRandom__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./RNG/WorldSpaceRandom */ "./src/Contexts/Generator/Types/RNG/WorldSpaceRandom.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 /* harmony import */ var _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/rng/perlin/index */ "../../libs/amodx/rng/dist/perlin/index.js");
 /* harmony import */ var _Functions_Tree__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Functions/Tree */ "./src/Contexts/Generator/Types/Functions/Tree.ts");
 
@@ -1537,7 +4140,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   GenerateTree: () => (/* binding */ GenerateTree)
 /* harmony export */ });
-/* harmony import */ var _divinevoxel_vlox_Math_VisitAll__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Math/VisitAll */ "../../packages/vlox/dist/Math/VisitAll.js");
+/* harmony import */ var _divinevoxel_vlox_Math_VisitAll__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Math/VisitAll */ "../../packages/vlox/src/Math/VisitAll.ts");
 /* harmony import */ var _Circle__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Circle */ "./src/Contexts/Generator/Types/Functions/Circle.ts");
 
 
@@ -1895,8 +4498,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Island: () => (/* binding */ Island)
 /* harmony export */ });
 /* harmony import */ var _amodx_rng_perlin_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/rng/perlin/index */ "../../libs/amodx/rng/dist/perlin/index.js");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 /* harmony import */ var _Functions_Tree__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Functions/Tree */ "./src/Contexts/Generator/Types/Functions/Tree.ts");
 /* harmony import */ var _HydraulicErosion__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./HydraulicErosion */ "./src/Contexts/Generator/Types/HydraulicErosion.ts");
 
@@ -1973,6 +4576,10 @@ class Island {
         const n3 = this.shapeNoise.get(x / 9, 2.1, z / 9) * 2; // fine jitter
         return ISLAND_RADIUS + n1 + n2 + n3;
     }
+    smoothstep(edge0, edge1, value) {
+        const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+    }
     /**
      * Smooth "island dome" height at (x, z).
      * Uses a broad coastal blend instead of a hard radius cutoff.
@@ -1990,11 +4597,13 @@ class Island {
             normalizedCenter *
             normalizedCenter *
             (normalizedCenter * (normalizedCenter * 6 - 15) + 10);
+        const coastDetailFade = this.smoothstep(-8, 2, shoreDistance) *
+            (1 - this.smoothstep(10, 24, shoreDistance));
         const detailA = this.heightNoise.get(x / 48, 0.4, z / 48) * 8;
-        const detailB = this.heightNoise.get(x / 18, 1.1, z / 18) * 3.5;
-        const bump = this.bumpNoise.get(x / 7, 2.0, z / 7) * 1.2;
+        const detailB = this.heightNoise.get(x / 18, 1.1, z / 18) * 3.5 * (1 - coastDetailFade * 0.45);
+        const bump = this.bumpNoise.get(x / 7, 2.0, z / 7) * 1.2 * (1 - coastDetailFade * 0.8);
         const rock = this.rockNoise.get(x / 14, 0.7, z / 14);
-        const shelfNoise = this.shapeNoise.get(x / 28, 2.6, z / 28) * 1.4;
+        const shelfNoise = this.shapeNoise.get(x / 28, 2.6, z / 28) * 1.4 * (1 - coastDetailFade * 0.7);
         // Central rocky spire bonus
         const rockSpire = bell > 0.72 ? (bell - 0.72) * 18 * rock : 0;
         // Far offshore floor gradually drops instead of snapping at the radius.
@@ -2002,10 +4611,15 @@ class Island {
         const oceanFloor = WATER_LEVEL - 7 + offshoreDistance * 0.6 + this.bumpNoise.get(x / 16, 4.1, z / 16) * 1.1;
         // Inland terrain. Near the coast this is still low, then rises as the island thickens.
         const inlandTerrain = WATER_LEVEL - 2 + bell * PEAK_HEIGHT + detailA * bell + detailB + bump + rockSpire;
+        // Lift the beach band so the shoreline actually meets sea level instead of
+        // resolving several voxels below it.
+        const coastalLift = this.smoothstep(-5, 4, shoreDistance) *
+            (1 - this.smoothstep(10, 20, shoreDistance)) *
+            4.6;
         // Blend across a wide coastal band, from seabed to beach to inland mass.
         const coastT = Math.max(0, Math.min(1, (shoreDistance + 14) / 22));
         const coastBlend = coastT * coastT * (3 - 2 * coastT);
-        return oceanFloor * (1 - coastBlend) + (inlandTerrain + shelfNoise) * coastBlend;
+        return oceanFloor * (1 - coastBlend) + (inlandTerrain + shelfNoise + coastalLift) * coastBlend;
     }
     /**
      * Distance from the shoreline in voxels (positive = inland, negative = ocean).
@@ -2023,10 +4637,141 @@ class Island {
             offshoreDistance * 0.6 +
             this.bumpNoise.get(x / 16, 4.1, z / 16) * 1.1);
     }
+    /**
+     * Returns the amount of near-surface shell that should be treated as visual
+     * smoothing support rather than physical coastline mass.
+     */
+    getPhysicalCoastShellDepth(shoreDistance) {
+        return (this.smoothstep(-4, 3, shoreDistance) *
+            (1 - this.smoothstep(8, 20, shoreDistance)) *
+            1.8);
+    }
+    getBasePhysicalTerrainHeight(x, z) {
+        const shoreDistance = this.getShoreDistance(x, z);
+        return this.getTerrainHeight(x, z) - this.getPhysicalCoastShellDepth(shoreDistance);
+    }
+    /**
+     * Physical coastline surface used by world generation, water fill, and
+     * decoration. This excludes the extra outer shell that is useful for smooth
+     * rendering but should not block shoreline contact in the logical world.
+     */
+    getPhysicalTerrainHeight(x, z) {
+        const shoreDistance = this.getShoreDistance(x, z);
+        const physicalHeight = this.getBasePhysicalTerrainHeight(x, z);
+        const shoreAnchorMask = this.smoothstep(-5, 2, shoreDistance) *
+            (1 - this.smoothstep(5, 12, shoreDistance));
+        const shoreAnchorHeight = WATER_LEVEL +
+            0.9 +
+            this.bumpNoise.get(x / 18, 3.3, z / 18) * 0.2;
+        let resolvedHeight = Math.max(physicalHeight, physicalHeight * (1 - shoreAnchorMask) + shoreAnchorHeight * shoreAnchorMask);
+        const shoreContinuityMask = this.smoothstep(-4, 1.5, shoreDistance) *
+            (1 - this.smoothstep(6, 14, shoreDistance));
+        if (shoreContinuityMask > 0.001) {
+            const continuityAverage = (physicalHeight +
+                this.getBasePhysicalTerrainHeight(x - 1, z) +
+                this.getBasePhysicalTerrainHeight(x + 1, z) +
+                this.getBasePhysicalTerrainHeight(x, z - 1) +
+                this.getBasePhysicalTerrainHeight(x, z + 1)) /
+                5;
+            const continuityHeight = continuityAverage - 0.1;
+            resolvedHeight = Math.max(resolvedHeight, resolvedHeight * (1 - shoreContinuityMask) + continuityHeight * shoreContinuityMask);
+        }
+        return resolvedHeight;
+    }
+    getEffectivePhysicalTerrainHeight(x, z, erosionDelta) {
+        const shoreDistance = this.getShoreDistance(x, z);
+        const erodedHeight = this.getPhysicalTerrainHeight(x, z) + erosionDelta;
+        const shorelineContactMask = this.smoothstep(-6, 2, shoreDistance) *
+            (1 - this.smoothstep(6, 14, shoreDistance));
+        if (shorelineContactMask <= 0.001) {
+            return erodedHeight;
+        }
+        const localCoastalHeight = this.getCoastalHeightAverage(x, z) - 0.35;
+        const waterContactHeight = WATER_LEVEL - 0.05 + this.bumpNoise.get(x / 18, 5.3, z / 18) * 0.08;
+        const minimumContactHeight = Math.max(waterContactHeight, localCoastalHeight);
+        return Math.max(erodedHeight, erodedHeight * (1 - shorelineContactMask) + minimumContactHeight * shorelineContactMask);
+    }
+    /**
+     * Physical occupancy field. Starts from the full island body field and then
+     * removes a shallow coastal shell near the visible surface so the world truth
+     * matches the intended shoreline contact.
+     */
+    getPhysicalOccupancyField(x, y, z) {
+        const bodyField = this.getIslandDensity(x, y, z);
+        const shoreDistance = this.getShoreDistance(x, z);
+        const physicalTopHeight = this.getPhysicalTerrainHeight(x, z);
+        const depthBelowPhysicalTop = Math.max(0, physicalTopHeight - y);
+        const coastBand = this.smoothstep(-4, 4, shoreDistance) *
+            (1 - this.smoothstep(6, 18, shoreDistance));
+        const nearSurface = 1 - this.smoothstep(0.5, 4.5, depthBelowPhysicalTop);
+        const shellBias = coastBand * nearSurface * 0.55;
+        const detachedNoiseBias = coastBand * nearSurface * 0.16;
+        return bodyField - shellBias - detachedNoiseBias;
+    }
+    isPhysicalSolidField(bodyField) {
+        return bodyField > -0.5;
+    }
+    getCoastalHeightAverage(x, z) {
+        return (this.getPhysicalTerrainHeight(x, z) +
+            this.getPhysicalTerrainHeight(x - 1, z) +
+            this.getPhysicalTerrainHeight(x + 1, z) +
+            this.getPhysicalTerrainHeight(x, z - 1) +
+            this.getPhysicalTerrainHeight(x, z + 1)) / 5;
+    }
+    shouldCullWeakCoastalSurface(x, y, bodyField, effectiveH, effectiveFloor, z, shoreDistance) {
+        if (y !== effectiveFloor)
+            return false;
+        if (y > WATER_LEVEL + 1)
+            return false;
+        const coastRecoveryBand = this.smoothstep(-4, 2, shoreDistance) *
+            (1 - this.smoothstep(5, 11, shoreDistance));
+        if (coastRecoveryBand <= 0.001)
+            return false;
+        const coastalHeightAverage = this.getCoastalHeightAverage(x, z);
+        const blendedCoastalHeight = effectiveH * 0.45 + coastalHeightAverage * 0.55;
+        const heightBelowSea = WATER_LEVEL + 0.8 - blendedCoastalHeight;
+        if (heightBelowSea <= 0)
+            return false;
+        const weakSurfaceBias = -0.02 + coastRecoveryBand * 0.14 + heightBelowSea * 0.05;
+        return bodyField < weakSurfaceBias;
+    }
+    shouldFillWater(y, isPhysicalSolid, effectiveFloor, erosionDelta, shoreDistance = Infinity) {
+        // Allow water up to 1 voxel above WATER_LEVEL in the coastal band so the
+        // surface mesh can close the gap between terrain top and ocean volume.
+        const coastalWaterCeiling = shoreDistance < 12 && shoreDistance > -8
+            ? WATER_LEVEL + 1
+            : WATER_LEVEL;
+        if (y > coastalWaterCeiling)
+            return false;
+        if (!isPhysicalSolid)
+            return true;
+        if (erosionDelta < -0.5 && y > effectiveFloor)
+            return true;
+        return false;
+    }
+    shouldUseCoastalHeightfieldMode(shoreDistance, effectiveH) {
+        const coastModeBand = this.smoothstep(-8, 4, shoreDistance) *
+            (1 - this.smoothstep(10, 20, shoreDistance));
+        if (coastModeBand <= 0.001)
+            return false;
+        return effectiveH <= WATER_LEVEL + 8.5;
+    }
+    hasDepositionalSupport(previousFilledY, y, originalFloor) {
+        if (y <= originalFloor + 1)
+            return true;
+        return previousFilledY === y - 1;
+    }
+    getDepositedSurfaceLevel(y, effectiveH, effectiveFloor) {
+        if (y !== effectiveFloor)
+            return 0;
+        const frac = effectiveH - effectiveFloor;
+        return Math.max(9, Math.min(15, Math.round(9 + frac * 6)));
+    }
     getIslandDensity(x, y, z) {
         const dx = x - ISLAND_CX;
         const dz = z - ISLAND_CZ;
         const dist = Math.sqrt(dx * dx + dz * dz);
+        const shoreDistance = this.getShoreDistance(x, z);
         const topHeight = this.getTerrainHeight(x, z);
         const floorHeight = this.getOceanFloorHeight(x, z);
         const thickness = Math.max(8, topHeight - floorHeight);
@@ -2034,15 +4779,26 @@ class Island {
         const verticalRadius = thickness * 0.56;
         const baseRadius = this.getRadius(x, z);
         // Broaden the body as it goes down so the island reads as a real mass,
-        // not as vertical columns under a top surface.
-        const lowerBulge = Math.max(0, centerY - y) * 1.35;
+        // not as vertical columns under a top surface. Near the shoreline and
+        // around water level, that deep mass needs to back off so the ocean can
+        // physically meet the beach instead of being pushed outward by a hidden
+        // underwater overhang.
+        const inlandBulgeStrength = 0.78 + this.smoothstep(2, 14, shoreDistance) * 0.57;
+        const coastBulgeFade = 1 - this.smoothstep(-2, 12, shoreDistance);
+        const depthBelowSeaLevel = Math.max(0, WATER_LEVEL - y);
+        const deepMassRecovery = this.smoothstep(3, 18, depthBelowSeaLevel);
+        const coastBulgeScale = 0.18 + deepMassRecovery * 0.82;
+        const lowerBulgeStrength = inlandBulgeStrength * ((1 - coastBulgeFade) + coastBulgeFade * coastBulgeScale);
+        const lowerBulge = Math.max(0, centerY - y) * lowerBulgeStrength;
         const upperPinch = Math.max(0, y - centerY) * 0.28;
         const effectiveRadius = Math.max(6, baseRadius + lowerBulge - upperPinch);
         const radial = dist / effectiveRadius;
         const vertical = (y - centerY) / verticalRadius;
         const bodyField = 1 - radial * radial - vertical * vertical;
         // Slight erosion near the coast so the silhouette is less perfect.
-        const coastNoise = this.bumpNoise.get(x / 10, y / 18, z / 10) * 0.12;
+        const coastNoiseFade = this.smoothstep(-6, 2, shoreDistance) *
+            (1 - this.smoothstep(8, 18, shoreDistance));
+        const coastNoise = this.bumpNoise.get(x / 10, y / 18, z / 10) * 0.12 * (1 - coastNoiseFade * 0.85);
         return bodyField + coastNoise;
     }
     /**
@@ -2064,11 +4820,13 @@ class Island {
         // Deep interior — fully solid
         if (bodyField > 0.35)
             return 0;
-        // Map bodyField ∈ [-0.5, 0.35] → level ∈ [1, 15]
-        // Linear remap: t = (bodyField - (-0.5)) / (0.35 - (-0.5)) = (bodyField + 0.5) / 0.85
+        // Map bodyField ∈ [-0.5, 0.35] → level ∈ [9, 15]
+        // All levels ≥ 9 → density ≥ 9/15 = 0.6, above iso-threshold 8/15 ≈ 0.533.
+        // Old range [1,15] wasted half its levels below the threshold, creating
+        // invisible voxels that Surface Nets treated as air → holes/floating quads.
         const t = (bodyField + 0.5) / 0.85;
         const clamped = Math.max(0, Math.min(1, t));
-        return Math.max(1, Math.min(15, Math.round(1 + clamped * 14)));
+        return Math.max(9, Math.min(15, Math.round(9 + clamped * 6)));
     }
     getErosionCacheKey(sx, sz) {
         return `${sx}:${sz}`;
@@ -2086,7 +4844,7 @@ class Island {
             for (let lx = 0; lx < map.width; lx++) {
                 const wx = map.originX + lx;
                 const wz = map.originZ + lz;
-                map.setHeight(lx, lz, this.getTerrainHeight(wx, wz));
+                map.setHeight(lx, lz, this.getPhysicalTerrainHeight(wx, wz));
             }
         }
         const seed = ((sx * 73856093) ^ (sz * 19349663)) | 0;
@@ -2165,7 +4923,7 @@ class Island {
         const smoothedDeltas = erosionField?.smoothedDeltas ?? null;
         for (let x = sx; x < sx + sectorWidth; x++) {
             for (let z = sz; z < sz + sectorDepth; z++) {
-                const terrainH = this.getTerrainHeight(x, z);
+                const terrainH = this.getPhysicalTerrainHeight(x, z);
                 const tFloor = Math.floor(terrainH);
                 const shoreDistance = this.getShoreDistance(x, z);
                 const beachZone = shoreDistance < BEACH_WIDTH;
@@ -2181,24 +4939,50 @@ class Island {
                         erosionDelta *= 0.3;
                 }
                 // Effective terrain height after erosion (used for material depth).
-                const effectiveH = terrainH + erosionDelta;
+                const effectiveH = this.getEffectivePhysicalTerrainHeight(x, z, erosionDelta);
                 const effectiveFloor = Math.floor(effectiveH);
+                const useCoastalHeightfieldMode = this.shouldUseCoastalHeightfieldMode(shoreDistance, effectiveH);
+                let previousFilledY = Number.NEGATIVE_INFINITY;
                 for (let y = sy; y < maxY; y++) {
-                    const bodyField = this.getIslandDensity(x, y, z);
-                    if (bodyField > -0.5) {
-                        // Voxel is solid per density field.
-                        // Erosion: carve away voxels above the eroded surface.
-                        if (erosionDelta < -0.5 && y > effectiveFloor) {
-                            if (y <= WATER_LEVEL) {
-                                brush.setId(this.voxels.water).setLevel(7).setXYZ(x, y, z).paint().setLevel(0);
-                            }
-                            continue;
+                    const bodyField = this.getPhysicalOccupancyField(x, y, z);
+                    const isHeightfieldSurface = y <= effectiveFloor;
+                    const isPhysicalSolid = useCoastalHeightfieldMode
+                        ? isHeightfieldSurface && bodyField > -0.5
+                        : this.isPhysicalSolidField(bodyField) &&
+                            !this.shouldCullWeakCoastalSurface(x, y, bodyField, effectiveH, effectiveFloor, z, shoreDistance);
+                    if (y > effectiveFloor) {
+                        if (this.shouldFillWater(y, false, effectiveFloor, erosionDelta, shoreDistance)) {
+                            brush.setId(this.voxels.water).setLevel(7).setXYZ(x, y, z).paint().setLevel(0);
                         }
-                        let level = this.bodyFieldToLevel(bodyField);
-                        // At the new eroded surface, set fractional level for smooth SN mesh.
-                        if (erosionDelta < -0.5 && y === effectiveFloor) {
-                            const frac = effectiveH - effectiveFloor;
-                            level = Math.max(1, Math.min(15, Math.round(1 + frac * 14)));
+                        continue;
+                    }
+                    if (isPhysicalSolid) {
+                        // Voxel is solid per density field.
+                        let level;
+                        if (useCoastalHeightfieldMode) {
+                            // Monotonically increasing density from surface to depth.
+                            // All levels ≥ 9 → density ≥ 0.6, always above iso 0.533.
+                            const depthBelowSurface = effectiveH - y;
+                            if (depthBelowSurface > 2) {
+                                level = 0; // deep inside → cache 15 → density 1.0
+                            }
+                            else {
+                                const t = Math.max(0, Math.min(1, depthBelowSurface / 2));
+                                level = Math.max(9, Math.min(15, Math.round(9 + t * 6)));
+                            }
+                        }
+                        else {
+                            level = this.bodyFieldToLevel(bodyField);
+                            // At the eroded surface, ensure density is above iso-threshold.
+                            if (y === effectiveFloor) {
+                                const frac = effectiveH - effectiveFloor;
+                                level = Math.max(9, Math.min(15, Math.round(9 + frac * 6)));
+                            }
+                        }
+                        // At or below water level, push terrain density to max so the
+                        // iso-surface rises to meet the water surface (~y + 0.47).
+                        if (y === effectiveFloor && effectiveFloor <= WATER_LEVEL) {
+                            level = 0;
                         }
                         const depthFromTop = Math.max(0, effectiveFloor - y);
                         let raw;
@@ -2212,21 +4996,22 @@ class Island {
                             raw = this.raws.stone;
                         }
                         brush.setRaw(raw).setLevel(level).setXYZ(x, y, z).paint().setLevel(0);
+                        previousFilledY = y;
                         continue;
                     }
                     // Deposition: fill air voxels between original top and deposited top.
                     if (erosionDelta > 0.5 && y <= effectiveFloor && y > tFloor) {
-                        let level = 0;
-                        if (y === effectiveFloor) {
-                            const frac = effectiveH - effectiveFloor;
-                            level = Math.max(1, Math.min(15, Math.round(1 + frac * 14)));
-                        }
+                        if (!this.hasDepositionalSupport(previousFilledY, y, tFloor))
+                            continue;
+                        const level = this.getDepositedSurfaceLevel(y, effectiveH, effectiveFloor);
                         const raw = this.raws.sand; // deposited sediment
                         brush.setRaw(raw).setLevel(level).setXYZ(x, y, z).paint().setLevel(0);
+                        previousFilledY = y;
                         continue;
                     }
-                    if (y <= WATER_LEVEL) {
-                        // --- Ocean / lake water above terrain ---
+                    if (this.shouldFillWater(y, isPhysicalSolid, effectiveFloor, erosionDelta, shoreDistance)) {
+                        // Ocean / lake water exists anywhere below sea level where physical
+                        // terrain does not occupy the voxel after erosion/deposition.
                         brush.setId(this.voxels.water).setLevel(7).setXYZ(x, y, z).paint().setLevel(0);
                     }
                 }
@@ -2245,8 +5030,21 @@ class Island {
                 // Only decorate clearly inland areas
                 if (shoreDistance < BEACH_WIDTH + 1)
                     continue;
-                const terrainH = this.getTerrainHeight(x, z);
+                const terrainH = this.getPhysicalTerrainHeight(x, z);
                 const tFloor = Math.floor(terrainH);
+                let erosionDelta = 0;
+                if (erosionMap && smoothedDeltas) {
+                    const lx = x - erosionMap.originX;
+                    const lz = z - erosionMap.originZ;
+                    if (lx >= 0 && lx < erosionMap.width && lz >= 0 && lz < erosionMap.depth) {
+                        erosionDelta = smoothedDeltas[lz * erosionMap.width + lx];
+                        if (shoreDistance < BEACH_WIDTH)
+                            erosionDelta *= 0.3;
+                    }
+                }
+                const effectiveH = this.getEffectivePhysicalTerrainHeight(x, z, erosionDelta);
+                const effectiveFloor = Math.floor(effectiveH);
+                const useCoastalHeightfieldMode = this.shouldUseCoastalHeightfieldMode(shoreDistance, effectiveH);
                 // Skip decoration on columns that remained materially eroded after the
                 // same smoothing pass used by generate().
                 if (erosionMap && smoothedDeltas) {
@@ -2258,12 +5056,17 @@ class Island {
                             continue;
                     }
                 }
-                const surfaceBodyField = this.getIslandDensity(x, tFloor, z);
-                const surfaceLevel = this.bodyFieldToLevel(surfaceBodyField);
+                const surfaceBodyField = this.getPhysicalOccupancyField(x, effectiveFloor, z);
+                const hasDepositedSurface = erosionDelta > 0.5 && effectiveFloor > tFloor;
+                const surfaceLevel = hasDepositedSurface
+                    ? this.getDepositedSurfaceLevel(effectiveFloor, effectiveH, effectiveFloor)
+                    : useCoastalHeightfieldMode
+                        ? 0
+                        : this.bodyFieldToLevel(surfaceBodyField);
                 // Surface must be above water and not sand zone
-                if (tFloor <= WATER_LEVEL)
+                if (effectiveFloor <= WATER_LEVEL)
                     continue;
-                const surfaceY = tFloor;
+                const surfaceY = effectiveFloor;
                 if (!brush.dataCursor.inBounds(x, surfaceY, z))
                     continue;
                 // Paint grassy stone on the surface, preserving fractional density level
@@ -2338,8 +5141,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   WorldGen: () => (/* binding */ WorldGen)
 /* harmony export */ });
-/* harmony import */ var _divinevoxel_vlox_Tasks_WorldGeneration_WorldGeneration__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Tasks/WorldGeneration/WorldGeneration */ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGeneration.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Tasks_WorldGeneration_WorldGeneration__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Tasks/WorldGeneration/WorldGeneration */ "../../packages/vlox/src/Tasks/WorldGeneration/WorldGeneration.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
 
 
 class WorldGen {
@@ -2398,7 +5201,7 @@ class WorldGen {
 
 __webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _divinevoxel_vlox_Init_StartGenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartGenerator */ "../../packages/vlox/dist/Init/StartGenerator.js");
+/* harmony import */ var _divinevoxel_vlox_Init_StartGenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartGenerator */ "../../packages/vlox/src/Init/StartGenerator.ts");
 /* harmony import */ var _WorldGen__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldGen */ "./src/Contexts/Generator/WorldGen.ts");
 /* harmony import */ var _Types_Forest__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Types/Forest */ "./src/Contexts/Generator/Types/Forest.ts");
 /* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
@@ -5235,2609 +8038,6 @@ class LCG {
 }
 
 
-/***/ },
-
-/***/ "../../packages/vlox/dist/Contexts/Base/Remote/InitWorldDataSync.js"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/dist/Contexts/Base/Remote/InitWorldDataSync.js ***!
-  \**************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/Types/WorldDataSyncIds.js */ "../../packages/vlox/dist/World/Types/WorldDataSyncIds.js");
-/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/WorldRegister.js */ "../../packages/vlox/dist/World/WorldRegister.js");
-
-
-
-/* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__(worldThread) {
-    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.SyncDimension, (data) => {
-        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.dimensions.add(data.index, data.id);
-    });
-    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.UnSyncDimension, (data) => {
-        //  register.dimensions.re(data.id);
-    });
-    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.SyncSector, (data) => {
-        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.add(data[0][0], data[0][1], data[0][2], data[0][3], data[1]);
-    });
-    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.UnSyncSector, (data) => {
-        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.remove(...data);
-    });
-    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.CheckInSector, (data) => {
-        _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.add(data[0][0], data[0][1], data[0][2], data[0][3], data[1]);
-    });
-    _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.CheckOutSector, (location) => {
-        const buffer = _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.remove(...location);
-        if (!buffer) {
-            console.warn("Not buffer returned when checking out sector", location);
-            return;
-        }
-        worldThread.runTask(_World_Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_1__.WorldDataSyncIds.CheckInSector, [location, buffer], [buffer]);
-    });
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Contexts/Generator/DivineVoxelEngineGenerator.js"
-/*!*********************************************************************************!*\
-  !*** ../../packages/vlox/dist/Contexts/Generator/DivineVoxelEngineGenerator.js ***!
-  \*********************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   DivineVoxelEngineGenerator: () => (/* binding */ DivineVoxelEngineGenerator)
-/* harmony export */ });
-/* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _GeneratorThreads_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./GeneratorThreads.js */ "../../packages/vlox/dist/Contexts/Generator/GeneratorThreads.js");
-//threadcomm
-
-
-class DivineVoxelEngineGenerator {
-    static environment = "browser";
-    static instance;
-    TC = _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads;
-    threads = new _GeneratorThreads_js__WEBPACK_IMPORTED_MODULE_1__.GeneratorThreadsManager();
-    constructor() {
-        if (DivineVoxelEngineGenerator.instance)
-            return DivineVoxelEngineGenerator.instance;
-        DivineVoxelEngineGenerator.instance = this;
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Contexts/Generator/GeneratorThreads.js"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/dist/Contexts/Generator/GeneratorThreads.js ***!
-  \***********************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   GeneratorThreadsManager: () => (/* binding */ GeneratorThreadsManager)
-/* harmony export */ });
-/* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager */ "../../packages/vlox/dist/Contexts/Base/ThreadManager.js");
-
-
-const world = _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.createThread("world");
-class GeneratorThreadsManager extends _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__.ThreadManager {
-    static instnace;
-    parent = _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.parent;
-    world = world;
-    constructor() {
-        super();
-        GeneratorThreadsManager.instnace = this;
-        this.addThread(this.world);
-        this.addThread(this.parent);
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Contexts/Generator/index.js"
-/*!************************************************************!*\
-  !*** ../../packages/vlox/dist/Contexts/Generator/index.js ***!
-  \************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   DivineVoxelEngineGenerator: () => (/* reexport safe */ _DivineVoxelEngineGenerator_js__WEBPACK_IMPORTED_MODULE_0__.DivineVoxelEngineGenerator)
-/* harmony export */ });
-/* harmony import */ var _DivineVoxelEngineGenerator_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DivineVoxelEngineGenerator.js */ "../../packages/vlox/dist/Contexts/Generator/DivineVoxelEngineGenerator.js");
-
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Init/StartGenerator.js"
-/*!*******************************************************!*\
-  !*** ../../packages/vlox/dist/Init/StartGenerator.js ***!
-  \*******************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   StartGenerator: () => (/* binding */ StartGenerator)
-/* harmony export */ });
-/* harmony import */ var _Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitDataSync */ "../../packages/vlox/dist/Contexts/Base/Remote/InitDataSync.js");
-/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Util_Environment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Util/Environment */ "../../packages/vlox/dist/Util/Environment.js");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _Tasks_Paint_InitTasks__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Tasks/Paint/InitTasks */ "../../packages/vlox/dist/Tasks/Paint/InitTasks.js");
-/* harmony import */ var _Tasks_Propagation_InitTasks__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Tasks/Propagation/InitTasks */ "../../packages/vlox/dist/Tasks/Propagation/InitTasks.js");
-/* harmony import */ var _Tasks_WorldGeneration_InitTasks__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Tasks/WorldGeneration/InitTasks */ "../../packages/vlox/dist/Tasks/WorldGeneration/InitTasks.js");
-/* harmony import */ var _Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitWorldDataSync */ "../../packages/vlox/dist/Contexts/Base/Remote/InitWorldDataSync.js");
-/* harmony import */ var _World_Archive_InitTasks__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../World/Archive/InitTasks */ "../../packages/vlox/dist/World/Archive/InitTasks.js");
-/* harmony import */ var _Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Contexts/Generator */ "../../packages/vlox/dist/Contexts/Generator/index.js");
-
-
-
-
-
-
-
-
-
-
-async function StartGenerator(data = {}) {
-    _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__.WorldRegister.proxy = true;
-    const DVEG = new _Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__.DivineVoxelEngineGenerator();
-    _Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__.DivineVoxelEngineGenerator.environment = _Util_Environment__WEBPACK_IMPORTED_MODULE_2__.Environment.isNode()
-        ? "node"
-        : "browser";
-    let parent = "render";
-    if (_Contexts_Generator__WEBPACK_IMPORTED_MODULE_9__.DivineVoxelEngineGenerator.environment == "node") {
-        parent = "server";
-    }
-    await _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.init("generator", self, parent);
-    let ready = false;
-    (0,_Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__["default"])({
-        onSync(data) {
-            ready = true;
-        },
-    });
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("clear-all", () => {
-        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__.WorldRegister.clearAll();
-    });
-    await new Promise((resolve) => {
-        const readyCheck = () => {
-            if (ready)
-                return resolve(true);
-            setTimeout(readyCheck, 10);
-        };
-        readyCheck();
-    });
-    (0,_World_Archive_InitTasks__WEBPACK_IMPORTED_MODULE_8__["default"])({ worldThread: DVEG.threads.world });
-    (0,_Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_7__["default"])(DVEG.threads.world);
-    (0,_Tasks_Propagation_InitTasks__WEBPACK_IMPORTED_MODULE_5__["default"])();
-    (0,_Tasks_Paint_InitTasks__WEBPACK_IMPORTED_MODULE_4__["default"])();
-    (0,_Tasks_WorldGeneration_InitTasks__WEBPACK_IMPORTED_MODULE_6__["default"])({ worldThread: DVEG.threads.world });
-    return DVEG;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Math/VisitAll.js"
-/*!*************************************************!*\
-  !*** ../../packages/vlox/dist/Math/VisitAll.js ***!
-  \*************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   VisitAll: () => (/* binding */ VisitAll)
-/* harmony export */ });
-/** # Visit All
- * ---
- * Given a starting point and an end point it will visit all voxels that are between them.
- * @param startPoint
- * @param endPoint
- * @param visitor
- * @returns an array of numbers with a stride of 3 for positions
- */
-const VisitAll = (startPoint, endPoint, visitor = (x, y, z) => {
-    return true;
-}) => {
-    const gx0 = startPoint.x;
-    const gy0 = startPoint.y;
-    const gz0 = startPoint.z;
-    const gx1 = endPoint.x;
-    const gy1 = endPoint.y;
-    const gz1 = endPoint.z;
-    const positons = [];
-    const gx0idx = Math.floor(gx0);
-    const gy0idx = Math.floor(gy0);
-    const gz0idx = Math.floor(gz0);
-    const gx1idx = Math.floor(gx1);
-    const gy1idx = Math.floor(gy1);
-    const gz1idx = Math.floor(gz1);
-    const sx = gx1idx > gx0idx ? 1 : gx1idx < gx0idx ? -1 : 0;
-    const sy = gy1idx > gy0idx ? 1 : gy1idx < gy0idx ? -1 : 0;
-    const sz = gz1idx > gz0idx ? 1 : gz1idx < gz0idx ? -1 : 0;
-    let gx = gx0idx;
-    let gy = gy0idx;
-    let gz = gz0idx;
-    const gxp = gx0idx + (gx1idx > gx0idx ? 1 : 0);
-    const gyp = gy0idx + (gy1idx > gy0idx ? 1 : 0);
-    const gzp = gz0idx + (gz1idx > gz0idx ? 1 : 0);
-    const vx = gx1 === gx0 ? 1 : gx1 - gx0;
-    const vy = gy1 === gy0 ? 1 : gy1 - gy0;
-    const vz = gz1 === gz0 ? 1 : gz1 - gz0;
-    const vxvy = vx * vy;
-    const vxvz = vx * vz;
-    const vyvz = vy * vz;
-    let errx = (gxp - gx0) * vyvz;
-    let erry = (gyp - gy0) * vxvz;
-    let errz = (gzp - gz0) * vxvy;
-    const derrx = sx * vyvz;
-    const derry = sy * vxvz;
-    const derrz = sz * vxvy;
-    do {
-        if (!visitor(gx, gy, gz))
-            break;
-        positons.push(gx, gy, gz);
-        if (gx === gx1idx && gy === gy1idx && gz === gz1idx)
-            break;
-        let xr = Math.abs(errx);
-        let yr = Math.abs(erry);
-        let zr = Math.abs(errz);
-        if (sx !== 0 && (sy === 0 || xr < yr) && (sz === 0 || xr < zr)) {
-            gx += sx;
-            errx += derrx;
-        }
-        else if (sy !== 0 && (sz === 0 || yr < zr)) {
-            gy += sy;
-            erry += derry;
-        }
-        else if (sz !== 0) {
-            gz += sz;
-            errz += derrz;
-        }
-    } while (true);
-    return positons;
-};
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/Paint/InitTasks.js"
-/*!*********************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/Paint/InitTasks.js ***!
-  \*********************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _TasksIds__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../TasksIds */ "../../packages/vlox/dist/Tasks/TasksIds.js");
-/* harmony import */ var _Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Erase/EraseVoxel */ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxel.js");
-/* harmony import */ var _Paint_PaintVoxel__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Paint/PaintVoxel */ "../../packages/vlox/dist/Tasks/Paint/Paint/PaintVoxel.js");
-/* harmony import */ var _Paint_PaintVoxelTemplate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Paint/PaintVoxelTemplate */ "../../packages/vlox/dist/Tasks/Paint/Paint/PaintVoxelTemplate.js");
-/* harmony import */ var _Erase_EraseVoxelTemplate__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Erase/EraseVoxelTemplate */ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxelTemplate.js");
-/* harmony import */ var _Paint_PaintVoxelPath__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Paint/PaintVoxelPath */ "../../packages/vlox/dist/Tasks/Paint/Paint/PaintVoxelPath.js");
-/* harmony import */ var _Erase_EraseVoxelPath__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Erase/EraseVoxelPath */ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxelPath.js");
-
-
-
-
-
-
-
-
-/* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__() {
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.PaintVoxel, (data) => (0,_Paint_PaintVoxel__WEBPACK_IMPORTED_MODULE_3__.PaintVoxel)(...data));
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.PaintVoxelTemplate, (data) => (0,_Paint_PaintVoxelTemplate__WEBPACK_IMPORTED_MODULE_4__["default"])(...data));
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.PaintVoxelPath, (data) => (0,_Paint_PaintVoxelPath__WEBPACK_IMPORTED_MODULE_6__["default"])(...data));
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.EraseVoxel, (data) => {
-        return [(0,_Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_2__.EraseVoxel)(...data)];
-    });
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.EraseVoxelTemplate, (data) => (0,_Erase_EraseVoxelTemplate__WEBPACK_IMPORTED_MODULE_5__["default"])(...data));
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.EraseVoxelPath, (data) => (0,_Erase_EraseVoxelPath__WEBPACK_IMPORTED_MODULE_7__["default"])(...data));
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldRGB.js"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldRGB.js ***!
-  \***************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   WorldRGB: () => (/* binding */ WorldRGB)
-/* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/Cursor/SectionCursor */ "../../packages/vlox/dist/World/Cursor/SectionCursor.js");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
-/* harmony import */ var _RGBUpdate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./RGBUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/RGBUpdate.js");
-
-
-
-
-
-const sectionCursor = new _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__.SectionCursor();
-function WorldRGB(task) {
-    if (!_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__.EngineSettings.doLight)
-        return false;
-    const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__.WorldRegister.sectors.get(task.origin[0], task.origin[1], task.origin[2], task.origin[3]);
-    if (!sector) {
-        console.error(`Tried running world rgb on a sector that does not exist ${task.origin.toString()}`);
-        return false;
-    }
-    let maxX = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.x + sector.position[0];
-    let maxZ = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.z + sector.position[2];
-    for (let i = 0; i < sector.sections.length; i++) {
-        const section = sector.sections[i];
-        if (!section)
-            continue;
-        sectionCursor.setSection(section);
-        let [minY, maxY] = section.getMinMax();
-        const cx = sector.position[0];
-        const cy = sector.position[1] + i * _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.y;
-        const cz = sector.position[2];
-        if (Math.abs(minY) == Infinity && Math.abs(maxY) == Infinity)
-            continue;
-        for (let y = cy + minY; y <= cy + maxY; y++) {
-            for (let x = cx; x < maxX; x++) {
-                for (let z = cz; z < maxZ; z++) {
-                    const voxel = sectionCursor.getVoxel(x, y, z);
-                    if (!voxel || voxel.isAir())
-                        continue;
-                    if (voxel.isLightSource()) {
-                        task.rgb.update.push(x, y, z);
-                    }
-                }
-            }
-        }
-    }
-    (0,_RGBUpdate__WEBPACK_IMPORTED_MODULE_4__.RGBUpdate)(task);
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldSun.js"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldSun.js ***!
-  \***************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   RunWorldSun: () => (/* binding */ RunWorldSun)
-/* harmony export */ });
-/* harmony import */ var _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Math/CardinalNeighbors.js */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
-/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
-/* harmony import */ var _World_Sector_SectorHeightMap_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/Sector/SectorHeightMap.js */ "../../packages/vlox/dist/World/Sector/SectorHeightMap.js");
-/* harmony import */ var _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Voxels/Cursor/VoxelLightData.js */ "../../packages/vlox/dist/Voxels/Cursor/VoxelLightData.js");
-/* harmony import */ var _CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./CommonFunctions.js */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/CommonFunctions.js");
-
-
-
-
-
-const queue = [];
-const lightData = new _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_3__.VoxelLightData();
-function RunWorldSun(tasks) {
-    const origin = tasks.origin;
-    const cx = origin[1];
-    const cy = origin[2];
-    const cz = origin[3];
-    const sectorBoundsX = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.sector.bounds.x;
-    const sectorBoundsY = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.sector.bounds.y;
-    const sectorBoundsZ = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.sector.bounds.z;
-    const sectionBoundsY = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__.WorldSpaces.section.bounds.y;
-    const RmaxY = _World_Sector_SectorHeightMap_js__WEBPACK_IMPORTED_MODULE_2__.SectorHeightMap.getRelative(origin);
-    const AmaxY = _World_Sector_SectorHeightMap_js__WEBPACK_IMPORTED_MODULE_2__.SectorHeightMap.getAbsolute(origin[0], origin[1], origin[2], origin[3]);
-    const maxX = cx + sectorBoundsX;
-    const maxY = cy + sectorBoundsY;
-    const maxZ = cz + sectorBoundsZ;
-    const sectorCursor = tasks.nDataCursor.getSector(origin[1], origin[2], origin[3]);
-    if (!sectorCursor) {
-        console.warn("Could not load sector when running world sun at ", origin.toString());
-        return;
-    }
-    const t = performance.now();
-    const minY = AmaxY - 1 < 0 ? 0 : AmaxY;
-    const section = sectorCursor.getSection(cx, minY, cz);
-    const sectionY = section.getPosition()[1] + sectionBoundsY;
-    const sunFallOff = _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_3__.VoxelLightData.SunFallOffValue;
-    const nDataCursor = tasks.nDataCursor;
-    const sDataCursor = tasks.sDataCursor;
-    for (let iy = minY; iy < sectionY; iy++) {
-        for (let ix = cx; ix < maxX; ix++) {
-            for (let iz = cz; iz < maxZ; iz++) {
-                const voxel = sectorCursor.getVoxel(ix, iy, iz);
-                if (!voxel)
-                    continue;
-                const l = voxel.getLight();
-                if (l < 0)
-                    continue;
-                voxel.setLight(lightData.setS(0xf, l));
-            }
-        }
-    }
-    for (let iy = sectionY; iy < maxY; iy += sectionBoundsY) {
-        const sec = sectorCursor.getSection(cx, iy, cz);
-        const light = sec.light;
-        const length = light.length;
-        for (let i = 0; i < length; i++) {
-            light[i] = lightData.setS(0xf, light[i]);
-        }
-    }
-    const maxAcculamteY = AmaxY == RmaxY ? RmaxY + 1 : RmaxY;
-    let queueIndex = 0;
-    queue.length = 0;
-    for (let iy = minY; iy <= maxAcculamteY; iy++) {
-        for (let ix = cx; ix < maxX; ix++) {
-            for (let iz = cz; iz < maxZ; iz++) {
-                const voxel = sectorCursor.getVoxel(ix, iy, iz);
-                if (!voxel)
-                    continue;
-                const l = voxel.getLight();
-                if (l < 0 || lightData.getS(l) != 0xf)
-                    continue;
-                for (let i = 0; i < _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D.length; i++) {
-                    const n = _Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_0__.CardinalNeighbors3D[i];
-                    const nx = ix + n[0];
-                    const ny = iy + n[1];
-                    const nz = iz + n[2];
-                    const nVoxel = nDataCursor.getVoxel(nx, ny, nz);
-                    if (!nVoxel)
-                        continue;
-                    const nl = nVoxel.getLight();
-                    if (nl > -1 && lightData.getS(nl) < 0xf) {
-                        queue.push(ix, iy, iz);
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    while (queueIndex < queue.length) {
-        const x = queue[queueIndex++];
-        const y = queue[queueIndex++];
-        const z = queue[queueIndex++];
-        const voxel = sDataCursor.getVoxel(x, y, z);
-        if (!voxel)
-            continue;
-        const sl = voxel.getLight();
-        if (sl < 0)
-            continue;
-        let nx, ny, nz, nVoxel, nl;
-        nx = x + 1;
-        nVoxel = nDataCursor.getVoxel(nx, y, z);
-        if (nVoxel) {
-            nl = nVoxel.getLight();
-            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
-                queue.push(nx, y, z);
-                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
-            }
-        }
-        nx = x - 1;
-        nVoxel = nDataCursor.getVoxel(nx, y, z);
-        if (nVoxel) {
-            nl = nVoxel.getLight();
-            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
-                queue.push(nx, y, z);
-                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
-            }
-        }
-        nz = z + 1;
-        nVoxel = nDataCursor.getVoxel(x, y, nz);
-        if (nVoxel) {
-            nl = nVoxel.getLight();
-            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
-                queue.push(x, y, nz);
-                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
-            }
-        }
-        nz = z - 1;
-        nVoxel = nDataCursor.getVoxel(x, y, nz);
-        if (nVoxel) {
-            nl = nVoxel.getLight();
-            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
-                queue.push(x, y, nz);
-                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
-            }
-        }
-        ny = y + 1;
-        nVoxel = nDataCursor.getVoxel(x, ny, z);
-        if (nVoxel) {
-            nl = nVoxel.getLight();
-            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAdd)(nl, sl, sunFallOff)) {
-                queue.push(x, ny, z);
-                nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
-            }
-        }
-        ny = y - 1;
-        nVoxel = nDataCursor.getVoxel(x, ny, z);
-        if (nVoxel) {
-            nl = nVoxel.getLight();
-            if (nl > -1 && (0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.isLessThanForSunAddDown)(nl, sl, sunFallOff)) {
-                if (nVoxel.isAir()) {
-                    queue.push(x, ny, z);
-                    nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getSunLightForUnderVoxel)(sl, nl, sunFallOff));
-                }
-                else if (!nVoxel.isOpaque()) {
-                    queue.push(x, ny, z);
-                    nVoxel.setLight((0,_CommonFunctions_js__WEBPACK_IMPORTED_MODULE_4__.getMinusOneForSun)(sl, nl, sunFallOff));
-                }
-            }
-        }
-    }
-    queue.length = 0;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/Propagation/InitTasks.js"
-/*!***************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/Propagation/InitTasks.js ***!
-  \***************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* binding */ InitTasks)
-/* harmony export */ });
-/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _TasksIds__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../TasksIds */ "../../packages/vlox/dist/Tasks/TasksIds.js");
-/* harmony import */ var _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../VoxelUpdateTask */ "../../packages/vlox/dist/Tasks/VoxelUpdateTask.js");
-/* harmony import */ var _Illumanation_WorldSun__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Illumanation/WorldSun */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldSun.js");
-/* harmony import */ var _Illumanation_WorldRGB__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Illumanation/WorldRGB */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/WorldRGB.js");
-/* harmony import */ var _Radiation_WorldRadiation__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Radiation/WorldRadiation */ "../../packages/vlox/dist/Tasks/Propagation/Radiation/WorldRadiation.js");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _World__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../World */ "../../packages/vlox/dist/World/index.js");
-/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
-
-
-
-
-
-
-
-
-
-function InitTasks() {
-    const task = new _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_2__.VoxelUpdateTask();
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.WorldPropagation, (view) => {
-        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_8__.getLocationData)(view);
-        task.setOrigin(...location);
-        (0,_Illumanation_WorldRGB__WEBPACK_IMPORTED_MODULE_4__.WorldRGB)(task);
-        (0,_Radiation_WorldRadiation__WEBPACK_IMPORTED_MODULE_5__.WorldRadiation)(task);
-        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__.WorldRegister.sectors
-            .get(...location)
-            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_7__.Sector.FlagIds.isWorldPropagationDone, true);
-    });
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_TasksIds__WEBPACK_IMPORTED_MODULE_1__.TasksIds.WorldSun, (view) => {
-        const location = (0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_8__.getLocationData)(view);
-        task.setOrigin(...location);
-        (0,_Illumanation_WorldSun__WEBPACK_IMPORTED_MODULE_3__.RunWorldSun)(task);
-        _World_WorldRegister__WEBPACK_IMPORTED_MODULE_6__.WorldRegister.sectors
-            .get(...location)
-            .setBitFlag(_World__WEBPACK_IMPORTED_MODULE_7__.Sector.FlagIds.isWorldSunDone, true);
-    });
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/Propagation/Radiation/WorldRadiation.js"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/Propagation/Radiation/WorldRadiation.js ***!
-  \******************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   WorldRadiation: () => (/* binding */ WorldRadiation)
-/* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/Cursor/SectionCursor */ "../../packages/vlox/dist/World/Cursor/SectionCursor.js");
-/* harmony import */ var _RadiationUpdate__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./RadiationUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Radiation/RadiationUpdate.js");
-/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
-
-
-
-
-
-const sectionCursor = new _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_2__.SectionCursor();
-/**
- * World-level radiation propagation.
- * Scans all sections in a sector for radiation sources and queues them for flood-fill.
- * Follows the same pattern as WorldRGB.
- */
-function WorldRadiation(task) {
-    const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__.WorldRegister.sectors.get(task.origin[0], task.origin[1], task.origin[2], task.origin[3]);
-    if (!sector) {
-        console.error(`Tried running world radiation on a sector that does not exist ${task.origin.toString()}`);
-        return false;
-    }
-    // Skip the entire sector scan if no voxel type is a radiation source
-    if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__.VoxelTagsRegister.RadiationSourceIds.size === 0)
-        return;
-    const radiationIds = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__.VoxelTagsRegister.RadiationSourceIds;
-    for (let i = 0; i < sector.sections.length; i++) {
-        const section = sector.sections[i];
-        if (!section)
-            continue;
-        sectionCursor.setSection(section);
-        let [minY, maxY] = section.getMinMax();
-        const cx = sector.position[0];
-        const cy = sector.position[1] + i * _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.y;
-        const cz = sector.position[2];
-        const maxX = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.x + cx;
-        const maxZ = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.bounds.z + cz;
-        if (Math.abs(minY) == Infinity && Math.abs(maxY) == Infinity)
-            continue;
-        for (let y = cy + minY; y <= cy + maxY; y++) {
-            for (let x = cx; x < maxX; x++) {
-                for (let z = cz; z < maxZ; z++) {
-                    const voxel = sectionCursor.getVoxel(x, y, z);
-                    if (!voxel || voxel.isAir())
-                        continue;
-                    // Fast ID check instead of per-voxel tag lookup
-                    if (!radiationIds.has(voxel.getVoxelId()))
-                        continue;
-                    const sourceVal = voxel.getRadiationSourceValue();
-                    if (sourceVal > 0) {
-                        voxel.setRadiation(sourceVal);
-                        task.radiation.update.push(x, y, z);
-                    }
-                }
-            }
-        }
-    }
-    (0,_RadiationUpdate__WEBPACK_IMPORTED_MODULE_3__.RadiationUpdate)(task);
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/WorldGeneration/InitTasks.js"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/WorldGeneration/InitTasks.js ***!
-  \*******************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _WorldGeneration__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldGeneration */ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGeneration.js");
-/* harmony import */ var _Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Tasks/TasksIds */ "../../packages/vlox/dist/Tasks/TasksIds.js");
-/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
-/* harmony import */ var _WorldGenRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./WorldGenRegister */ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenRegister.js");
-
-
-
-
-
-/* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__(props) {
-    _WorldGenRegister__WEBPACK_IMPORTED_MODULE_4__.WorldGenRegister._worldThread = props.worldThread;
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_2__.TasksIds.Generate, (data) => new Promise((resolve) => _WorldGeneration__WEBPACK_IMPORTED_MODULE_1__.WorldGeneration.generate((0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_3__.getLocationData)(data), "generate", resolve)));
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerBinaryTask(_Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_2__.TasksIds.Decorate, (data) => new Promise((resolve) => {
-        _WorldGeneration__WEBPACK_IMPORTED_MODULE_1__.WorldGeneration.generate((0,_Util_LocationData__WEBPACK_IMPORTED_MODULE_3__.getLocationData)(data), "decorate", resolve);
-    }));
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenBrush.js"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenBrush.js ***!
-  \***********************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   WorldGenBrush: () => (/* binding */ WorldGenBrush)
-/* harmony export */ });
-/* harmony import */ var _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./WorldGenRegister.js */ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenRegister.js");
-/* harmony import */ var _Tools_Brush_Brush_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Tools/Brush/Brush.js */ "../../packages/vlox/dist/Tools/Brush/Brush.js");
-/* harmony import */ var _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelLightData.js */ "../../packages/vlox/dist/Voxels/Cursor/VoxelLightData.js");
-/* harmony import */ var _WorldGeneration_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./WorldGeneration.js */ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGeneration.js");
-/* harmony import */ var _VoxelUpdateTask_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../VoxelUpdateTask.js */ "../../packages/vlox/dist/Tasks/VoxelUpdateTask.js");
-/* harmony import */ var _Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Propagation/Illumanation/RGBUpdate.js */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/RGBUpdate.js");
-/* harmony import */ var _Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Propagation/Illumanation/SunUpdate.js */ "../../packages/vlox/dist/Tasks/Propagation/Illumanation/SunUpdate.js");
-
-
-
-
-
-
-
-const lightData = new _Voxels_Cursor_VoxelLightData_js__WEBPACK_IMPORTED_MODULE_2__.VoxelLightData();
-class WorldGenBrush extends _Tools_Brush_Brush_js__WEBPACK_IMPORTED_MODULE_1__.BrushTool {
-    constructor() {
-        super();
-        _WorldGeneration_js__WEBPACK_IMPORTED_MODULE_3__.WorldGeneration._brushes.push(this);
-    }
-    requestsId;
-    tasks = new _VoxelUpdateTask_js__WEBPACK_IMPORTED_MODULE_4__.VoxelUpdateTask();
-    start(dimension, x, y, z) {
-        this.dataCursor.setFocalPoint(dimension, x, y, z);
-        this.tasks.setOriginAt([dimension, x, y, z]);
-        this.dimension = dimension;
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        return this;
-    }
-    paintRaw(raw) {
-        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
-        if (!voxel) {
-            if (this.requestsId != "") {
-                _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.addToRequest(this.requestsId, [this.dimension, this.x, this.y, this.z], this.voxelCursor.getRaw());
-                return this;
-            }
-            throw new Error(`Tried painting in an unloaded location ${[
-                this.dimension,
-                this.x,
-                this.y,
-                this.z,
-            ].toString()}`);
-        }
-        const sl = voxel.getLight();
-        if (sl > 0 || !voxel.isAir()) {
-            this._erase();
-            voxel.setLight(sl < 0 ? 0 : sl);
-            if (lightData.hasRGBLight(sl)) {
-                this.tasks.rgb.remove.push(this.x, this.y, this.z);
-                (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBRemove)(this.tasks);
-            }
-            if (lightData.hasSunLight(sl)) {
-                this.tasks.sun.remove.push(this.x, this.y, this.z);
-                (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunRemove)(this.tasks);
-            }
-        }
-        this._paintRaw(raw);
-        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
-        return this;
-    }
-    paint() {
-        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
-        if (!voxel) {
-            if (this.requestsId != "") {
-                _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.addToRequest(this.requestsId, [this.dimension, this.x, this.y, this.z], this.voxelCursor.getRaw());
-                return this;
-            }
-            throw new Error(`Tried painting in an unloaded location ${[
-                this.dimension,
-                this.x,
-                this.y,
-                this.z,
-            ].toString()}`);
-        }
-        const sl = voxel.getLight();
-        if (sl > 0 || !voxel.isAir()) {
-            this._erase();
-            voxel.setLight(sl < 0 ? 0 : sl);
-            if (lightData.hasRGBLight(sl)) {
-                this.tasks.rgb.remove.push(this.x, this.y, this.z);
-                (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBRemove)(this.tasks);
-            }
-            if (lightData.hasSunLight(sl)) {
-                this.tasks.sun.remove.push(this.x, this.y, this.z);
-                (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunRemove)(this.tasks);
-            }
-        }
-        this._paint();
-        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
-        return this;
-    }
-    getUpdatedSections() {
-        const queue = this.tasks.bounds.getSections();
-        this.tasks.bounds.start();
-        return queue;
-    }
-    update() {
-        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
-        if (!voxel)
-            return false;
-        const sl = voxel.getLight();
-        voxel.updateVoxel(2);
-        if (lightData.hasRGBLight(sl)) {
-            this.tasks.rgb.update.push(this.x, this.y, this.z);
-            //    Propagation.instance.rgbUpdate(this.tasks);
-        }
-        if (lightData.hasSunLight(sl)) {
-            this.tasks.sun.update.push(this.x, this.y, this.z);
-            //  Propagation.instance.sunUpdate(this.tasks);
-        }
-        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
-    }
-    erase() {
-        let voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
-        if (!voxel)
-            return this;
-        const sl = voxel.getLight();
-        this._erase();
-        voxel = this.dataCursor.getVoxel(this.x, this.y, this.z);
-        voxel.setLight(sl > 0 ? sl : 0);
-        if (lightData.hasRGBLight(sl)) {
-            this.tasks.rgb.remove.push(this.x, this.y, this.z);
-            (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBRemove)(this.tasks);
-        }
-        if (lightData.hasSunLight(sl)) {
-            this.tasks.sun.remove.push(this.x, this.y, this.z);
-            (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunRemove)(this.tasks);
-        }
-        this.tasks.bounds.updateDisplay(this.x, this.y, this.z);
-        return this;
-    }
-    runUpdates() {
-        (0,_Propagation_Illumanation_RGBUpdate_js__WEBPACK_IMPORTED_MODULE_5__.RGBUpdate)(this.tasks);
-        (0,_Propagation_Illumanation_SunUpdate_js__WEBPACK_IMPORTED_MODULE_6__.SunUpdate)(this.tasks);
-        this.tasks.rgb.removeMap.clear();
-        this.tasks.sun.removeMap.clear();
-    }
-    worldAlloc(start, end) {
-        return _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister._worldThread.runTaskAsync("world-alloc", [this.dimension, start, end]);
-    }
-    worldDealloc(start, end) {
-        return _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister._worldThread.runTaskAsync("world-dealloc", [this.dimension, start, end]);
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenRegister.js"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenRegister.js ***!
-  \**************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   WorldGenRegister: () => (/* binding */ WorldGenRegister)
-/* harmony export */ });
-/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
-/* harmony import */ var _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Tools/Brush/Brush */ "../../packages/vlox/dist/Tools/Brush/Brush.js");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-
-
-
-const brush = new _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_1__.BrushTool();
-const dataTool = brush.voxelCursor;
-class WorldGenRegister {
-    static _worldThread;
-    static MAX_ATTEMPTS = 1000;
-    static _requests = new Map();
-    static registerRequest(location) {
-        const id = location.toString();
-        this._requests.set(id, {
-            attempts: 0,
-            sections: new Map(),
-            dimension: location[0],
-            voxels: [],
-        });
-        return id;
-    }
-    static addToRequest(registerId, location, rawData) {
-        if (location[2] < _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.world.bounds.MinY ||
-            location[2] >= _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.world.bounds.MaxY)
-            return false;
-        const requests = this._requests.get(registerId);
-        if (!requests)
-            return;
-        const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(location[0], location[1], location[2], location[3]);
-        if (!sector) {
-            const sectorPos = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.sector.getPosition(location[1], location[2], location[3]);
-            const sectorKey = _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.hash.hashVec3(sectorPos);
-            if (!requests.sections.has(sectorKey)) {
-                this._worldThread.runTask("add-sector", [
-                    requests.dimension,
-                    sectorPos.x,
-                    sectorPos.y,
-                    sectorPos.z,
-                ]);
-                requests.sections.set(sectorKey, [
-                    sectorPos.x,
-                    sectorPos.y,
-                    sectorPos.z,
-                ]);
-            }
-        }
-        const [dim, x, y, z] = location;
-        requests.voxels.push([x, y, z, rawData]);
-    }
-    static attemptRequestFullFill(registerId) {
-        const requests = this._requests.get(registerId);
-        if (!requests || !requests.voxels.length)
-            return true;
-        let done = true;
-        for (const [key, pos] of requests.sections) {
-            if (!_World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.world.inBounds(pos[0], pos[1], pos[2]))
-                continue;
-            const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(requests.dimension, pos[0], pos[1], pos[2]);
-            if (!sector) {
-                done = false;
-                this._worldThread.runTask("add-sector", [
-                    requests.dimension,
-                    pos[0],
-                    pos[1],
-                    pos[2],
-                ]);
-            }
-        }
-        if (!done) {
-            requests.attempts++;
-            if (requests.attempts >= this.MAX_ATTEMPTS) {
-                console.error(`World gen requests cancled after max attempts`, requests);
-                this._requests.delete(registerId);
-                return true;
-            }
-            return false;
-        }
-        /*     brush.setDimension(requests.dimension);
-        dataTool.setDimension(requests.dimension);
-        const voxels = requests.voxels;
-        brush.start();
-        while (voxels.length) {
-          const data = voxels.shift();
-          if (!data) break;
-          dataTool.loadInAt(data[0], data[1], data[2]);
-          brush.setXYZ(data[0], data[1], data[2]).setRaw(data[3]).paint();
-        } */
-        brush.stop();
-        this._requests.delete(registerId);
-        return true;
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGeneration.js"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/dist/Tasks/WorldGeneration/WorldGeneration.js ***!
-  \*************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   WorldGeneration: () => (/* binding */ WorldGeneration)
-/* harmony export */ });
-/* harmony import */ var _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./WorldGenRegister.js */ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenRegister.js");
-/* harmony import */ var _WorldGenBrush_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldGenBrush.js */ "../../packages/vlox/dist/Tasks/WorldGeneration/WorldGenBrush.js");
-/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister.js */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _World_index_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../World/index.js */ "../../packages/vlox/dist/World/index.js");
-//types
-//objects
-
-//tools
-
-
-
-class WorldGeneration {
-    static worldGen = null;
-    static register = _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister;
-    static _brushes = [];
-    static setWorldGen(worldGen) {
-        this.worldGen = worldGen;
-    }
-    static async generate(data, mode, onDone) {
-        if (!this.worldGen) {
-            throw new Error(`A World Generator must be set.`);
-        }
-        const requestsId = _WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.registerRequest(data);
-        for (const brush of this._brushes) {
-            brush.requestsId = requestsId;
-        }
-        const sector = _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(...data);
-        if (!sector) {
-            console.error(`Error when attempting wolrd gen at [${data.join(",")}] Sector does not exist`);
-            return;
-        }
-        if (mode == "generate") {
-            await this.worldGen.generate(...data);
-        }
-        if (mode == "decorate") {
-            await this.worldGen.decorate(...data);
-        }
-        if (!_WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.attemptRequestFullFill(requestsId)) {
-            const readyCheck = () => {
-                if (_WorldGenRegister_js__WEBPACK_IMPORTED_MODULE_0__.WorldGenRegister.attemptRequestFullFill(requestsId)) {
-                    if (mode == "generate") {
-                        sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldGenDone, true);
-                    }
-                    if (mode == "decorate") {
-                        sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldDecorDone, true);
-                    }
-                    onDone();
-                    return;
-                }
-                setTimeout(readyCheck, 10);
-            };
-            readyCheck();
-        }
-        else {
-            if (mode == "generate") {
-                sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldGenDone, true);
-            }
-            if (mode == "decorate") {
-                sector.setBitFlag(_World_index_js__WEBPACK_IMPORTED_MODULE_3__.Sector.FlagIds.isWorldDecorDone, true);
-            }
-            onDone();
-        }
-    }
-    static getBrush() {
-        return new _WorldGenBrush_js__WEBPACK_IMPORTED_MODULE_1__.WorldGenBrush();
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Util/BinaryObject.js"
-/*!*****************************************************!*\
-  !*** ../../packages/vlox/dist/Util/BinaryObject.js ***!
-  \*****************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   compressBinaryObject: () => (/* binding */ compressBinaryObject),
-/* harmony export */   expandBinaryObject: () => (/* binding */ expandBinaryObject)
-/* harmony export */ });
-/* harmony import */ var _amodx_binary__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/binary */ "../../libs/amodx/binary/dist/index.js");
-
-async function compressBinaryObject(object) {
-    const compressedArrayBuffer = await new Response(new Blob([_amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.objectToBuffer(object)])
-        .stream()
-        .pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
-    return compressedArrayBuffer;
-}
-async function expandBinaryObject(buffer, useSharedMemory = false) {
-    const decompressedBuffer = await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-    _amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.setUseSharedMemory(useSharedMemory);
-    const object = _amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.bufferToObject(decompressedBuffer);
-    _amodx_binary__WEBPACK_IMPORTED_MODULE_0__.BinaryObject.setUseSharedMemory(false);
-    return object;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Voxels/Archive/VoxelArchive.types.js"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox/dist/Voxels/Archive/VoxelArchive.types.js ***!
-  \*********************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   VoxelPaletteCompents: () => (/* binding */ VoxelPaletteCompents)
-/* harmony export */ });
-var VoxelPaletteCompents;
-(function (VoxelPaletteCompents) {
-    VoxelPaletteCompents["VoxelId"] = "voxelId";
-    VoxelPaletteCompents["ModValue"] = "modValue";
-    VoxelPaletteCompents["StateValue"] = "stateValue";
-})(VoxelPaletteCompents || (VoxelPaletteCompents = {}));
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/Voxels/Archive/VoxelPaletteArechive.js"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/dist/Voxels/Archive/VoxelPaletteArechive.js ***!
-  \***********************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   VoxelArchivePalette: () => (/* binding */ VoxelArchivePalette)
-/* harmony export */ });
-/* harmony import */ var _Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Util/BinaryBuffer */ "../../packages/vlox/dist/Util/BinaryBuffer/index.js");
-/* harmony import */ var _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Util/BinaryBuffer/BinaryBuffer */ "../../packages/vlox/dist/Util/BinaryBuffer/BinaryBuffer.js");
-/* harmony import */ var _Util_StringPalette__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Util/StringPalette */ "../../packages/vlox/dist/Util/StringPalette.js");
-/* harmony import */ var _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
-/* harmony import */ var _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
-/* harmony import */ var _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./VoxelArchive.types */ "../../packages/vlox/dist/Voxels/Archive/VoxelArchive.types.js");
-
-
-
-
-
-
-class VoxelArchivePalette {
-    static GetVoxelPaletteDataKey() {
-        return {
-            stride: 3,
-            components: [
-                {
-                    type: _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__.VoxelPaletteCompents.VoxelId,
-                    index: 0,
-                },
-                {
-                    type: _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__.VoxelPaletteCompents.StateValue,
-                    index: 1,
-                },
-                {
-                    type: _VoxelArchive_types__WEBPACK_IMPORTED_MODULE_5__.VoxelPaletteCompents.ModValue,
-                    index: 2,
-                },
-            ],
-        };
-    }
-    get size() {
-        return this._voxelCount;
-    }
-    _voxelsRegistered = new Map();
-    _ids = new _Util_StringPalette__WEBPACK_IMPORTED_MODULE_2__.StringPalette();
-    _voxels = [];
-    _stateShemas = {};
-    _voxelPalette = [];
-    _voxelCount = 0;
-    register(id) {
-        if (this._voxelsRegistered.has(id))
-            return this._voxelsRegistered.get(id);
-        const stringId = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIds.getStringId(_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIdToTrueId[id]);
-        let voxelId = 0;
-        if (!this._ids.isRegistered(stringId)) {
-            voxelId = this._ids.register(stringId);
-            const modelId = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.models.getStringId(_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.modelsIndex[_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIds.getNumberId(stringId)]);
-            const stateData = _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__.VoxelSchemas.getStateSchema(stringId)?.getSchema();
-            const modData = _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__.VoxelSchemas.mod.get(stringId)?.getSchema();
-            if (stateData && stateData?.length) {
-                this._stateShemas[modelId] = stateData;
-            }
-            const voxelData = {
-                id: stringId,
-                ...(modData && modData.length ? { modSchema: modData } : {}),
-                ...(this._stateShemas[modelId] ? { stateSchemaId: modelId } : {}),
-            };
-            const name = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelNametoIdMap.get(stringId);
-            if (name !== undefined && name !== stringId) {
-                voxelData.name = name;
-            }
-            this._voxels[voxelId] = voxelData;
-        }
-        else {
-            voxelId = this._ids.getNumberId(stringId);
-        }
-        const state = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIdToState[id];
-        const mod = _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.voxelIdToMod[id];
-        this._voxelPalette.push(voxelId, state, mod);
-        const paletteId = this._voxelCount;
-        this._voxelsRegistered.set(id, paletteId);
-        this._voxelCount++;
-        return paletteId;
-    }
-    toJSON() {
-        return {
-            voxels: this._voxels,
-            voxelPalette: _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                format: _Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
-                byteLength: this._voxelPalette.length,
-                buffer: new Uint16Array(this._voxelPalette).buffer,
-            }),
-            stateSchemas: this._stateShemas,
-        };
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Classes/ArchiveClasses.js"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Classes/ArchiveClasses.js ***!
-  \************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   ProcessedSection: () => (/* binding */ ProcessedSection),
-/* harmony export */   SectorPalette: () => (/* binding */ SectorPalette),
-/* harmony export */   VoxelStateObjectMap: () => (/* binding */ VoxelStateObjectMap)
-/* harmony export */ });
-/* harmony import */ var _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/NumberPalette */ "../../packages/vlox/dist/Util/NumberPalette.js");
-/* harmony import */ var _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Voxels/Archive/VoxelPaletteArechive */ "../../packages/vlox/dist/Voxels/Archive/VoxelPaletteArechive.js");
-
-
-class ProcessedData {
-    buffer;
-    constructor(buffer) {
-        this.buffer = buffer;
-    }
-    allTheSame = true;
-    isPaletted = false;
-    remapped = false;
-    value = 0;
-}
-class SectionPalette {
-    voxels = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-    level = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-    light = new LightPalette();
-    secondaryVoxels = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-}
-class ProcessedSection {
-    original;
-    palettes = new SectionPalette();
-    light;
-    level;
-    voxels;
-    secondaryVoxels;
-    constructor(original) {
-        this.original = original;
-        this.voxels = new ProcessedData(new Uint16Array(original.ids.length));
-        this.level = new ProcessedData(new Uint8Array(original.level.length));
-        this.light = {
-            sun: new ProcessedData(new Uint8Array(original.light.length)),
-            red: new ProcessedData(new Uint8Array(original.light.length)),
-            green: new ProcessedData(new Uint8Array(original.light.length)),
-            blue: new ProcessedData(new Uint8Array(original.light.length)),
-        };
-        this.secondaryVoxels = new ProcessedData(new Uint16Array(original.secondary.length));
-    }
-}
-class LightPalette {
-    sun = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-    red = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-    green = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-    blue = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-}
-class VoxelStateObjectMap {
-    palette = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-    states = [];
-}
-class SectorPalette {
-    voxels = new _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_1__.VoxelArchivePalette();
-    level = new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette();
-    light = new LightPalette();
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Classes/ImportedSection.js"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Classes/ImportedSection.js ***!
-  \*************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   ImportedSection: () => (/* binding */ ImportedSection)
-/* harmony export */ });
-/* harmony import */ var _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/NumberPalette */ "../../packages/vlox/dist/Util/NumberPalette.js");
-/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Util/BinaryBuffer/index */ "../../packages/vlox/dist/Util/BinaryBuffer/index.js");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
-/* harmony import */ var _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Functions/Shared/LightSegments */ "../../packages/vlox/dist/World/Archive/Functions/Shared/LightSegments.js");
-/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
-
-
-
-
-
-
-class ImportedSectionBuffers {
-    ids;
-    level;
-    light;
-    secondary;
-    constructor(section) {
-        this.ids = section.buffers.id
-            ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.id)
-            : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
-                buffer: 0,
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.Uint16,
-            }));
-        this.secondary = section.buffers.secondary
-            ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.secondary)
-            : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
-                buffer: 0,
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.Uint16,
-            }));
-        this.level = section.buffers.level
-            ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.level)
-            : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
-                buffer: 0,
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.Uint8,
-            }));
-        this.light = {
-            sun: section.buffers.light?.sun
-                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.sun)
-                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
-                    buffer: 0,
-                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
-                })),
-            red: section.buffers.light?.red
-                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.red)
-                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
-                    buffer: 0,
-                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
-                })),
-            green: section.buffers.light?.green
-                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.green)
-                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
-                    buffer: 0,
-                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
-                })),
-            blue: section.buffers.light?.blue
-                ? new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(section.buffers.light.blue)
-                : new _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.Create({
-                    byteLength: _WorldSpaces__WEBPACK_IMPORTED_MODULE_5__.WorldSpaces.section.volumne,
-                    buffer: 0,
-                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray,
-                })),
-        };
-    }
-}
-class ImportedSectionPalettes {
-    voxels;
-    level;
-    light;
-    secondaryVoxels;
-    constructor(section) {
-        this.voxels = section.palettes?.id
-            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.id))
-            : undefined;
-        this.light = {
-            sun: section.palettes?.light?.sun
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.sun))
-                : null,
-            red: section.palettes?.light?.red
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.red))
-                : null,
-            green: section.palettes?.light?.green
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.green))
-                : null,
-            blue: section.palettes?.light?.blue
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.light?.blue))
-                : null,
-        };
-        this.level = section.palettes?.level
-            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.level))
-            : undefined;
-        this.secondaryVoxels = section.palettes?.secondary
-            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBuffer.ToTypedArray(section.palettes?.secondary))
-            : undefined;
-    }
-}
-class ImportedSection {
-    sectionIndex;
-    sector;
-    section;
-    buffers;
-    palettes;
-    constructor(sectionIndex, sector, section) {
-        this.sectionIndex = sectionIndex;
-        this.sector = sector;
-        this.section = section;
-        this.buffers = new ImportedSectionBuffers(section);
-        this.palettes = new ImportedSectionPalettes(section);
-    }
-    getId(index) {
-        const value = this.buffers.ids.getValue(index);
-        if (this.buffers.ids.isValue) {
-            return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
-        }
-        if (this.palettes.voxels) {
-            return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(this.palettes.voxels.getValue(value)));
-        }
-        return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
-    }
-    getLight(index) {
-        let finalLight = 0;
-        for (let l = 0; l < _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__.lightSegments.length; l++) {
-            const segment = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__.lightSegments[l];
-            let value = 0;
-            if (this.buffers.light[segment].isValue) {
-                value = this.buffers.light[segment].getValue(index);
-            }
-            else {
-                if (this.buffers.light[segment].format == _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_1__.BinaryBufferFormat.NibbleArray) {
-                    value = this.buffers.light[segment].getValue(index);
-                }
-                else {
-                    if (this.palettes.light[segment]) {
-                        value = this.palettes.light[segment].getValue(this.buffers.light[segment].getValue(index));
-                    }
-                    else if (this.sector.palettes.light[segment]) {
-                        value = this.sector.palettes.light[segment].getValue(this.buffers.light[segment].getValue(index));
-                    }
-                }
-            }
-            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_3__.lightSemgnetSet[segment](value, finalLight);
-        }
-        return finalLight;
-    }
-    getLevel(index) {
-        const value = this.buffers.level.getValue(index);
-        if (this.palettes.level) {
-            return this.palettes.level.getValue(value);
-        }
-        if (this.sector.palettes.level) {
-            return this.sector.palettes.level.getValue(value);
-        }
-        return value;
-    }
-    getSecondary(index) {
-        const trueVoxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.voxelIdToTrueId[this.getId(index)];
-        const value = this.buffers.secondary.getValue(index);
-        if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__.VoxelTagsRegister.VoxelTags[trueVoxelId]["dve_can_have_secondary"]) {
-            if (this.buffers.ids.isValue) {
-                return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
-            }
-            if (this.palettes.secondaryVoxels) {
-                return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(this.palettes.secondaryVoxels.getValue(value)));
-            }
-            return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__.VoxelLUT.getVoxelIdFromString(...this.sector.voxels.getVoxelData(value));
-        }
-        return value;
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Classes/ImportedSector.js"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Classes/ImportedSector.js ***!
-  \************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   ImportedSector: () => (/* binding */ ImportedSector)
-/* harmony export */ });
-/* harmony import */ var _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/NumberPalette */ "../../packages/vlox/dist/Util/NumberPalette.js");
-/* harmony import */ var _ImportedSection__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ImportedSection */ "../../packages/vlox/dist/World/Archive/Classes/ImportedSection.js");
-/* harmony import */ var _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Util/BinaryBuffer/BinaryBuffer */ "../../packages/vlox/dist/Util/BinaryBuffer/BinaryBuffer.js");
-/* harmony import */ var _Voxels_Archive_VoxelPaletteArchiveReader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Voxels/Archive/VoxelPaletteArchiveReader */ "../../packages/vlox/dist/Voxels/Archive/VoxelPaletteArchiveReader.js");
-
-
-
-
-class ImportedSectorPalettes {
-    voxelPalette;
-    stateSchemas = new Map();
-    modSchema = new Map();
-    level;
-    light;
-    constructor(sector) {
-        this.voxelPalette = _Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.voxelPalette);
-        this.level = sector.palettes.level
-            ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.level))
-            : undefined;
-        this.light = {
-            sun: sector.palettes.light?.sun
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.sun))
-                : null,
-            red: sector.palettes.light?.red
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.red))
-                : null,
-            green: sector.palettes.light?.green
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.green))
-                : null,
-            blue: sector.palettes.light?.blue
-                ? new _Util_NumberPalette__WEBPACK_IMPORTED_MODULE_0__.NumberPalette(_Util_BinaryBuffer_BinaryBuffer__WEBPACK_IMPORTED_MODULE_2__.BinaryBuffer.ToTypedArray(sector.palettes.light.blue))
-                : null,
-        };
-    }
-}
-class ImportedSector {
-    sector;
-    sections = [];
-    palettes;
-    voxels;
-    constructor(sector) {
-        this.sector = sector;
-        this.palettes = new ImportedSectorPalettes(sector);
-        this.voxels = new _Voxels_Archive_VoxelPaletteArchiveReader__WEBPACK_IMPORTED_MODULE_3__.VoxelPaletteArchiveReader(sector.palettes);
-        for (let sectionIndex = 0; sectionIndex < sector.sections.length; sectionIndex++) {
-            const archivedSectionValue = sector.sections[sectionIndex];
-            const archivedSection = typeof archivedSectionValue == "string"
-                ? sector.duplicates?.sections?.[archivedSectionValue]
-                : archivedSectionValue;
-            this.sections[sectionIndex] = new _ImportedSection__WEBPACK_IMPORTED_MODULE_1__.ImportedSection(sectionIndex, this, archivedSection);
-        }
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Sector/ArchiveSector.js"
-/*!********************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Sector/ArchiveSector.js ***!
-  \********************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* binding */ ArchiveSector)
-/* harmony export */ });
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
-/* harmony import */ var _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Voxels/Cursor/VoxelLightData */ "../../packages/vlox/dist/Voxels/Cursor/VoxelLightData.js");
-/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer/index */ "../../packages/vlox/dist/Util/BinaryBuffer/index.js");
-/* harmony import */ var _Shared_index__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Shared/index */ "../../packages/vlox/dist/World/Archive/Functions/Shared/index.js");
-/* harmony import */ var _Classes_ArchiveClasses__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Classes/ArchiveClasses */ "../../packages/vlox/dist/World/Archive/Classes/ArchiveClasses.js");
-/* harmony import */ var _CreateArchivedSection__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./CreateArchivedSection */ "../../packages/vlox/dist/World/Archive/Functions/Sector/CreateArchivedSection.js");
-/* harmony import */ var _RemoveDuplicateSections__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./RemoveDuplicateSections */ "../../packages/vlox/dist/World/Archive/Functions/Sector/RemoveDuplicateSections.js");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
-
-
-
-
-
-
-
-
-
-const lightData = new _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_2__.VoxelLightData();
-function ArchiveSector(archiveData) {
-    const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__.WorldRegister.sectors.get(archiveData.location[0], archiveData.location[1], archiveData.location[2], archiveData.location[3]);
-    if (!sector)
-        throw new Error(`Sector at location ${location} does not exist when trying to arhicve it.`);
-    const sectorPalettes = new _Classes_ArchiveClasses__WEBPACK_IMPORTED_MODULE_5__.SectorPalette();
-    const processedSections = [];
-    for (let sectionIndex = 0; sectionIndex < sector.sections.length; sectionIndex++) {
-        const section = sector.sections[sectionIndex];
-        const processedSection = new _Classes_ArchiveClasses__WEBPACK_IMPORTED_MODULE_5__.ProcessedSection(section);
-        const firstId = section.ids[0];
-        const firstLight = section.light[0];
-        const firstLevel = section.level[0];
-        const firstSecondary = section.secondary[0];
-        const firstLightLevels = {
-            sun: lightData.getS(firstLight),
-            red: lightData.getR(firstLight),
-            green: lightData.getG(firstLight),
-            blue: lightData.getB(firstLight),
-        };
-        const length = section.ids.length;
-        for (let i = 0; i < length; i++) {
-            const voxelId = sectorPalettes.voxels.register(section.ids[i]);
-            processedSection.voxels.value = voxelId;
-            if (!processedSection.palettes.voxels.isRegistered(voxelId))
-                processedSection.palettes.voxels.register(voxelId);
-            let voxelSecondary = 0;
-            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_1__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_8__.VoxelLUT.voxelIdToTrueId[section.ids[i]]]["dve_can_have_secondary"]) {
-                voxelSecondary = sectorPalettes.voxels.register(section.secondary[i]);
-                if (!processedSection.palettes.secondaryVoxels.isRegistered(voxelSecondary))
-                    processedSection.palettes.secondaryVoxels.register(voxelSecondary);
-            }
-            const voxelLevel = !sectorPalettes.level.isRegistered(section.level[i])
-                ? sectorPalettes.level.register(section.level[i])
-                : sectorPalettes.level.getId(section.level[i]);
-            if (!processedSection.palettes.level.isRegistered(section.level[i]))
-                processedSection.palettes.level.register(section.level[i]);
-            for (let l = 0; l < _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments.length; l++) {
-                const segment = _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments[l];
-                const light = _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSemgnetGet[segment](section.light[i]);
-                if (light != firstLightLevels[segment])
-                    processedSection.light[segment].allTheSame = false;
-                processedSection.light[segment].value = light;
-                const voxelLight = !sectorPalettes.light[segment].isRegistered(light)
-                    ? sectorPalettes.light[segment].register(light)
-                    : sectorPalettes.light[segment].getId(light);
-                if (!processedSection.palettes.light[segment].isRegistered(light))
-                    processedSection.palettes.light[segment].register(light);
-                processedSection.light[segment].buffer[i] = voxelLight;
-            }
-            if (section.ids[i] != firstId)
-                processedSection.voxels.allTheSame = false;
-            if (section.level[i] != firstLevel)
-                processedSection.level.allTheSame = false;
-            if (section.secondary[i] != firstSecondary)
-                processedSection.secondaryVoxels.allTheSame = false;
-            processedSection.voxels.buffer[i] = voxelId;
-            processedSection.level.buffer[i] = voxelLevel;
-            processedSection.secondaryVoxels.buffer[i] = voxelSecondary;
-        }
-        processedSections[sectionIndex] = processedSection;
-    }
-    let neededPalettes = {
-        level: false,
-        light: {
-            sun: false,
-            red: false,
-            green: false,
-            blue: false,
-        },
-    };
-    for (const archivedSection of processedSections) {
-        //ids
-        archivedSection.voxels.isPaletted =
-            sectorPalettes.voxels.size <= _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax ||
-                archivedSection.palettes.voxels.size <=
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax;
-        archivedSection.voxels.remapped =
-            sectorPalettes.voxels.size > _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
-                archivedSection.palettes.voxels.size <=
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
-                !archivedSection.voxels.allTheSame;
-        //level
-        archivedSection.level.isPaletted =
-            sectorPalettes.level.size <= _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax &&
-                archivedSection.palettes.level.size <=
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax;
-        archivedSection.level.remapped =
-            sectorPalettes.level.size > _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax &&
-                archivedSection.palettes.level.size <=
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.NibbleArrayMax &&
-                !archivedSection.level.allTheSame;
-        if (archivedSection.level.isPaletted && !archivedSection.level.remapped) {
-            neededPalettes.level = true;
-        }
-        for (const semgnet of _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments) {
-            archivedSection.light[semgnet].isPaletted =
-                sectorPalettes.light[semgnet].size <=
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax ||
-                    archivedSection.palettes.light[semgnet].size <=
-                        _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax;
-            archivedSection.light[semgnet].remapped =
-                sectorPalettes.light[semgnet].size >
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax &&
-                    archivedSection.palettes.light[semgnet].size <=
-                        _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.HalfNibbleArrayMax &&
-                    !archivedSection.light[semgnet].allTheSame;
-            if (archivedSection.light[semgnet].isPaletted &&
-                !archivedSection.light[semgnet].remapped) {
-                neededPalettes.light[semgnet] = true;
-            }
-        }
-        //secondary
-        archivedSection.secondaryVoxels.isPaletted =
-            sectorPalettes.voxels.size <= _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax ||
-                archivedSection.palettes.secondaryVoxels.size <=
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax;
-        archivedSection.secondaryVoxels.remapped =
-            sectorPalettes.voxels.size > _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
-                archivedSection.palettes.secondaryVoxels.size <=
-                    _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferConstants.ByteArrayMax &&
-                !archivedSection.secondaryVoxels.allTheSame;
-        if (!archivedSection.voxels.remapped &&
-            !archivedSection.light.sun.remapped &&
-            !archivedSection.light.red.remapped &&
-            !archivedSection.light.green.remapped &&
-            !archivedSection.light.blue.remapped &&
-            !archivedSection.secondaryVoxels.remapped &&
-            !archivedSection.level.remapped)
-            continue;
-        const length = archivedSection.original.ids.length;
-        for (let i = 0; i < length; i++) {
-            let secondary = false;
-            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_1__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_8__.VoxelLUT.voxelIdToTrueId[archivedSection.original.ids[i]]]["dve_can_have_secondary"] &&
-                archivedSection.original.secondary[i] !== 0) {
-                secondary = true;
-            }
-            let voxelId = archivedSection.voxels.buffer[i];
-            if (archivedSection.voxels.remapped)
-                archivedSection.voxels.buffer[i] =
-                    archivedSection.palettes.voxels.getId(voxelId);
-            for (let l = 0; l < _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments.length; l++) {
-                const segment = _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments[l];
-                if (archivedSection.light[segment].remapped) {
-                    archivedSection.light[segment].buffer[i] =
-                        archivedSection.palettes.light[segment].getId(_Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSemgnetGet[segment](archivedSection.original.light[i]));
-                }
-            }
-            if (archivedSection.level.remapped)
-                archivedSection.level.buffer[i] = archivedSection.palettes.level.getId(archivedSection.original.level[i]);
-            if (archivedSection.secondaryVoxels.remapped) {
-                if (secondary) {
-                    archivedSection.secondaryVoxels.buffer[i] =
-                        archivedSection.palettes.secondaryVoxels.getId(voxelId);
-                }
-            }
-        }
-    }
-    const palettes = {
-        ...sectorPalettes.voxels.toJSON(),
-    };
-    const sections = [];
-    for (let sectionIndex = 0; sectionIndex < processedSections.length; sectionIndex++) {
-        sections[sectionIndex] = (0,_CreateArchivedSection__WEBPACK_IMPORTED_MODULE_6__.CreateArchivedSection)(processedSections[sectionIndex], sectorPalettes);
-    }
-    if (neededPalettes.level &&
-        !(sectorPalettes.level.size == 1 && sectorPalettes.level._palette[0] == 0)) {
-        palettes.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBuffer.Create({
-            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferFormat.Uint8,
-            buffer: new Uint8Array(sectorPalettes.level._palette).buffer,
-        });
-    }
-    for (const segment of _Shared_index__WEBPACK_IMPORTED_MODULE_4__.lightSegments) {
-        if (neededPalettes.light[segment]) {
-            if (sectorPalettes.light[segment].size == 1 &&
-                sectorPalettes.light[segment]._palette[0] == 0)
-                continue;
-            palettes.light ??= {};
-            palettes.light[segment] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBuffer.Create({
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_3__.BinaryBufferFormat.Uint8,
-                buffer: new Uint8Array(sectorPalettes.light[segment]._palette).buffer,
-            });
-        }
-    }
-    const archivedSector = {
-        ...(0,_Shared_index__WEBPACK_IMPORTED_MODULE_4__.getBaseData)(_World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__.WorldRegister.dimensions.get(archiveData.location[0]).id || "main"),
-        position: {
-            x: archiveData.location[1],
-            y: archiveData.location[2],
-            z: archiveData.location[3],
-        },
-        flags: sector.storeFlags(),
-        timestamps: sector.storeTimestamps(),
-        palettes,
-        duplicates: {},
-        sections,
-    };
-    (0,_RemoveDuplicateSections__WEBPACK_IMPORTED_MODULE_7__.RemoveDuplicateSections)(archivedSector);
-    return archivedSector;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Sector/CreateArchivedSection.js"
-/*!****************************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Sector/CreateArchivedSection.js ***!
-  \****************************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   CreateArchivedSection: () => (/* binding */ CreateArchivedSection)
-/* harmony export */ });
-/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer/index */ "../../packages/vlox/dist/Util/BinaryBuffer/index.js");
-/* harmony import */ var _Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Shared/LightSegments */ "../../packages/vlox/dist/World/Archive/Functions/Shared/LightSegments.js");
-
-
-function CreateArchivedSection(archiveSection, sectorPalettes) {
-    const palettes = {};
-    if (archiveSection.voxels.remapped) {
-        palettes.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
-            buffer: Uint16Array.from(archiveSection.palettes.voxels._palette).buffer,
-        });
-    }
-    if (archiveSection.level.remapped) {
-        palettes.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
-            buffer: Uint8Array.from(archiveSection.palettes.level._palette).buffer,
-        });
-    }
-    for (const segment of _Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__.lightSegments) {
-        if (archiveSection.light[segment].remapped) {
-            palettes.light ??= {};
-            palettes.light[segment] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
-                buffer: Uint8Array.from(archiveSection.palettes.light[segment]._palette)
-                    .buffer,
-            });
-        }
-    }
-    if (archiveSection.secondaryVoxels.remapped) {
-        palettes.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
-            buffer: Uint16Array.from(archiveSection.palettes.secondaryVoxels._palette)
-                .buffer,
-        });
-    }
-    const buffers = {};
-    //id
-    if (archiveSection.voxels.allTheSame) {
-        if (archiveSection.voxels.buffer[0] !== 0) {
-            buffers.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
-                byteLength: archiveSection.original.ids.length,
-                buffer: archiveSection.voxels.buffer[0],
-            });
-        }
-    }
-    else if (archiveSection.voxels.isPaletted) {
-        const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.voxels.remapped
-            ? archiveSection.palettes.voxels.size
-            : sectorPalettes.voxels.size);
-        buffers.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.voxels.buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16, type).buffer,
-            format: type,
-        });
-    }
-    else {
-        buffers.id = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            buffer: archiveSection.voxels.buffer.buffer,
-            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
-        });
-    }
-    //level
-    if (archiveSection.level.allTheSame) {
-        if (archiveSection.level.buffer[0] !== 0) {
-            buffers.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
-                byteLength: archiveSection.original.level.length,
-                buffer: archiveSection.voxels.buffer[0],
-            });
-        }
-    }
-    else if (archiveSection.level.isPaletted) {
-        const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.level.remapped
-            ? archiveSection.palettes.level.size
-            : sectorPalettes.level.size);
-        buffers.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.level.buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8, type).buffer,
-            format: type,
-        });
-    }
-    else {
-        buffers.level = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            buffer: archiveSection.original.level.slice().buffer,
-            byteLength: archiveSection.original.level.length,
-            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8,
-        });
-    }
-    for (const semgnet of _Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__.lightSegments) {
-        if (archiveSection.light[semgnet].allTheSame) {
-            if (archiveSection.light[semgnet].value !== 0) {
-                buffers.light ??= {};
-                buffers.light[semgnet] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-                    format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.NibbleArray,
-                    buffer: archiveSection.light[semgnet].value,
-                    byteLength: archiveSection.original.light.length,
-                });
-            }
-        }
-        else if (archiveSection.light[semgnet].isPaletted) {
-            const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.light[semgnet].remapped
-                ? archiveSection.palettes.light[semgnet].size
-                : sectorPalettes.light[semgnet].size);
-            buffers.light ??= {};
-            buffers.light[semgnet] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-                buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.light[semgnet].buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint8, type).buffer,
-                format: type,
-            });
-        }
-        else {
-            buffers.light ??= {};
-            buffers.light[semgnet] = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-                buffer: (0,_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_1__.getLightBuffer)(semgnet, archiveSection.original.light).buffer,
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.NibbleArray,
-                byteLength: archiveSection.original.light.length,
-            });
-        }
-    }
-    if (archiveSection.secondaryVoxels.allTheSame) {
-        if (archiveSection.secondaryVoxels.buffer[0] !== 0) {
-            buffers.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-                format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
-                byteLength: archiveSection.original.level.length,
-                buffer: archiveSection.secondaryVoxels.buffer[0],
-            });
-        }
-    }
-    else if (archiveSection.secondaryVoxels.isPaletted) {
-        const type = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.DetermineSubByteArray(archiveSection.secondaryVoxels.remapped
-            ? archiveSection.palettes.secondaryVoxels.size
-            : sectorPalettes.voxels.size);
-        buffers.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            buffer: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Convert(archiveSection.secondaryVoxels.buffer, _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16, type).buffer,
-            format: type,
-        });
-    }
-    else {
-        buffers.secondary = _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Create({
-            buffer: archiveSection.secondaryVoxels.buffer.buffer,
-            format: _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_0__.BinaryBufferFormat.Uint16,
-            byteLength: archiveSection.original.secondary.length,
-        });
-    }
-    const flags = archiveSection.original.storeFlags();
-    return {
-        ...(Object.keys(flags).length ? { flags } : {}),
-        ...(Object.keys(palettes).length ? { palettes } : {}),
-        buffers,
-    };
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Sector/ImportSector.js"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Sector/ImportSector.js ***!
-  \*******************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* binding */ ImportSector)
-/* harmony export */ });
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
-/* harmony import */ var _index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../index */ "../../packages/vlox/dist/World/index.js");
-/* harmony import */ var _Classes_ImportedSector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Classes/ImportedSector */ "../../packages/vlox/dist/World/Archive/Classes/ImportedSector.js");
-/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
-/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
-/* harmony import */ var _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer/index */ "../../packages/vlox/dist/Util/BinaryBuffer/index.js");
-/* harmony import */ var _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../Functions/Shared/LightSegments */ "../../packages/vlox/dist/World/Archive/Functions/Shared/LightSegments.js");
-
-
-
-
-
-
-
-
-function ImportSector(archivedSector, archiveData) {
-    const sector = new _index__WEBPACK_IMPORTED_MODULE_1__.Sector();
-    sector.setBuffer(_index__WEBPACK_IMPORTED_MODULE_1__.Sector.CreateNewBuffer());
-    sector.position[0] = archivedSector.position.x;
-    sector.position[1] = archivedSector.position.y;
-    sector.position[2] = archivedSector.position.z;
-    sector.loadFlags(archivedSector.flags);
-    sector.loadTimestamps(archivedSector.timestamps);
-    const importedSector = new _Classes_ImportedSector__WEBPACK_IMPORTED_MODULE_2__.ImportedSector(archivedSector);
-    const position = _amodx_math__WEBPACK_IMPORTED_MODULE_3__.Vector3Like.Create();
-    const sectionVolume = _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.section.volumne;
-    for (const importedSection of importedSector.sections) {
-        const archivedSection = importedSection.section;
-        const section = sector.sections[importedSection.sectionIndex];
-        archivedSection.flags && section.loadFlags(archivedSection.flags);
-        section.dirtyMap.fill(0xff);
-        const idsBuffer = importedSection.buffers.ids;
-        const levelBuffer = importedSection.buffers.level;
-        const secondaryBuffer = importedSection.buffers.secondary;
-        const lightBuffers = importedSection.buffers.light;
-        const sectionPalettes = importedSection.palettes;
-        const sectorPalettes = importedSection.sector.palettes;
-        const voxelReader = importedSection.sector.voxels;
-        let voxelIdLUT = null;
-        if (!idsBuffer.isValue && sectionPalettes.voxels) {
-            const paletteSize = sectionPalettes.voxels.size;
-            voxelIdLUT = new Uint16Array(paletteSize);
-            for (let p = 0; p < paletteSize; p++) {
-                const paletteValue = sectionPalettes.voxels.getValue(p);
-                voxelIdLUT[p] = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(paletteValue));
-            }
-        }
-        let secondaryIdLUT = null;
-        if (!secondaryBuffer.isValue && sectionPalettes.secondaryVoxels) {
-            const paletteSize = sectionPalettes.secondaryVoxels.size;
-            secondaryIdLUT = new Uint16Array(paletteSize);
-            for (let p = 0; p < paletteSize; p++) {
-                const paletteValue = sectionPalettes.secondaryVoxels.getValue(p);
-                secondaryIdLUT[p] = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(paletteValue));
-            }
-        }
-        if (idsBuffer.isValue) {
-            const voxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(idsBuffer.getValue(0)));
-            section.ids.fill(voxelId);
-        }
-        if (levelBuffer.isValue) {
-            let levelValue = levelBuffer.getValue(0);
-            if (sectionPalettes.level) {
-                levelValue = sectionPalettes.level.getValue(levelValue);
-            }
-            else if (sectorPalettes.level) {
-                levelValue = sectorPalettes.level.getValue(levelValue);
-            }
-            section.level.fill(levelValue);
-        }
-        const sunIsValue = lightBuffers.sun.isValue;
-        const redIsValue = lightBuffers.red.isValue;
-        const greenIsValue = lightBuffers.green.isValue;
-        const blueIsValue = lightBuffers.blue.isValue;
-        if (sunIsValue && redIsValue && greenIsValue && blueIsValue) {
-            let finalLight = 0;
-            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.sun(lightBuffers.sun.getValue(0), finalLight);
-            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.red(lightBuffers.red.getValue(0), finalLight);
-            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.green(lightBuffers.green.getValue(0), finalLight);
-            finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.blue(lightBuffers.blue.getValue(0), finalLight);
-            section.light.fill(finalLight);
-        }
-        const needsPerVoxelIds = !idsBuffer.isValue;
-        const needsPerVoxelLevel = !levelBuffer.isValue;
-        const needsPerVoxelSecondary = !secondaryBuffer.isValue;
-        const needsPerVoxelLight = !(sunIsValue &&
-            redIsValue &&
-            greenIsValue &&
-            blueIsValue);
-        if (!needsPerVoxelIds &&
-            !needsPerVoxelLevel &&
-            !needsPerVoxelSecondary &&
-            !needsPerVoxelLight) {
-            const staticId = section.ids[0];
-            const trueVoxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIdToTrueId[staticId];
-            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_5__.VoxelTagsRegister.VoxelTags[trueVoxelId]?.["dve_can_have_secondary"]) {
-                const secondaryValue = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(secondaryBuffer.getValue(0)));
-                section.secondary.fill(secondaryValue);
-            }
-            const staticSecondary = section.secondary[0];
-            if (staticId !== 0 || staticSecondary !== 0) {
-                for (let i = 0; i < sectionVolume; i++) {
-                    section.setHasVoxel(_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.voxel.getPositionFromIndex(i, position).y - 1, true);
-                }
-            }
-            continue;
-        }
-        const sunPalette = sectionPalettes.light.sun || sectorPalettes.light.sun;
-        const redPalette = sectionPalettes.light.red || sectorPalettes.light.red;
-        const greenPalette = sectionPalettes.light.green || sectorPalettes.light.green;
-        const bluePalette = sectionPalettes.light.blue || sectorPalettes.light.blue;
-        const sunIsNibble = lightBuffers.sun.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
-        const redIsNibble = lightBuffers.red.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
-        const greenIsNibble = lightBuffers.green.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
-        const blueIsNibble = lightBuffers.blue.format === _Util_BinaryBuffer_index__WEBPACK_IMPORTED_MODULE_6__.BinaryBufferFormat.NibbleArray;
-        for (let i = 0; i < sectionVolume; i++) {
-            let voxelId;
-            if (needsPerVoxelIds) {
-                const rawValue = idsBuffer.getValue(i);
-                if (voxelIdLUT) {
-                    voxelId = voxelIdLUT[rawValue];
-                }
-                else {
-                    voxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(rawValue));
-                }
-                section.ids[i] = voxelId;
-            }
-            else {
-                voxelId = section.ids[i];
-            }
-            if (needsPerVoxelLevel) {
-                let levelValue = levelBuffer.getValue(i);
-                if (sectionPalettes.level) {
-                    levelValue = sectionPalettes.level.getValue(levelValue);
-                }
-                else if (sectorPalettes.level) {
-                    levelValue = sectorPalettes.level.getValue(levelValue);
-                }
-                section.level[i] = levelValue;
-            }
-            if (needsPerVoxelLight) {
-                let finalLight = 0;
-                if (!sunIsValue) {
-                    let sunValue = lightBuffers.sun.getValue(i);
-                    if (!sunIsNibble && sunPalette) {
-                        sunValue = sunPalette.getValue(sunValue);
-                    }
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.sun(sunValue, finalLight);
-                }
-                else {
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.sun(lightBuffers.sun.getValue(0), finalLight);
-                }
-                if (!redIsValue) {
-                    let redValue = lightBuffers.red.getValue(i);
-                    if (!redIsNibble && redPalette) {
-                        redValue = redPalette.getValue(redValue);
-                    }
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.red(redValue, finalLight);
-                }
-                else {
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.red(lightBuffers.red.getValue(0), finalLight);
-                }
-                if (!greenIsValue) {
-                    let greenValue = lightBuffers.green.getValue(i);
-                    if (!greenIsNibble && greenPalette) {
-                        greenValue = greenPalette.getValue(greenValue);
-                    }
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.green(greenValue, finalLight);
-                }
-                else {
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.green(lightBuffers.green.getValue(0), finalLight);
-                }
-                if (!blueIsValue) {
-                    let blueValue = lightBuffers.blue.getValue(i);
-                    if (!blueIsNibble && bluePalette) {
-                        blueValue = bluePalette.getValue(blueValue);
-                    }
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.blue(blueValue, finalLight);
-                }
-                else {
-                    finalLight = _Functions_Shared_LightSegments__WEBPACK_IMPORTED_MODULE_7__.lightSemgnetSet.blue(lightBuffers.blue.getValue(0), finalLight);
-                }
-                section.light[i] = finalLight;
-            }
-            const trueVoxelId = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIdToTrueId[voxelId];
-            const rawSecondary = secondaryBuffer.getValue(i);
-            if (_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_5__.VoxelTagsRegister.VoxelTags[trueVoxelId]?.["dve_can_have_secondary"]) {
-                if (secondaryIdLUT) {
-                    section.secondary[i] = secondaryIdLUT[rawSecondary];
-                }
-                else {
-                    section.secondary[i] = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(...voxelReader.getVoxelData(rawSecondary));
-                }
-            }
-            else {
-                section.secondary[i] = 0;
-            }
-            if (section.ids[i] !== 0 || section.secondary[i] !== 0) {
-                section.setHasVoxel(_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.voxel.getPositionFromIndex(i, position).y - 1, true);
-            }
-        }
-    }
-    sector.setBitFlag(_index__WEBPACK_IMPORTED_MODULE_1__.Sector.FlagIds.stored, true);
-    return sector;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Sector/RemoveDuplicateSections.js"
-/*!******************************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Sector/RemoveDuplicateSections.js ***!
-  \******************************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   RemoveDuplicateSections: () => (/* binding */ RemoveDuplicateSections)
-/* harmony export */ });
-/* harmony import */ var _Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/BinaryBuffer */ "../../packages/vlox/dist/Util/BinaryBuffer/index.js");
-/* harmony import */ var _Shared_IntToString__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Shared/IntToString */ "../../packages/vlox/dist/World/Archive/Functions/Shared/IntToString.js");
-/* harmony import */ var _Shared__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Shared */ "../../packages/vlox/dist/World/Archive/Functions/Shared/index.js");
-
-
-
-function compareSection(section1, section2) {
-    if (Object.keys(section1).length != Object.keys(section2).length)
-        return false;
-    if (Object.keys(section1.buffers).length != Object.keys(section2.buffers).length)
-        return false;
-    if (section1.palettes &&
-        section2.palettes &&
-        Object.keys(section1.palettes).length !=
-            Object.keys(section2.palettes).length)
-        return false;
-    if (section1.palettes && !section2.palettes)
-        return false;
-    if (!section1.palettes && section2.palettes)
-        return false;
-    if (section1.palettes) {
-        if (section1.palettes.id && section2.palettes?.id) {
-            if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.id, section2.palettes.id))
-                return false;
-        }
-        else if ((!section1.palettes.id && section2.palettes?.id) ||
-            (section1.palettes.id && !section2.palettes?.id))
-            return false;
-        if (section1.palettes.secondary && section2.palettes?.secondary) {
-            if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.secondary, section2.palettes.secondary))
-                return false;
-        }
-        else if ((!section1.palettes.secondary && section2.palettes?.secondary) ||
-            (section1.palettes.secondary && !section2.palettes?.secondary))
-            return false;
-        if (section1.palettes.level && section2.palettes?.level) {
-            if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.level, section2.palettes.level))
-                return false;
-        }
-        else if ((!section1.palettes.level && section2.palettes?.level) ||
-            (section1.palettes.level && !section2.palettes?.level))
-            return false;
-        if (section1.palettes.light && section2.palettes?.light) {
-            for (const segment of _Shared__WEBPACK_IMPORTED_MODULE_2__.lightSegments) {
-                if (section1.palettes.light?.[segment] &&
-                    section2.palettes.light?.[segment]) {
-                    if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.palettes.light[segment], section2.palettes.light[segment]))
-                        return false;
-                }
-                else if ((!section1.palettes.light[segment] &&
-                    section2.palettes.light[segment]) ||
-                    (section1.palettes.light[segment] &&
-                        !section2.palettes.light[segment]))
-                    return false;
-            }
-        }
-        else if (!section1.palettes.light && section2.palettes?.light)
-            return false;
-    }
-    if (section1.buffers.id && section2.buffers.id) {
-        if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.id, section2.buffers.id))
-            return false;
-    }
-    else if ((!section1.buffers.id && section2.buffers.id) ||
-        (section1.buffers.id && !section2.buffers.id))
-        return false;
-    if (section1.buffers.secondary && section2.buffers.secondary) {
-        if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.secondary, section2.buffers.secondary))
-            return false;
-    }
-    else if ((!section1.buffers.secondary && section2.buffers.secondary) ||
-        (section1.buffers.secondary && !section2.buffers.secondary))
-        return false;
-    if (section1.buffers.light && section2.buffers?.light) {
-        for (const segment of _Shared__WEBPACK_IMPORTED_MODULE_2__.lightSegments) {
-            if (section1.buffers.light?.[segment] &&
-                section2.buffers.light?.[segment]) {
-                if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.light[segment], section2.buffers.light[segment]))
-                    return false;
-            }
-            else if ((!section1.buffers.light[segment] && section2.buffers.light[segment]) ||
-                (section1.buffers.light[segment] && !section2.buffers.light[segment]))
-                return false;
-        }
-    }
-    else if ((!section1.buffers.light && section2.buffers?.light) ||
-        (section1.buffers.light && !section2.buffers?.light))
-        return false;
-    if (section1.buffers.level && section2.buffers?.level) {
-        if (!_Util_BinaryBuffer__WEBPACK_IMPORTED_MODULE_0__.BinaryBuffer.Compare(section1.buffers.level, section2.buffers.level))
-            return false;
-    }
-    else if ((!section1.buffers.level && section2.buffers?.level) ||
-        (section1.buffers.level && !section2.buffers?.level))
-        return false;
-    return true;
-}
-function RemoveDuplicateSections(sector) {
-    const sectionsLength = sector.sections.length;
-    const sections = (sector.sections);
-    const newSections = [];
-    const added = new Set();
-    const duplicates = new Map();
-    for (let i = 0; i < sectionsLength; i++) {
-        const sectionA = sections[i];
-        newSections[i] = sectionA;
-        if (added.has(i))
-            continue;
-        for (let j = 0; j < sectionsLength; j++) {
-            if (i == j)
-                continue;
-            if (added.has(j))
-                continue;
-            const sectionB = sections[j];
-            if (compareSection(sectionA, sectionB)) {
-                let array = duplicates.get(sectionA);
-                if (!array) {
-                    array = [i];
-                    added.add(i);
-                    duplicates.set(sectionA, array);
-                }
-                added.add(j);
-                array.push(j);
-            }
-        }
-    }
-    const duplicateSections = {};
-    let dupIndex = 0;
-    for (const [section, indexes] of duplicates) {
-        const key = (0,_Shared_IntToString__WEBPACK_IMPORTED_MODULE_1__.uint16To4CharString)(dupIndex);
-        duplicateSections[key] = section;
-        for (const index of indexes) {
-            newSections[index] = key;
-        }
-        dupIndex++;
-    }
-    sector.sections = newSections;
-    sector.duplicates ??= {};
-    sector.duplicates.sections = duplicateSections;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Shared/BaseData.js"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Shared/BaseData.js ***!
-  \***************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   getBaseData: () => (/* binding */ getBaseData)
-/* harmony export */ });
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
-/* harmony import */ var _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Voxels/Archive/VoxelPaletteArechive */ "../../packages/vlox/dist/Voxels/Archive/VoxelPaletteArechive.js");
-
-
-
-function getBaseData(dimension) {
-    return {
-        dimension,
-        formatVersion: "",
-        engineVersion: _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__.EngineSettings.version,
-        dataKey: {
-            voxelPalette: _Voxels_Archive_VoxelPaletteArechive__WEBPACK_IMPORTED_MODULE_2__.VoxelArchivePalette.GetVoxelPaletteDataKey(),
-            ..._WorldSpaces__WEBPACK_IMPORTED_MODULE_0__.WorldSpaces.getDataKey(),
-        },
-    };
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Shared/IntToString.js"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Shared/IntToString.js ***!
-  \******************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   uint16To4CharString: () => (/* binding */ uint16To4CharString)
-/* harmony export */ });
-const charset = "0123456789ABCDEF";
-function uint16To4CharString(value) {
-    if (value < 0 || value > 0xffff) {
-        throw new RangeError("Value must be a 16-bit unsigned integer.");
-    }
-    const chars = [];
-    for (let i = 0; i < 4; i++) {
-        const charCode = (value >> (i * 4)) & 0x0f;
-        chars.unshift(charset[charCode]);
-    }
-    const result = chars.join("").replace(/^0+(?!$)/, "");
-    return result;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Shared/LightSegments.js"
-/*!********************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Shared/LightSegments.js ***!
-  \********************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   getLightBuffer: () => (/* binding */ getLightBuffer),
-/* harmony export */   lightSegments: () => (/* binding */ lightSegments),
-/* harmony export */   lightSemgnetGet: () => (/* binding */ lightSemgnetGet),
-/* harmony export */   lightSemgnetSet: () => (/* binding */ lightSemgnetSet)
-/* harmony export */ });
-/* harmony import */ var _Util_Binary_BinaryArrays__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/Binary/BinaryArrays */ "../../packages/vlox/dist/Util/Binary/BinaryArrays.js");
-/* harmony import */ var _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/Cursor/VoxelLightData */ "../../packages/vlox/dist/Voxels/Cursor/VoxelLightData.js");
-
-
-const lightData = new _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_1__.VoxelLightData();
-const lightSegments = [
-    "sun",
-    "red",
-    "green",
-    "blue",
-];
-const lightSemgnetGet = {
-    sun: (value) => lightData.getS(value),
-    red: (value) => lightData.getR(value),
-    green: (value) => lightData.getG(value),
-    blue: (value) => lightData.getB(value),
-};
-const lightSemgnetSet = {
-    sun: (value, source) => lightData.setS(value, source),
-    red: (value, source) => lightData.setR(value, source),
-    green: (value, source) => lightData.setG(value, source),
-    blue: (value, source) => lightData.setB(value, source),
-};
-function getLightBuffer(light, buffer) {
-    const array = new Uint8Array(buffer.length / 2);
-    for (let i = 0; i < buffer.length; i++) {
-        let l = 0;
-        if (light == "sun")
-            l = lightData.getS(buffer[i]);
-        if (light == "red")
-            l = lightData.getR(buffer[i]);
-        if (light == "green")
-            l = lightData.getG(buffer[i]);
-        if (light == "blue")
-            l = lightData.getB(buffer[i]);
-        (0,_Util_Binary_BinaryArrays__WEBPACK_IMPORTED_MODULE_0__.setNibbleArrayIndex)(array, i, l);
-    }
-    return array;
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/Functions/Shared/index.js"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/Functions/Shared/index.js ***!
-  \************************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   getBaseData: () => (/* reexport safe */ _BaseData__WEBPACK_IMPORTED_MODULE_0__.getBaseData),
-/* harmony export */   getLightBuffer: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.getLightBuffer),
-/* harmony export */   lightSegments: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.lightSegments),
-/* harmony export */   lightSemgnetGet: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.lightSemgnetGet),
-/* harmony export */   lightSemgnetSet: () => (/* reexport safe */ _LightSegments__WEBPACK_IMPORTED_MODULE_2__.lightSemgnetSet),
-/* harmony export */   uint16To4CharString: () => (/* reexport safe */ _IntToString__WEBPACK_IMPORTED_MODULE_1__.uint16To4CharString)
-/* harmony export */ });
-/* harmony import */ var _BaseData__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BaseData */ "../../packages/vlox/dist/World/Archive/Functions/Shared/BaseData.js");
-/* harmony import */ var _IntToString__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./IntToString */ "../../packages/vlox/dist/World/Archive/Functions/Shared/IntToString.js");
-/* harmony import */ var _LightSegments__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./LightSegments */ "../../packages/vlox/dist/World/Archive/Functions/Shared/LightSegments.js");
-
-
-
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Archive/InitTasks.js"
-/*!***********************************************************!*\
-  !*** ../../packages/vlox/dist/World/Archive/InitTasks.js ***!
-  \***********************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* binding */ InitTasks)
-/* harmony export */ });
-/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Functions_Sector_ArchiveSector__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Functions/Sector/ArchiveSector */ "../../packages/vlox/dist/World/Archive/Functions/Sector/ArchiveSector.js");
-/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _Functions_Sector_ImportSector__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Functions/Sector/ImportSector */ "../../packages/vlox/dist/World/Archive/Functions/Sector/ImportSector.js");
-/* harmony import */ var _Util_BinaryObject__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Util/BinaryObject */ "../../packages/vlox/dist/Util/BinaryObject.js");
-
-
-
-
-
-function runArchiveSector(location) {
-    const sector = _WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.sectors.get(...location);
-    if (!sector) {
-        console.warn([...location], _WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister._dimensions.get(0).sectors, sector);
-        throw new Error(`Sector at location ${location.toString()} does not exist`);
-    }
-    const archived = (0,_Functions_Sector_ArchiveSector__WEBPACK_IMPORTED_MODULE_1__["default"])({
-        location,
-    });
-    const transfers = [];
-    for (const section of archived.sections) {
-        if (typeof section == "string")
-            continue;
-        if (ArrayBuffer.isView(section.buffers.id?.buffer))
-            transfers.push(section.buffers.id.buffer);
-        if (ArrayBuffer.isView(section.buffers.light?.sun?.buffer))
-            transfers.push((section.buffers.light?.sun).buffer);
-        if (ArrayBuffer.isView(section.buffers.light?.red?.buffer))
-            transfers.push((section.buffers.light?.red).buffer);
-        if (ArrayBuffer.isView(section.buffers.light?.green?.buffer))
-            transfers.push((section.buffers.light?.green).buffer);
-        if (ArrayBuffer.isView(section.buffers.light?.blue?.buffer))
-            transfers.push((section.buffers.light?.blue).buffer);
-        if (ArrayBuffer.isView(section.buffers.secondary?.buffer))
-            transfers.push(section.buffers.secondary.buffer);
-        if (!section.palettes)
-            continue;
-        if (section.palettes.id)
-            transfers.push(section.palettes.id.buffer);
-    }
-    return [archived, transfers];
-}
-function InitTasks(props) {
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("archive-sector", async (location) => {
-        return runArchiveSector(location);
-    });
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("archive-sector-binary", async (location) => {
-        const [archived] = runArchiveSector(location);
-        try {
-            const compressed = await (0,_Util_BinaryObject__WEBPACK_IMPORTED_MODULE_4__.compressBinaryObject)(archived);
-            return [compressed, [compressed]];
-        }
-        catch (error) {
-            console.log(archived);
-            console.error(error);
-        }
-        return [null, []];
-    });
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("import-sector", async (archived) => {
-        const importedSector = (0,_Functions_Sector_ImportSector__WEBPACK_IMPORTED_MODULE_3__["default"])(archived, {});
-        props.worldThread.runTask("load-sector", [
-            [
-                _WorldRegister__WEBPACK_IMPORTED_MODULE_2__.WorldRegister.dimensions._dimensionMap.get(archived.dimension) || 0,
-                archived.position.x,
-                archived.position.y,
-                archived.position.z,
-            ],
-            importedSector.buffer,
-        ], importedSector.buffer instanceof ArrayBuffer
-            ? [importedSector.buffer]
-            : []);
-    });
-    _amodx_threads__WEBPACK_IMPORTED_MODULE_0__.Threads.registerTask("import-sector-binary", async ([location, archived]) => {
-        const archivedSector = await (0,_Util_BinaryObject__WEBPACK_IMPORTED_MODULE_4__.expandBinaryObject)(archived, true);
-        const importedSector = (0,_Functions_Sector_ImportSector__WEBPACK_IMPORTED_MODULE_3__["default"])(archivedSector, {});
-        props.worldThread.runTask("load-sector", [location, importedSector.buffer], importedSector.buffer instanceof ArrayBuffer
-            ? [importedSector.buffer]
-            : []);
-    });
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox/dist/World/Sector/SectorHeightMap.js"
-/*!****************************************************************!*\
-  !*** ../../packages/vlox/dist/World/Sector/SectorHeightMap.js ***!
-  \****************************************************************/
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   SectorHeightMap: () => (/* binding */ SectorHeightMap)
-/* harmony export */ });
-/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Math/CardinalNeighbors */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
-/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
-
-
-
-class SectorHeightMap {
-    /**
-     * Gets the relative height of the sector. Meaning will get the tallest sector in a square around it.
-     */
-    static getRelative(location) {
-        location = [...location];
-        const sectionWidth = _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.section.bounds.x;
-        const sectionDepth = _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.section.bounds.z;
-        let maxHeight = -Infinity;
-        const [dimension, x, y, z] = location;
-        for (const check of _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__.MooreNeighborhood2D) {
-            location[1] = check[0] * sectionWidth + x;
-            location[3] = check[1] * sectionDepth + z;
-            const height = this.getAbsolute(...location);
-            if (height > maxHeight) {
-                maxHeight = height;
-            }
-        }
-        return maxHeight;
-    }
-    /**
-     * Gets the exact heigh of the single sector.
-     */
-    static getAbsolute(dimension, x, sy, z) {
-        const sector = _WorldRegister__WEBPACK_IMPORTED_MODULE_1__.WorldRegister.sectors.get(dimension, x, sy, z);
-        if (!sector)
-            return _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.world.bounds.MinY;
-        if (sector.sections.length == 0)
-            return _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.world.bounds.MinY;
-        let maxHeight = _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.world.bounds.MinY;
-        const positon = [x, sy, z];
-        let y = positon[1];
-        for (let i = 0; i < sector.sections.length; i++) {
-            const section = sector.sections[i];
-            if (!section)
-                continue;
-            const sectionPOS = section.getPosition();
-            let [sectionMin, sectionMax] = section.getMinMax();
-            if (Math.abs(sectionMax) == Infinity)
-                continue;
-            sectionMax = sectionPOS[1] + sectionMax;
-            if (maxHeight < sectionMax) {
-                maxHeight = sectionMax;
-            }
-        }
-        return maxHeight + 1;
-    }
-}
-
-
 /***/ }
 
 /******/ 	});
@@ -7879,7 +8079,7 @@ class SectorHeightMap {
 /******/ 	__webpack_require__.x = () => {
 /******/ 		// Load entry module and return exports
 /******/ 		// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Templates_Full_FullVoxelTemplate_js-packages_vlox_dist_Voxels_index_js","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Tasks_Paint_Erase_EraseVoxel_js-packages_vlox_dist_Tasks_Paint_Erase_Erase-dae511"], () => (__webpack_require__("./src/Contexts/Generator/index.ts")))
+/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["packages_vlox_src_Contexts_Base_ThreadManager_ts-packages_vlox_src_Util_LocationData_ts-packa-9d97f7","packages_vlox_src_Templates_Full_FullVoxelTemplate_ts-packages_vlox_src_Voxels_index_ts","packages_vlox_src_Contexts_Base_Remote_InitDataSync_ts-packages_vlox_src_Tasks_TasksIds_ts-pa-865dc2","packages_vlox_src_Tasks_Paint_Erase_EraseVoxel_ts-packages_vlox_src_Tasks_Paint_Erase_EraseVo-be3ab9"], () => (__webpack_require__("./src/Contexts/Generator/index.ts")))
 /******/ 		__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 		return __webpack_exports__;
 /******/ 	};
@@ -8093,7 +8293,7 @@ class SectorHeightMap {
 /******/ 	(() => {
 /******/ 		var next = __webpack_require__.x;
 /******/ 		__webpack_require__.x = () => {
-/******/ 			return Promise.all(["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Templates_Full_FullVoxelTemplate_js-packages_vlox_dist_Voxels_index_js","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Tasks_Paint_Erase_EraseVoxel_js-packages_vlox_dist_Tasks_Paint_Erase_Erase-dae511"].map(__webpack_require__.e, __webpack_require__)).then(next);
+/******/ 			return Promise.all(["packages_vlox_src_Contexts_Base_ThreadManager_ts-packages_vlox_src_Util_LocationData_ts-packa-9d97f7","packages_vlox_src_Templates_Full_FullVoxelTemplate_ts-packages_vlox_src_Voxels_index_ts","packages_vlox_src_Contexts_Base_Remote_InitDataSync_ts-packages_vlox_src_Tasks_TasksIds_ts-pa-865dc2","packages_vlox_src_Tasks_Paint_Erase_EraseVoxel_ts-packages_vlox_src_Tasks_Paint_Erase_EraseVo-be3ab9"].map(__webpack_require__.e, __webpack_require__)).then(next);
 /******/ 		};
 /******/ 	})();
 /******/ 	
