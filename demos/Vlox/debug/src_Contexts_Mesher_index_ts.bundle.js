@@ -2,18 +2,35 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "../../packages/vlox/src/Contexts/Mesher/DivineVoxelEngineMesher.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/Mesher/DivineVoxelEngineMesher.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "./src/Contexts/Mesher/index.ts"
+/*!**************************************!*\
+  !*** ./src/Contexts/Mesher/index.ts ***!
+  \**************************************/
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _divinevoxel_vlox_Init_StartMesher__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartMesher */ "../../packages/vlox/dist/Init/StartMesher.js");
+
+await (0,_divinevoxel_vlox_Init_StartMesher__WEBPACK_IMPORTED_MODULE_0__.StartMesher)({});
+
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } }, 1);
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Contexts/Mesher/DivineVoxelEngineMesher.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/Mesher/DivineVoxelEngineMesher.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DivineVoxelEngineMesher: () => (/* binding */ DivineVoxelEngineMesher)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _MesherTheads_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MesherTheads.js */ "../../packages/vlox/src/Contexts/Mesher/MesherTheads.ts");
+/* harmony import */ var _MesherTheads_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MesherTheads.js */ "../../packages/vlox/dist/Contexts/Mesher/MesherTheads.js");
 //threadcomm
 
 
@@ -32,18 +49,18 @@ class DivineVoxelEngineMesher {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/Mesher/MesherTheads.ts"
-/*!***************************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/Mesher/MesherTheads.ts ***!
-  \***************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Contexts/Mesher/MesherTheads.js"
+/*!****************************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/Mesher/MesherTheads.js ***!
+  \****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MesherThreadsManager: () => (/* binding */ MesherThreadsManager)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager */ "../../packages/vlox/src/Contexts/Base/ThreadManager.ts");
+/* harmony import */ var _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager */ "../../packages/vlox/dist/Contexts/Base/ThreadManager.js");
 
 
 const world = _amodx_threads___WEBPACK_IMPORTED_MODULE_0__.Threads.createThread("world");
@@ -62,40 +79,40 @@ class MesherThreadsManager extends _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/Mesher/index.ts"
-/*!********************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/Mesher/index.ts ***!
-  \********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Contexts/Mesher/index.js"
+/*!*********************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/Mesher/index.js ***!
+  \*********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DivineVoxelEngineMesher: () => (/* reexport safe */ _DivineVoxelEngineMesher_js__WEBPACK_IMPORTED_MODULE_0__.DivineVoxelEngineMesher)
 /* harmony export */ });
-/* harmony import */ var _DivineVoxelEngineMesher_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DivineVoxelEngineMesher.js */ "../../packages/vlox/src/Contexts/Mesher/DivineVoxelEngineMesher.ts");
+/* harmony import */ var _DivineVoxelEngineMesher_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DivineVoxelEngineMesher.js */ "../../packages/vlox/dist/Contexts/Mesher/DivineVoxelEngineMesher.js");
 
 
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Init/StartMesher.ts"
-/*!***************************************************!*\
-  !*** ../../packages/vlox/src/Init/StartMesher.ts ***!
-  \***************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Init/StartMesher.js"
+/*!****************************************************!*\
+  !*** ../../packages/vlox/dist/Init/StartMesher.js ***!
+  \****************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   StartMesher: () => (/* binding */ StartMesher)
 /* harmony export */ });
-/* harmony import */ var _Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitDataSync */ "../../packages/vlox/src/Contexts/Base/Remote/InitDataSync.ts");
+/* harmony import */ var _Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitDataSync */ "../../packages/vlox/dist/Contexts/Base/Remote/InitDataSync.js");
 /* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Util_Environment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Util/Environment */ "../../packages/vlox/src/Util/Environment.ts");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _Mesher_InitTask__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Mesher/InitTask */ "../../packages/vlox/src/Mesher/InitTask.ts");
-/* harmony import */ var _Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitWorldDataSync */ "../../packages/vlox/src/Contexts/Base/Remote/InitWorldDataSync.ts");
-/* harmony import */ var _Mesher_InitMesher__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Mesher/InitMesher */ "../../packages/vlox/src/Mesher/InitMesher.ts");
-/* harmony import */ var _Contexts_Mesher__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Contexts/Mesher */ "../../packages/vlox/src/Contexts/Mesher/index.ts");
+/* harmony import */ var _Util_Environment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Util/Environment */ "../../packages/vlox/dist/Util/Environment.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _Mesher_InitTask__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Mesher/InitTask */ "../../packages/vlox/dist/Mesher/InitTask.js");
+/* harmony import */ var _Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitWorldDataSync */ "../../packages/vlox/dist/Contexts/Base/Remote/InitWorldDataSync.js");
+/* harmony import */ var _Mesher_InitMesher__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Mesher/InitMesher */ "../../packages/vlox/dist/Mesher/InitMesher.js");
+/* harmony import */ var _Contexts_Mesher__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Contexts/Mesher */ "../../packages/vlox/dist/Contexts/Mesher/index.js");
 
 
 
@@ -142,23 +159,23 @@ async function StartMesher(data = {}) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/InitTask.ts"
-/*!**************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/InitTask.ts ***!
-  \**************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/InitTask.js"
+/*!***************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/InitTask.js ***!
+  \***************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _Voxels_MeshSection__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Voxels/MeshSection */ "../../packages/vlox/src/Mesher/Voxels/MeshSection.ts");
-/* harmony import */ var _Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Tasks/TasksIds */ "../../packages/vlox/src/Tasks/TasksIds.ts");
-/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Util/LocationData */ "../../packages/vlox/src/Util/LocationData.ts");
-/* harmony import */ var _Voxels_MeshSectionSnapShot__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Voxels/MeshSectionSnapShot */ "../../packages/vlox/src/Mesher/Voxels/MeshSectionSnapShot.ts");
-/* harmony import */ var _World_SnapShot_SectionSnapShot__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../World/SnapShot/SectionSnapShot */ "../../packages/vlox/src/World/SnapShot/SectionSnapShot.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _Voxels_MeshSection__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Voxels/MeshSection */ "../../packages/vlox/dist/Mesher/Voxels/MeshSection.js");
+/* harmony import */ var _Tasks_TasksIds__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Tasks/TasksIds */ "../../packages/vlox/dist/Tasks/TasksIds.js");
+/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
+/* harmony import */ var _Voxels_MeshSectionSnapShot__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Voxels/MeshSectionSnapShot */ "../../packages/vlox/dist/Mesher/Voxels/MeshSectionSnapShot.js");
+/* harmony import */ var _World_SnapShot_SectionSnapShot__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../World/SnapShot/SectionSnapShot */ "../../packages/vlox/dist/World/SnapShot/SectionSnapShot.js");
 
 
 
@@ -208,18 +225,18 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/Base/CompactVoxelSectionMesh.ts"
-/*!*****************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/Base/CompactVoxelSectionMesh.ts ***!
-  \*****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Base/CompactVoxelSectionMesh.js"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Base/CompactVoxelSectionMesh.js ***!
+  \******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CompactVoxelSectionMesh: () => (/* binding */ CompactVoxelSectionMesh)
 /* harmony export */ });
-/* harmony import */ var _Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.ts");
-/* harmony import */ var _Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/src/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.ts");
+/* harmony import */ var _Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.js");
+/* harmony import */ var _Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.js");
 
 
 const meshData = new _Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_1__.CompactedMeshData();
@@ -330,32 +347,30 @@ function CompactVoxelSectionMesh(location, tools, transfers = []) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/Base/MeshSectionBase.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/Base/MeshSectionBase.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Base/MeshSectionBase.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Base/MeshSectionBase.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshSectionBase: () => (/* binding */ MeshSectionBase),
 /* harmony export */   meshVoxel: () => (/* binding */ meshVoxel)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces.js */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Models/VoxelGeometryBuilderCacheSpace.js */ "../../packages/vlox/src/Mesher/Voxels/Models/VoxelGeometryBuilderCacheSpace.ts");
-/* harmony import */ var _Geometry_VoxelMeshBVHBuilder__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Geometry/VoxelMeshBVHBuilder */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.ts");
+/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Models/VoxelGeometryBuilderCacheSpace.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/VoxelGeometryBuilderCacheSpace.js");
+/* harmony import */ var _Geometry_VoxelMeshBVHBuilder__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Geometry/VoxelMeshBVHBuilder */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Models/RenderedMaterials */ "../../packages/vlox/src/Mesher/Voxels/Models/RenderedMaterials.ts");
-/* harmony import */ var _CompactVoxelSectionMesh__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./CompactVoxelSectionMesh */ "../../packages/vlox/src/Mesher/Voxels/Base/CompactVoxelSectionMesh.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _BuildVoxel__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./BuildVoxel */ "../../packages/vlox/src/Mesher/Voxels/Base/BuildVoxel.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../../Water/Simulation/WaterStateExtractor */ "../../packages/vlox/src/Water/Simulation/WaterStateExtractor.ts");
-/* harmony import */ var _Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../../Water/Surface/WaterSurfaceMesher */ "../../packages/vlox/src/Water/Surface/WaterSurfaceMesher.ts");
+/* harmony import */ var _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Models/RenderedMaterials */ "../../packages/vlox/dist/Mesher/Voxels/Models/RenderedMaterials.js");
+/* harmony import */ var _CompactVoxelSectionMesh__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./CompactVoxelSectionMesh */ "../../packages/vlox/dist/Mesher/Voxels/Base/CompactVoxelSectionMesh.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _BuildVoxel__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./BuildVoxel */ "../../packages/vlox/dist/Mesher/Voxels/Base/BuildVoxel.js");
+/* harmony import */ var _Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../Water/Simulation/WaterStateExtractor */ "../../packages/vlox/dist/Water/Simulation/WaterStateExtractor.js");
+/* harmony import */ var _Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../../Water/Surface/WaterSurfaceMesher */ "../../packages/vlox/dist/Water/Surface/WaterSurfaceMesher.js");
 //data
 
 //tools
-
 
 
 
@@ -454,13 +469,8 @@ function MeshSectionBase(worldCursor, sectionCursor, location, transfers = []) {
         section.setBuried(i, !addedVoxel);
     }
     // Dedicated water surface meshing (Phase 2)
-    const seaLevel = _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_8__.EngineSettings.settings.terrain.seaLevel ?? 32;
-    const waterBand = {
-        minSurfaceY: seaLevel - 2,
-        maxSurfaceY: seaLevel + 2,
-    };
-    const waterGrid = (0,_Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_9__.extractWaterState)(worldCursor, sectionCursor, waterBand);
-    (0,_Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_10__.meshWaterSurface)(waterGrid, worldCursor, waterBand);
+    const waterGrid = (0,_Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_8__.extractWaterState)(worldCursor, sectionCursor);
+    (0,_Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_9__.meshWaterSurface)(waterGrid);
     const meshed = [];
     for (let i = 0; i < _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__.RenderedMaterials.meshers.length; i++) {
         const mesher = _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__.RenderedMaterials.meshers[i];
@@ -496,33 +506,33 @@ function MeshSectionBase(worldCursor, sectionCursor, location, transfers = []) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/Base/MeshSectionSurfaceNets.ts"
-/*!****************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/Base/MeshSectionSurfaceNets.ts ***!
-  \****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Base/MeshSectionSurfaceNets.js"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Base/MeshSectionSurfaceNets.js ***!
+  \*****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshSectionSurfaceNets: () => (/* binding */ MeshSectionSurfaceNets)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces.js */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Models/VoxelGeometryBuilderCacheSpace.js */ "../../packages/vlox/src/Mesher/Voxels/Models/VoxelGeometryBuilderCacheSpace.ts");
-/* harmony import */ var _Geometry_VoxelMeshBVHBuilder__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Geometry/VoxelMeshBVHBuilder */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.ts");
+/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Models/VoxelGeometryBuilderCacheSpace.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/VoxelGeometryBuilderCacheSpace.js");
+/* harmony import */ var _Geometry_VoxelMeshBVHBuilder__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Geometry/VoxelMeshBVHBuilder */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Models/RenderedMaterials */ "../../packages/vlox/src/Mesher/Voxels/Models/RenderedMaterials.ts");
-/* harmony import */ var _CompactVoxelSectionMesh__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./CompactVoxelSectionMesh */ "../../packages/vlox/src/Mesher/Voxels/Base/CompactVoxelSectionMesh.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../Voxels/Data/GeometryLUT */ "../../packages/vlox/src/Voxels/Data/GeometryLUT.ts");
-/* harmony import */ var _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Geometry/Primitives/Quad */ "../../packages/vlox/src/Mesher/Geometry/Primitives/Quad.ts");
-/* harmony import */ var _Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Geometry/VoxelGeometryBuilder */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelGeometryBuilder.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../../Math/UtilFunctions */ "../../packages/vlox/src/Math/UtilFunctions.ts");
-/* harmony import */ var _Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../Models/Common/Faces/ShadeSurfaceNetsFace */ "../../packages/vlox/src/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.ts");
-/* harmony import */ var _Models_Common_GetTexture__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../Models/Common/GetTexture */ "../../packages/vlox/src/Mesher/Voxels/Models/Common/GetTexture.ts");
-/* harmony import */ var _Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../Models/Nodes/Types/QuadVoxelGometryNodeTypes */ "../../packages/vlox/src/Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes.ts");
-/* harmony import */ var _Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../../../Water/Simulation/WaterStateExtractor */ "../../packages/vlox/src/Water/Simulation/WaterStateExtractor.ts");
-/* harmony import */ var _Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../../../Water/Surface/WaterSurfaceMesher */ "../../packages/vlox/src/Water/Surface/WaterSurfaceMesher.ts");
+/* harmony import */ var _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Models/RenderedMaterials */ "../../packages/vlox/dist/Mesher/Voxels/Models/RenderedMaterials.js");
+/* harmony import */ var _CompactVoxelSectionMesh__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./CompactVoxelSectionMesh */ "../../packages/vlox/dist/Mesher/Voxels/Base/CompactVoxelSectionMesh.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../Voxels/Data/GeometryLUT */ "../../packages/vlox/dist/Voxels/Data/GeometryLUT.js");
+/* harmony import */ var _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Geometry/Primitives/Quad */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Quad.js");
+/* harmony import */ var _Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Geometry/VoxelGeometryBuilder */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelGeometryBuilder.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../../Math/UtilFunctions */ "../../packages/vlox/dist/Math/UtilFunctions.js");
+/* harmony import */ var _Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../Models/Common/Faces/ShadeSurfaceNetsFace */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.js");
+/* harmony import */ var _Models_Common_GetTexture__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../Models/Common/GetTexture */ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/GetTexture.js");
+/* harmony import */ var _Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../Models/Nodes/Types/QuadVoxelGometryNodeTypes */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes.js");
+/* harmony import */ var _Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../../../Water/Simulation/WaterStateExtractor */ "../../packages/vlox/dist/Water/Simulation/WaterStateExtractor.js");
+/* harmony import */ var _Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../../../Water/Surface/WaterSurfaceMesher */ "../../packages/vlox/dist/Water/Surface/WaterSurfaceMesher.js");
 
 
 
@@ -546,15 +556,6 @@ const ArgIndexes = _Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORT
 function getIsoThreshold() {
     return _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__.EngineSettings.settings.terrain.surfaceNetsIsoLevel / 15;
 }
-/**
- * Fluid iso threshold.
- * Water is painted with level=7 → density 7/15 ≈ 0.467.
- * Threshold of 4/15 ≈ 0.267 ensures any voxel with level >= 4 counts as
- * "inside" the fluid volume while still allowing the top fluid cell to
- * terminate cleanly against real air above sea level.
- */
-const FLUID_ISO_THRESHOLD = 4 / 15;
-const FLUID_SURFACE_HEIGHT = 6 / 7;
 // 8 corners of a 2x2x2 cube, starting from (0,0,0)
 const CORNER_OFFSETS = [
     [0, 0, 0], // 0
@@ -588,20 +589,11 @@ const emitQuad = _Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__.Quad.Cre
 const _qPos = [
     [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0],
 ];
-const _fluidBottomPos = [
-    [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0],
-];
-const _fluidClosurePos = [
-    [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0],
-];
-const _fluidCornerState = new Uint8Array(4);
 // ─── Module-level typed buffers ───────────────────────────────────────────────
 // All reused across calls to avoid GC pressure.
 // Terrain solid density field
 let _densityGrid = null;
 let _lastDensitySize = 0;
-// Fluid density field (separate from terrain — different threshold, different material)
-let _fluidGrid = null;
 // Terrain surface vertices
 let _vertX = null;
 let _vertY = null;
@@ -609,18 +601,11 @@ let _vertZ = null;
 let _vertMat = null;
 let _vertExists = null;
 let _lastVertSize = 0;
-// Fluid surface vertices (flat layer with wave displacement)
-let _fluidVertX = null;
-let _fluidVertY = null;
-let _fluidVertZ = null;
-let _fluidVertMat = null;
-let _fluidVertExists = null;
 // Per-cell corner density scratch buffer
 const _cornerDensities = new Float64Array(8);
 function ensureBuffers(densitySize, vertSize) {
     if (densitySize > _lastDensitySize) {
         _densityGrid = new Float32Array(densitySize);
-        _fluidGrid = new Float32Array(densitySize);
         _lastDensitySize = densitySize;
     }
     if (vertSize > _lastVertSize) {
@@ -629,11 +614,6 @@ function ensureBuffers(densitySize, vertSize) {
         _vertZ = new Float32Array(vertSize);
         _vertMat = new Int16Array(vertSize);
         _vertExists = new Uint8Array(vertSize);
-        _fluidVertX = new Float32Array(vertSize);
-        _fluidVertY = new Float32Array(vertSize);
-        _fluidVertZ = new Float32Array(vertSize);
-        _fluidVertMat = new Int16Array(vertSize);
-        _fluidVertExists = new Uint8Array(vertSize);
         _lastVertSize = vertSize;
     }
 }
@@ -643,177 +623,19 @@ function ensureBuffers(densitySize, vertSize) {
 let _dpX = 0, _dpZ = 0; // density point strides
 let _cvX = 0, _cvZ = 0; // cell vertex strides
 let _gridX = 0, _gridY = 0, _gridZ = 0;
-const _fluidNeighborSample = [0, 0, 0];
 function densityPointIndex(lx, ly, lz) {
     return (ly + 1) * _dpX * _dpZ + (lx + 1) * _dpZ + (lz + 1);
 }
 function cellVertIndex(lx, ly, lz) {
     return (ly + 1) * _cvX * _cvZ + (lx + 1) * _cvZ + (lz + 1);
 }
-function isCellVertInBounds(lx, ly, lz) {
-    return lx >= -1 && lx < _gridX && ly >= -1 && ly < _gridY && lz >= -1 && lz < _gridZ;
-}
-function sampleNearbyFluidVertex(lx, ly, lz, out) {
-    let count = 0;
-    let sumX = 0;
-    let sumY = 0;
-    let sumZ = 0;
-    for (let dy = 0; dy >= -1; dy--) {
-        for (let dx = -1; dx <= 1; dx++) {
-            for (let dz = -1; dz <= 1; dz++) {
-                const nx = lx + dx;
-                const ny = ly + dy;
-                const nz = lz + dz;
-                if (!isCellVertInBounds(nx, ny, nz))
-                    continue;
-                const ni = cellVertIndex(nx, ny, nz);
-                if (!_fluidVertExists[ni])
-                    continue;
-                sumX += _fluidVertX[ni];
-                sumY += _fluidVertY[ni];
-                sumZ += _fluidVertZ[ni];
-                count++;
-            }
-        }
-    }
-    if (!count)
-        return false;
-    out[0] = sumX / count;
-    out[1] = sumY / count;
-    out[2] = sumZ / count;
-    return true;
-}
-function sampleFluidCornerHeight(lx, ly, lz, fallbackY) {
-    let sumY = 0;
-    let count = 0;
-    for (let dx = -1; dx <= 0; dx++) {
-        for (let dz = -1; dz <= 0; dz++) {
-            const nx = lx + dx;
-            const ny = ly;
-            const nz = lz + dz;
-            if (!isCellVertInBounds(nx, ny, nz))
-                continue;
-            const ni = cellVertIndex(nx, ny, nz);
-            if (!_fluidVertExists[ni])
-                continue;
-            sumY += _fluidVertY[ni];
-            count++;
-        }
-    }
-    if (!count)
-        return fallbackY;
-    return sumY / count;
-}
-function resolveFluidCornerPosition(qi, qlx, qly, qlz, out) {
-    const hasFluidVertex = _fluidVertExists[qi] === 1;
-    const hasTerrainVertex = _vertExists[qi] === 1;
-    const hasFluidNeighbors = sampleNearbyFluidVertex(qlx, qly, qlz, _fluidNeighborSample);
-    if (hasFluidVertex) {
-        out[0] = _fluidVertX[qi];
-        out[1] = sampleFluidCornerHeight(qlx, qly, qlz, _fluidVertY[qi]);
-        out[2] = _fluidVertZ[qi];
-        return 1;
-    }
-    if (hasTerrainVertex) {
-        if (hasFluidNeighbors) {
-            out[0] = _vertX[qi];
-            const cornerFluidY = sampleFluidCornerHeight(qlx, qly, qlz, _fluidNeighborSample[1]);
-            out[1] = getCoastalFluidSurfaceY(cornerFluidY, _vertY[qi]);
-            out[2] = _vertZ[qi];
-        }
-        else {
-            out[0] = _vertX[qi];
-            out[1] = _vertY[qi];
-            out[2] = _vertZ[qi];
-        }
-        return hasFluidNeighbors ? 2 : 0;
-    }
-    if (hasFluidNeighbors) {
-        out[0] = _fluidNeighborSample[0];
-        out[1] = sampleFluidCornerHeight(qlx, qly, qlz, _fluidNeighborSample[1]);
-        out[2] = _fluidNeighborSample[2];
-        return 2;
-    }
-    out[0] = qlx + 0.5;
-    out[1] = qly + FLUID_SURFACE_HEIGHT;
-    out[2] = qlz + 0.5;
-    return 0;
-}
-function resolveFluidBottomPosition(qi, top, out) {
-    if (_vertExists[qi]) {
-        out[0] = _vertX[qi];
-        out[1] = _vertY[qi];
-        out[2] = _vertZ[qi];
-        return;
-    }
-    out[0] = top[0];
-    out[1] = top[1] - 0.3;
-    out[2] = top[2];
-}
-function emitFluidClosureQuad(builder, worldCursor, positions, wx, wy, wz, fluidX, fluidY, fluidZ) {
-    emitQuad.setPositions(positions);
-    emitQuad.setUVs(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__.Quad.FullUVs);
-    emitQuad.doubleSided = true;
-    builder.origin.x = 0;
-    builder.origin.y = 0;
-    builder.origin.z = 0;
-    builder.position.x = wx;
-    builder.position.y = wy;
-    builder.position.z = wz;
-    builder.nVoxel = worldCursor;
-    const fluidVoxel = worldCursor.getVoxel(fluidX, fluidY, fluidZ);
-    if (!fluidVoxel)
-        return;
-    builder.voxel = fluidVoxel;
-    builder.vars.light.setAll(15);
-    builder.vars.ao.setAll(0);
-    // Force the closure strip to inherit top-water shading/texture so it doesn't
-    // read like a separate colored wall when visible near shore.
-    (0,_Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_12__.ShadeSurfaceNetsFace)(builder, 0 /* VoxelFaces.Up */, positions);
-    resolveTexture(builder, worldCursor, fluidX, fluidY, fluidZ, 0 /* VoxelFaces.Up */, emitQuad);
-    builder.startConstruction();
-    (0,_Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__.addVoxelQuad)(builder, emitQuad);
-    builder.updateBounds(emitQuad.bounds);
-    builder.endConstruction();
-}
-function getCoastalFluidSurfaceY(surfaceY, terrainY) {
-    const terrainDelta = terrainY - surfaceY;
-    if (terrainDelta <= -0.35)
-        return surfaceY;
-    const coastalBlend = Math.max(0, Math.min(1, (terrainDelta + 0.35) / 0.85));
-    const raisedSurface = Math.min(surfaceY + 0.45, terrainY + 0.06);
-    return surfaceY * (1 - coastalBlend) + raisedSurface * coastalBlend;
-}
-function getFluidSurfaceHeightFromVoxel(nVoxel, x, y, z, fallbackY) {
-    const voxel = nVoxel.getVoxel(x, y, z);
-    if (!voxel || !voxel.isRenderable() || !voxel.substanceTags["dve_is_liquid"]) {
-        return fallbackY;
-    }
-    const level = voxel.getLevel();
-    const levelState = voxel.getLevelState();
-    if (levelState === 1 && level < 7) {
-        return y + (1 - level / 7) * FLUID_SURFACE_HEIGHT;
-    }
-    return y + FLUID_SURFACE_HEIGHT;
-}
 /**
  * Terrain solid density — reads opaque voxels only (foundHash == 2).
- * Transparent/fluid voxels return 0 so they don't affect the terrain surface.
+ * Transparent and liquid voxels return 0 so they don't affect the terrain surface.
  */
 function getSolidDensity(nVoxel, x, y, z) {
     const hashed = space.getHash(nVoxel, x, y, z);
     if (space.foundHash[hashed] !== 2)
-        return 0;
-    return space.levelCache[hashed] / 15;
-}
-/**
- * Fluid density — reads liquid transparent voxels only (foundHash == 3 AND
- * liquidCache == 1).  Non-liquid transparents like grass, leaves, glass are
- * excluded so they don't inject phantom fluid into the density field.
- */
-function getFluidDensity(nVoxel, x, y, z) {
-    const hashed = space.getHash(nVoxel, x, y, z);
-    if (space.foundHash[hashed] !== 3 || !space.liquidCache[hashed])
         return 0;
     return space.levelCache[hashed] / 15;
 }
@@ -825,48 +647,6 @@ function getMaterialIndex(nVoxel, x, y, z) {
     if (space.foundHash[hashed] !== 2)
         return -1;
     return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.materialMap[space.trueVoxelCache[hashed]];
-}
-/**
- * Get the material index for a fluid voxel (foundHash == 3) at the given
- * position, or search the 6 face-neighbors for the nearest fluid voxel.
- * Used for fluid quads at injected terrain cells where the cell itself
- * is solid but the water surface extends over it.
- */
-function getFluidMaterialNearby(nVoxel, x, y, z) {
-    // Direct lookup
-    let h = space.getHash(nVoxel, x, y, z);
-    if (space.foundHash[h] === 3 && space.liquidCache[h])
-        return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.materialMap[space.trueVoxelCache[h]];
-    // Búsqueda extendida hacia el interior de la isla (para garantizar que el quad se emite)
-    for (let dy = 0; dy >= -1; dy--) {
-        for (let dx = -2; dx <= 2; dx++) {
-            for (let dz = -2; dz <= 2; dz++) {
-                h = space.getHash(nVoxel, x + dx, y + dy, z + dz);
-                if (space.foundHash[h] === 3 && space.liquidCache[h])
-                    return _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__.VoxelLUT.materialMap[space.trueVoxelCache[h]];
-            }
-        }
-    }
-    return -1;
-}
-/**
- * Find the world position of the nearest fluid voxel (foundHash == 3)
- * for texture/shader lookup on coast-transition quads.
- */
-function findNearbyFluidVoxel(nVoxel, x, y, z) {
-    let h = space.getHash(nVoxel, x, y, z);
-    if (space.foundHash[h] === 3 && space.liquidCache[h])
-        return [x, y, z];
-    for (let dy = 0; dy >= -1; dy--) {
-        for (let dx = -2; dx <= 2; dx++) {
-            for (let dz = -2; dz <= 2; dz++) {
-                h = space.getHash(nVoxel, x + dx, y + dy, z + dz);
-                if (space.foundHash[h] === 3 && space.liquidCache[h])
-                    return [x + dx, y + dy, z + dz];
-            }
-        }
-    }
-    return [x, y, z];
 }
 /**
  * Resolve the texture index for a solid voxel via its geometry model.
@@ -1030,37 +810,6 @@ function emitSolidQuad(builder, worldCursor, positions, inside0, axis, wx, wy, w
     builder.updateBounds(emitQuad.bounds);
     builder.endConstruction();
 }
-/**
- * Emit a fluid surface quad (Y-axis only — water top face).
- *
- * Fluid quads are always horizontal (VoxelFaces.Up). AO is skipped —
- * the PBR liquid shader handles its own shading.
- */
-function emitFluidQuad(builder, worldCursor, positions, wx, wy, wz, fluidX, fluidY, fluidZ) {
-    emitQuad.setPositions(positions);
-    emitQuad.setUVs(_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_8__.Quad.FullUVs);
-    emitQuad.doubleSided = false;
-    const dominantFace = (0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_11__.closestVoxelFace)(emitQuad.normals.vertices[0]);
-    builder.origin.x = 0;
-    builder.origin.y = 0;
-    builder.origin.z = 0;
-    builder.position.x = wx;
-    builder.position.y = wy;
-    builder.position.z = wz;
-    builder.nVoxel = worldCursor;
-    const fluidVoxel = worldCursor.getVoxel(fluidX, fluidY, fluidZ);
-    if (!fluidVoxel)
-        return;
-    builder.voxel = fluidVoxel;
-    builder.vars.light.setAll(15);
-    builder.vars.ao.setAll(0);
-    (0,_Models_Common_Faces_ShadeSurfaceNetsFace__WEBPACK_IMPORTED_MODULE_12__.ShadeSurfaceNetsFace)(builder, dominantFace, positions);
-    resolveTexture(builder, worldCursor, fluidX, fluidY, fluidZ, dominantFace, emitQuad);
-    builder.startConstruction();
-    (0,_Geometry_VoxelGeometryBuilder__WEBPACK_IMPORTED_MODULE_9__.addVoxelQuad)(builder, emitQuad);
-    builder.updateBounds(emitQuad.bounds);
-    builder.endConstruction();
-}
 // ─── Main mesher ──────────────────────────────────────────────────────────────
 function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers = []) {
     if (!space) {
@@ -1110,11 +859,8 @@ function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers 
     };
     // Reset only the used portion of each buffer
     _densityGrid.fill(0, 0, densitySize);
-    _fluidGrid.fill(0, 0, densitySize);
     _vertExists.fill(0, 0, vertSize);
     _vertMat.fill(-1, 0, vertSize);
-    _fluidVertExists.fill(0, 0, vertSize);
-    _fluidVertMat.fill(-1, 0, vertSize);
     const seaLevel = _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__.EngineSettings.settings.terrain.seaLevel ?? 32;
     // ── Phase 0: Pre-compute terrain density grid ─────────────────────────────
     // Fluid grid is no longer computed here — water is handled by the
@@ -1256,12 +1002,8 @@ function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers 
     // ── Phase 2b: DISABLED — fluid quads no longer emitted by Surface Nets ──
     // Water surface is now generated by the dedicated WaterSurfaceMesher.
     // ── Phase 2.5: Dedicated water surface meshing ────────────────────────────
-    const waterBand = {
-        minSurfaceY: seaLevel - 2,
-        maxSurfaceY: seaLevel + 2,
-    };
-    const waterGrid = (0,_Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_15__.extractWaterState)(worldCursor, sectionCursor, waterBand);
-    (0,_Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_16__.meshWaterSurface)(waterGrid, worldCursor, waterBand);
+    const waterGrid = (0,_Water_Simulation_WaterStateExtractor__WEBPACK_IMPORTED_MODULE_15__.extractWaterState)(worldCursor, sectionCursor);
+    (0,_Water_Surface_WaterSurfaceMesher__WEBPACK_IMPORTED_MODULE_16__.meshWaterSurface)(waterGrid);
     // ── Phase 3: Collect, cull degenerate micro-meshes, and compact ───────────
     const meshed = [];
     for (let i = 0; i < _Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_4__.RenderedMaterials.meshers.length; i++) {
@@ -1306,19 +1048,19 @@ function MeshSectionSurfaceNets(worldCursor, sectionCursor, location, transfers 
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.ts"
-/*!*****************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.ts ***!
-  \*****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.js"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshBVHBuilder.js ***!
+  \******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelMeshBVHBuilder: () => (/* binding */ VoxelMeshBVHBuilder)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _VoxelMeshBVHStructCursor__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./VoxelMeshBVHStructCursor */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshBVHStructCursor.ts");
-/* harmony import */ var _Util_FlatBinaryTreeIndex__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Util/FlatBinaryTreeIndex */ "../../packages/vlox/src/Util/FlatBinaryTreeIndex.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _VoxelMeshBVHStructCursor__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./VoxelMeshBVHStructCursor */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshBVHStructCursor.js");
+/* harmony import */ var _Util_FlatBinaryTreeIndex__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Util/FlatBinaryTreeIndex */ "../../packages/vlox/dist/Util/FlatBinaryTreeIndex.js");
 
 
 
@@ -1374,11 +1116,11 @@ class VoxelMeshBVHBuilder {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshBVHStructCursor.ts"
-/*!**********************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshBVHStructCursor.ts ***!
-  \**********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshBVHStructCursor.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshBVHStructCursor.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1466,23 +1208,23 @@ class VoxelMeshBVHStructCursor {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/MeshSection.ts"
-/*!************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/MeshSection.ts ***!
-  \************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/MeshSection.js"
+/*!*************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/MeshSection.js ***!
+  \*************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshSection: () => (/* binding */ MeshSection),
 /* harmony export */   MeshSectionWithCursors: () => (/* binding */ MeshSectionWithCursors)
 /* harmony export */ });
-/* harmony import */ var _World_Cursor_WorldCursor_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/Cursor/WorldCursor.js */ "../../packages/vlox/src/World/Cursor/WorldCursor.ts");
-/* harmony import */ var _World_Cursor_SectionCursor_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/Cursor/SectionCursor.js */ "../../packages/vlox/src/World/Cursor/SectionCursor.ts");
-/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister.js */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _Base_MeshSectionBase__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Base/MeshSectionBase */ "../../packages/vlox/src/Mesher/Voxels/Base/MeshSectionBase.ts");
-/* harmony import */ var _Base_MeshSectionSurfaceNets__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Base/MeshSectionSurfaceNets */ "../../packages/vlox/src/Mesher/Voxels/Base/MeshSectionSurfaceNets.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _World_Cursor_WorldCursor_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/Cursor/WorldCursor.js */ "../../packages/vlox/dist/World/Cursor/WorldCursor.js");
+/* harmony import */ var _World_Cursor_SectionCursor_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/Cursor/SectionCursor.js */ "../../packages/vlox/dist/World/Cursor/SectionCursor.js");
+/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister.js */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _Base_MeshSectionBase__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Base/MeshSectionBase */ "../../packages/vlox/dist/Mesher/Voxels/Base/MeshSectionBase.js");
+/* harmony import */ var _Base_MeshSectionSurfaceNets__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Base/MeshSectionSurfaceNets */ "../../packages/vlox/dist/Mesher/Voxels/Base/MeshSectionSurfaceNets.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 //tools
 
 
@@ -1511,18 +1253,18 @@ function MeshSection(location, transfers = []) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/MeshSectionSnapShot.ts"
-/*!********************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/MeshSectionSnapShot.ts ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/MeshSectionSnapShot.js"
+/*!*********************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/MeshSectionSnapShot.js ***!
+  \*********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshSectionSnapShot: () => (/* binding */ MeshSectionSnapShot)
 /* harmony export */ });
-/* harmony import */ var _World_SnapShot_SectionSnapShotCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/SnapShot/SectionSnapShotCursor */ "../../packages/vlox/src/World/SnapShot/SectionSnapShotCursor.ts");
-/* harmony import */ var _MeshSection__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MeshSection */ "../../packages/vlox/src/Mesher/Voxels/MeshSection.ts");
+/* harmony import */ var _World_SnapShot_SectionSnapShotCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/SnapShot/SectionSnapShotCursor */ "../../packages/vlox/dist/World/SnapShot/SectionSnapShotCursor.js");
+/* harmony import */ var _MeshSection__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MeshSection */ "../../packages/vlox/dist/Mesher/Voxels/MeshSection.js");
 
 
 let snapShotCursor;
@@ -1540,19 +1282,19 @@ function MeshSectionSnapShot(snapShot, transfers = []) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.ts"
-/*!*****************************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.ts ***!
-  \*****************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.js"
+/*!******************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Models/Common/Faces/ShadeSurfaceNetsFace.js ***!
+  \******************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   ShadeSurfaceNetsFace: () => (/* binding */ ShadeSurfaceNetsFace)
 /* harmony export */ });
-/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../Math */ "../../packages/vlox/src/Math/index.ts");
-/* harmony import */ var _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../../Voxels/Cursor/VoxelLightData */ "../../packages/vlox/src/Voxels/Cursor/VoxelLightData.ts");
-/* harmony import */ var _Voxels_Geometry_VoxelRelativeCubeIndex__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../Voxels/Geometry/VoxelRelativeCubeIndex */ "../../packages/vlox/src/Voxels/Geometry/VoxelRelativeCubeIndex.ts");
+/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../Math */ "../../packages/vlox/dist/Math/index.js");
+/* harmony import */ var _Voxels_Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../../Voxels/Cursor/VoxelLightData */ "../../packages/vlox/dist/Voxels/Cursor/VoxelLightData.js");
+/* harmony import */ var _Voxels_Geometry_VoxelRelativeCubeIndex__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../Voxels/Geometry/VoxelRelativeCubeIndex */ "../../packages/vlox/dist/Voxels/Geometry/VoxelRelativeCubeIndex.js");
 
 
 
@@ -1715,11 +1457,11 @@ function ShadeSurfaceNetsFace(builder, closestFace, positions) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Util/FlatBinaryTreeIndex.ts"
-/*!***********************************************************!*\
-  !*** ../../packages/vlox/src/Util/FlatBinaryTreeIndex.ts ***!
-  \***********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Util/FlatBinaryTreeIndex.js"
+/*!************************************************************!*\
+  !*** ../../packages/vlox/dist/Util/FlatBinaryTreeIndex.js ***!
+  \************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1833,19 +1575,32 @@ class FlatBinaryTreeIndex {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Water/Simulation/WaterStateExtractor.ts"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/src/Water/Simulation/WaterStateExtractor.ts ***!
-  \***********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Water/Simulation/WaterStateExtractor.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/dist/Water/Simulation/WaterStateExtractor.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   extractWaterState: () => (/* binding */ extractWaterState)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
 
 const WATER_HEIGHT = 6 / 7;
+const FLOW_SURFACE_EPSILON = 0.01;
+const FLOW_LEVEL_WEIGHT = 1 / 7;
+const FLOW_SOURCE_BIAS = 0.18;
+const FLOW_STRENGTH_SCALE = 1.4;
+const SEA_OPEN_NEIGHBOR_THRESHOLD = 20;
+const RIVER_FLOW_THRESHOLD = 0.3;
+const WATER_PADDED_RADIUS = 2;
+const CARDINAL_FLOW_NEIGHBORS = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+];
 /**
  * Empty column sentinel — reused for non-filled slots.
  */
@@ -1858,6 +1613,10 @@ const EMPTY_COLUMN = {
     localY: 0,
     voxelId: 0,
     shoreDistance: -1,
+    flowX: 0,
+    flowZ: 0,
+    flowStrength: 0,
+    waterClass: "lake",
 };
 /**
  * Reusable grid object to avoid allocation per section.
@@ -1870,21 +1629,38 @@ const _grid = {
     boundsY: 0,
     boundsZ: 0,
     columns: [],
+    paddedColumns: [],
+    paddedRadius: WATER_PADDED_RADIUS,
+    paddedBoundsX: 0,
+    paddedBoundsZ: 0,
     filledCount: 0,
 };
 const _columns = [];
+const _paddedColumns = [];
+function createColumnSample() {
+    return {
+        filled: false,
+        surfaceY: 0,
+        fill: 0,
+        level: 0,
+        levelState: 0,
+        localY: 0,
+        voxelId: 0,
+        shoreDistance: -1,
+        flowX: 0,
+        flowZ: 0,
+        flowStrength: 0,
+        waterClass: "lake",
+    };
+}
 function ensureColumnsCapacity(count) {
     while (_columns.length < count) {
-        _columns.push({
-            filled: false,
-            surfaceY: 0,
-            fill: 0,
-            level: 0,
-            levelState: 0,
-            localY: 0,
-            voxelId: 0,
-            shoreDistance: -1,
-        });
+        _columns.push(createColumnSample());
+    }
+}
+function ensurePaddedColumnsCapacity(count) {
+    while (_paddedColumns.length < count) {
+        _paddedColumns.push(createColumnSample());
     }
 }
 /**
@@ -1899,6 +1675,149 @@ function resetColumn(col) {
     col.localY = 0;
     col.voxelId = 0;
     col.shoreDistance = -1;
+    col.flowX = 0;
+    col.flowZ = 0;
+    col.flowStrength = 0;
+    col.waterClass = "lake";
+}
+function copyColumnSample(target, source) {
+    target.filled = source.filled;
+    target.surfaceY = source.surfaceY;
+    target.fill = source.fill;
+    target.level = source.level;
+    target.levelState = source.levelState;
+    target.localY = source.localY;
+    target.voxelId = source.voxelId;
+    target.shoreDistance = source.shoreDistance;
+    target.flowX = source.flowX;
+    target.flowZ = source.flowZ;
+    target.flowStrength = source.flowStrength;
+    target.waterClass = source.waterClass;
+}
+function getPaddedColumn(grid, lx, lz) {
+    const radius = grid.paddedRadius;
+    if (lx < -radius ||
+        lx > grid.boundsX + radius - 1 ||
+        lz < -radius ||
+        lz > grid.boundsZ + radius - 1) {
+        return undefined;
+    }
+    return grid.paddedColumns[(lx + radius) * grid.paddedBoundsZ + (lz + radius)];
+}
+function getWaterClass(flowStrength, openNeighborCount) {
+    if (flowStrength >= RIVER_FLOW_THRESHOLD)
+        return "river";
+    if (openNeighborCount >= SEA_OPEN_NEIGHBOR_THRESHOLD)
+        return "sea";
+    return "lake";
+}
+function countOpenWaterNeighbors(grid, lx, lz, radius) {
+    let count = 0;
+    for (let dx = -radius; dx <= radius; dx++) {
+        for (let dz = -radius; dz <= radius; dz++) {
+            if (dx === 0 && dz === 0)
+                continue;
+            const neighbor = getPaddedColumn(grid, lx + dx, lz + dz);
+            if (neighbor?.filled)
+                count++;
+        }
+    }
+    return count;
+}
+function computeFlowMetadata(grid) {
+    const bx = grid.boundsX;
+    const bz = grid.boundsZ;
+    for (let lx = 0; lx < bx; lx++) {
+        for (let lz = 0; lz < bz; lz++) {
+            const column = grid.columns[lx * bz + lz];
+            if (!column.filled)
+                continue;
+            let flowX = 0;
+            let flowZ = 0;
+            let influenceSum = 0;
+            for (const [dx, dz] of CARDINAL_FLOW_NEIGHBORS) {
+                const neighbor = getPaddedColumn(grid, lx + dx, lz + dz);
+                if (!neighbor?.filled)
+                    continue;
+                const surfaceDrop = column.surfaceY - neighbor.surfaceY;
+                const levelDrop = Math.max(0, column.level - neighbor.level);
+                let influence = 0;
+                if (surfaceDrop > FLOW_SURFACE_EPSILON) {
+                    influence += surfaceDrop;
+                }
+                if (levelDrop > 0) {
+                    influence += levelDrop * FLOW_LEVEL_WEIGHT;
+                }
+                if (column.levelState === 1 &&
+                    neighbor.levelState !== 1 &&
+                    surfaceDrop >= -FLOW_SURFACE_EPSILON) {
+                    influence += FLOW_SOURCE_BIAS;
+                }
+                if (influence <= 0)
+                    continue;
+                flowX += dx * influence;
+                flowZ += dz * influence;
+                influenceSum += influence;
+            }
+            const magnitude = Math.sqrt(flowX * flowX + flowZ * flowZ);
+            if (magnitude > 0.0001) {
+                column.flowX = flowX / magnitude;
+                column.flowZ = flowZ / magnitude;
+                column.flowStrength = Math.min(1, influenceSum / FLOW_STRENGTH_SCALE);
+            }
+            else {
+                column.flowX = 0;
+                column.flowZ = 0;
+                column.flowStrength = 0;
+            }
+            const openNeighborCount = countOpenWaterNeighbors(grid, lx, lz, 2);
+            column.waterClass = getWaterClass(column.flowStrength, openNeighborCount);
+        }
+    }
+    for (let lx = 0; lx < bx; lx++) {
+        for (let lz = 0; lz < bz; lz++) {
+            copyColumnSample(grid.paddedColumns[(lx + grid.paddedRadius) * grid.paddedBoundsZ + (lz + grid.paddedRadius)], grid.columns[lx * bz + lz]);
+        }
+    }
+}
+function fillColumnSample(out, worldCursor, wx, wz, originY, boundsY, minSurfaceY, maxSurfaceY) {
+    resetColumn(out);
+    for (let ly = boundsY - 1; ly >= 0; ly--) {
+        const wy = originY + ly;
+        const voxel = worldCursor.getVoxel(wx, wy, wz);
+        if (!voxel)
+            continue;
+        if (!voxel.substanceTags["dve_is_liquid"])
+            continue;
+        const level = voxel.getLevel();
+        const levelState = voxel.getLevelState();
+        const voxelId = voxel.getVoxelId();
+        const above = worldCursor.getVoxel(wx, wy + 1, wz);
+        if (above && above.substanceTags["dve_is_liquid"])
+            continue;
+        let fill = 0;
+        let surfaceY = 0;
+        if (level >= 7 || levelState === 1) {
+            fill = 1;
+            surfaceY = wy + WATER_HEIGHT;
+        }
+        else {
+            fill = level / 7;
+            surfaceY = wy + fill * WATER_HEIGHT;
+        }
+        if (minSurfaceY !== undefined && surfaceY < minSurfaceY)
+            continue;
+        if (maxSurfaceY !== undefined && surfaceY > maxSurfaceY)
+            continue;
+        out.filled = true;
+        out.localY = ly;
+        out.level = level;
+        out.levelState = levelState;
+        out.voxelId = voxelId;
+        out.fill = fill;
+        out.surfaceY = surfaceY;
+        return;
+    }
 }
 /**
  * Extract water state from a section into a flat grid of per-column samples.
@@ -1917,9 +1836,13 @@ function extractWaterState(worldCursor, sectionCursor, options) {
     const bz = bounds.z;
     const by = bounds.y;
     const totalCols = bx * bz;
+    const paddedBoundsX = bx + WATER_PADDED_RADIUS * 2;
+    const paddedBoundsZ = bz + WATER_PADDED_RADIUS * 2;
+    const paddedCount = paddedBoundsX * paddedBoundsZ;
     const minSurfaceY = options?.minSurfaceY;
     const maxSurfaceY = options?.maxSurfaceY;
     ensureColumnsCapacity(totalCols);
+    ensurePaddedColumnsCapacity(paddedCount);
     _grid.originX = sx;
     _grid.originY = sy;
     _grid.originZ = sz;
@@ -1927,10 +1850,17 @@ function extractWaterState(worldCursor, sectionCursor, options) {
     _grid.boundsY = by;
     _grid.boundsZ = bz;
     _grid.columns = _columns;
+    _grid.paddedColumns = _paddedColumns;
+    _grid.paddedRadius = WATER_PADDED_RADIUS;
+    _grid.paddedBoundsX = paddedBoundsX;
+    _grid.paddedBoundsZ = paddedBoundsZ;
     _grid.filledCount = 0;
     // Reset all columns
     for (let i = 0; i < totalCols; i++) {
         resetColumn(_columns[i]);
+    }
+    for (let i = 0; i < paddedCount; i++) {
+        resetColumn(_paddedColumns[i]);
     }
     // Scan each (x,z) column top-down for the topmost liquid voxel
     for (let lx = 0; lx < bx; lx++) {
@@ -1939,51 +1869,28 @@ function extractWaterState(worldCursor, sectionCursor, options) {
             const col = _columns[colIdx];
             const wx = sx + lx;
             const wz = sz + lz;
-            for (let ly = by - 1; ly >= 0; ly--) {
-                const wy = sy + ly;
-                const voxel = worldCursor.getVoxel(wx, wy, wz);
-                if (!voxel)
-                    continue;
-                if (!voxel.substanceTags["dve_is_liquid"])
-                    continue;
-                // Save voxel data BEFORE the above-check clobbers the shared cursor
-                // (WorldCursor reuses the same VoxelCursor object for same-sector lookups)
-                const level = voxel.getLevel();
-                const levelState = voxel.getLevelState();
-                const voxelId = voxel.getVoxelId();
-                // Check if above is also liquid (then this isn't the surface voxel)
-                const above = worldCursor.getVoxel(wx, wy + 1, wz);
-                if (above && above.substanceTags["dve_is_liquid"])
-                    continue;
-                let fill = 0;
-                let surfaceY = 0;
-                if (level >= 7 || levelState === 1) {
-                    fill = 1;
-                    surfaceY = wy + WATER_HEIGHT;
-                }
-                else {
-                    fill = level / 7;
-                    surfaceY = wy + fill * WATER_HEIGHT;
-                }
-                if (minSurfaceY !== undefined && surfaceY < minSurfaceY)
-                    continue;
-                if (maxSurfaceY !== undefined && surfaceY > maxSurfaceY)
-                    continue;
-                // This is the topmost surface liquid voxel in this column
-                col.filled = true;
-                col.localY = ly;
-                col.level = level;
-                col.levelState = levelState;
-                col.voxelId = voxelId;
-                col.fill = fill;
-                col.surfaceY = surfaceY;
+            fillColumnSample(col, worldCursor, wx, wz, sy, by, minSurfaceY, maxSurfaceY);
+            if (col.filled) {
                 _grid.filledCount++;
-                break;
             }
+        }
+    }
+    for (let px = -WATER_PADDED_RADIUS; px <= bx + WATER_PADDED_RADIUS - 1; px++) {
+        for (let pz = -WATER_PADDED_RADIUS; pz <= bz + WATER_PADDED_RADIUS - 1; pz++) {
+            const paddedIndex = (px + WATER_PADDED_RADIUS) * paddedBoundsZ +
+                (pz + WATER_PADDED_RADIUS);
+            const paddedCol = _paddedColumns[paddedIndex];
+            if (px >= 0 && px < bx && pz >= 0 && pz < bz) {
+                const source = _columns[px * bz + pz];
+                copyColumnSample(paddedCol, source);
+                continue;
+            }
+            fillColumnSample(paddedCol, worldCursor, sx + px, sz + pz, sy, by, minSurfaceY, maxSurfaceY);
         }
     }
     // Compute shore distance for filled columns
     computeShoreDistances(_grid, worldCursor, sx, sy, sz);
+    computeFlowMetadata(_grid);
     return _grid;
 }
 /**
@@ -2063,44 +1970,59 @@ function computeShoreDistances(grid, worldCursor, sx, sy, sz) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Water/Surface/WaterSurfaceMesher.ts"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox/src/Water/Surface/WaterSurfaceMesher.ts ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Water/Surface/WaterSurfaceMesher.js"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox/dist/Water/Surface/WaterSurfaceMesher.js ***!
+  \********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   meshWaterSurface: () => (/* binding */ meshWaterSurface)
 /* harmony export */ });
-/* harmony import */ var _Mesher_Voxels_Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Mesher/Voxels/Models/RenderedMaterials */ "../../packages/vlox/src/Mesher/Voxels/Models/RenderedMaterials.ts");
-/* harmony import */ var _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.ts");
-/* harmony import */ var _Mesher_Voxels_Geometry_VoxelShaderData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Mesher/Voxels/Geometry/VoxelShaderData */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelShaderData.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Voxels/Data/GeometryLUT */ "../../packages/vlox/src/Voxels/Data/GeometryLUT.ts");
+/* harmony import */ var _Mesher_Voxels_Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Mesher/Voxels/Models/RenderedMaterials */ "../../packages/vlox/dist/Mesher/Voxels/Models/RenderedMaterials.js");
+/* harmony import */ var _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.js");
+/* harmony import */ var _Mesher_Voxels_Geometry_VoxelShaderData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Mesher/Voxels/Geometry/VoxelShaderData */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelShaderData.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Voxels/Data/GeometryLUT */ "../../packages/vlox/dist/Voxels/Data/GeometryLUT.js");
 
 
 
 
 
 const VERTEX_SIZE = _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.VertexFloatSize;
+const WATER_SEAM_EPSILON = 0.001;
+function encodeWaterClassValue(waterClass) {
+    if (waterClass === "river")
+        return 0;
+    if (waterClass === "sea")
+        return 1;
+    return 0.5;
+}
 /**
  * Resolves the still-water texture index for a given voxel ID.
  * Falls back to 0 if not found.
  */
 function resolveWaterTexture(voxelId) {
-    const stateIndex = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.getStateIndex(voxelId, 0, _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.totalRelationalVoxelIds);
-    const geoInputIdx = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.geometryInputsIndex[stateIndex];
-    if (geoInputIdx === undefined)
+    const geometryInputStateIndex = _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_3__.VoxelLUT.getGeometryInputIndex(voxelId, 0);
+    const geometryInputPaletteIds = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_4__.GeometryLUT.geometryInputsIndex[geometryInputStateIndex];
+    if (!geometryInputPaletteIds?.length)
         return 0;
-    const nodeInputs = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_4__.GeometryLUT.geometryInputs[geoInputIdx];
-    if (!nodeInputs || !nodeInputs[0])
-        return 0;
-    const args = nodeInputs[0];
-    if (typeof args.stillTexture === "number")
-        return args.stillTexture;
-    if (typeof args.texture === "number")
-        return args.texture;
+    for (const geometryInputPaletteId of geometryInputPaletteIds) {
+        const nodeInputs = _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_4__.GeometryLUT.geometryInputs[geometryInputPaletteId];
+        if (!nodeInputs)
+            continue;
+        for (const args of nodeInputs) {
+            if (!args)
+                continue;
+            if (typeof args.stillTexture === "number")
+                return args.stillTexture;
+            if (typeof args.texture === "number")
+                return args.texture;
+            if (Array.isArray(args) && typeof args[1] === "number")
+                return args[1];
+        }
+    }
     return 0;
 }
 /**
@@ -2137,9 +2059,10 @@ initVoxelData();
 /**
  * Write a single water vertex into the proto mesh buffer.
  */
-function writeWaterVertex(array, localIndex, px, py, pz, nx, ny, nz, u, v, textureIndex, voxelData, heightNorm, shoreDistance, slope) {
+function writeWaterVertex(array, localIndex, px, py, pz, nx, ny, nz, u, v, textureIndex, voxelData, fillFactor, heightNorm, shoreDistance, openEdgeFactor, slope, flowX, flowZ, flowStrength, waterClassValue, stableSurfaceHeight) {
     const i = localIndex * VERTEX_SIZE;
-    const shoreFactor = shoreDistance >= 0 ? Math.max(0, 1 - Math.min(shoreDistance / 4, 1)) : 0;
+    const shoreFactor = computeShoreFactor(shoreDistance);
+    const shoreDistanceNormalized = computeShoreDistanceNormalized(shoreDistance);
     // Position (offset 0-2)
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.PositionOffset] = px;
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.PositionOffset + 1] = py;
@@ -2164,35 +2087,71 @@ function writeWaterVertex(array, localIndex, px, py, pz, nx, ny, nz, u, v, textu
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.UVOffset] = u;
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.UVOffset + 1] = v;
     // Color / WorldContext (offset 14-16)
-    // x = sun exposure
+    // x = fill factor
     // y = shore factor (1 near coast, 0 offshore)
     // z = edge openness / boundary factor
-    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.ColorOffset] = 1; // maxSun/15 = 1
+    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.ColorOffset] = fillFactor;
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.ColorOffset + 1] = shoreFactor;
-    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.ColorOffset + 2] = 1 - shoreFactor;
+    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.ColorOffset + 2] = openEdgeFactor;
     // VoxelData (offset 18-21)
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.VoxelDataOFfset] = voxelData.x;
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.VoxelDataOFfset + 1] = voxelData.y;
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.VoxelDataOFfset + 2] = voxelData.z;
     array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.VoxelDataOFfset + 3] = voxelData.w;
-    // Metadata (offset 22-25): water-specific
-    //   x = topExposure = 1 (facing up)
-    //   y = slope
-    //   z = cavity = 0 (no AO)
-    //   w = heightNorm = normalized Y
-    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset] = Math.max(0, ny);
-    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset + 1] = slope;
-    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset + 2] = 0;
-    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset + 3] = heightNorm;
-    // SubdivAO (offset 26): 0.5 = neutral
-    array[i + 26] = 0.5;
-    // PhNormalized (offset 27): encode shore distance as [0,1], clamped
-    array[i + 27] = shoreDistance >= 0 ? Math.min(shoreDistance / 8, 1) : 1;
+    // Metadata (offset 22-25): dedicated water flow payload
+    //   x = normalized flow X
+    //   y = normalized flow Z
+    //   z = flow strength [0,1]
+    //   w = water class encoded (river=0, lake=0.5, sea=1)
+    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset] = flowX;
+    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset + 1] = flowZ;
+    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset + 2] = flowStrength;
+    array[i + _Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_1__.VoxelMeshVertexConstants.MetadataOffset + 3] = waterClassValue;
+    // Stable water surface context.
+    // Top-surface quads store a constant world-space surface Y.
+    // Vertical seam quads store -1 to disable underside shading.
+    array[i + 26] = stableSurfaceHeight;
+    // PhNormalized (offset 27): shoreline distance normalized [0,1]
+    //   0 = coast-adjacent water
+    //   1 = offshore / no nearby shore within the encoded radius
+    array[i + 27] = shoreDistanceNormalized;
+}
+function computeShoreFactor(shoreDistance) {
+    return shoreDistance >= 0 ? Math.max(0, 1 - Math.min(shoreDistance / 4, 1)) : 0;
+}
+function computeShoreDistanceNormalized(shoreDistance) {
+    return shoreDistance >= 0 ? Math.min(shoreDistance / 8, 1) : 1;
+}
+function computeOpenEdgeFactor(grid, lx, lz) {
+    const checks = [
+        [lx - 1, lz],
+        [lx + 1, lz],
+        [lx, lz - 1],
+        [lx, lz + 1],
+    ];
+    let openSides = 0;
+    for (const [nx, nz] of checks) {
+        const neighbor = getFilledColumn(grid, nx, nz);
+        if (!neighbor) {
+            openSides++;
+        }
+    }
+    return openSides / checks.length;
 }
 function getFilledColumn(grid, lx, lz) {
-    if (lx < 0 || lx >= grid.boundsX || lz < 0 || lz >= grid.boundsZ)
+    if (lx >= 0 && lx < grid.boundsX && lz >= 0 && lz < grid.boundsZ) {
+        const col = grid.columns[lx * grid.boundsZ + lz];
+        return col.filled ? col : null;
+    }
+    const radius = grid.paddedRadius;
+    if (lx < -radius ||
+        lx > grid.boundsX + radius - 1 ||
+        lz < -radius ||
+        lz > grid.boundsZ + radius - 1) {
         return null;
-    const col = grid.columns[lx * grid.boundsZ + lz];
+    }
+    const paddedIndex = (lx + radius) * grid.paddedBoundsZ + (lz + radius);
+    const col = grid.paddedColumns[paddedIndex];
     return col.filled ? col : null;
 }
 function sampleCornerLocalSurfaceY(grid, vertexX, vertexZ, fallbackY) {
@@ -2213,71 +2172,165 @@ function sampleCornerLocalSurfaceY(grid, vertexX, vertexZ, fallbackY) {
     }
     return count ? total / count : fallbackY;
 }
-function sampleSolidTopWorldY(worldCursor, wx, wz, searchTop, searchBottom) {
-    for (let y = searchTop; y >= searchBottom; y--) {
-        const voxel = worldCursor.getVoxel(wx, y, wz);
-        if (!voxel || voxel.isAir())
+function sampleCornerColumnAverage(grid, vertexX, vertexZ, fallbackValue, sample) {
+    let total = 0;
+    let count = 0;
+    const cells = [
+        [vertexX - 1, vertexZ - 1],
+        [vertexX - 1, vertexZ],
+        [vertexX, vertexZ - 1],
+        [vertexX, vertexZ],
+    ];
+    for (const [cx, cz] of cells) {
+        const col = getFilledColumn(grid, cx, cz);
+        if (!col)
             continue;
-        if (voxel.substanceTags["dve_is_liquid"])
-            continue;
-        if (!voxel.isRenderable())
-            continue;
-        return y + 1;
+        total += sample(col, cx, cz);
+        count++;
     }
-    return null;
+    return count ? total / count : fallbackValue;
 }
-function sampleApronTargetLocalY(grid, worldCursor, wx, wz, worldSurfaceY) {
-    const solidTop = sampleSolidTopWorldY(worldCursor, wx, wz, Math.floor(worldSurfaceY) + 2, Math.floor(worldSurfaceY) - 10);
-    if (solidTop === null)
-        return null;
-    return Math.min(worldSurfaceY - 0.05, solidTop + 0.1) - grid.originY;
+function createWaterVertexContext(grid, vertexX, vertexZ, fillFactor, shoreDistance, openEdgeFactor) {
+    const shoreFallback = shoreDistance >= 0 ? shoreDistance : 8;
+    return {
+        fillFactor: sampleCornerColumnAverage(grid, vertexX, vertexZ, fillFactor, (col) => Math.max(0, Math.min(1, col.fill))),
+        shoreDistance: sampleCornerColumnAverage(grid, vertexX, vertexZ, shoreFallback, (col) => (col.shoreDistance >= 0 ? col.shoreDistance : 8)),
+        openEdgeFactor: sampleCornerColumnAverage(grid, vertexX, vertexZ, openEdgeFactor, (_col, lx, lz) => computeOpenEdgeFactor(grid, lx, lz)),
+    };
 }
-function emitWaterQuad(mesh, waterTexture, heightNorm, shoreDist, p0, p1, p2, p3) {
-    const ux = p1[0] - p0[0];
-    const uy = p1[1] - p0[1];
-    const uz = p1[2] - p0[2];
-    const vx = p2[0] - p0[0];
-    const vy = p2[1] - p0[1];
-    const vz = p2[2] - p0[2];
-    let nx = uy * vz - uz * vy;
-    let ny = uz * vx - ux * vz;
-    let nz = ux * vy - uy * vx;
-    const normalLength = Math.hypot(nx, ny, nz);
-    if (normalLength > 0.0001) {
-        nx /= normalLength;
-        ny /= normalLength;
-        nz /= normalLength;
+function computeHeightfieldWaterNormal(grid, vertexX, vertexZ, fallbackY) {
+    const centerY = sampleCornerLocalSurfaceY(grid, vertexX, vertexZ, fallbackY);
+    const leftY = sampleCornerLocalSurfaceY(grid, vertexX - 1, vertexZ, centerY);
+    const rightY = sampleCornerLocalSurfaceY(grid, vertexX + 1, vertexZ, centerY);
+    const northY = sampleCornerLocalSurfaceY(grid, vertexX, vertexZ - 1, centerY);
+    const southY = sampleCornerLocalSurfaceY(grid, vertexX, vertexZ + 1, centerY);
+    return normalizeWaterNormal(leftY - rightY, 2, northY - southY);
+}
+function getColumnBaseLocalY(col) {
+    return col.localY;
+}
+function shouldEmitSeam(topA, topB, bottomA, bottomB) {
+    return (Math.abs(topA - bottomA) > WATER_SEAM_EPSILON ||
+        Math.abs(topB - bottomB) > WATER_SEAM_EPSILON);
+}
+function emitVisibleWaterSeams(mesh, grid, waterTexture, col, lx, lz, fillFactor, heightNorm, shoreDist, openEdgeFactor, flowX, flowZ, flowStrength, waterClassValue, topNE, topNW, topSW, topSE) {
+    const baseY = getColumnBaseLocalY(col);
+    const seamOpenEdgeFactor = Math.max(openEdgeFactor, 0.5);
+    const seamContext = {
+        fillFactor,
+        shoreDistance: shoreDist,
+        openEdgeFactor: seamOpenEdgeFactor,
+    };
+    const seamContexts = [
+        seamContext,
+        seamContext,
+        seamContext,
+        seamContext,
+    ];
+    const eastX = lx + 1;
+    if (!getFilledColumn(grid, lx + 1, lz)) {
+        const bottomNE = [eastX, baseY, lz];
+        const bottomSE = [eastX, baseY, lz + 1];
+        if (shouldEmitSeam(topNE[1], topSE[1], bottomNE[1], bottomSE[1])) {
+            emitWaterQuad(mesh, waterTexture, heightNorm, flowX, flowZ, flowStrength, waterClassValue, seamContexts, topSE, topNE, bottomNE, bottomSE, -1);
+        }
     }
-    else {
-        nx = 0;
-        ny = 1;
-        nz = 0;
+    const westX = lx;
+    if (!getFilledColumn(grid, lx - 1, lz)) {
+        const bottomNW = [westX, baseY, lz];
+        const bottomSW = [westX, baseY, lz + 1];
+        if (shouldEmitSeam(topNW[1], topSW[1], bottomNW[1], bottomSW[1])) {
+            emitWaterQuad(mesh, waterTexture, heightNorm, flowX, flowZ, flowStrength, waterClassValue, seamContexts, topNW, topSW, bottomSW, bottomNW, -1);
+        }
     }
-    const slope = Math.max(0, Math.min(1, 1 - Math.abs(ny)));
+    const northZ = lz;
+    if (!getFilledColumn(grid, lx, lz - 1)) {
+        const bottomNE = [lx + 1, baseY, northZ];
+        const bottomNW = [lx, baseY, northZ];
+        if (shouldEmitSeam(topNE[1], topNW[1], bottomNE[1], bottomNW[1])) {
+            emitWaterQuad(mesh, waterTexture, heightNorm, flowX, flowZ, flowStrength, waterClassValue, seamContexts, topNE, topNW, bottomNW, bottomNE, -1);
+        }
+    }
+    const southZ = lz + 1;
+    if (!getFilledColumn(grid, lx, lz + 1)) {
+        const bottomSW = [lx, baseY, southZ];
+        const bottomSE = [lx + 1, baseY, southZ];
+        if (shouldEmitSeam(topSW[1], topSE[1], bottomSW[1], bottomSE[1])) {
+            emitWaterQuad(mesh, waterTexture, heightNorm, flowX, flowZ, flowStrength, waterClassValue, seamContexts, topSW, topSE, bottomSE, bottomSW, -1);
+        }
+    }
+}
+function normalizeWaterNormal(nx, ny, nz) {
+    const length = Math.hypot(nx, ny, nz);
+    if (length > 0.0001) {
+        return [nx / length, ny / length, nz / length];
+    }
+    return [0, 1, 0];
+}
+function computeTriangleNormal(origin, pointA, pointB) {
+    const ux = pointA[0] - origin[0];
+    const uy = pointA[1] - origin[1];
+    const uz = pointA[2] - origin[2];
+    const vx = pointB[0] - origin[0];
+    const vy = pointB[1] - origin[1];
+    const vz = pointB[2] - origin[2];
+    return normalizeWaterNormal(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+}
+function blendWaterNormals(normalA, normalB) {
+    return normalizeWaterNormal(normalA[0] + normalB[0], normalA[1] + normalB[1], normalA[2] + normalB[2]);
+}
+function alignWaterNormal(normal, reference) {
+    const dot = normal[0] * reference[0] +
+        normal[1] * reference[1] +
+        normal[2] * reference[2];
+    if (dot < 0) {
+        return [-normal[0], -normal[1], -normal[2]];
+    }
+    return normal;
+}
+function emitWaterQuad(mesh, waterTexture, heightNorm, flowX, flowZ, flowStrength, waterClassValue, vertexContexts, p0, p1, p2, p3, stableSurfaceHeight, vertexNormals) {
+    const triA = computeTriangleNormal(p0, p1, p2);
+    const triB = computeTriangleNormal(p0, p2, p3);
+    const faceNormal = blendWaterNormals(triA, triB);
+    const computedNormals = [
+        alignWaterNormal(computeTriangleNormal(p0, p1, p3), faceNormal),
+        alignWaterNormal(computeTriangleNormal(p1, p2, p0), faceNormal),
+        alignWaterNormal(computeTriangleNormal(p2, p3, p1), faceNormal),
+        alignWaterNormal(computeTriangleNormal(p3, p0, p2), faceNormal),
+    ];
+    const normals = vertexNormals
+        ? vertexNormals.map((normal) => alignWaterNormal(normal, faceNormal))
+        : computedNormals;
+    const slopes = normals.map((normal) => Math.max(0, Math.min(1, 1 - Math.abs(normal[1]))));
+    const usePrimaryDiagonal = Math.abs(p0[1] - p2[1]) <= Math.abs(p1[1] - p3[1]);
     const baseVert = mesh.vertexCount;
     mesh.buffer.setIndex(baseVert);
-    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p0[0], p0[1], p0[2], nx, ny, nz, 1, 0, waterTexture, _voxelData[0], heightNorm, shoreDist, slope);
+    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p0[0], p0[1], p0[2], normals[0][0], normals[0][1], normals[0][2], 1, 0, waterTexture, _voxelData[0], vertexContexts[0].fillFactor, heightNorm, vertexContexts[0].shoreDistance, vertexContexts[0].openEdgeFactor, slopes[0], flowX, flowZ, flowStrength, waterClassValue, stableSurfaceHeight);
     mesh.buffer.setIndex(baseVert + 1);
-    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p1[0], p1[1], p1[2], nx, ny, nz, 0, 0, waterTexture, _voxelData[1], heightNorm, shoreDist, slope);
+    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p1[0], p1[1], p1[2], normals[1][0], normals[1][1], normals[1][2], 0, 0, waterTexture, _voxelData[1], vertexContexts[1].fillFactor, heightNorm, vertexContexts[1].shoreDistance, vertexContexts[1].openEdgeFactor, slopes[1], flowX, flowZ, flowStrength, waterClassValue, stableSurfaceHeight);
     mesh.buffer.setIndex(baseVert + 2);
-    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p2[0], p2[1], p2[2], nx, ny, nz, 0, 1, waterTexture, _voxelData[2], heightNorm, shoreDist, slope);
+    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p2[0], p2[1], p2[2], normals[2][0], normals[2][1], normals[2][2], 0, 1, waterTexture, _voxelData[2], vertexContexts[2].fillFactor, heightNorm, vertexContexts[2].shoreDistance, vertexContexts[2].openEdgeFactor, slopes[2], flowX, flowZ, flowStrength, waterClassValue, stableSurfaceHeight);
     mesh.buffer.setIndex(baseVert + 3);
-    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p3[0], p3[1], p3[2], nx, ny, nz, 1, 1, waterTexture, _voxelData[3], heightNorm, shoreDist, slope);
+    writeWaterVertex(mesh.buffer.currentArray, mesh.buffer.curentIndex, p3[0], p3[1], p3[2], normals[3][0], normals[3][1], normals[3][2], 1, 1, waterTexture, _voxelData[3], vertexContexts[3].fillFactor, heightNorm, vertexContexts[3].shoreDistance, vertexContexts[3].openEdgeFactor, slopes[3], flowX, flowZ, flowStrength, waterClassValue, stableSurfaceHeight);
     const indBase = mesh.indicieCount;
     const indices = mesh.indices;
-    indices.setIndex(indBase).currentArray[indices.curentIndex] = baseVert;
-    indices.setIndex(indBase + 1).currentArray[indices.curentIndex] = baseVert + 1;
-    indices.setIndex(indBase + 2).currentArray[indices.curentIndex] = baseVert + 2;
-    indices.setIndex(indBase + 3).currentArray[indices.curentIndex] = baseVert + 2;
-    indices.setIndex(indBase + 4).currentArray[indices.curentIndex] = baseVert + 3;
-    indices.setIndex(indBase + 5).currentArray[indices.curentIndex] = baseVert;
-    indices.setIndex(indBase + 6).currentArray[indices.curentIndex] = baseVert;
-    indices.setIndex(indBase + 7).currentArray[indices.curentIndex] = baseVert + 3;
-    indices.setIndex(indBase + 8).currentArray[indices.curentIndex] = baseVert + 2;
-    indices.setIndex(indBase + 9).currentArray[indices.curentIndex] = baseVert + 2;
-    indices.setIndex(indBase + 10).currentArray[indices.curentIndex] = baseVert + 1;
-    indices.setIndex(indBase + 11).currentArray[indices.curentIndex] = baseVert;
-    mesh.addVerticies(4, 12);
+    if (usePrimaryDiagonal) {
+        indices.setIndex(indBase).currentArray[indices.curentIndex] = baseVert;
+        indices.setIndex(indBase + 1).currentArray[indices.curentIndex] = baseVert + 1;
+        indices.setIndex(indBase + 2).currentArray[indices.curentIndex] = baseVert + 2;
+        indices.setIndex(indBase + 3).currentArray[indices.curentIndex] = baseVert + 2;
+        indices.setIndex(indBase + 4).currentArray[indices.curentIndex] = baseVert + 3;
+        indices.setIndex(indBase + 5).currentArray[indices.curentIndex] = baseVert;
+    }
+    else {
+        indices.setIndex(indBase).currentArray[indices.curentIndex] = baseVert;
+        indices.setIndex(indBase + 1).currentArray[indices.curentIndex] = baseVert + 1;
+        indices.setIndex(indBase + 2).currentArray[indices.curentIndex] = baseVert + 3;
+        indices.setIndex(indBase + 3).currentArray[indices.curentIndex] = baseVert + 1;
+        indices.setIndex(indBase + 4).currentArray[indices.curentIndex] = baseVert + 2;
+        indices.setIndex(indBase + 5).currentArray[indices.curentIndex] = baseVert + 3;
+    }
+    mesh.addVerticies(4, 6);
     const minX = Math.min(p0[0], p1[0], p2[0], p3[0]);
     const minY = Math.min(p0[1], p1[1], p2[1], p3[1]);
     const minZ = Math.min(p0[2], p1[2], p2[2], p3[2]);
@@ -2305,7 +2358,7 @@ function emitWaterQuad(mesh, waterTexture, heightNorm, shoreDist, p0, p1, p2, p3
  *
  * @returns true if any water quads were emitted.
  */
-function meshWaterSurface(grid, worldCursor, options) {
+function meshWaterSurface(grid, options) {
     if (grid.filledCount === 0)
         return false;
     const builder = _Mesher_Voxels_Models_RenderedMaterials__WEBPACK_IMPORTED_MODULE_0__.RenderedMaterials.meshersMap.get("dve_liquid");
@@ -2340,7 +2393,13 @@ function meshWaterSurface(grid, worldCursor, options) {
             const localSurfaceY = worldSurfaceY - grid.originY;
             // Height normalized for metadata
             const heightNorm = Math.max(0, Math.min(1, (worldSurfaceY - 16) / 112));
+            const fillFactor = Math.max(0, Math.min(1, col.fill));
             const shoreDist = col.shoreDistance;
+            const openEdgeFactor = computeOpenEdgeFactor(grid, lx, lz);
+            const flowX = col.flowX;
+            const flowZ = col.flowZ;
+            const flowStrength = col.flowStrength;
+            const waterClassValue = encodeWaterClassValue(col.waterClass);
             // Quad corners (top-surface, up-facing):
             //   v0 = (wx+1, sy, wz)     top-right
             //   v1 = (wx,   sy, wz)     top-left
@@ -2351,39 +2410,24 @@ function meshWaterSurface(grid, worldCursor, options) {
             const y10 = sampleCornerLocalSurfaceY(grid, lx + 1, lz, localSurfaceY);
             const y01 = sampleCornerLocalSurfaceY(grid, lx, lz + 1, localSurfaceY);
             const y11 = sampleCornerLocalSurfaceY(grid, lx + 1, lz + 1, localSurfaceY);
-            emitWaterQuad(mesh, waterTexture, heightNorm, shoreDist, [lx + 1, y10, lz], [lx, y00, lz], [lx, y01, lz + 1], [lx + 1, y11, lz + 1]);
-            const worldX = grid.originX + lx;
-            const worldZ = grid.originZ + lz;
-            // Add a shoreline apron where water meets dry terrain so shallow water does
-            // not terminate at a hard voxel-aligned edge.
-            if (!getFilledColumn(grid, lx - 1, lz)) {
-                const bankA = sampleApronTargetLocalY(grid, worldCursor, worldX - 1, worldZ, worldSurfaceY);
-                const bankB = sampleApronTargetLocalY(grid, worldCursor, worldX - 1, worldZ + 1, worldSurfaceY);
-                if (bankA !== null && bankB !== null) {
-                    emitWaterQuad(mesh, waterTexture, heightNorm, 0, [lx, y00, lz], [lx - 0.45, bankA, lz], [lx - 0.45, bankB, lz + 1], [lx, y01, lz + 1]);
-                }
-            }
-            if (!getFilledColumn(grid, lx + 1, lz)) {
-                const bankA = sampleApronTargetLocalY(grid, worldCursor, worldX + 1, worldZ, worldSurfaceY);
-                const bankB = sampleApronTargetLocalY(grid, worldCursor, worldX + 1, worldZ + 1, worldSurfaceY);
-                if (bankA !== null && bankB !== null) {
-                    emitWaterQuad(mesh, waterTexture, heightNorm, 0, [lx + 1, y10, lz], [lx + 1, y11, lz + 1], [lx + 1.45, bankB, lz + 1], [lx + 1.45, bankA, lz]);
-                }
-            }
-            if (!getFilledColumn(grid, lx, lz - 1)) {
-                const bankA = sampleApronTargetLocalY(grid, worldCursor, worldX, worldZ - 1, worldSurfaceY);
-                const bankB = sampleApronTargetLocalY(grid, worldCursor, worldX + 1, worldZ - 1, worldSurfaceY);
-                if (bankA !== null && bankB !== null) {
-                    emitWaterQuad(mesh, waterTexture, heightNorm, 0, [lx + 1, y10, lz], [lx + 1.45, bankB, lz - 0.45], [lx - 0.45, bankA, lz - 0.45], [lx, y00, lz]);
-                }
-            }
-            if (!getFilledColumn(grid, lx, lz + 1)) {
-                const bankA = sampleApronTargetLocalY(grid, worldCursor, worldX, worldZ + 1, worldSurfaceY);
-                const bankB = sampleApronTargetLocalY(grid, worldCursor, worldX + 1, worldZ + 1, worldSurfaceY);
-                if (bankA !== null && bankB !== null) {
-                    emitWaterQuad(mesh, waterTexture, heightNorm, 0, [lx, y01, lz + 1], [lx - 0.45, bankA, lz + 1.45], [lx + 1.45, bankB, lz + 1.45], [lx + 1, y11, lz + 1]);
-                }
-            }
+            const topNE = [lx + 1, y10, lz];
+            const topNW = [lx, y00, lz];
+            const topSW = [lx, y01, lz + 1];
+            const topSE = [lx + 1, y11, lz + 1];
+            const topNormals = [
+                computeHeightfieldWaterNormal(grid, lx + 1, lz, y10),
+                computeHeightfieldWaterNormal(grid, lx, lz, y00),
+                computeHeightfieldWaterNormal(grid, lx, lz + 1, y01),
+                computeHeightfieldWaterNormal(grid, lx + 1, lz + 1, y11),
+            ];
+            const vertexContexts = [
+                createWaterVertexContext(grid, lx + 1, lz, fillFactor, shoreDist, openEdgeFactor),
+                createWaterVertexContext(grid, lx, lz, fillFactor, shoreDist, openEdgeFactor),
+                createWaterVertexContext(grid, lx, lz + 1, fillFactor, shoreDist, openEdgeFactor),
+                createWaterVertexContext(grid, lx + 1, lz + 1, fillFactor, shoreDist, openEdgeFactor),
+            ];
+            emitWaterQuad(mesh, waterTexture, heightNorm, flowX, flowZ, flowStrength, waterClassValue, vertexContexts, topNE, topNW, topSW, topSE, worldSurfaceY, topNormals);
+            emitVisibleWaterSeams(mesh, grid, waterTexture, col, lx, lz, fillFactor, heightNorm, shoreDist, openEdgeFactor, flowX, flowZ, flowStrength, waterClassValue, topNE, topNW, topSW, topSE);
             emitted = true;
         }
     }
@@ -2393,35 +2437,35 @@ function meshWaterSurface(grid, worldCursor, options) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/Sector/index.ts"
-/*!*****************************************************!*\
-  !*** ../../packages/vlox/src/World/Sector/index.ts ***!
-  \*****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/Sector/index.js"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/dist/World/Sector/index.js ***!
+  \******************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   Sector: () => (/* reexport safe */ _Sector__WEBPACK_IMPORTED_MODULE_0__.Sector)
 /* harmony export */ });
-/* harmony import */ var _Sector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Sector */ "../../packages/vlox/src/World/Sector/Sector.ts");
+/* harmony import */ var _Sector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Sector */ "../../packages/vlox/dist/World/Sector/Sector.js");
 
 
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/SnapShot/SectionSnapShot.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox/src/World/SnapShot/SectionSnapShot.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/SnapShot/SectionSnapShot.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/dist/World/SnapShot/SectionSnapShot.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SectionSnapShot: () => (/* binding */ SectionSnapShot)
 /* harmony export */ });
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _Section_Section__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Section/Section */ "../../packages/vlox/src/World/Section/Section.ts");
-/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Section_Section__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Section/Section */ "../../packages/vlox/dist/World/Section/Section.js");
+/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 
 
 
@@ -2519,7 +2563,15 @@ class SectionSnapShot {
                         continue;
                     }
                     used[i] = true;
-                    snapShotSection.set(sector.getSection(wx, wy, wz).view);
+                    const sectionView = sector.getSection(wx, wy, wz).view;
+                    // Guard: source sector buffer may be detached when using non-shared
+                    // memory (ArrayBuffer gets neutered after worker transfer).
+                    if (sectionView.buffer.byteLength === 0) {
+                        snapShotSection.fill(0);
+                        used[i] = false;
+                        continue;
+                    }
+                    snapShotSection.set(sectionView);
                 }
             }
         }
@@ -2553,21 +2605,21 @@ class SectionSnapShot {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/SnapShot/SectionSnapShotCursor.ts"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/src/World/SnapShot/SectionSnapShotCursor.ts ***!
-  \***********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/SnapShot/SectionSnapShotCursor.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/dist/World/SnapShot/SectionSnapShotCursor.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SectionSnapshotCursor: () => (/* binding */ SectionSnapshotCursor)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _Sector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Sector */ "../../packages/vlox/src/World/Sector/index.ts");
-/* harmony import */ var _Cursor_SectorCursor__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Cursor/SectorCursor */ "../../packages/vlox/src/World/Cursor/SectorCursor.ts");
-/* harmony import */ var _Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Cursor/SectionCursor */ "../../packages/vlox/src/World/Cursor/SectionCursor.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Sector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Sector */ "../../packages/vlox/dist/World/Sector/index.js");
+/* harmony import */ var _Cursor_SectorCursor__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Cursor/SectorCursor */ "../../packages/vlox/dist/World/Cursor/SectorCursor.js");
+/* harmony import */ var _Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Cursor/SectionCursor */ "../../packages/vlox/dist/World/Cursor/SectionCursor.js");
 /* harmony import */ var _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @amodx/math/Geometry/Bounds/BoundingBox */ "../../libs/amodx/math/dist/Geometry/Bounds/BoundingBox.js");
 
 
@@ -2696,23 +2748,6 @@ class SectionSnapshotCursor {
 }
 
 
-/***/ },
-
-/***/ "./src/Contexts/Mesher/index.ts"
-/*!**************************************!*\
-  !*** ./src/Contexts/Mesher/index.ts ***!
-  \**************************************/
-(module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _divinevoxel_vlox_Init_StartMesher__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartMesher */ "../../packages/vlox/src/Init/StartMesher.ts");
-
-await (0,_divinevoxel_vlox_Init_StartMesher__WEBPACK_IMPORTED_MODULE_0__.StartMesher)({});
-
-__webpack_async_result__();
-} catch(e) { __webpack_async_result__(e); } }, 1);
-
 /***/ }
 
 /******/ 	});
@@ -2754,7 +2789,7 @@ __webpack_async_result__();
 /******/ 	__webpack_require__.x = () => {
 /******/ 		// Load entry module and return exports
 /******/ 		// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["packages_vlox_src_Contexts_Base_ThreadManager_ts-packages_vlox_src_Util_LocationData_ts-packa-9d97f7","packages_vlox_src_Contexts_Base_Remote_InitDataSync_ts-packages_vlox_src_Tasks_TasksIds_ts-pa-865dc2","packages_vlox_src_Contexts_Base_Remote_InitWorldDataSync_ts-packages_vlox_src_Math_UtilFuncti-40ace9"], () => (__webpack_require__("./src/Contexts/Mesher/index.ts")))
+/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Math_UtilFunc-9b8692"], () => (__webpack_require__("./src/Contexts/Mesher/index.ts")))
 /******/ 		__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 		return __webpack_exports__;
 /******/ 	};
@@ -2968,7 +3003,7 @@ __webpack_async_result__();
 /******/ 	(() => {
 /******/ 		var next = __webpack_require__.x;
 /******/ 		__webpack_require__.x = () => {
-/******/ 			return Promise.all(["packages_vlox_src_Contexts_Base_ThreadManager_ts-packages_vlox_src_Util_LocationData_ts-packa-9d97f7","packages_vlox_src_Contexts_Base_Remote_InitDataSync_ts-packages_vlox_src_Tasks_TasksIds_ts-pa-865dc2","packages_vlox_src_Contexts_Base_Remote_InitWorldDataSync_ts-packages_vlox_src_Math_UtilFuncti-40ace9"].map(__webpack_require__.e, __webpack_require__)).then(next);
+/******/ 			return Promise.all(["libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Contexts_Base_Remote_InitWorldDataSync_js-packages_vlox_dist_Math_UtilFunc-9b8692"].map(__webpack_require__.e, __webpack_require__)).then(next);
 /******/ 		};
 /******/ 	})();
 /******/ 	

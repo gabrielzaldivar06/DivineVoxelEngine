@@ -29,24 +29,26 @@ export class WorldGen implements WorldGenInterface {
   ): Promise<any> {
     const brush = this.brush;
     brush.start(dimension, cx, y, cz);
-    if (this.genType) {
-      await this.genType.generate(cx, y, cz, brush);
-      return;
-    }
-
-    const chunkWidth = WorldSpaces.section.bounds.x;
-    const chunkDepth = WorldSpaces.section.bounds.z;
-    let minus = 0;
-    const startY = 60;
-
-    brush.setId("dve_dread_stone");
-    for (let x = cx + minus; x < chunkWidth + cx - minus; x++) {
-      for (let z = cz + minus; z < chunkDepth + cz - minus; z++) {
-        brush.setXYZ(x, startY + y, z)!.paint();
+    try {
+      if (this.genType) {
+        await this.genType.generate(cx, y, cz, brush);
+        return;
       }
-    }
 
-    brush.stop();
+      const chunkWidth = WorldSpaces.section.bounds.x;
+      const chunkDepth = WorldSpaces.section.bounds.z;
+      let minus = 0;
+      const startY = 60;
+
+      brush.setId("dve_dread_stone");
+      for (let x = cx + minus; x < chunkWidth + cx - minus; x++) {
+        for (let z = cz + minus; z < chunkDepth + cz - minus; z++) {
+          brush.setXYZ(x, startY + y, z)!.paint();
+        }
+      }
+    } finally {
+      brush.stop();
+    }
   }
 
   async decorate(
@@ -57,9 +59,13 @@ export class WorldGen implements WorldGenInterface {
   ): Promise<any> {
     const brush = this.brush;
     brush.start(dimension, cx, y, cz);
-    if (this.genType) {
-      await this.genType.decorate(cx, y, cz, brush);
-      return;
+    try {
+      if (this.genType) {
+        await this.genType.decorate(cx, y, cz, brush);
+        return;
+      }
+    } finally {
+      brush.stop();
     }
   }
 }

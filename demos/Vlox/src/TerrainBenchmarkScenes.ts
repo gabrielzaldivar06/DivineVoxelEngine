@@ -8,7 +8,12 @@ export type TerrainBenchmarkSceneId =
   | "sunlit-beach"
   | "material-showcase"
   | "organic-hollow"
-  | "island";
+  | "editor-sandbox"
+  | "island"
+  | "hydrology-well-fill"
+  | "hydrology-dam-break"
+  | "hydrology-cave-flood"
+  | "hydrology-waterfall-containment";
 
 export type TerrainBenchmarkScene = {
   id: TerrainBenchmarkSceneId;
@@ -68,6 +73,14 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     cameraTarget: [52, 28, 44],
     notes: "Encuadre rasante a nivel de suelo sobre bloque organico deformado para validar: pillow displacement de SubdivisionBuilder, dveMicroAO en transiciones dirt/rock/grass, dissolution LOD morph y ausencia de seams en bordes expuestos.",
   },
+  "editor-sandbox": {
+    id: "editor-sandbox",
+    title: "Editor Sandbox",
+    demo: "editor",
+    cameraPosition: [-42, 34, -42],
+    cameraTarget: [0, 22, 8],
+    notes: "Isla circular compacta (r=30) con features hidrologicos: reservorio elevado, canal con pendiente, poza de retencion y dren al oceano. PBR+definitivo. Flujo de agua activo. Valida edicion, flujo y rendering sin forzar classic.",
+  },
   "island": {
     id: "island",
     title: "Island",
@@ -75,6 +88,38 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     cameraPosition: [-55, 38, 0],
     cameraTarget: [10, 28, 0],
     notes: "Isla central circular (ISLAND_CX=0, ISLAND_CZ=0, radius=38) rodeada de agua. Vista lateral costanera. Valida Surface Nets, transiciones sand/dirt/grassy-stone, arboles y shoreline.",
+  },
+  "hydrology-well-fill": {
+    id: "hydrology-well-fill",
+    title: "Hydrology Well Fill",
+    demo: "hydrology-well-fill",
+    cameraPosition: [-32, 30, -32],
+    cameraTarget: [-10, 15, 0],
+    notes: "Reservorio abierto conectado a pozo por canal con corte frontal visible. Debe leerse la lamina de agua y el llenado progresivo del pozo.",
+  },
+  "hydrology-dam-break": {
+    id: "hydrology-dam-break",
+    title: "Hydrology Dam Break",
+    demo: "hydrology-dam-break",
+    cameraPosition: [-26, 30, -38],
+    cameraTarget: [-2, 14, -2],
+    notes: "Represa rota con techo retirado y breach visible hacia el canal. Debe verse la descarga aguas abajo y la caida del volumen retenido.",
+  },
+  "hydrology-cave-flood": {
+    id: "hydrology-cave-flood",
+    title: "Hydrology Cave Flood",
+    demo: "hydrology-cave-flood",
+    cameraPosition: [-28, 26, -38],
+    cameraTarget: [12, 12, -10],
+    notes: "Cueva inundable con mar abierto y techo recortado sobre la camara. Debe verse el frente de agua entrando por el tunel y ocupando la cavidad.",
+  },
+  "hydrology-waterfall-containment": {
+    id: "hydrology-waterfall-containment",
+    title: "Hydrology Waterfall Containment",
+    demo: "hydrology-waterfall-containment",
+    cameraPosition: [22, 20, -20],
+    cameraTarget: [4, 12, 0],
+    notes: "Cascada desde acantilado cae en cubo abierto de roca. Agujero de fuga a 3 voxeles de altura. El agua debe llenar el contenedor y escapar por el punto de fuga al alcanzar ese nivel.",
   },
 };
 

@@ -8,6 +8,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { PointLight } from "@babylonjs/core/Lights/pointLight";
+import type { FreeCameraMouseInput } from "@babylonjs/core";
 
 import { DVEVoxelData } from "@dvetesting/vlox/Data/VoxelData";
 import { Textures } from "@dvetesting/vlox/Data/TextureData";
@@ -18,12 +19,14 @@ import { DebugGenMap } from "@divinevoxel/vlox-babylon/Debug/GenMap/DebugGenMap"
 import { InitSkybox } from "@divinevoxel/vlox-babylon/Init/Skybox/InitSkybox";
 import { Tools } from "@babylonjs/core/Misc/tools";
 import { EngineSettings } from "@divinevoxel/vlox/Settings/EngineSettings";
+import { VoxelBuildSpace } from "@divinevoxel/vlox/Builder/VoxelBuildSpace";
 import { getTerrainPhase0SettingsFromURL } from "./TerrainPhase0";
 import { applyTerrainBenchmarkSceneFromURL } from "./TerrainBenchmarkScenes";
 import { mountTerrainBenchmarkHUD } from "./TerrainBenchmarkHUD";
 import { DecorativeFoliageOverlay } from "./DecorativeFoliageOverlay";
 import { getBenchmarkAssets, getImportedMaterialSourceRoot } from "./ImportedMaterialBenchmark";
 import { mountImportedMaterialsPanel } from "./ImportedMaterialsPanel";
+import { mountVoxelGameplayEditor } from "./VoxelGameplayEditor";
 
 function getNumericParam(
   params: URLSearchParams,
@@ -116,6 +119,36 @@ function getStartupWorldConfig(
     };
   }
 
+  if (benchmarkSceneId === "editor-sandbox") {
+    return {
+      initialLoad: {
+        renderRadius: 88,
+        generationRadius: 120,
+        maxRadius: 160,
+      },
+      streaming: baseStreaming,
+    };
+  }
+
+  if (
+    benchmarkSceneId === "hydrology-well-fill" ||
+    benchmarkSceneId === "hydrology-dam-break" ||
+    benchmarkSceneId === "hydrology-cave-flood"
+  ) {
+    return {
+      initialLoad: {
+        renderRadius: 96,
+        generationRadius: 128,
+        maxRadius: 160,
+      },
+      streaming: {
+        renderRadius: 112,
+        generationRadius: 160,
+        maxRadius: 208,
+      },
+    };
+  }
+
   return {
     initialLoad: {
       renderRadius: 112,
@@ -132,6 +165,8 @@ export async function Demo() {
   appContainer.id = "render-canvas-container";
   const canvas = document.createElement("canvas");
   canvas.id = "render-canvas";
+  canvas.tabIndex = 0;
+  canvas.style.outline = "none";
 
   appContainer.append(canvas);
 
@@ -184,6 +219,22 @@ export async function Demo() {
     new URL(window.location.href).searchParams
   );
   const requestedBenchmarkSceneId = params.get("terrain-scene") || "rocky-overview";
+  const editableSceneIds = new Set([
+    "hydrology-well-fill",
+    "hydrology-dam-break",
+    "hydrology-cave-flood",
+    "hydrology-waterfall-containment",
+  ]);
+  const hydrologySceneIds = new Set([
+    "hydrology-well-fill",
+    "hydrology-dam-break",
+    "hydrology-cave-flood",
+    "hydrology-waterfall-containment",
+  ]);
+  const enableHydrologyFlow =
+    hydrologySceneIds.has(requestedBenchmarkSceneId) ||
+    requestedBenchmarkSceneId === "editor-sandbox" ||
+    getBooleanParam(params, "flow", false);
   const scene = new Scene(engine);
   scene.clearColor.set(1, 1, 1, 0);
   // direction=(0,1,0): sky hemisphere points up (BabylonJS convention).
@@ -193,12 +244,17 @@ export async function Demo() {
   light.specular.set(0, 0, 0);
   light.groundColor.set(0.3, 0.32, 0.36);
   const camera = new FreeCamera("", new Vector3(-1, 64, -1), scene);
+  const mouse = camera.inputs.attached.mouse as FreeCameraMouseInput | undefined;
+  if (mouse) {
+    mouse.buttons = [2];
+  }
 
   camera.setTarget(new Vector3(8, 0, 8));
   camera.speed = 2;
   camera.maxZ = 500;
   camera.minZ = 0.01;
   camera.attachControl(canvas, true);
+  canvas.focus();
   camera.inertia = 0.2;
   scene.activeCamera = camera;
   const terrainPhase0Settings = getTerrainPhase0SettingsFromURL(
@@ -273,7 +329,7 @@ export async function Demo() {
       sharpTextureSampling,
     },
     propagation: {
-      flowEnabled: false,
+      flowEnabled: enableHydrologyFlow,
     },
     terrain: terrainPhase0Settings,
   } as any);
@@ -288,12 +344,25 @@ export async function Demo() {
     params.get("renderer-experimental") === "1" ||
     params.get("renderer-experimental") === "true" ||
     isPBRBenchmarkPreset;
+  const allowUnsafeHydrologyPBR =
+    params.get("unsafe-hydrology-pbr") === "1" ||
+    params.get("unsafe-hydrology-pbr") === "true";
+  const shouldForceStableEditableRenderer =
+    editableSceneIds.has(requestedBenchmarkSceneId) &&
+    requestedRendererMode === "pbr" &&
+    !allowUnsafeHydrologyPBR;
   const rendererMode =
-    requestedRendererMode === "pbr" && allowExperimentalPBR ? "pbr" : "classic";
+    requestedRendererMode === "pbr" &&
+    allowExperimentalPBR &&
+    !shouldForceStableEditableRenderer
+      ? "pbr"
+      : "classic";
 
   if (requestedRendererMode === "pbr" && rendererMode !== "pbr") {
     console.warn(
-      "DVE renderer mode: requested PBR, but falling back to classic. Add renderer-experimental=1 to force the current experimental PBR path."
+      shouldForceStableEditableRenderer
+        ? "DVE renderer mode: editable benchmark scenes force classic renderer because the current experimental PBR path can fail to render editable terrain. Add unsafe-hydrology-pbr=1 to bypass this safeguard."
+        : "DVE renderer mode: requested PBR, but falling back to classic. Add renderer-experimental=1 to force the current experimental PBR path."
     );
   }
 
@@ -351,6 +420,11 @@ export async function Demo() {
     },
   });
   (window as any).__DVE_BOOT_STAGE__ = "demo:start-renderer-ready";
+  (window as any).__DVE_TEST_BUILD_SPACE__ = new VoxelBuildSpace(DVER, {
+    origin: { x: 0, y: 0, z: 0 },
+    direction: { x: 0, y: 0, z: 1 },
+    length: 160,
+  });
 
   (window as any).__DVE_TERRAIN_PHASE0__ = terrainPhase0Settings;
   (window as any).__DVE_TEXTURE_UPSCALE__ = textureUpscale;
@@ -359,6 +433,8 @@ export async function Demo() {
   (window as any).__DVE_CAMERA_FOV_DEGREES__ = cameraFovDegrees;
   (window as any).__DVE_RENDERER_MODE__ = rendererMode;
   (window as any).__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
+  (window as any).__DVE_RENDERER_FALLBACK_REASON__ =
+    shouldForceStableEditableRenderer ? "editable-scene-stable-renderer" : null;
   console.table(terrainPhase0Settings);
   console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
 
@@ -420,6 +496,7 @@ export async function Demo() {
     params.get("display-index") === "1" ||
     params.get("display-index") === "true";
   const enableDecorativeOverlay =
+    false &&
     rendererMode === "pbr" &&
     benchmarkScene.id !== "material-showcase" &&
     terrainPhase0Settings.benchmarkPreset !== "material-import" &&
@@ -440,6 +517,8 @@ export async function Demo() {
     terrainSettings: terrainPhase0Settings,
     benchmarkScene,
     rendererMode,
+    worldThread: DVER.threads.world,
+    flowEnabled: enableHydrologyFlow,
   });
   applyTerrainBenchmarkSceneFromURL(params, camera);
 
@@ -465,6 +544,13 @@ export async function Demo() {
   }
 
   (window as any).__DVE_BOOT_STAGE__ = "demo:hud-mounted";
+  const shouldStartEditorEnabled =
+    editableSceneIds.has(requestedBenchmarkSceneId) ||
+    editableSceneIds.has(benchmarkScene.id);
+  const gameplayEditor = mountVoxelGameplayEditor(appContainer, scene, camera, DVER, {
+    startEnabled: shouldStartEditorEnabled,
+  });
+  gameplayEditor.setEnabled(shouldStartEditorEnabled);
   const demo = benchmarkScene.demo;
   if (params.get("debug-map")) {
     DVER.threads.world.runTask("enable-debug-map", []);
@@ -477,9 +563,20 @@ export async function Demo() {
     benchmarkHUD.onFrame();
   });
 
-  DVER.threads.generators.runTaskForAll("set-gen-type", demo);
+  for (const thread of DVER.threads.generators.getThreads()) {
+    await thread.waitTillTaskExist("set-gen-type");
+    await thread.runTaskAsync("set-gen-type", demo);
+  }
 
-  DVER.threads.world.runTask("start-world", startupWorldConfig);
+  await DVER.threads.world.waitTillTaskExist("start-world");
+  DVER.threads.world.runTask("start-world", {
+    ...startupWorldConfig,
+    origin: {
+      x: benchmarkScene.cameraTarget[0],
+      y: benchmarkScene.cameraTarget[1],
+      z: benchmarkScene.cameraTarget[2],
+    },
+  });
   (window as any).__DVE_BOOT_STAGE__ = "demo:world-started";
 
   if (enableDisplayIndex) {

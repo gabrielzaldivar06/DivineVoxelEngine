@@ -9,6 +9,7 @@
     "assets:textures-upscale:x5": "powershell -ExecutionPolicy Bypass -File ./scripts/generate-upscaled-textures.ps1 -Scale 5",
     "assets:textures-upscale:all": "npm run assets:textures-upscale:x2 && npm run assets:textures-upscale:x3 && npm run assets:textures-upscale:x5",
     "benchmark:baseline": "node ./scripts/benchmark-baseline.mjs",
+    "benchmark:hydrology": "node ./scripts/benchmark-baseline.mjs --label hydrology-phase0",
     "build": "npm run build:vlox-stack",
     "build:vlox": "node ./scripts/build-workspace-package.mjs vlox",
     "build:vlox-babylon": "node ./scripts/build-workspace-package.mjs vlox-babylon",

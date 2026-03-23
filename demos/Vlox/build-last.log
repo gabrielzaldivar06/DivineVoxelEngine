@@ -1,0 +1,55 @@
+
+> vlox-demo@0.0.0 prebuild
+> npm run build:packages
+
+
+> vlox-demo@0.0.0 build:packages
+> node ../../scripts/build-workspace-package.mjs vlox vlox-babylon
+
+
+[build] vlox -> packages\vlox\src
+
+[build] vlox-babylon -> packages\vlox-babylon\src
+
+[build] Completed requested workspace package builds.
+
+> vlox-demo@0.0.0 build
+> npx webpack --mode production --env production --config webpack.config.prod.cjs && node ./scripts/copy-static-assets.cjs
+
+assets by path [1m[32m*.js[39m[22m 3.68 MiB
+  assets by chunk 2.42 MiB (id hint: vendors)
+    assets by status [1m[33m1.6 MiB[39m[22m [1m[33m[big][39m[22m
+      asset [1m[33m7274.bundle.js[39m[22m [1m[33m923 KiB[39m[22m [1m[33m[compared for emit][39m[22m [1m[32m[minimized][39m[22m [1m[33m[big][39m[22m (id hint: vendors)
+      asset [1m[33m795.bundle.js[39m[22m [1m[33m711 KiB[39m[22m [1m[33m[compared for emit][39m[22m [1m[32m[minimized][39m[22m [1m[33m[big][39m[22m (id hint: vendors)
+    + 25 assets
+  + 104 assets
+assets by path [1m[32m../dist/[39m[22m 26.7 KiB
+  assets by path [1m[32m../dist/Contexts/[39m[22m 16.9 KiB 18 assets
+  assets by path [1m[32m../dist/*.ts[39m[22m 9.8 KiB
+    asset [1m[32m../dist/MaterialFamilyCatalog.d.ts[39m[22m 2.04 KiB [1m[33m[compared for emit][39m[22m
+    asset [1m[32m../dist/VoxelGameplayEditor.d.ts[39m[22m 1.93 KiB [1m[33m[compared for emit][39m[22m
+    + 11 assets
+asset [1m[32mindex.html[39m[22m 129 bytes [1m[33m[compared for emit][39m[22m
+orphan modules 3.27 MiB [1m[33m[orphan][39m[22m 598 modules
+runtime modules 21.4 KiB 38 modules
+cacheable modules 7.94 MiB
+  modules by path [1m../../node_modules/[39m[22m 5.82 MiB 424 modules
+  modules by path [1m../../packages/[39m[22m 898 KiB 117 modules
+  modules by path [1m../../libs/amodx/[39m[22m 79.2 KiB
+    modules by path [1m../../libs/amodx/math/dist/[39m[22m 54.1 KiB 16 modules
+    modules by path [1m../../libs/amodx/threads/dist/[39m[22m 20.7 KiB 7 modules
+    modules by path [1m../../libs/amodx/rng/dist/[39m[22m 4.48 KiB 2 modules
+  modules by path [1m./src/[39m[22m 1.17 MiB
+    modules by path [1m./src/Contexts/[39m[22m 123 KiB 15 modules
+    modules by path [1m./src/*.ts[39m[22m 1.04 MiB 3 modules
+    ../../node_modules/css-loader/dist/cjs.js![1m./src/core.css[39m[22m 6.13 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+
+[1m[33mWARNING[39m[22m in [1masset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+This can impact web performance.
+Assets: 
+  8285.bundle.js (527 KiB)
+  7274.bundle.js (923 KiB)
+  795.bundle.js (711 KiB)[39m[22m
+
+webpack 5.105.4 compiled with [1m[33m1 warning[39m[22m in 17920 ms
+Copied static assets from C:\dev\dev5\DivineVoxelEngine\static\assets to C:\dev\dev5\DivineVoxelEngine\demos\Vlox\out\assets

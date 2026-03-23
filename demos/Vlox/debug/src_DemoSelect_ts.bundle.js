@@ -96,13 +96,6 @@ const benchmarkScenes = [
     },
     {
         id: "sunlit-beach",
-        title: "Benchmark: PBR Premium",
-        demo: "beach",
-        terrainBenchmark: "pbr-premium",
-        renderer: "pbr",
-    },
-    {
-        id: "sunlit-beach",
         title: "Benchmark: PBR Premium V2",
         demo: "beach",
         terrainBenchmark: "pbr-premium-v2",
@@ -121,6 +114,18 @@ const benchmarkScenes = [
         demo: "classic",
         terrainBenchmark: "baseline",
         renderer: "pbr",
+    },
+    {
+        id: "editor-sandbox",
+        title: "Hydrology: Editor Sandbox",
+        demo: "editor",
+        terrainBenchmark: "definitivo",
+        renderer: "pbr",
+    },
+    {
+        id: "hydrology-waterfall-containment",
+        title: "Hydrology: Waterfall Containment",
+        demo: "hydrology-waterfall-containment",
     },
 ];
 function DemoOption(data, params) {

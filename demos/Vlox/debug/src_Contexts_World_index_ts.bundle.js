@@ -2,11 +2,132 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "../../packages/vlox-babylon/src/Debug/GenMap/InitDebugMapWorld.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Debug/GenMap/InitDebugMapWorld.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "./src/Contexts/World/index.ts"
+/*!*************************************!*\
+  !*** ./src/Contexts/World/index.ts ***!
+  \*************************************/
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _divinevoxel_vlox_Init_StartWorld__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartWorld */ "../../packages/vlox/dist/Init/StartWorld.js");
+/* harmony import */ var _divinevoxel_vlox_babylon_Debug_GenMap_InitDebugMapWorld__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Debug/GenMap/InitDebugMapWorld */ "../../packages/vlox-babylon/dist/Debug/GenMap/InitDebugMapWorld.js");
+/* harmony import */ var _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/WorldSimulation */ "../../packages/vlox/dist/WorldSimulation/index.js");
+/* harmony import */ var _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Util/TickInterval */ "../../packages/vlox/dist/Util/TickInterval.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _divinevoxel_vlox_Builder_World_InitTasks__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/Builder/World/InitTasks */ "../../packages/vlox/dist/Builder/World/InitTasks.js");
+/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _divinevoxel_vlox_WorldSimulation_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/WorldSimulation/Hydrology/HydrologyDebugMetrics */ "../../packages/vlox/dist/WorldSimulation/Hydrology/HydrologyDebugMetrics.js");
+
+
+
+
+
+
+
+
+const defaultWorldRadius = {
+    renderRadius: 150,
+    generationRadius: 250,
+    maxRadius: 300,
+};
+function resolveWorldRadiusConfig(config) {
+    return {
+        renderRadius: config?.renderRadius ?? defaultWorldRadius.renderRadius,
+        generationRadius: config?.generationRadius ?? defaultWorldRadius.generationRadius,
+        maxRadius: config?.maxRadius ?? defaultWorldRadius.maxRadius,
+    };
+}
+function getWorldSimulationState() {
+    return {
+        simulationPaused: !_divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.doTickUpdates,
+        flowEnabled: _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_4__.EngineSettings.doFlow,
+    };
+}
+const DVEW = await (0,_divinevoxel_vlox_Init_StartWorld__WEBPACK_IMPORTED_MODULE_0__.StartWorld)();
+_divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.init({
+    parent: DVEW.threads.parent,
+    meshers: DVEW.threads.meshers,
+    generators: DVEW.threads.generators,
+});
+(0,_divinevoxel_vlox_Builder_World_InitTasks__WEBPACK_IMPORTED_MODULE_5__.InitTasks)();
+const tickInterval = new _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_3__.TickInterval(() => {
+    const now = performance.now();
+    (0,_divinevoxel_vlox_WorldSimulation_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_7__.beginHydrologyDebugTick)(now);
+    const pendingVoxelUpdates = _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.tick() ?? 0;
+    (0,_divinevoxel_vlox_WorldSimulation_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_7__.endHydrologyDebugTick)(performance.now(), pendingVoxelUpdates);
+}, 50);
+_amodx_threads__WEBPACK_IMPORTED_MODULE_6__.Threads.registerTask("enable-debug-map", async () => {
+    (0,_divinevoxel_vlox_babylon_Debug_GenMap_InitDebugMapWorld__WEBPACK_IMPORTED_MODULE_1__["default"])();
+});
+_amodx_threads__WEBPACK_IMPORTED_MODULE_6__.Threads.registerTask("start-world", async (config) => {
+    const position = {
+        x: config?.origin?.x ?? 0,
+        y: config?.origin?.y ?? 0,
+        z: config?.origin?.z ?? 0,
+    };
+    const initialLoad = resolveWorldRadiusConfig(config?.initialLoad);
+    const streaming = resolveWorldRadiusConfig(config?.streaming);
+    (0,_divinevoxel_vlox_WorldSimulation_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_7__.resetHydrologyDebugMetrics)(_divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_4__.EngineSettings.doFlow);
+    _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.doTickUpdates = false;
+    await _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.Procedures.InitalLoad({
+        //  logTasks: true,
+        genData: {
+            position,
+            renderRadius: initialLoad.renderRadius,
+            generationRadius: initialLoad.generationRadius,
+            maxRadius: initialLoad.maxRadius,
+        },
+    });
+    await _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.Procedures.InitalLoad({
+        buildOnly: true,
+        genData: {
+            position,
+            renderRadius: initialLoad.renderRadius,
+            generationRadius: initialLoad.generationRadius,
+            maxRadius: initialLoad.maxRadius,
+        },
+    });
+    const generator = _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.createGenerator({
+        position,
+        renderRadius: streaming.renderRadius,
+        generationRadius: streaming.generationRadius,
+        maxRadius: streaming.maxRadius,
+    });
+    _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.addGenerator(generator);
+    _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.doTickUpdates = true;
+    (0,_divinevoxel_vlox_WorldSimulation_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_7__.setHydrologyDebugWorldStart)(performance.now(), _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_4__.EngineSettings.doFlow);
+    tickInterval.start();
+    const dimension = _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.getDimension(0);
+    const brush = dimension.getBrush();
+});
+_amodx_threads__WEBPACK_IMPORTED_MODULE_6__.Threads.registerTask("set-simulation-paused", (data) => {
+    _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.doTickUpdates = !(data?.paused ?? false);
+    return [getWorldSimulationState()];
+});
+_amodx_threads__WEBPACK_IMPORTED_MODULE_6__.Threads.registerTask("get-simulation-state", () => {
+    return [getWorldSimulationState()];
+});
+_amodx_threads__WEBPACK_IMPORTED_MODULE_6__.Threads.registerTask("get-hydrology-stats", () => {
+    return [
+        {
+            ...(0,_divinevoxel_vlox_WorldSimulation_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_7__.getHydrologyDebugMetricsSnapshot)(),
+            simulationPaused: !_divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.doTickUpdates,
+        },
+    ];
+});
+_amodx_threads__WEBPACK_IMPORTED_MODULE_6__.Threads.registerTask("world-ready", () => { });
+
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } }, 1);
+
+/***/ },
+
+/***/ "../../packages/vlox-babylon/dist/Debug/GenMap/InitDebugMapWorld.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Debug/GenMap/InitDebugMapWorld.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -22,8 +143,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @babylonjs/core/Maths/math.color */ "../../node_modules/@babylonjs/core/Maths/math.color.js");
 /* harmony import */ var _babylonjs_core_Meshes_transformNode__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @babylonjs/core/Meshes/transformNode */ "../../node_modules/@babylonjs/core/Meshes/transformNode.js");
 /* harmony import */ var _babylonjs_core_Maths_math_axis__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @babylonjs/core/Maths/math.axis */ "../../node_modules/@babylonjs/core/Maths/math.axis.js");
-/* harmony import */ var _Internal_GenMap__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./Internal/GenMap */ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMap.ts");
-/* harmony import */ var _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox/Util/TickInterval */ "../../packages/vlox/src/Util/TickInterval.ts");
+/* harmony import */ var _Internal_GenMap__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./Internal/GenMap */ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMap.js");
+/* harmony import */ var _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox/Util/TickInterval */ "../../packages/vlox/dist/Util/TickInterval.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
 
 
@@ -106,26 +227,26 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMap.ts"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMap.ts ***!
-  \***********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMap.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMap.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   GenMap: () => (/* binding */ GenMap)
 /* harmony export */ });
-/* harmony import */ var _GenMapTile__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./GenMapTile */ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTile.ts");
-/* harmony import */ var _GenMapTilesRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./GenMapTilesRegister */ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTilesRegister.ts");
-/* harmony import */ var _Tools_EntityTool__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Tools/EntityTool */ "../../packages/vlox-babylon/src/Tools/EntityTool.ts");
+/* harmony import */ var _GenMapTile__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./GenMapTile */ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTile.js");
+/* harmony import */ var _GenMapTilesRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./GenMapTilesRegister */ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTilesRegister.js");
+/* harmony import */ var _Tools_EntityTool__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Tools/EntityTool */ "../../packages/vlox-babylon/dist/Tools/EntityTool.js");
 /* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
 /* harmony import */ var _babylonjs_core_Meshes_buffer__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Meshes/buffer */ "../../node_modules/@babylonjs/core/Meshes/buffer.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _divinevoxel_vlox_Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Math/CardinalNeighbors.js */ "../../packages/vlox/src/Math/CardinalNeighbors.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Math_CardinalNeighbors_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Math/CardinalNeighbors.js */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _GenMapTileMaterial__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./GenMapTileMaterial */ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTileMaterial.ts");
-/* harmony import */ var _Quad__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Quad */ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/Quad.ts");
+/* harmony import */ var _GenMapTileMaterial__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./GenMapTileMaterial */ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTileMaterial.js");
+/* harmony import */ var _Quad__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Quad */ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/Quad.js");
 
 
 
@@ -235,18 +356,18 @@ class GenMap {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTile.ts"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTile.ts ***!
-  \***************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTile.js"
+/*!****************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTile.js ***!
+  \****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   GenMapTile: () => (/* binding */ GenMapTile)
 /* harmony export */ });
-/* harmony import */ var _divinevoxel_vlox_World__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/World */ "../../packages/vlox/src/World/index.ts");
-/* harmony import */ var _divinevoxel_vlox_World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _divinevoxel_vlox_World__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/World */ "../../packages/vlox/dist/World/index.js");
+/* harmony import */ var _divinevoxel_vlox_World_WorldRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 
 
 class GenMapTile {
@@ -350,11 +471,11 @@ class GenMapTile {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTileMaterial.ts"
-/*!***********************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTileMaterial.ts ***!
-  \***********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTileMaterial.js"
+/*!************************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTileMaterial.js ***!
+  \************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -448,19 +569,19 @@ void main() {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTilesRegister.ts"
-/*!************************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTilesRegister.ts ***!
-  \************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTilesRegister.js"
+/*!*************************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTilesRegister.js ***!
+  \*************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   GenMapTilesRegister: () => (/* binding */ GenMapTilesRegister)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _GenMapTile__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./GenMapTile */ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/GenMapTile.ts");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _GenMapTile__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./GenMapTile */ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/GenMapTile.js");
 
 
 
@@ -538,11 +659,11 @@ class GenMapTilesRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Debug/GenMap/Internal/Quad.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Debug/GenMap/Internal/Quad.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Debug/GenMap/Internal/Quad.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Debug/GenMap/Internal/Quad.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -592,11 +713,11 @@ class Quad {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Tools/EntityInstance.ts"
-/*!***************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Tools/EntityInstance.ts ***!
-  \***************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Tools/EntityInstance.js"
+/*!****************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Tools/EntityInstance.js ***!
+  \****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -699,17 +820,17 @@ class EntityInstance {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Tools/EntityTool.ts"
-/*!***********************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Tools/EntityTool.ts ***!
-  \***********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Tools/EntityTool.js"
+/*!************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Tools/EntityTool.js ***!
+  \************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   EntityTool: () => (/* binding */ EntityTool)
 /* harmony export */ });
-/* harmony import */ var _EntityInstance_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./EntityInstance.js */ "../../packages/vlox-babylon/src/Tools/EntityInstance.ts");
+/* harmony import */ var _EntityInstance_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./EntityInstance.js */ "../../packages/vlox-babylon/dist/Tools/EntityInstance.js");
 /* harmony import */ var _babylonjs_core_Meshes_thinInstanceMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Meshes/thinInstanceMesh */ "../../node_modules/@babylonjs/core/Meshes/thinInstanceMesh.js");
 
 
@@ -778,19 +899,195 @@ class EntityTool {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/World/DivineVoxelEngineWorld.ts"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/World/DivineVoxelEngineWorld.ts ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Builder/World/InitTasks.js"
+/*!***********************************************************!*\
+  !*** ../../packages/vlox/dist/Builder/World/InitTasks.js ***!
+  \***********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   InitTasks: () => (/* binding */ InitTasks)
+/* harmony export */ });
+/* harmony import */ var _WorldSimulation__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../WorldSimulation */ "../../packages/vlox/dist/WorldSimulation/index.js");
+/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
+/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
+/* harmony import */ var _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Templates/VoxelTemplateRegister */ "../../packages/vlox/dist/Templates/VoxelTemplateRegister.js");
+/* harmony import */ var _Templates_Path_VoxelPath__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Templates/Path/VoxelPath */ "../../packages/vlox/dist/Templates/Path/VoxelPath.js");
+/* harmony import */ var _Voxels_Interaction_Functions_PickVoxelWorld__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Voxels/Interaction/Functions/PickVoxelWorld */ "../../packages/vlox/dist/Voxels/Interaction/Functions/PickVoxelWorld.js");
+/* harmony import */ var _World__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../World */ "../../packages/vlox/dist/World/index.js");
+/* harmony import */ var _World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../World/Lock/Function/LockSectors */ "../../packages/vlox/dist/World/Lock/Function/LockSectors.js");
+/* harmony import */ var _World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../World/Lock/Function/UnLockSectors */ "../../packages/vlox/dist/World/Lock/Function/UnLockSectors.js");
+/* harmony import */ var _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @amodx/math/Geometry/Bounds/BoundingBox */ "../../libs/amodx/math/dist/Geometry/Bounds/BoundingBox.js");
+/* harmony import */ var _Templates_Selection_VoxelSurfaceSelection__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../Templates/Selection/VoxelSurfaceSelection */ "../../packages/vlox/dist/Templates/Selection/VoxelSurfaceSelection.js");
+/* harmony import */ var _Templates_Selection_VoxelBFSSelection__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../Templates/Selection/VoxelBFSSelection */ "../../packages/vlox/dist/Templates/Selection/VoxelBFSSelection.js");
+/* harmony import */ var _Templates_Full_Functions_CreateFullTemplate__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../../Templates/Full/Functions/CreateFullTemplate */ "../../packages/vlox/dist/Templates/Full/Functions/CreateFullTemplate.js");
+/* harmony import */ var _Templates_Functions_ExtrudeSelection__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../../Templates/Functions/ExtrudeSelection */ "../../packages/vlox/dist/Templates/Functions/ExtrudeSelection.js");
+/* harmony import */ var _Tasks_Paint_Paint_ReplaceVoxelTemplate__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../../Tasks/Paint/Paint/ReplaceVoxelTemplate */ "../../packages/vlox/dist/Tasks/Paint/Paint/ReplaceVoxelTemplate.js");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function InitTasks() {
+    const dimension = _WorldSimulation__WEBPACK_IMPORTED_MODULE_0__.WorldSimulation.getDimension(0);
+    const brush = dimension.getBrush();
+    const cursor = new _World__WEBPACK_IMPORTED_MODULE_6__.WorldCursor();
+    const surfaceSelection = new _Templates_Selection_VoxelSurfaceSelection__WEBPACK_IMPORTED_MODULE_10__.VoxelSurfaceSelection();
+    const bfsSelection = new _Templates_Selection_VoxelBFSSelection__WEBPACK_IMPORTED_MODULE_11__.VoxelBFSSelection();
+    const updateData = {
+        includedAreas: [],
+    };
+    const buildAreaBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox();
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("get-box-area-template", async ([min, max]) => {
+        const areaBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(min, max);
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(cursor.dimension, areaBounds);
+        const archived = (0,_Templates_Full_Functions_CreateFullTemplate__WEBPACK_IMPORTED_MODULE_12__["default"])(cursor, { min, max });
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(cursor.dimension, areaBounds);
+        return [archived];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("set-build-area", async ([min, max]) => {
+        buildAreaBounds.setMinMax(_amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(...min), _amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(...max));
+        updateData.includedAreas = [[min, max]];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("pick-voxel", async ([position, direction, length]) => {
+        const pickedVoxel = await (0,_Voxels_Interaction_Functions_PickVoxelWorld__WEBPACK_IMPORTED_MODULE_5__["default"])(cursor, position, direction, length);
+        //pick voxels error when not using shared memory if the secotrs are check out
+        return [pickedVoxel?.toJSON() || null];
+    });
+    /**
+     * Selections
+     */
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("get-voxel-surface-selection", async ([position, normal, extrusion, maxSize]) => {
+        const selBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(_amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(position.x, position.y, position.z), _amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(position.x, position.y, position.z));
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(cursor.dimension, selBounds);
+        surfaceSelection.reConstruct(cursor, position, normal, extrusion, maxSize);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(cursor.dimension, selBounds);
+        return [surfaceSelection.toJSON()];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("get-extruded-voxel-selection-template", async ([selectionData, normal]) => {
+        const selection = _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTemplateRegister.createSelection(selectionData);
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(cursor.dimension, selection.bounds);
+        const fullVoxelTemplate = (0,_Templates_Functions_ExtrudeSelection__WEBPACK_IMPORTED_MODULE_13__.ExtrudeSelection)(cursor, selection, normal);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(cursor.dimension, selection.bounds);
+        return [fullVoxelTemplate.toJSON()];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("get-voxel-bfs-selection", async ([position, maxSize]) => {
+        const bfsBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(_amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(position.x, position.y, position.z), _amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(position.x, position.y, position.z));
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(cursor.dimension, bfsBounds);
+        bfsSelection.reConstruct(cursor, position, maxSize);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(cursor.dimension, bfsBounds);
+        return [bfsSelection.toJSON()];
+    });
+    /**
+     * Painting
+     */
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("paint-voxel", async ([location, raw]) => {
+        const voxelBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(_amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]), _amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]));
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], voxelBounds);
+        brush.setXYZ(location[1], location[2], location[3]);
+        brush.setRaw(raw);
+        brush.paint(updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], voxelBounds);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("erase-voxel", async (location) => {
+        const voxelBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(_amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]), _amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]));
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], voxelBounds);
+        cursor.setFocalPoint(location[0], location[1], location[2], location[3]);
+        const erasedVoxelId = cursor.getVoxel(location[1], location[2], location[3])?.getVoxelId() || 0;
+        brush.dimension = location[0];
+        brush.setXYZ(location[1], location[2], location[3]);
+        brush.erase(updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], voxelBounds);
+        return [erasedVoxelId];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("create-voxel-template", async ([location, bounds]) => {
+        const boundingBox = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(bounds.min, bounds.max);
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], boundingBox);
+        const template = (0,_Templates_Full_Functions_CreateFullTemplate__WEBPACK_IMPORTED_MODULE_12__["default"])(cursor, bounds, true);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], boundingBox);
+        return [template];
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("paint-voxel-template", async ([location, data]) => {
+        const template = _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTemplateRegister.create(data);
+        brush.dimension = location[0];
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], template.bounds);
+        brush
+            .setXYZ(location[1], location[2], location[3])
+            .paintTemplate(template, updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], template.bounds);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("replace-voxel-template", async ([location, data]) => {
+        const template = _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTemplateRegister.create(data);
+        brush.dimension = location[0];
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], template.bounds);
+        (0,_Tasks_Paint_Paint_ReplaceVoxelTemplate__WEBPACK_IMPORTED_MODULE_14__["default"])(location[0], [location[1], location[2], location[3]], data, updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], template.bounds);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("erase-voxel-template", async ([location, data]) => {
+        brush.dimension = location[0];
+        const template = _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTemplateRegister.create(data);
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], template.bounds);
+        brush
+            .setXYZ(location[1], location[2], location[3])
+            .eraseTemplate(template, updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], template.bounds);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("erase-voxel-selection", async ([location, selectionData]) => {
+        brush.dimension = location[0];
+        const selection = _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTemplateRegister.createSelection(selectionData);
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], selection.bounds);
+        brush
+            .setXYZ(location[1], location[2], location[3])
+            .eraseSelection(selection, updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], selection.bounds);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("paint-voxel-path", async ([location, data]) => {
+        const pathBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(_amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]), _amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]));
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], pathBounds);
+        brush.dimension = location[0];
+        brush
+            .setXYZ(location[1], location[2], location[3])
+            .paintPath(new _Templates_Path_VoxelPath__WEBPACK_IMPORTED_MODULE_4__.VoxelPath(data), updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], pathBounds);
+    });
+    _amodx_threads__WEBPACK_IMPORTED_MODULE_1__.Threads.registerTask("erase-voxel-path", async ([location, data]) => {
+        const pathBounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_9__.BoundingBox(_amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]), _amodx_math__WEBPACK_IMPORTED_MODULE_2__.Vector3Like.Create(location[1], location[2], location[3]));
+        await (0,_World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_7__["default"])(location[0], pathBounds);
+        brush.dimension = location[0];
+        brush
+            .setXYZ(location[1], location[2], location[3])
+            .erasePath(new _Templates_Path_VoxelPath__WEBPACK_IMPORTED_MODULE_4__.VoxelPath(data), updateData);
+        await (0,_World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_8__["default"])(location[0], pathBounds);
+    });
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Contexts/World/DivineVoxelEngineWorld.js"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/World/DivineVoxelEngineWorld.js ***!
+  \*************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DivineVoxelEngineWorld: () => (/* binding */ DivineVoxelEngineWorld)
 /* harmony export */ });
-/* harmony import */ var _Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Settings/EngineSettings.js */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Settings/EngineSettings.js */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _WorldThreads_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldThreads.js */ "../../packages/vlox/src/Contexts/World/WorldThreads.ts");
+/* harmony import */ var _WorldThreads_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldThreads.js */ "../../packages/vlox/dist/Contexts/World/WorldThreads.js");
 //objects
 
 //functions
@@ -816,18 +1113,18 @@ class DivineVoxelEngineWorld {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/World/WorldThreads.ts"
-/*!**************************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/World/WorldThreads.ts ***!
-  \**************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Contexts/World/WorldThreads.js"
+/*!***************************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/World/WorldThreads.js ***!
+  \***************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   WorldThreadManager: () => (/* binding */ WorldThreadManager)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Base_ThreadManager_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager.js */ "../../packages/vlox/src/Contexts/Base/ThreadManager.ts");
+/* harmony import */ var _Base_ThreadManager_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager.js */ "../../packages/vlox/dist/Contexts/Base/ThreadManager.js");
 
 
 class WorldThreadManager extends _Base_ThreadManager_js__WEBPACK_IMPORTED_MODULE_1__.ThreadManager {
@@ -846,21 +1143,21 @@ class WorldThreadManager extends _Base_ThreadManager_js__WEBPACK_IMPORTED_MODULE
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Init/StartWorld.ts"
-/*!**************************************************!*\
-  !*** ../../packages/vlox/src/Init/StartWorld.ts ***!
-  \**************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Init/StartWorld.js"
+/*!***************************************************!*\
+  !*** ../../packages/vlox/dist/Init/StartWorld.js ***!
+  \***************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   StartWorld: () => (/* binding */ StartWorld)
 /* harmony export */ });
-/* harmony import */ var _Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitDataSync */ "../../packages/vlox/src/Contexts/Base/Remote/InitDataSync.ts");
-/* harmony import */ var _Contexts_World_DivineVoxelEngineWorld__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Contexts/World/DivineVoxelEngineWorld */ "../../packages/vlox/src/Contexts/World/DivineVoxelEngineWorld.ts");
+/* harmony import */ var _Contexts_Base_Remote_InitDataSync__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitDataSync */ "../../packages/vlox/dist/Contexts/Base/Remote/InitDataSync.js");
+/* harmony import */ var _Contexts_World_DivineVoxelEngineWorld__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Contexts/World/DivineVoxelEngineWorld */ "../../packages/vlox/dist/Contexts/World/DivineVoxelEngineWorld.js");
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _World_InitTasks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../World/InitTasks */ "../../packages/vlox/src/World/InitTasks.ts");
-/* harmony import */ var _Util_Environment__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Util/Environment */ "../../packages/vlox/src/Util/Environment.ts");
+/* harmony import */ var _World_InitTasks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../World/InitTasks */ "../../packages/vlox/dist/World/InitTasks.js");
+/* harmony import */ var _Util_Environment__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Util/Environment */ "../../packages/vlox/dist/Util/Environment.js");
 
 
 
@@ -912,19 +1209,90 @@ async function StartWorld(props = {}) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxelSelection.ts"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxelSelection.ts ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Math/UtilFunctions.js"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/dist/Math/UtilFunctions.js ***!
+  \******************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   closestUnitNormal: () => (/* binding */ closestUnitNormal),
+/* harmony export */   closestVoxelFace: () => (/* binding */ closestVoxelFace)
+/* harmony export */ });
+/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
+
+const unitNormals = [
+    [0, 1, 0],
+    [0, -1, 0],
+    [0, 0, 1],
+    [0, 0, -1],
+    [1, 0, 0],
+    [-1, 0, 0],
+];
+const tempPosition = [0, 0, 0];
+const tempNormal = [0, 0, 0];
+function closestUnitNormal(v) {
+    const [x, y, z] = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Deconstruct(v);
+    tempPosition[0] = x;
+    tempPosition[1] = y;
+    tempPosition[2] = z;
+    let closestIndex = -1;
+    let closestDistance = Infinity;
+    for (let i = 0; i < unitNormals.length; i++) {
+        _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vec3ArrayLike.SubtractToRef(tempPosition, unitNormals[i], tempNormal);
+        const distance = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vec3ArrayLike.Length(tempNormal);
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = i;
+        }
+    }
+    if (closestIndex == -1)
+        return [0, 0, 0];
+    return [
+        unitNormals[closestIndex][0],
+        unitNormals[closestIndex][1],
+        unitNormals[closestIndex][2],
+    ];
+}
+function closestVoxelFace(v) {
+    const unitNormal = closestUnitNormal(v);
+    let closestFace = 0 /* VoxelFaces.Up */;
+    if (unitNormal[0] == 1)
+        closestFace = 4 /* VoxelFaces.East */;
+    if (unitNormal[0] == -1)
+        closestFace = 5 /* VoxelFaces.West */;
+    if (unitNormal[1] == 1)
+        closestFace = 0 /* VoxelFaces.Up */;
+    if (unitNormal[1] == -1)
+        closestFace = 1 /* VoxelFaces.Down */;
+    if (unitNormal[2] == 1)
+        closestFace = 2 /* VoxelFaces.North */;
+    if (unitNormal[2] == -1)
+        closestFace = 3 /* VoxelFaces.South */;
+    return closestFace;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxelSelection.js"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxelSelection.js ***!
+  \*************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ EraseVoxelSelection)
 /* harmony export */ });
-/* harmony import */ var _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../VoxelUpdateTask */ "../../packages/vlox/src/Tasks/VoxelUpdateTask.ts");
-/* harmony import */ var _Common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Common */ "../../packages/vlox/src/Tasks/Paint/Common.ts");
-/* harmony import */ var _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Templates/VoxelTemplateRegister */ "../../packages/vlox/src/Templates/VoxelTemplateRegister.ts");
+/* harmony import */ var _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../VoxelUpdateTask */ "../../packages/vlox/dist/Tasks/VoxelUpdateTask.js");
+/* harmony import */ var _Common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Common */ "../../packages/vlox/dist/Tasks/Paint/Common.js");
+/* harmony import */ var _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Templates/VoxelTemplateRegister */ "../../packages/vlox/dist/Templates/VoxelTemplateRegister.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Propagation_Power_PowerUpdate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Propagation/Power/PowerUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Power/PowerUpdate.js");
+
+
 
 
 
@@ -932,6 +1300,7 @@ const tasks = new _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_0__.VoxelUpdateTask(
 function EraseVoxelSelection(dimension, [ox, oy, oz], selectionData, updateData) {
     const selection = _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_2__.VoxelTemplateRegister.createSelection(selectionData);
     tasks.setOriginAt([dimension, ox, oy, oz]);
+    let needsPowerRemove = false;
     const { x: sx, y: sy, z: sz } = selection.bounds.size;
     for (let x = 0; x < sx; x++) {
         for (let y = 0; y < sy; y++) {
@@ -948,25 +1317,257 @@ function EraseVoxelSelection(dimension, [ox, oy, oz], selectionData, updateData)
                 const voxel = tasks.sDataCursor.getVoxel(tx, ty, tz);
                 if (!voxel || voxel.isAir())
                     continue;
+                const foundPower = _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__.EngineSettings.doPower ? voxel.getPower() : -1;
                 voxel.ids[voxel._index] = 0;
                 voxel.level[voxel._index] = 0;
                 voxel.secondary[voxel._index] = 0;
                 voxel.light[voxel._index] = 0;
                 voxel.updateVoxel(1);
+                if (_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__.EngineSettings.doPower && foundPower > -1) {
+                    const v = tasks.sDataCursor.getVoxel(tx, ty, tz);
+                    if (v) {
+                        v.setLevel(foundPower);
+                        tasks.power.remove.push(tx, ty, tz);
+                        needsPowerRemove = true;
+                    }
+                }
             }
         }
     }
     (0,_Common__WEBPACK_IMPORTED_MODULE_1__.updateArea)(tasks, ox, oy, oz, ox + sx, oy + sy, oz + sz);
+    if (needsPowerRemove) {
+        (0,_Propagation_Power_PowerUpdate__WEBPACK_IMPORTED_MODULE_4__.PowerRemove)(tasks);
+        (0,_Propagation_Power_PowerUpdate__WEBPACK_IMPORTED_MODULE_4__.PowerUpdate)(tasks);
+    }
 }
 
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Tools/Tasks/TasksTool.ts"
-/*!********************************************************!*\
-  !*** ../../packages/vlox/src/Tools/Tasks/TasksTool.ts ***!
-  \********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Tasks/Paint/Paint/ReplaceVoxelTemplate.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/Tasks/Paint/Paint/ReplaceVoxelTemplate.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ ReplaceVoxelTemplate)
+/* harmony export */ });
+/* harmony import */ var _Common__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Common */ "../../packages/vlox/dist/Tasks/Paint/Common.js");
+/* harmony import */ var _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Templates/VoxelTemplateRegister */ "../../packages/vlox/dist/Templates/VoxelTemplateRegister.js");
+/* harmony import */ var _WorldSimulation__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../WorldSimulation */ "../../packages/vlox/dist/WorldSimulation/index.js");
+/* harmony import */ var _WorldSimulation_Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../WorldSimulation/Voxels/Behaviors */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/index.js");
+/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
+/* harmony import */ var _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../VoxelUpdateTask */ "../../packages/vlox/dist/Tasks/VoxelUpdateTask.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Propagation_Power_PowerUpdate__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../Propagation/Power/PowerUpdate */ "../../packages/vlox/dist/Tasks/Propagation/Power/PowerUpdate.js");
+
+
+
+
+
+
+
+
+const tasks = new _VoxelUpdateTask__WEBPACK_IMPORTED_MODULE_5__.VoxelUpdateTask();
+const raw = [0, 0, 0, 0];
+function getBehavior(voxelId) {
+    if (!voxelId)
+        return null;
+    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_4__.VoxelTagsRegister.VoxelTags[voxelId];
+    if (!tags)
+        return null;
+    return _WorldSimulation_Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_3__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+}
+function ReplaceVoxelTemplate(dimension, [ox, oy, oz], templateData, updateData) {
+    const voxelTemplate = _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_1__.VoxelTemplateRegister.create(templateData);
+    tasks.setOriginAt([dimension, ox, oy, oz]);
+    const simulation = _WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.getDimension(dimension).simulation;
+    let needsPowerRemove = false;
+    let needsPowerUpdate = false;
+    const { x: sx, y: sy, z: sz } = voxelTemplate.bounds.size;
+    for (let x = 0; x < sx; x++) {
+        for (let y = 0; y < sy; y++) {
+            for (let z = 0; z < sz; z++) {
+                const tx = ox + x;
+                const ty = oy + y;
+                const tz = oz + z;
+                const index = voxelTemplate.getIndex(x, y, z);
+                if (!voxelTemplate.isIncluded(index))
+                    continue;
+                if (!(0,_Common__WEBPACK_IMPORTED_MODULE_0__.canUpdate)(tx, ty, tz, updateData))
+                    continue;
+                if (!tasks.sDataCursor.inBounds(tx, ty, tz))
+                    continue;
+                const voxel = tasks.sDataCursor.getVoxel(tx, ty, tz);
+                if (!voxel)
+                    continue;
+                const previousRaw = voxel.getRaw();
+                const previousId = previousRaw[0];
+                const previousBehavior = getBehavior(previousId);
+                voxelTemplate.getRaw(index, raw);
+                const changed = previousRaw[0] !== raw[0] ||
+                    previousRaw[1] !== raw[1] ||
+                    previousRaw[2] !== raw[2] ||
+                    previousRaw[3] !== raw[3];
+                if (!changed)
+                    continue;
+                // Power removal for old voxel
+                const oldPower = _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__.EngineSettings.doPower ? voxel.getPower() : -1;
+                if (previousId !== 0 && previousBehavior) {
+                    previousBehavior.onErase(simulation, tx, ty, tz);
+                }
+                voxel.setRaw(raw);
+                voxel.updateVoxel(raw[0] === 0 ? 1 : 0);
+                if (_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__.EngineSettings.doPower) {
+                    // Remove power from old voxel if it had any
+                    if (oldPower > -1) {
+                        const v = tasks.sDataCursor.getVoxel(tx, ty, tz);
+                        if (v) {
+                            v.setLevel(oldPower);
+                            tasks.power.remove.push(tx, ty, tz);
+                            needsPowerRemove = true;
+                        }
+                    }
+                    // Update power for new voxel if it affects logic
+                    if (raw[0] !== 0) {
+                        const v = tasks.sDataCursor.getVoxel(tx, ty, tz);
+                        if (v && v.doesVoxelAffectLogic()) {
+                            tasks.setOriginAt([dimension, tx, ty, tz]);
+                            (0,_Common__WEBPACK_IMPORTED_MODULE_0__.updatePowerTask)(tasks);
+                            tasks.power.update.push(tx, ty, tz);
+                            needsPowerUpdate = true;
+                        }
+                    }
+                }
+                const nextBehavior = getBehavior(raw[0]);
+                if (raw[0] !== 0 && nextBehavior) {
+                    nextBehavior.onPaint(simulation, tx, ty, tz);
+                }
+            }
+        }
+    }
+    tasks.setOriginAt([dimension, ox, oy, oz]);
+    (0,_Common__WEBPACK_IMPORTED_MODULE_0__.updateArea)(tasks, ox, oy, oz, ox + sx, oy + sy, oz + sz);
+    if (needsPowerRemove) {
+        (0,_Propagation_Power_PowerUpdate__WEBPACK_IMPORTED_MODULE_7__.PowerRemove)(tasks);
+    }
+    if (needsPowerRemove || needsPowerUpdate) {
+        (0,_Propagation_Power_PowerUpdate__WEBPACK_IMPORTED_MODULE_7__.PowerUpdate)(tasks);
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Templates/Full/Functions/CreateFullTemplate.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Templates/Full/Functions/CreateFullTemplate.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ CreateFullTemplate)
+/* harmony export */ });
+/* harmony import */ var _FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../FullVoxelTemplate */ "../../packages/vlox/dist/Templates/Full/FullVoxelTemplate.js");
+/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
+
+
+function CreateFullTemplate(dataCursor, bounds, storeLight = false) {
+    const { x: sx, y: sy, z: sz } = bounds.min;
+    const { x: ex, y: ey, z: ez } = bounds.max;
+    const template = _FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_0__.FullVoxelTemplate.CreateNew([ex - sx, ey - sy, ez - sz]);
+    const index = _amodx_math__WEBPACK_IMPORTED_MODULE_1__.Flat3DIndex.GetXZYOrder();
+    index.setBounds(template.bounds.x, template.bounds.y, template.bounds.z);
+    for (let x = sx; x < ex; x++) {
+        for (let y = sy; y < ey; y++) {
+            for (let z = sz; z < ez; z++) {
+                if (!dataCursor.inBounds(x, y, z))
+                    continue;
+                const voxel = dataCursor.getVoxel(x, y, z);
+                if (!voxel)
+                    continue;
+                const vIndex = index.getIndexXYZ(x - sx, y - sy, z - sz);
+                template.ids[vIndex] = voxel.ids[voxel._index];
+                template.level[vIndex] = voxel.level[voxel._index];
+                template.secondary[vIndex] = voxel.secondary[voxel._index];
+                if (storeLight)
+                    template.light[vIndex] = voxel.light[voxel._index];
+            }
+        }
+    }
+    return template;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Templates/Functions/ExtrudeSelection.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/dist/Templates/Functions/ExtrudeSelection.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   ExtrudeSelection: () => (/* binding */ ExtrudeSelection)
+/* harmony export */ });
+/* harmony import */ var _Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Full/FullVoxelTemplate */ "../../packages/vlox/dist/Templates/Full/FullVoxelTemplate.js");
+
+function ExtrudeSelection(cursor, selection, normal) {
+    const size = selection.bounds.size;
+    const template = new _Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_0__.FullVoxelTemplate(_Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_0__.FullVoxelTemplate.CreateNew([size.x, size.y, size.z]));
+    for (let x = selection.origin.x; x < selection.origin.x + size.x; x++) {
+        for (let y = selection.origin.y; y < selection.origin.y + size.y; y++) {
+            for (let z = selection.origin.z; z < selection.origin.z + size.z; z++) {
+                if (selection.isSelected(x, y, z)) {
+                    let nx = x;
+                    let ny = y;
+                    let nz = z;
+                    const index = template.getIndex(x - selection.origin.x, y - selection.origin.y, z - selection.origin.z);
+                    while (true) {
+                        nx -= normal.x;
+                        ny -= normal.y;
+                        nz -= normal.z;
+                        if (!selection.isSelected(nx, ny, nz)) {
+                            const voxel = cursor.getVoxel(nx, ny, nz);
+                            if (!voxel || voxel.isAir())
+                                break;
+                            template.ids[index] = voxel.ids[voxel._index];
+                            template.level[index] = voxel.level[voxel._index];
+                            template.secondary[index] = voxel.secondary[voxel._index];
+                            break;
+                        }
+                        if (x < selection.origin.x || x >= selection.origin.x + size.x)
+                            continue;
+                        if (y < selection.origin.y || y >= selection.origin.y + size.y)
+                            continue;
+                        if (z < selection.origin.z || z >= selection.origin.z + size.z)
+                            continue;
+                        const nIndex = template.getIndex(nx - selection.origin.x, ny - selection.origin.y, nz - selection.origin.z);
+                        if (!template.isAir(nIndex)) {
+                            template.ids[index] = template.ids[nIndex];
+                            template.level[index] = template.level[nIndex];
+                            template.secondary[index] = template.secondary[nIndex];
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return template;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Tools/Tasks/TasksTool.js"
+/*!*********************************************************!*\
+  !*** ../../packages/vlox/dist/Tools/Tasks/TasksTool.js ***!
+  \*********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -975,8 +1576,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   TaskToolTask: () => (/* binding */ TaskToolTask)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Tasks_TasksIds_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Tasks/TasksIds.js */ "../../packages/vlox/src/Tasks/TasksIds.ts");
-/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/src/Util/LocationData.ts");
+/* harmony import */ var _Tasks_TasksIds_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Tasks/TasksIds.js */ "../../packages/vlox/dist/Tasks/TasksIds.js");
+/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
 
 
 
@@ -1151,11 +1752,11 @@ class TaskTool {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Util/PriorityQueue.ts"
-/*!*****************************************************!*\
-  !*** ../../packages/vlox/src/Util/PriorityQueue.ts ***!
-  \*****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Util/PriorityQueue.js"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/dist/Util/PriorityQueue.js ***!
+  \******************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1227,11 +1828,11 @@ class PriorityQueue {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Util/TickInterval.ts"
-/*!****************************************************!*\
-  !*** ../../packages/vlox/src/Util/TickInterval.ts ***!
-  \****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Util/TickInterval.js"
+/*!*****************************************************!*\
+  !*** ../../packages/vlox/dist/Util/TickInterval.js ***!
+  \*****************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1290,23 +1891,258 @@ class TickInterval {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/InitTasks.ts"
-/*!**************************************************!*\
-  !*** ../../packages/vlox/src/World/InitTasks.ts ***!
-  \**************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Interaction/Functions/PickVoxel.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Interaction/Functions/PickVoxel.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ PickVoxel)
+/* harmony export */ });
+/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
+/* harmony import */ var _VoxelPickResult__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../VoxelPickResult */ "../../packages/vlox/dist/Voxels/Interaction/VoxelPickResult.js");
+/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Math/UtilFunctions */ "../../packages/vlox/dist/Math/UtilFunctions.js");
+/* harmony import */ var _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math/Geometry/Bounds/BoundingBox */ "../../libs/amodx/math/dist/Geometry/Bounds/BoundingBox.js");
+
+
+
+
+const bounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_3__.BoundingBox();
+function PickVoxel(cursor, rayStart, rayDirection, rayLength) {
+    const rayDir = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(...rayDirection);
+    const rayOrigin = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(...rayStart);
+    const offset = cursor.volumePosition
+        ? cursor.volumePosition
+        : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create();
+    bounds.setMinMax(_amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Add(cursor.volumeBounds.min, offset), _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Add(cursor.volumeBounds.max, offset));
+    const invDir = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Divide(_amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(1, 1, 1), rayDir);
+    const tDelta = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(Math.abs(invDir.x), Math.abs(invDir.y), Math.abs(invDir.z));
+    const tEnter = bounds.rayIntersection(rayOrigin, rayDir);
+    if (!isFinite(tEnter)) {
+        return null;
+    }
+    let traveled = Math.max(tEnter - 0.5, 0.0);
+    const pos = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Add(rayOrigin, _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.MultiplyScalar(rayDir, traveled));
+    const voxel = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.FloorInPlace(_amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Clone(pos));
+    const step = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(rayDir.x >= 0.0 ? 1 : -1, rayDir.y >= 0.0 ? 1 : -1, rayDir.z >= 0.0 ? 1 : -1);
+    const tMax = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create((rayDir.x >= 0 ? voxel.x + 1 - pos.x : pos.x - voxel.x) * tDelta.x +
+        traveled, (rayDir.y >= 0 ? voxel.y + 1 - pos.y : pos.y - voxel.y) * tDelta.y +
+        traveled, (rayDir.z >= 0 ? voxel.z + 1 - pos.z : pos.z - voxel.z) * tDelta.z +
+        traveled);
+    const normal = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create();
+    const maxDist = rayLength;
+    while (true) {
+        let cursorX = voxel.x;
+        let cursorY = voxel.y;
+        let cursorZ = voxel.z;
+        if (cursor.inBounds(cursorX, cursorY, cursorZ)) {
+            const voxel = cursor.getVoxel(cursorX, cursorY, cursorZ);
+            if (voxel && voxel.isRenderable()) {
+                const urd = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.FromArray((0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_2__.closestUnitNormal)(rayDir));
+                const n = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Clone(normal);
+                const pos = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(cursorX, cursorY, cursorZ);
+                const un = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.FromArray((0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_2__.closestUnitNormal)(n));
+                // Compute delta: fractional position on the intersected face
+                let delta = 0;
+                if (n.x !== 0 || n.y !== 0 || n.z !== 0) {
+                    const hitPoint = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Add(_amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Clone(rayOrigin), _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.MultiplyScalar(_amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Clone(rayDir), traveled));
+                    if (n.x !== 0) {
+                        delta = hitPoint.y - Math.floor(hitPoint.y);
+                    }
+                    else if (n.y !== 0) {
+                        delta = hitPoint.z - Math.floor(hitPoint.z);
+                    }
+                    else {
+                        delta = hitPoint.y - Math.floor(hitPoint.y);
+                    }
+                }
+                return new _VoxelPickResult__WEBPACK_IMPORTED_MODULE_1__.VoxelPickResult(rayOrigin, rayDir, rayLength, voxel.getRaw(), _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Clone(pos), n, traveled, _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Add(pos, normal), _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.FromArray((0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_2__.closestUnitNormal)(rayDir)), (0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_2__.closestVoxelFace)(urd), _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.FromArray((0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_2__.closestUnitNormal)(n)), (0,_Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_2__.closestVoxelFace)(un), delta);
+            }
+        }
+        if (tMax.x < tMax.y && tMax.x < tMax.z) {
+            traveled = tMax.x;
+            tMax.x += tDelta.x;
+            voxel.x += step.x;
+            normal.x = -step.x;
+            normal.y = 0;
+            normal.z = 0;
+        }
+        else if (tMax.y < tMax.z) {
+            traveled = tMax.y;
+            tMax.y += tDelta.y;
+            voxel.y += step.y;
+            normal.x = 0;
+            normal.y = -step.y;
+            normal.z = 0;
+        }
+        else {
+            traveled = tMax.z;
+            tMax.z += tDelta.z;
+            voxel.z += step.z;
+            normal.x = 0;
+            normal.y = 0;
+            normal.z = -step.z;
+        }
+        if (traveled > maxDist) {
+            break;
+        }
+    }
+    return null;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Voxels/Interaction/Functions/PickVoxelWorld.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Interaction/Functions/PickVoxelWorld.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ PickVoxelWorld)
+/* harmony export */ });
+/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
+/* harmony import */ var _PickVoxel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./PickVoxel */ "../../packages/vlox/dist/Voxels/Interaction/Functions/PickVoxel.js");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _World_Cursor_SectorCursor__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../World/Cursor/SectorCursor */ "../../packages/vlox/dist/World/Cursor/SectorCursor.js");
+
+
+
+
+
+/**# PickVoxelWorld
+ * Will pick the voxel world and make sure each sector is available before picking it.
+ *
+ * Useful if the engine is not using shared memory.
+ */
+async function PickVoxelWorld(cursor, rayStart, rayDirection, rayLength) {
+    let t = 0;
+    const d = 4;
+    const rayDir = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(...rayDirection);
+    const rayPosition = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create();
+    const visited = new Set();
+    const sectorCursor = new _World_Cursor_SectorCursor__WEBPACK_IMPORTED_MODULE_4__.SectorCursor();
+    while (t < rayLength) {
+        rayPosition.x = rayStart[0] + t * rayDir.x;
+        rayPosition.y = rayStart[1] + t * rayDir.y;
+        rayPosition.z = rayStart[2] + t * rayDir.z;
+        t += d;
+        const { x, y, z } = _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.sector.transformPosition(rayPosition);
+        if (!_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__.WorldSpaces.world.inBounds(x, y, z))
+            continue;
+        const sector = _World_WorldRegister__WEBPACK_IMPORTED_MODULE_3__.WorldRegister.sectors.get(cursor.dimension, x, y, z);
+        if (!sector)
+            continue;
+        if (visited.has(sector))
+            continue;
+        visited.add(sector);
+        await sector.waitTillCheckedIn();
+        sectorCursor.loadSector(cursor.dimension, x, y, z);
+        const result = (0,_PickVoxel__WEBPACK_IMPORTED_MODULE_1__["default"])(sectorCursor, rayStart, rayDirection, rayLength);
+        if (result !== null)
+            return result;
+    }
+    return null;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Voxels/Interaction/VoxelPickResult.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Interaction/VoxelPickResult.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VoxelPickResult: () => (/* binding */ VoxelPickResult)
+/* harmony export */ });
+/* harmony import */ var _Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelCursor */ "../../packages/vlox/dist/Voxels/Cursor/VoxelCursor.js");
+
+class VoxelPickResult {
+    rayOrigin;
+    rayDirection;
+    rayLength;
+    voxelData;
+    position;
+    normal;
+    distance;
+    normalPosition;
+    unitRayDirection;
+    unitRayVoxelFace;
+    unitNormal;
+    unitNormalFace;
+    delta;
+    voxel;
+    static FromJSON(data) {
+        return new VoxelPickResult(data.rayOrigin, data.rayDirection, data.rayLength, data.voxelData, data.position, data.normal, data.distance, data.normalPosition, data.unitRayDirection, data.unitRayVoxelFace, data.unitNormal, data.unitNormalFace, data.delta);
+    }
+    constructor(rayOrigin, rayDirection, rayLength, voxelData, position, normal, distance, normalPosition, unitRayDirection, unitRayVoxelFace, unitNormal, unitNormalFace, delta) {
+        this.rayOrigin = rayOrigin;
+        this.rayDirection = rayDirection;
+        this.rayLength = rayLength;
+        this.voxelData = voxelData;
+        this.position = position;
+        this.normal = normal;
+        this.distance = distance;
+        this.normalPosition = normalPosition;
+        this.unitRayDirection = unitRayDirection;
+        this.unitRayVoxelFace = unitRayVoxelFace;
+        this.unitNormal = unitNormal;
+        this.unitNormalFace = unitNormalFace;
+        this.delta = delta;
+        this.voxel = new _Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_0__.VoxelCursor();
+        this.voxel.setRaw(voxelData);
+        this.voxel.loadIn();
+    }
+    clone() {
+        return VoxelPickResult.FromJSON(this.toJSON());
+    }
+    toJSON() {
+        return {
+            rayOrigin: { ...this.rayOrigin },
+            rayDirection: { ...this.rayDirection },
+            rayLength: this.rayLength,
+            position: { ...this.position },
+            normal: { ...this.normal },
+            distance: this.distance,
+            normalPosition: { ...this.normalPosition },
+            unitRayDirection: { ...this.unitRayDirection },
+            unitRayVoxelFace: this.unitRayVoxelFace,
+            unitNormal: { ...this.unitNormal },
+            unitNormalFace: this.unitNormalFace,
+            voxelData: [...this.voxelData],
+            delta: this.delta,
+        };
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/World/InitTasks.js"
+/*!***************************************************!*\
+  !*** ../../packages/vlox/dist/World/InitTasks.js ***!
+  \***************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _WorldRegister_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldRegister.js */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _WorldSpaces_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldSpaces.js */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _Lock_WorldLock_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Lock/WorldLock.js */ "../../packages/vlox/src/World/Lock/WorldLock.ts");
-/* harmony import */ var _Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Types/WorldDataSyncIds.js */ "../../packages/vlox/src/World/Types/WorldDataSyncIds.ts");
-/* harmony import */ var _Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Settings/EngineSettings.js */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _SnapShot_SnapShots_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./SnapShot/SnapShots.js */ "../../packages/vlox/src/World/SnapShot/SnapShots.ts");
+/* harmony import */ var _WorldRegister_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldRegister.js */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _WorldSpaces_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Lock_WorldLock_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Lock/WorldLock.js */ "../../packages/vlox/dist/World/Lock/WorldLock.js");
+/* harmony import */ var _Types_WorldDataSyncIds_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Types/WorldDataSyncIds.js */ "../../packages/vlox/dist/World/Types/WorldDataSyncIds.js");
+/* harmony import */ var _Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Settings/EngineSettings.js */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _SnapShot_SnapShots_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./SnapShot/SnapShots.js */ "../../packages/vlox/dist/World/SnapShot/SnapShots.js");
 
 //data
 
@@ -1415,19 +2251,19 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/Lock/Function/LockSectors.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox/src/World/Lock/Function/LockSectors.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/Lock/Function/LockSectors.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox/dist/World/Lock/Function/LockSectors.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ LockSectors)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 
 
 
@@ -1464,19 +2300,19 @@ async function LockSectors(dimension, bounds) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/Lock/Function/UnLockSectors.ts"
-/*!********************************************************************!*\
-  !*** ../../packages/vlox/src/World/Lock/Function/UnLockSectors.ts ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/Lock/Function/UnLockSectors.js"
+/*!*********************************************************************!*\
+  !*** ../../packages/vlox/dist/World/Lock/Function/UnLockSectors.js ***!
+  \*********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ UnLockSectors)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 
 
 
@@ -1513,18 +2349,18 @@ async function UnLockSectors(dimension, bounds) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/Lock/WorldLock.ts"
-/*!*******************************************************!*\
-  !*** ../../packages/vlox/src/World/Lock/WorldLock.ts ***!
-  \*******************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/Lock/WorldLock.js"
+/*!********************************************************!*\
+  !*** ../../packages/vlox/dist/World/Lock/WorldLock.js ***!
+  \********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   WorldLock: () => (/* binding */ WorldLock)
 /* harmony export */ });
-/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldRegister.js */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/WorldSpaces.js */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _World_WorldRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldRegister.js */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
 
 
 class WorldLock {
@@ -1613,35 +2449,35 @@ class WorldLock {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/Sector/index.ts"
-/*!*****************************************************!*\
-  !*** ../../packages/vlox/src/World/Sector/index.ts ***!
-  \*****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/Sector/index.js"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/dist/World/Sector/index.js ***!
+  \******************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   Sector: () => (/* reexport safe */ _Sector__WEBPACK_IMPORTED_MODULE_0__.Sector)
 /* harmony export */ });
-/* harmony import */ var _Sector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Sector */ "../../packages/vlox/src/World/Sector/Sector.ts");
+/* harmony import */ var _Sector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Sector */ "../../packages/vlox/dist/World/Sector/Sector.js");
 
 
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/SnapShot/SectionSnapShot.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox/src/World/SnapShot/SectionSnapShot.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/SnapShot/SectionSnapShot.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/dist/World/SnapShot/SectionSnapShot.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SectionSnapShot: () => (/* binding */ SectionSnapShot)
 /* harmony export */ });
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _Section_Section__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Section/Section */ "../../packages/vlox/src/World/Section/Section.ts");
-/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Section_Section__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Section/Section */ "../../packages/vlox/dist/World/Section/Section.js");
+/* harmony import */ var _WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 
 
 
@@ -1739,7 +2575,15 @@ class SectionSnapShot {
                         continue;
                     }
                     used[i] = true;
-                    snapShotSection.set(sector.getSection(wx, wy, wz).view);
+                    const sectionView = sector.getSection(wx, wy, wz).view;
+                    // Guard: source sector buffer may be detached when using non-shared
+                    // memory (ArrayBuffer gets neutered after worker transfer).
+                    if (sectionView.buffer.byteLength === 0) {
+                        snapShotSection.fill(0);
+                        used[i] = false;
+                        continue;
+                    }
+                    snapShotSection.set(sectionView);
                 }
             }
         }
@@ -1773,19 +2617,19 @@ class SectionSnapShot {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/World/SnapShot/SnapShots.ts"
-/*!***********************************************************!*\
-  !*** ../../packages/vlox/src/World/SnapShot/SnapShots.ts ***!
-  \***********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/World/SnapShot/SnapShots.js"
+/*!************************************************************!*\
+  !*** ../../packages/vlox/dist/World/SnapShot/SnapShots.js ***!
+  \************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SnapShots: () => (/* binding */ SnapShots)
 /* harmony export */ });
-/* harmony import */ var _SectionSnapShot__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SectionSnapShot */ "../../packages/vlox/src/World/SnapShot/SectionSnapShot.ts");
+/* harmony import */ var _SectionSnapShot__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SectionSnapShot */ "../../packages/vlox/dist/World/SnapShot/SectionSnapShot.js");
 /* harmony import */ var _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/math/Geometry/Bounds/BoundingBox */ "../../libs/amodx/math/dist/Geometry/Bounds/BoundingBox.js");
-/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
 
 
@@ -1818,22 +2662,22 @@ class SnapShots {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Dimensions/DimensionSegment.ts"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Dimensions/DimensionSegment.ts ***!
-  \******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Dimensions/DimensionSegment.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Dimensions/DimensionSegment.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DimensionSegment: () => (/* binding */ DimensionSegment)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Tasks_TaskSegment__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Tasks/TaskSegment */ "../../packages/vlox/src/WorldSimulation/Tasks/TaskSegment.ts");
-/* harmony import */ var _SimulationSector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./SimulationSector */ "../../packages/vlox/src/WorldSimulation/Dimensions/SimulationSector.ts");
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _DimensionSimulation__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./DimensionSimulation */ "../../packages/vlox/src/WorldSimulation/Dimensions/DimensionSimulation.ts");
-/* harmony import */ var _Tools_SimulationBrush__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Tools/SimulationBrush */ "../../packages/vlox/src/WorldSimulation/Tools/SimulationBrush.ts");
+/* harmony import */ var _Tasks_TaskSegment__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Tasks/TaskSegment */ "../../packages/vlox/dist/WorldSimulation/Tasks/TaskSegment.js");
+/* harmony import */ var _SimulationSector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./SimulationSector */ "../../packages/vlox/dist/WorldSimulation/Dimensions/SimulationSector.js");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _DimensionSimulation__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./DimensionSimulation */ "../../packages/vlox/dist/WorldSimulation/Dimensions/DimensionSimulation.js");
+/* harmony import */ var _Tools_SimulationBrush__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Tools/SimulationBrush */ "../../packages/vlox/dist/WorldSimulation/Tools/SimulationBrush.js");
 
 
 
@@ -1966,22 +2810,24 @@ class DimensionSegment {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Dimensions/DimensionSimulation.ts"
-/*!*********************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Dimensions/DimensionSimulation.ts ***!
-  \*********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Dimensions/DimensionSimulation.js"
+/*!**********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Dimensions/DimensionSimulation.js ***!
+  \**********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DimensionSimulation: () => (/* binding */ DimensionSimulation)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _World_Cursor_WorldCursor__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/Cursor/WorldCursor */ "../../packages/vlox/src/World/Cursor/WorldCursor.ts");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _World_Cursor_WorldCursor__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/Cursor/WorldCursor */ "../../packages/vlox/dist/World/Cursor/WorldCursor.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Voxels_Ticks_VoxelTickUpdate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Voxels/Ticks/VoxelTickUpdate */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.ts");
-/* harmony import */ var _Util_PriorityQueue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Util/PriorityQueue */ "../../packages/vlox/src/Util/PriorityQueue.ts");
+/* harmony import */ var _Voxels_Ticks_VoxelTickUpdate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Voxels/Ticks/VoxelTickUpdate */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.js");
+/* harmony import */ var _Util_PriorityQueue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Util/PriorityQueue */ "../../packages/vlox/dist/Util/PriorityQueue.js");
+/* harmony import */ var _Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Hydrology/HydrologyDebugMetrics */ "../../packages/vlox/dist/WorldSimulation/Hydrology/HydrologyDebugMetrics.js");
+
 
 
 
@@ -2081,6 +2927,9 @@ class DimensionSimulation {
         return voxel;
     }
     scheduleUpdate(type, x, y, z, delay, data = null) {
+        if (type === "dve_liquid") {
+            (0,_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_6__.recordHydrologyLiquidSchedule)();
+        }
         const active = this.dimension.activeSectors.get(x, y, z);
         if (!active)
             throw new Error(`Tried to schedule a voxel update on a non loaded active sector`);
@@ -2092,11 +2941,11 @@ class DimensionSimulation {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Dimensions/Generator.ts"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Dimensions/Generator.ts ***!
-  \***********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Dimensions/Generator.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Dimensions/Generator.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2104,7 +2953,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
 /* harmony import */ var _amodx_math_Shapes__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/math/Shapes */ "../../libs/amodx/math/dist/Shapes/index.js");
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
 
 
 
@@ -2156,17 +3005,17 @@ class Generator {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Dimensions/SectorState.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Dimensions/SectorState.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Dimensions/SectorState.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Dimensions/SectorState.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SectorState: () => (/* binding */ SectorState)
 /* harmony export */ });
-/* harmony import */ var _World_Sector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/Sector */ "../../packages/vlox/src/World/Sector/index.ts");
+/* harmony import */ var _World_Sector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/Sector */ "../../packages/vlox/dist/World/Sector/index.js");
 
 class SectorState {
     simSector;
@@ -2227,28 +3076,28 @@ class SectorState {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Dimensions/SimulationSector.ts"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Dimensions/SimulationSector.ts ***!
-  \******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Dimensions/SimulationSector.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Dimensions/SimulationSector.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SimulationSector: () => (/* binding */ SimulationSector)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _SectorState__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./SectorState */ "../../packages/vlox/src/WorldSimulation/Dimensions/SectorState.ts");
-/* harmony import */ var _World_Sector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/Sector */ "../../packages/vlox/src/World/Sector/index.ts");
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _Internal_WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Internal/WorldSimulationTasks */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTasks.ts");
-/* harmony import */ var _Tick_TickQueue__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Tick/TickQueue */ "../../packages/vlox/src/WorldSimulation/Tick/TickQueue.ts");
-/* harmony import */ var _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Voxels/Behaviors */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/index.ts");
-/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Math/CardinalNeighbors */ "../../packages/vlox/src/Math/CardinalNeighbors.ts");
-/* harmony import */ var _World_Types_WorldDataSyncIds__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../World/Types/WorldDataSyncIds */ "../../packages/vlox/src/World/Types/WorldDataSyncIds.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../World/Cursor/SectionCursor */ "../../packages/vlox/src/World/Cursor/SectionCursor.ts");
+/* harmony import */ var _SectorState__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./SectorState */ "../../packages/vlox/dist/WorldSimulation/Dimensions/SectorState.js");
+/* harmony import */ var _World_Sector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../World/Sector */ "../../packages/vlox/dist/World/Sector/index.js");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _Internal_WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Internal/WorldSimulationTasks */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTasks.js");
+/* harmony import */ var _Tick_TickQueue__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Tick/TickQueue */ "../../packages/vlox/dist/WorldSimulation/Tick/TickQueue.js");
+/* harmony import */ var _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Voxels/Behaviors */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/index.js");
+/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Math/CardinalNeighbors */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
+/* harmony import */ var _World_Types_WorldDataSyncIds__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../World/Types/WorldDataSyncIds */ "../../packages/vlox/dist/World/Types/WorldDataSyncIds.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _World_Cursor_SectionCursor__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../World/Cursor/SectionCursor */ "../../packages/vlox/dist/World/Cursor/SectionCursor.js");
 
 
 
@@ -2515,19 +3364,134 @@ class SimulationSector {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationDimensions.ts"
-/*!*************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationDimensions.ts ***!
-  \*************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Hydrology/HydrologyDebugMetrics.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Hydrology/HydrologyDebugMetrics.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   beginHydrologyDebugTick: () => (/* binding */ beginHydrologyDebugTick),
+/* harmony export */   endHydrologyDebugTick: () => (/* binding */ endHydrologyDebugTick),
+/* harmony export */   getHydrologyDebugMetricsSnapshot: () => (/* binding */ getHydrologyDebugMetricsSnapshot),
+/* harmony export */   recordHydrologyLiquidRun: () => (/* binding */ recordHydrologyLiquidRun),
+/* harmony export */   recordHydrologyLiquidSchedule: () => (/* binding */ recordHydrologyLiquidSchedule),
+/* harmony export */   recordHydrologyWorldFlowActivation: () => (/* binding */ recordHydrologyWorldFlowActivation),
+/* harmony export */   resetHydrologyDebugMetrics: () => (/* binding */ resetHydrologyDebugMetrics),
+/* harmony export */   setHydrologyDebugWorldStart: () => (/* binding */ setHydrologyDebugWorldStart)
+/* harmony export */ });
+const state = {
+    flowEnabled: false,
+    tickCount: 0,
+    lastTickMs: 0,
+    avgTickMs: 0,
+    pendingVoxelUpdates: 0,
+    liquidRuns: 0,
+    liquidSchedules: 0,
+    worldFlowActivations: 0,
+    settledTickStreak: 0,
+    settled: false,
+    equilibriumTimeMs: null,
+    worldAgeMs: 0,
+    worldStartMs: 0,
+    lastTickStartMs: 0,
+    lastActiveWorldAgeMs: 0,
+};
+function resetHydrologyDebugMetrics(flowEnabled = false) {
+    state.flowEnabled = flowEnabled;
+    state.tickCount = 0;
+    state.lastTickMs = 0;
+    state.avgTickMs = 0;
+    state.pendingVoxelUpdates = 0;
+    state.liquidRuns = 0;
+    state.liquidSchedules = 0;
+    state.worldFlowActivations = 0;
+    state.settledTickStreak = 0;
+    state.settled = false;
+    state.equilibriumTimeMs = null;
+    state.worldAgeMs = 0;
+    state.worldStartMs = 0;
+    state.lastTickStartMs = 0;
+    state.lastActiveWorldAgeMs = 0;
+}
+function setHydrologyDebugWorldStart(nowMs, flowEnabled) {
+    state.worldStartMs = nowMs;
+    state.lastTickStartMs = nowMs;
+    state.flowEnabled = flowEnabled;
+}
+function beginHydrologyDebugTick(nowMs) {
+    state.lastTickStartMs = nowMs;
+    state.liquidRuns = 0;
+    state.liquidSchedules = 0;
+    state.worldFlowActivations = 0;
+}
+function recordHydrologyLiquidRun() {
+    state.liquidRuns++;
+}
+function recordHydrologyLiquidSchedule() {
+    state.liquidSchedules++;
+}
+function recordHydrologyWorldFlowActivation() {
+    state.worldFlowActivations++;
+}
+function endHydrologyDebugTick(nowMs, pendingVoxelUpdates) {
+    state.tickCount++;
+    state.lastTickMs = Math.max(0, nowMs - state.lastTickStartMs);
+    state.avgTickMs += (state.lastTickMs - state.avgTickMs) / state.tickCount;
+    state.pendingVoxelUpdates = pendingVoxelUpdates;
+    state.worldAgeMs = state.worldStartMs > 0 ? Math.max(0, nowMs - state.worldStartMs) : 0;
+    const active = pendingVoxelUpdates > 0 ||
+        state.liquidRuns > 0 ||
+        state.liquidSchedules > 0 ||
+        state.worldFlowActivations > 0;
+    if (active) {
+        state.settledTickStreak = 0;
+        state.settled = false;
+        state.lastActiveWorldAgeMs = state.worldAgeMs;
+        return;
+    }
+    state.settledTickStreak++;
+    if (state.settledTickStreak >= 10) {
+        state.settled = true;
+        if (state.equilibriumTimeMs == null) {
+            state.equilibriumTimeMs = state.worldAgeMs;
+        }
+    }
+}
+function getHydrologyDebugMetricsSnapshot() {
+    return {
+        flowEnabled: state.flowEnabled,
+        tickCount: state.tickCount,
+        lastTickMs: state.lastTickMs,
+        avgTickMs: state.avgTickMs,
+        pendingVoxelUpdates: state.pendingVoxelUpdates,
+        liquidRuns: state.liquidRuns,
+        liquidSchedules: state.liquidSchedules,
+        worldFlowActivations: state.worldFlowActivations,
+        settledTickStreak: state.settledTickStreak,
+        settled: state.settled,
+        equilibriumTimeMs: state.equilibriumTimeMs,
+        worldAgeMs: state.worldAgeMs,
+    };
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationDimensions.js"
+/*!**************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationDimensions.js ***!
+  \**************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   WorldSimulationDimensions: () => (/* binding */ WorldSimulationDimensions)
 /* harmony export */ });
-/* harmony import */ var _Dimensions_DimensionSegment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Dimensions/DimensionSegment */ "../../packages/vlox/src/WorldSimulation/Dimensions/DimensionSegment.ts");
-/* harmony import */ var _Tasks_TaskRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Tasks/TaskRegister */ "../../packages/vlox/src/WorldSimulation/Tasks/TaskRegister.ts");
-/* harmony import */ var _WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldSimulationTools */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts");
+/* harmony import */ var _Dimensions_DimensionSegment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Dimensions/DimensionSegment */ "../../packages/vlox/dist/WorldSimulation/Dimensions/DimensionSegment.js");
+/* harmony import */ var _Tasks_TaskRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Tasks/TaskRegister */ "../../packages/vlox/dist/WorldSimulation/Tasks/TaskRegister.js");
+/* harmony import */ var _WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldSimulationTools */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js");
 
 
 
@@ -2550,26 +3514,26 @@ class WorldSimulationDimensions {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTasks.ts"
-/*!********************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTasks.ts ***!
-  \********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTasks.js"
+/*!*********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTasks.js ***!
+  \*********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   WorldSimulationTasks: () => (/* binding */ WorldSimulationTasks)
 /* harmony export */ });
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _World_index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/index */ "../../packages/vlox/src/World/index.ts");
-/* harmony import */ var _WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldSimulationTools */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts");
-/* harmony import */ var _Tasks_TaskRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Tasks/TaskRegister */ "../../packages/vlox/src/WorldSimulation/Tasks/TaskRegister.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _World_index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/index */ "../../packages/vlox/dist/World/index.js");
+/* harmony import */ var _WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./WorldSimulationTools */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js");
+/* harmony import */ var _Tasks_TaskRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Tasks/TaskRegister */ "../../packages/vlox/dist/WorldSimulation/Tasks/TaskRegister.js");
 /* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/src/Util/LocationData.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _World_SnapShot_SnapShots__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../World/SnapShot/SnapShots */ "../../packages/vlox/src/World/SnapShot/SnapShots.ts");
-/* harmony import */ var _World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../World/Lock/Function/LockSectors */ "../../packages/vlox/src/World/Lock/Function/LockSectors.ts");
-/* harmony import */ var _World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../World/Lock/Function/UnLockSectors */ "../../packages/vlox/src/World/Lock/Function/UnLockSectors.ts");
+/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _World_SnapShot_SnapShots__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../World/SnapShot/SnapShots */ "../../packages/vlox/dist/World/SnapShot/SnapShots.js");
+/* harmony import */ var _World_Lock_Function_LockSectors__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../World/Lock/Function/LockSectors */ "../../packages/vlox/dist/World/Lock/Function/LockSectors.js");
+/* harmony import */ var _World_Lock_Function_UnLockSectors__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../World/Lock/Function/UnLockSectors */ "../../packages/vlox/dist/World/Lock/Function/UnLockSectors.js");
 
 
 
@@ -2781,11 +3745,11 @@ class WorldSimulationTasks {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts"
-/*!********************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts ***!
-  \********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js"
+/*!*********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js ***!
+  \*********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2800,21 +3764,21 @@ class WorldSimulationTools {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Internal/runActiveSectorUpdate.ts"
-/*!*********************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Internal/runActiveSectorUpdate.ts ***!
-  \*********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Internal/runActiveSectorUpdate.js"
+/*!**********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Internal/runActiveSectorUpdate.js ***!
+  \**********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   runActiveSectorUpdate: () => (/* binding */ runActiveSectorUpdate)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldSimulationDimensions */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationDimensions.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./WorldSimulationDimensions */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationDimensions.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Math/CardinalNeighbors */ "../../packages/vlox/src/Math/CardinalNeighbors.ts");
-/* harmony import */ var _WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./WorldSimulationTasks */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTasks.ts");
+/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Math/CardinalNeighbors */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
+/* harmony import */ var _WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./WorldSimulationTasks */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTasks.js");
 
 
 
@@ -2925,20 +3889,20 @@ function runActiveSectorUpdate() {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Procedures/InitalLoad.ts"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Procedures/InitalLoad.ts ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Procedures/InitalLoad.js"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Procedures/InitalLoad.js ***!
+  \*************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   InitalLoad: () => (/* binding */ InitalLoad)
 /* harmony export */ });
-/* harmony import */ var _WorldSimulation__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../WorldSimulation */ "../../packages/vlox/src/WorldSimulation/WorldSimulation.ts");
-/* harmony import */ var _Internal_WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Internal/WorldSimulationDimensions */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationDimensions.ts");
-/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Internal/WorldSimulationTools */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts");
-/* harmony import */ var _SaveAllSectors__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./SaveAllSectors */ "../../packages/vlox/src/WorldSimulation/Procedures/SaveAllSectors.ts");
+/* harmony import */ var _WorldSimulation__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../WorldSimulation */ "../../packages/vlox/dist/WorldSimulation/WorldSimulation.js");
+/* harmony import */ var _Internal_WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Internal/WorldSimulationDimensions */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationDimensions.js");
+/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Internal/WorldSimulationTools */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js");
+/* harmony import */ var _SaveAllSectors__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./SaveAllSectors */ "../../packages/vlox/dist/WorldSimulation/Procedures/SaveAllSectors.js");
 
 
 
@@ -3011,19 +3975,19 @@ async function InitalLoad(props) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Procedures/SaveAllSectors.ts"
-/*!****************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Procedures/SaveAllSectors.ts ***!
-  \****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Procedures/SaveAllSectors.js"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Procedures/SaveAllSectors.js ***!
+  \*****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ SaveAllSectors)
 /* harmony export */ });
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _Internal_WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Internal/WorldSimulationDimensions */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationDimensions.ts");
-/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Internal/WorldSimulationTools */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _Internal_WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Internal/WorldSimulationDimensions */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationDimensions.js");
+/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Internal/WorldSimulationTools */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js");
 
 
 
@@ -3050,17 +4014,17 @@ async function SaveAllSectors() {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Tasks/SimulationTaskBase.ts"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Tasks/SimulationTaskBase.ts ***!
-  \***************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Tasks/SimulationTaskBase.js"
+/*!****************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Tasks/SimulationTaskBase.js ***!
+  \****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SimulationTaskBase: () => (/* binding */ SimulationTaskBase)
 /* harmony export */ });
-/* harmony import */ var _Internal_WorldSimulationDimensions_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Internal/WorldSimulationDimensions.js */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationDimensions.ts");
+/* harmony import */ var _Internal_WorldSimulationDimensions_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Internal/WorldSimulationDimensions.js */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationDimensions.js");
 
 class SimulationTaskBase {
     data;
@@ -3123,17 +4087,17 @@ class SimulationTaskBase {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Tasks/TaskRegister.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Tasks/TaskRegister.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Tasks/TaskRegister.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Tasks/TaskRegister.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TaskRegister: () => (/* binding */ TaskRegister)
 /* harmony export */ });
-/* harmony import */ var _SimulationTaskBase__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SimulationTaskBase */ "../../packages/vlox/src/WorldSimulation/Tasks/SimulationTaskBase.ts");
+/* harmony import */ var _SimulationTaskBase__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SimulationTaskBase */ "../../packages/vlox/dist/WorldSimulation/Tasks/SimulationTaskBase.js");
 
 class TaskRegister {
     static tasks = [];
@@ -3152,18 +4116,18 @@ class TaskRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Tasks/TaskSegment.ts"
-/*!********************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Tasks/TaskSegment.ts ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Tasks/TaskSegment.js"
+/*!*********************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Tasks/TaskSegment.js ***!
+  \*********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TaskSegment: () => (/* binding */ TaskSegment)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
 
 
 const pool = [];
@@ -3249,18 +4213,18 @@ class TaskSegment {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Tick/TickQueue.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Tick/TickQueue.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Tick/TickQueue.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Tick/TickQueue.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TickQueue: () => (/* binding */ TickQueue)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Voxels_Ticks_index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Voxels/Ticks/index */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/index.ts");
+/* harmony import */ var _Voxels_Ticks_index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Voxels/Ticks/index */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/index.js");
 
 
 const tickArrayPool = [];
@@ -3322,28 +4286,29 @@ class TickQueue {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Tools/SimulationBrush.ts"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Tools/SimulationBrush.ts ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Tools/SimulationBrush.js"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Tools/SimulationBrush.js ***!
+  \*************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SimulationBrush: () => (/* binding */ SimulationBrush)
 /* harmony export */ });
-/* harmony import */ var _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Tools/Brush/Brush */ "../../packages/vlox/src/Tools/Brush/Brush.ts");
-/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Internal/WorldSimulationTools */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts");
-/* harmony import */ var _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Voxels/Behaviors */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/index.ts");
-/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/src/Voxels/Data/VoxelTagsRegister.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _Tasks_Paint_Paint_PaintVoxel__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Tasks/Paint/Paint/PaintVoxel */ "../../packages/vlox/src/Tasks/Paint/Paint/PaintVoxel.ts");
-/* harmony import */ var _Tasks_Paint_Paint_PaintVoxelTemplate__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Tasks/Paint/Paint/PaintVoxelTemplate */ "../../packages/vlox/src/Tasks/Paint/Paint/PaintVoxelTemplate.ts");
-/* harmony import */ var _Tasks_Paint_Paint_PaintVoxelPath__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../Tasks/Paint/Paint/PaintVoxelPath */ "../../packages/vlox/src/Tasks/Paint/Paint/PaintVoxelPath.ts");
-/* harmony import */ var _Tasks_Paint_Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxel */ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxel.ts");
-/* harmony import */ var _Tasks_Paint_Erase_EraseVoxelTemplate__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxelTemplate */ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxelTemplate.ts");
-/* harmony import */ var _Tasks_Paint_Erase_EraseVoxelPath__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxelPath */ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxelPath.ts");
-/* harmony import */ var _Tasks_Paint_Erase_EraseVoxelSelection__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxelSelection */ "../../packages/vlox/src/Tasks/Paint/Erase/EraseVoxelSelection.ts");
+/* harmony import */ var _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Tools/Brush/Brush */ "../../packages/vlox/dist/Tools/Brush/Brush.js");
+/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Internal/WorldSimulationTools */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js");
+/* harmony import */ var _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Voxels/Behaviors */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/index.js");
+/* harmony import */ var _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _Tasks_Paint_Paint_PaintVoxel__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Tasks/Paint/Paint/PaintVoxel */ "../../packages/vlox/dist/Tasks/Paint/Paint/PaintVoxel.js");
+/* harmony import */ var _Tasks_Paint_Paint_PaintVoxelTemplate__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Tasks/Paint/Paint/PaintVoxelTemplate */ "../../packages/vlox/dist/Tasks/Paint/Paint/PaintVoxelTemplate.js");
+/* harmony import */ var _Tasks_Paint_Paint_PaintVoxelPath__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../Tasks/Paint/Paint/PaintVoxelPath */ "../../packages/vlox/dist/Tasks/Paint/Paint/PaintVoxelPath.js");
+/* harmony import */ var _Tasks_Paint_Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxel */ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxel.js");
+/* harmony import */ var _Tasks_Paint_Erase_EraseVoxelTemplate__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxelTemplate */ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxelTemplate.js");
+/* harmony import */ var _Tasks_Paint_Erase_EraseVoxelPath__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxelPath */ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxelPath.js");
+/* harmony import */ var _Tasks_Paint_Erase_EraseVoxelSelection__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../Tasks/Paint/Erase/EraseVoxelSelection */ "../../packages/vlox/dist/Tasks/Paint/Erase/EraseVoxelSelection.js");
+/* harmony import */ var _Tasks_Paint_Common__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../../Tasks/Paint/Common */ "../../packages/vlox/dist/Tasks/Paint/Common.js");
 
 
 
@@ -3356,6 +4321,54 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+function getBehaviorForVoxelId(voxelId) {
+    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[voxelId];
+    return _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags?.["dve_simulation_behavior"] || "default");
+}
+function forEachVoxelPathPosition(voxelPath, updateData, visitor) {
+    const visited = new Set();
+    for (let i = 0; i < voxelPath.segments.length; i++) {
+        const { start, end } = voxelPath.segments[i];
+        const [sx, sy, sz] = start;
+        const [ex, ey, ez] = end;
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const dz = ez - sz;
+        const steps = Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz));
+        if (steps === 0) {
+            if (!(0,_Tasks_Paint_Common__WEBPACK_IMPORTED_MODULE_12__.canUpdate)(sx, sy, sz, updateData))
+                continue;
+            const key = `${sx}:${sy}:${sz}`;
+            if (visited.has(key))
+                continue;
+            visited.add(key);
+            visitor(sx, sy, sz);
+            continue;
+        }
+        const stepX = dx / steps;
+        const stepY = dy / steps;
+        const stepZ = dz / steps;
+        let x = sx;
+        let y = sy;
+        let z = sz;
+        for (let step = 0; step <= steps; step++) {
+            const vx = Math.floor(x);
+            const vy = Math.floor(y);
+            const vz = Math.floor(z);
+            x += stepX;
+            y += stepY;
+            z += stepZ;
+            if (!(0,_Tasks_Paint_Common__WEBPACK_IMPORTED_MODULE_12__.canUpdate)(vx, vy, vz, updateData))
+                continue;
+            const key = `${vx}:${vy}:${vz}`;
+            if (visited.has(key))
+                continue;
+            visited.add(key);
+            visitor(vx, vy, vz);
+        }
+    }
+}
 class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.BrushTool {
     _dimension;
     taskTool;
@@ -3377,7 +4390,7 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
         const y = this.y;
         const z = this.z;
         const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-        const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+        const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags?.["dve_simulation_behavior"] || "default");
         (0,_Tasks_Paint_Paint_PaintVoxel__WEBPACK_IMPORTED_MODULE_5__.PaintVoxel)(this._location, this.getRaw(), updateData);
         behavior.onPaint(this._dimension.simulation, x, y, z);
         return this;
@@ -3388,11 +4401,11 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
         const y = this.y;
         const z = this.z;
         const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-        const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+        const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags?.["dve_simulation_behavior"] || "default");
         await this.taskTool.voxel.paint.runAsync([
             this._location,
             this.getRaw(),
-            {},
+            updateData,
         ]);
         behavior.onPaint(this._dimension.simulation, x, y, z);
     }
@@ -3411,8 +4424,7 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
                         continue;
                     if (!voxel)
                         continue;
-                    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-                    const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+                    const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
                     behavior.onPaint(this._dimension.simulation, tx, ty, tz);
                 }
             }
@@ -3439,8 +4451,7 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
                         continue;
                     if (!voxel)
                         continue;
-                    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-                    const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+                    const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
                     behavior.onPaint(this._dimension.simulation, tx, ty, tz);
                 }
             }
@@ -3449,6 +4460,13 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
     }
     paintPath(voxelPath, updateData = {}) {
         (0,_Tasks_Paint_Paint_PaintVoxelPath__WEBPACK_IMPORTED_MODULE_7__["default"])(this.dimension, [this.x, this.y, this.z], voxelPath.toJSON(), updateData);
+        forEachVoxelPathPosition(voxelPath, updateData, (tx, ty, tz) => {
+            const voxel = this.dataCursor.getVoxel(tx, ty, tz);
+            if (!voxel || voxel.isAir())
+                return;
+            const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
+            behavior.onPaint(this._dimension.simulation, tx, ty, tz);
+        });
         return this;
     }
     async paintPathAsync(voxelPath, updateData = {}) {
@@ -3458,6 +4476,13 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
             voxelPath.toJSON(),
             updateData,
         ]);
+        forEachVoxelPathPosition(voxelPath, updateData, (tx, ty, tz) => {
+            const voxel = this.dataCursor.getVoxel(tx, ty, tz);
+            if (!voxel || voxel.isAir())
+                return;
+            const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
+            behavior.onPaint(this._dimension.simulation, tx, ty, tz);
+        });
         return this;
     }
     erase(updateData = {}) {
@@ -3466,8 +4491,11 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
         const y = this.y;
         const z = this.z;
         const voxel = this._dimension.simulation.getVoxelForUpdate(x, y, z);
-        const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[voxel.getVoxelId()];
-        const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+        if (!voxel || voxel.isAir()) {
+            (0,_Tasks_Paint_Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_8__.EraseVoxel)(this._location, updateData);
+            return this;
+        }
+        const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
         (0,_Tasks_Paint_Erase_EraseVoxel__WEBPACK_IMPORTED_MODULE_8__.EraseVoxel)(this._location, updateData);
         behavior.onErase(this._dimension.simulation, x, y, z);
         return this;
@@ -3478,8 +4506,11 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
         const y = this.y;
         const z = this.z;
         const voxel = this._dimension.simulation.getVoxelForUpdate(x, y, z);
-        const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[voxel.getVoxelId()];
-        const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+        if (!voxel || voxel.isAir()) {
+            await this.taskTool.voxel.erase.runAsync([this._location, updateData]);
+            return;
+        }
+        const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
         await this.taskTool.voxel.erase.runAsync([this._location, updateData]);
         behavior.onErase(this._dimension.simulation, x, y, z);
     }
@@ -3495,10 +4526,9 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
                     if (voxelTemplate.isAir(voxelTemplate.getIndex(x, y, z)))
                         continue;
                     const voxel = this.dataCursor.getVoxel(tx, ty, tz);
-                    if (!voxel)
+                    if (!voxel || voxel.isAir())
                         continue;
-                    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-                    const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+                    const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
                     behavior.onErase(this._dimension.simulation, tx, ty, tz);
                 }
             }
@@ -3518,10 +4548,9 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
                     if (voxelTemplate.isAir(voxelTemplate.getIndex(x, y, z)))
                         continue;
                     const voxel = this.dataCursor.getVoxel(tx, ty, tz);
-                    if (!voxel)
+                    if (!voxel || voxel.isAir())
                         continue;
-                    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-                    const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+                    const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
                     behavior.onErase(this._dimension.simulation, tx, ty, tz);
                 }
             }
@@ -3543,13 +4572,12 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
                     const tx = ox + x;
                     const ty = oy + y;
                     const tz = oz + z;
-                    if (selection.isSelected(tx, ty, tz))
+                    if (!selection.isSelected(tx, ty, tz))
                         continue;
                     const voxel = this.dataCursor.getVoxel(tx, ty, tz);
-                    if (!voxel)
+                    if (!voxel || voxel.isAir())
                         continue;
-                    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-                    const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+                    const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
                     behavior.onErase(this._dimension.simulation, tx, ty, tz);
                 }
             }
@@ -3566,18 +4594,17 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
                     const tx = ox + x;
                     const ty = oy + y;
                     const tz = oz + z;
-                    if (selection.isSelected(tx, ty, tz))
+                    if (!selection.isSelected(tx, ty, tz))
                         continue;
                     const voxel = this.dataCursor.getVoxel(tx, ty, tz);
-                    if (!voxel)
+                    if (!voxel || voxel.isAir())
                         continue;
-                    const tags = _Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelTagsRegister.VoxelTags[_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIds.getNumberId(this.data.id)];
-                    const behavior = _Voxels_Behaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.get(tags["dve_simulation_behavior"] || "default");
+                    const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
                     behavior.onErase(this._dimension.simulation, tx, ty, tz);
                 }
             }
         }
-        await this.taskTool.voxel.eraseTemplate.runAsync([
+        await this.taskTool.voxel.eraseSelection.runAsync([
             this.dimension,
             [this.x, this.y, this.z],
             selection.toJSON(),
@@ -3586,10 +4613,24 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
         return this;
     }
     erasePath(voxelPath, updateData = {}) {
+        forEachVoxelPathPosition(voxelPath, updateData, (tx, ty, tz) => {
+            const voxel = this.dataCursor.getVoxel(tx, ty, tz);
+            if (!voxel || voxel.isAir())
+                return;
+            const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
+            behavior.onErase(this._dimension.simulation, tx, ty, tz);
+        });
         (0,_Tasks_Paint_Erase_EraseVoxelPath__WEBPACK_IMPORTED_MODULE_10__["default"])(this.dimension, [this.x, this.y, this.z], voxelPath.toJSON(), updateData);
         return this;
     }
     async erasePathAsync(voxelPath, updateData = {}) {
+        forEachVoxelPathPosition(voxelPath, updateData, (tx, ty, tz) => {
+            const voxel = this.dataCursor.getVoxel(tx, ty, tz);
+            if (!voxel || voxel.isAir())
+                return;
+            const behavior = getBehaviorForVoxelId(voxel.getVoxelId());
+            behavior.onErase(this._dimension.simulation, tx, ty, tz);
+        });
         await this.taskTool.voxel.erasePath.runAsync([
             this.dimension,
             [this.x, this.y, this.z],
@@ -3603,15 +4644,15 @@ class SimulationBrush extends _Tools_Brush_Brush__WEBPACK_IMPORTED_MODULE_0__.Br
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/CropVoxelBehavior.ts"
-/*!*******************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/CropVoxelBehavior.ts ***!
-  \*******************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/CropVoxelBehavior.js"
+/*!********************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/CropVoxelBehavior.js ***!
+  \********************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.ts");
-/* harmony import */ var _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/State/VoxelSchemas */ "../../packages/vlox/src/Voxels/State/VoxelSchemas.ts");
+/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.js");
+/* harmony import */ var _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
 
 
 _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__.VoxelBehaviorsRegister.register({
@@ -3641,14 +4682,14 @@ _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__.VoxelBehaviorsRegister.regi
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/DefaultVoxelBehavior.ts"
-/*!**********************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/DefaultVoxelBehavior.ts ***!
-  \**********************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/DefaultVoxelBehavior.js"
+/*!***********************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/DefaultVoxelBehavior.js ***!
+  \***********************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.ts");
+/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.js");
 
 _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__.VoxelBehaviorsRegister.register({
     type: "dve_default",
@@ -3666,15 +4707,15 @@ _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__.VoxelBehaviorsRegister.regi
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/FarmlandVoxelBehavior.ts"
-/*!***********************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/FarmlandVoxelBehavior.ts ***!
-  \***********************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/FarmlandVoxelBehavior.js"
+/*!************************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/FarmlandVoxelBehavior.js ***!
+  \************************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.ts");
-/* harmony import */ var _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/State/VoxelSchemas */ "../../packages/vlox/src/Voxels/State/VoxelSchemas.ts");
+/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.js");
+/* harmony import */ var _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Voxels/State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
 
 
 const levelChecks = [
@@ -3755,16 +4796,16 @@ _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_0__.VoxelBehaviorsRegister.regi
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/LiquidVoxelBehavior.ts"
-/*!*********************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/LiquidVoxelBehavior.ts ***!
-  \*********************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/LiquidVoxelBehavior.js"
+/*!**********************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/LiquidVoxelBehavior.js ***!
+  \**********************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Math/CardinalNeighbors */ "../../packages/vlox/src/Math/CardinalNeighbors.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.ts");
+/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Math/CardinalNeighbors */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../VoxelBehaviorsRegister */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.js");
 
 
 
@@ -3817,17 +4858,17 @@ _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_2__.VoxelBehaviorsRegister.regi
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/index.ts"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/index.ts ***!
-  \*******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/index.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/index.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _DefaultVoxelBehavior__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DefaultVoxelBehavior */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/DefaultVoxelBehavior.ts");
-/* harmony import */ var _LiquidVoxelBehavior__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./LiquidVoxelBehavior */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/LiquidVoxelBehavior.ts");
-/* harmony import */ var _FarmlandVoxelBehavior__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FarmlandVoxelBehavior */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/FarmlandVoxelBehavior.ts");
-/* harmony import */ var _CropVoxelBehavior__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./CropVoxelBehavior */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/CropVoxelBehavior.ts");
+/* harmony import */ var _DefaultVoxelBehavior__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DefaultVoxelBehavior */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/DefaultVoxelBehavior.js");
+/* harmony import */ var _LiquidVoxelBehavior__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./LiquidVoxelBehavior */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/LiquidVoxelBehavior.js");
+/* harmony import */ var _FarmlandVoxelBehavior__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FarmlandVoxelBehavior */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/FarmlandVoxelBehavior.js");
+/* harmony import */ var _CropVoxelBehavior__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./CropVoxelBehavior */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/CropVoxelBehavior.js");
 
 
 
@@ -3836,11 +4877,11 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.ts"
-/*!**********************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.ts ***!
-  \**********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3886,17 +4927,17 @@ class VoxelBehavior {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.ts"
-/*!******************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.ts ***!
-  \******************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.js"
+/*!*******************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.js ***!
+  \*******************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelBehaviorsRegister: () => (/* binding */ VoxelBehaviorsRegister)
 /* harmony export */ });
-/* harmony import */ var _VoxelBehaviors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./VoxelBehaviors */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.ts");
+/* harmony import */ var _VoxelBehaviors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./VoxelBehaviors */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.js");
 
 class VoxelBehaviorsRegister {
     static behaviors = new Map();
@@ -3926,11 +4967,11 @@ class VoxelBehaviorsRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelUpdate.ts"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelUpdate.ts ***!
-  \*******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelUpdate.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelUpdate.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 
@@ -3938,21 +4979,21 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/index.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/index.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/index.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/index.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelBehavior: () => (/* reexport safe */ _VoxelBehaviors__WEBPACK_IMPORTED_MODULE_2__.VoxelBehavior),
 /* harmony export */   VoxelBehaviorsRegister: () => (/* reexport safe */ _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_1__.VoxelBehaviorsRegister)
 /* harmony export */ });
-/* harmony import */ var _Types_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Types/index */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/Types/index.ts");
-/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./VoxelBehaviorsRegister */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.ts");
-/* harmony import */ var _VoxelBehaviors__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./VoxelBehaviors */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.ts");
-/* harmony import */ var _VoxelUpdate__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./VoxelUpdate */ "../../packages/vlox/src/WorldSimulation/Voxels/Behaviors/VoxelUpdate.ts");
+/* harmony import */ var _Types_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Types/index */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/Types/index.js");
+/* harmony import */ var _VoxelBehaviorsRegister__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./VoxelBehaviorsRegister */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviorsRegister.js");
+/* harmony import */ var _VoxelBehaviors__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./VoxelBehaviors */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelBehaviors.js");
+/* harmony import */ var _VoxelUpdate__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./VoxelUpdate */ "../../packages/vlox/dist/WorldSimulation/Voxels/Behaviors/VoxelUpdate.js");
 
 
 
@@ -3961,16 +5002,18 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/Types/LiquidVoxelUpdate.ts"
-/*!***************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Ticks/Types/LiquidVoxelUpdate.ts ***!
-  \***************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/Types/LiquidVoxelUpdate.js"
+/*!****************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/Types/LiquidVoxelUpdate.js ***!
+  \****************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _VoxelTickUpdateRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelTickUpdateRegister */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.ts");
-/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Math/CardinalNeighbors */ "../../packages/vlox/src/Math/CardinalNeighbors.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _VoxelTickUpdateRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../VoxelTickUpdateRegister */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.js");
+/* harmony import */ var _Math_CardinalNeighbors__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Math/CardinalNeighbors */ "../../packages/vlox/dist/Math/CardinalNeighbors.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Hydrology/HydrologyDebugMetrics */ "../../packages/vlox/dist/WorldSimulation/Hydrology/HydrologyDebugMetrics.js");
+
 
 
 
@@ -4027,6 +5070,7 @@ _VoxelTickUpdateRegister__WEBPACK_IMPORTED_MODULE_0__.VoxelTickUpdateRegister.re
     run(simulation, voxel, update) {
         if (!_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__.EngineSettings.doFlow)
             return;
+        (0,_Hydrology_HydrologyDebugMetrics__WEBPACK_IMPORTED_MODULE_3__.recordHydrologyLiquidRun)();
         const { x, y, z } = update;
         const liquidUpdateRate = 3;
         const currentLevel = voxel.getLevel();
@@ -4165,24 +5209,24 @@ _VoxelTickUpdateRegister__WEBPACK_IMPORTED_MODULE_0__.VoxelTickUpdateRegister.re
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/Types/index.ts"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Ticks/Types/index.ts ***!
-  \***************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/Types/index.js"
+/*!****************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/Types/index.js ***!
+  \****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _LiquidVoxelUpdate__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LiquidVoxelUpdate */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/Types/LiquidVoxelUpdate.ts");
+/* harmony import */ var _LiquidVoxelUpdate__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LiquidVoxelUpdate */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/Types/LiquidVoxelUpdate.js");
 
 
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.ts"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.ts ***!
-  \*******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -4206,17 +5250,17 @@ class VoxelTickUpdate {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.ts"
-/*!***************************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.ts ***!
-  \***************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.js"
+/*!****************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.js ***!
+  \****************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelTickUpdateRegister: () => (/* binding */ VoxelTickUpdateRegister)
 /* harmony export */ });
-/* harmony import */ var _VoxelTickUpdateType__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./VoxelTickUpdateType */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.ts");
+/* harmony import */ var _VoxelTickUpdateType__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./VoxelTickUpdateType */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.js");
 
 class VoxelTickUpdateRegister {
     static _types = new Map();
@@ -4234,11 +5278,11 @@ class VoxelTickUpdateRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.ts"
-/*!***********************************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.ts ***!
-  \***********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.js"
+/*!************************************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.js ***!
+  \************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -4258,11 +5302,11 @@ class VoxelTickUpdateType {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/index.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/Voxels/Ticks/index.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/index.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/index.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -4270,10 +5314,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   VoxelTickUpdateRegister: () => (/* reexport safe */ _VoxelTickUpdateRegister__WEBPACK_IMPORTED_MODULE_2__.VoxelTickUpdateRegister),
 /* harmony export */   VoxelTickUpdateType: () => (/* reexport safe */ _VoxelTickUpdateType__WEBPACK_IMPORTED_MODULE_3__.VoxelTickUpdateType)
 /* harmony export */ });
-/* harmony import */ var _Types_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Types/index */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/Types/index.ts");
-/* harmony import */ var _VoxelTickUpdate__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./VoxelTickUpdate */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.ts");
-/* harmony import */ var _VoxelTickUpdateRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./VoxelTickUpdateRegister */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.ts");
-/* harmony import */ var _VoxelTickUpdateType__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./VoxelTickUpdateType */ "../../packages/vlox/src/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.ts");
+/* harmony import */ var _Types_index__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Types/index */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/Types/index.js");
+/* harmony import */ var _VoxelTickUpdate__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./VoxelTickUpdate */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdate.js");
+/* harmony import */ var _VoxelTickUpdateRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./VoxelTickUpdateRegister */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateRegister.js");
+/* harmony import */ var _VoxelTickUpdateType__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./VoxelTickUpdateType */ "../../packages/vlox/dist/WorldSimulation/Voxels/Ticks/VoxelTickUpdateType.js");
 
 
 
@@ -4282,27 +5326,27 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/WorldSimulation.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/WorldSimulation.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/WorldSimulation.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/WorldSimulation.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   WorldSimulation: () => (/* binding */ WorldSimulation)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Tools_Tasks_TasksTool__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Tools/Tasks/TasksTool */ "../../packages/vlox/src/Tools/Tasks/TasksTool.ts");
-/* harmony import */ var _Dimensions_Generator__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Dimensions/Generator */ "../../packages/vlox/src/WorldSimulation/Dimensions/Generator.ts");
-/* harmony import */ var _Internal_WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Internal/WorldSimulationTasks */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTasks.ts");
-/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Internal/WorldSimulationTools */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationTools.ts");
-/* harmony import */ var _Internal_WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Internal/WorldSimulationDimensions */ "../../packages/vlox/src/WorldSimulation/Internal/WorldSimulationDimensions.ts");
+/* harmony import */ var _Tools_Tasks_TasksTool__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Tools/Tasks/TasksTool */ "../../packages/vlox/dist/Tools/Tasks/TasksTool.js");
+/* harmony import */ var _Dimensions_Generator__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Dimensions/Generator */ "../../packages/vlox/dist/WorldSimulation/Dimensions/Generator.js");
+/* harmony import */ var _Internal_WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Internal/WorldSimulationTasks */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTasks.js");
+/* harmony import */ var _Internal_WorldSimulationTools__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Internal/WorldSimulationTools */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationTools.js");
+/* harmony import */ var _Internal_WorldSimulationDimensions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Internal/WorldSimulationDimensions */ "../../packages/vlox/dist/WorldSimulation/Internal/WorldSimulationDimensions.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Procedures_InitalLoad__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Procedures/InitalLoad */ "../../packages/vlox/src/WorldSimulation/Procedures/InitalLoad.ts");
-/* harmony import */ var _Procedures_SaveAllSectors__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Procedures/SaveAllSectors */ "../../packages/vlox/src/WorldSimulation/Procedures/SaveAllSectors.ts");
-/* harmony import */ var _Internal_runActiveSectorUpdate__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Internal/runActiveSectorUpdate */ "../../packages/vlox/src/WorldSimulation/Internal/runActiveSectorUpdate.ts");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _Procedures_InitalLoad__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Procedures/InitalLoad */ "../../packages/vlox/dist/WorldSimulation/Procedures/InitalLoad.js");
+/* harmony import */ var _Procedures_SaveAllSectors__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Procedures/SaveAllSectors */ "../../packages/vlox/dist/WorldSimulation/Procedures/SaveAllSectors.js");
+/* harmony import */ var _Internal_runActiveSectorUpdate__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Internal/runActiveSectorUpdate */ "../../packages/vlox/dist/WorldSimulation/Internal/runActiveSectorUpdate.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 
 
 
@@ -4457,6 +5501,7 @@ class WorldSimulation {
             _Internal_WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_3__.WorldSimulationTasks.unloadTasks.runTask(50);
             _Internal_WorldSimulationTasks__WEBPACK_IMPORTED_MODULE_3__.WorldSimulationTasks.unbuildTasks.runTask();
         }
+        return total;
     }
 }
 WorldSimulation.addDimension(0);
@@ -4464,80 +5509,22 @@ WorldSimulation.addDimension(0);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/WorldSimulation/index.ts"
-/*!********************************************************!*\
-  !*** ../../packages/vlox/src/WorldSimulation/index.ts ***!
-  \********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/WorldSimulation/index.js"
+/*!*********************************************************!*\
+  !*** ../../packages/vlox/dist/WorldSimulation/index.js ***!
+  \*********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   InitalLoad: () => (/* reexport safe */ _Procedures_InitalLoad__WEBPACK_IMPORTED_MODULE_1__.InitalLoad),
 /* harmony export */   WorldSimulation: () => (/* reexport safe */ _WorldSimulation__WEBPACK_IMPORTED_MODULE_0__.WorldSimulation)
 /* harmony export */ });
-/* harmony import */ var _WorldSimulation__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./WorldSimulation */ "../../packages/vlox/src/WorldSimulation/WorldSimulation.ts");
-/* harmony import */ var _Procedures_InitalLoad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Procedures/InitalLoad */ "../../packages/vlox/src/WorldSimulation/Procedures/InitalLoad.ts");
+/* harmony import */ var _WorldSimulation__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./WorldSimulation */ "../../packages/vlox/dist/WorldSimulation/WorldSimulation.js");
+/* harmony import */ var _Procedures_InitalLoad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Procedures/InitalLoad */ "../../packages/vlox/dist/WorldSimulation/Procedures/InitalLoad.js");
 
 
 
-
-/***/ },
-
-/***/ "./src/Contexts/World/index.ts"
-/*!*************************************!*\
-  !*** ./src/Contexts/World/index.ts ***!
-  \*************************************/
-(module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _divinevoxel_vlox_Init_StartWorld__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartWorld */ "../../packages/vlox/src/Init/StartWorld.ts");
-/* harmony import */ var _divinevoxel_vlox_babylon_Debug_GenMap_InitDebugMapWorld__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Debug/GenMap/InitDebugMapWorld */ "../../packages/vlox-babylon/src/Debug/GenMap/InitDebugMapWorld.ts");
-/* harmony import */ var _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/WorldSimulation */ "../../packages/vlox/src/WorldSimulation/index.ts");
-/* harmony import */ var _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Util/TickInterval */ "../../packages/vlox/src/Util/TickInterval.ts");
-/* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-
-
-
-
-
-const DVEW = await (0,_divinevoxel_vlox_Init_StartWorld__WEBPACK_IMPORTED_MODULE_0__.StartWorld)();
-_divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.init({
-    parent: DVEW.threads.parent,
-    meshers: DVEW.threads.meshers,
-    generators: DVEW.threads.generators,
-});
-const tickInterval = new _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_3__.TickInterval(() => _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.tick(), 50);
-_amodx_threads__WEBPACK_IMPORTED_MODULE_4__.Threads.registerTask("enable-debug-map", async () => {
-    (0,_divinevoxel_vlox_babylon_Debug_GenMap_InitDebugMapWorld__WEBPACK_IMPORTED_MODULE_1__["default"])();
-});
-_amodx_threads__WEBPACK_IMPORTED_MODULE_4__.Threads.registerTask("start-world", async () => {
-    const position = { x: 0, y: 0, z: 0 };
-    _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.doTickUpdates = false;
-    await _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.Procedures.InitalLoad({
-        //  logTasks: true,
-        genData: {
-            position,
-            renderRadius: 150,
-            generationRadius: 250,
-            maxRadius: 300,
-        },
-    });
-    const generator = _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.createGenerator({
-        position,
-        renderRadius: 150,
-        generationRadius: 250,
-        maxRadius: 300,
-    });
-    _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.addGenerator(generator);
-    tickInterval.start();
-    const dimension = _divinevoxel_vlox_WorldSimulation__WEBPACK_IMPORTED_MODULE_2__.WorldSimulation.getDimension(0);
-    const brush = dimension.getBrush();
-});
-_amodx_threads__WEBPACK_IMPORTED_MODULE_4__.Threads.registerTask("world-ready", () => { });
-
-__webpack_async_result__();
-} catch(e) { __webpack_async_result__(e); } }, 1);
 
 /***/ }
 
@@ -4580,7 +5567,7 @@ __webpack_async_result__();
 /******/ 	__webpack_require__.x = () => {
 /******/ 		// Load entry module and return exports
 /******/ 		// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-1ceb75","packages_vlox_src_Contexts_Base_ThreadManager_ts-packages_vlox_src_Util_LocationData_ts-packa-9d97f7","packages_vlox_src_Templates_Full_FullVoxelTemplate_ts-packages_vlox_src_Voxels_index_ts","packages_vlox_src_Contexts_Base_Remote_InitDataSync_ts-packages_vlox_src_Tasks_TasksIds_ts-pa-865dc2","packages_vlox_src_Tasks_Paint_Erase_EraseVoxel_ts-packages_vlox_src_Tasks_Paint_Erase_EraseVo-be3ab9"], () => (__webpack_require__("./src/Contexts/World/index.ts")))
+/******/ 		var __webpack_exports__ = __webpack_require__.O(undefined, ["vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-1ceb75","libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Templates_VoxelTemplateRegister_js","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Tasks_Paint_Erase_EraseVoxel_js-packages_vlox_dist_Tasks_Paint_Erase_Erase-dae511"], () => (__webpack_require__("./src/Contexts/World/index.ts")))
 /******/ 		__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 		return __webpack_exports__;
 /******/ 	};
@@ -4794,7 +5781,7 @@ __webpack_async_result__();
 /******/ 	(() => {
 /******/ 		var next = __webpack_require__.x;
 /******/ 		__webpack_require__.x = () => {
-/******/ 			return Promise.all(["vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-1ceb75","packages_vlox_src_Contexts_Base_ThreadManager_ts-packages_vlox_src_Util_LocationData_ts-packa-9d97f7","packages_vlox_src_Templates_Full_FullVoxelTemplate_ts-packages_vlox_src_Voxels_index_ts","packages_vlox_src_Contexts_Base_Remote_InitDataSync_ts-packages_vlox_src_Tasks_TasksIds_ts-pa-865dc2","packages_vlox_src_Tasks_Paint_Erase_EraseVoxel_ts-packages_vlox_src_Tasks_Paint_Erase_EraseVo-be3ab9"].map(__webpack_require__.e, __webpack_require__)).then(next);
+/******/ 			return Promise.all(["vendors-node_modules_babylonjs_core_Cameras_arcRotateCamera_js-node_modules_babylonjs_core_En-1ceb75","libs_amodx_math_dist_Geometry_Bounds_BoundingBox_js-packages_vlox_dist_Contexts_Base_ThreadMa-c21023","packages_vlox_dist_Templates_VoxelTemplateRegister_js","packages_vlox_dist_Contexts_Base_Remote_InitDataSync_js-packages_vlox_dist_Tasks_TasksIds_js--9d6d33","packages_vlox_dist_Tasks_Paint_Erase_EraseVoxel_js-packages_vlox_dist_Tasks_Paint_Erase_Erase-dae511"].map(__webpack_require__.e, __webpack_require__)).then(next);
 /******/ 		};
 /******/ 	})();
 /******/ 	

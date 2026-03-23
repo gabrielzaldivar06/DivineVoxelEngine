@@ -6,6 +6,30 @@ type BenchmarkHUDOptions = {
   terrainSettings: Record<string, unknown>;
   benchmarkScene: TerrainBenchmarkScene;
   rendererMode?: string;
+  flowEnabled?: boolean;
+  worldThread?: {
+    runTaskAsync<TaskData = any, ReturnData = any>(
+      id: string,
+      data: TaskData,
+      transfers?: any[] | null,
+    ): Promise<ReturnData>;
+  };
+};
+
+type HydrologyDebugSnapshot = {
+  flowEnabled: boolean;
+  simulationPaused: boolean;
+  tickCount: number;
+  lastTickMs: number;
+  avgTickMs: number;
+  pendingVoxelUpdates: number;
+  liquidRuns: number;
+  liquidSchedules: number;
+  worldFlowActivations: number;
+  settledTickStreak: number;
+  settled: boolean;
+  equilibriumTimeMs: number | null;
+  worldAgeMs: number;
 };
 
 type TerrainBenchmarkSnapshot = {
@@ -28,6 +52,18 @@ type TerrainBenchmarkSnapshot = {
    * activeMeshes should stay under this value.
    */
   meshBudget: number;
+  hydrologyFlowEnabled: boolean;
+  hydrologySimulationPaused: boolean;
+  hydrologyTickCount: number;
+  hydrologyPendingUpdates: number;
+  hydrologyLiquidRuns: number;
+  hydrologyLiquidSchedules: number;
+  hydrologyWorldFlows: number;
+  hydrologyLastTickMs: number;
+  hydrologyAvgTickMs: number;
+  hydrologyWorldAgeMs: number;
+  hydrologySettled: boolean;
+  hydrologyEquilibriumMs: number | null;
   flags: string[];
   notes: string;
   sampleCount: number;
@@ -42,6 +78,78 @@ function formatNumber(value: number) {
 function isLiquidMesh(mesh: any) {
   const materialId = mesh?.material?.id || mesh?.material?.name || "";
   return typeof materialId === "string" && materialId.includes("liquid");
+}
+
+function isLiquidMaterialId(materialId: unknown) {
+  return typeof materialId === "string" && materialId.includes("liquid");
+}
+
+function getMeshVertexCount(mesh: any) {
+  const totalVertices = mesh?.getTotalVertices?.() ?? 0;
+  if (totalVertices > 0) return totalVertices;
+
+  const subMeshVertices = Array.isArray(mesh?.subMeshes)
+    ? mesh.subMeshes.reduce(
+        (sum: number, subMesh: any) => sum + (subMesh?.verticesCount ?? 0),
+        0
+      )
+    : 0;
+  if (subMeshVertices > 0) return subMeshVertices;
+
+  const positionData = mesh?.getVerticesData?.("position") as
+    | ArrayLike<number>
+    | null
+    | undefined;
+  if (positionData && typeof positionData.length === "number") {
+    return Math.floor(positionData.length / 3);
+  }
+
+  return 0;
+}
+
+function collectLiquidStats(scene: Scene) {
+  let liquidMeshes = 0;
+  let liquidVisibleMeshes = 0;
+  let liquidVertices = 0;
+  const countedVoxelScenes = new Set<any>();
+  const countedSubMeshes = new Set<any>();
+
+  for (const mesh of scene.meshes as any[]) {
+    if (isLiquidMesh(mesh)) {
+      liquidMeshes += 1;
+      if (mesh.isVisible) liquidVisibleMeshes += 1;
+      liquidVertices += getMeshVertexCount(mesh);
+    }
+
+    const voxelScene = mesh?.voxelScene;
+    const activeMap = voxelScene?.active;
+    if (!(activeMap instanceof Map) || countedVoxelScenes.has(voxelScene)) {
+      continue;
+    }
+    countedVoxelScenes.add(voxelScene);
+
+    for (const [subMesh, subBufferMesh] of activeMap as Map<any, any>) {
+      if (countedSubMeshes.has(subMesh)) continue;
+
+      const materialId =
+        subBufferMesh?.baseMaterialId ||
+        subMesh?.getMaterial?.()?.id ||
+        subMesh?.getMaterial?.()?.name ||
+        "";
+      if (!isLiquidMaterialId(materialId)) continue;
+
+      countedSubMeshes.add(subMesh);
+      liquidMeshes += 1;
+      liquidVisibleMeshes += subBufferMesh?.isEnabled?.() ?? true ? 1 : 0;
+      liquidVertices += subBufferMesh?.verticesCount ?? subMesh?.verticesCount ?? 0;
+    }
+  }
+
+  return {
+    liquidMeshes,
+    liquidVisibleMeshes,
+    liquidVertices,
+  };
 }
 
 function getEffectiveTerrainFlagNames(
@@ -61,6 +169,7 @@ export function mountTerrainBenchmarkHUD(
 ) {
   const panel = document.createElement("aside");
   panel.className = "terrain-benchmark-panel";
+  panel.style.pointerEvents = "none";
   container.append(panel);
 
   const frameTimes: number[] = [];
@@ -73,6 +182,9 @@ export function mountTerrainBenchmarkHUD(
   let _dcTotalAtLastHUD = 0;
   let _dcFramesAtLastHUD = 0;
   let _dcPerFrame: number | string = "n/a";
+  let hydrologySnapshot: HydrologyDebugSnapshot | null = null;
+  let hydrologyPollPending = false;
+  let hydrologyPollAt = 0;
 
   function getP95(values: number[]) {
     if (!values.length) return 0;
@@ -100,12 +212,7 @@ export function mountTerrainBenchmarkHUD(
     }
     const drawCalls = _dcPerFrame;
     const activeMeshes = scene.getActiveMeshes().length;
-    const liquidMeshes = scene.meshes.filter((mesh) => isLiquidMesh(mesh));
-    const liquidVisibleMeshes = liquidMeshes.filter((mesh) => mesh.isVisible).length;
-    const liquidVertices = liquidMeshes.reduce(
-      (total, mesh) => total + (mesh.getTotalVertices?.() ?? 0),
-      0
-    );
+    const liquidStats = collectLiquidStats(scene);
     const meshBudget = Number(
       (options.terrainSettings as any).maxSceneMeshes ?? 800
     );
@@ -119,6 +226,8 @@ export function mountTerrainBenchmarkHUD(
 
     stableFrameCount = hasStableMetrics ? stableFrameCount + 1 : 0;
 
+    const hydrology = hydrologySnapshot;
+
     return {
       scene: options.benchmarkScene.title,
       sceneId: options.benchmarkScene.id,
@@ -131,10 +240,22 @@ export function mountTerrainBenchmarkHUD(
       frameP95: p95,
       drawCalls,
       activeMeshes,
-      liquidMeshes: liquidMeshes.length,
-      liquidVisibleMeshes,
-      liquidVertices,
+      liquidMeshes: liquidStats.liquidMeshes,
+      liquidVisibleMeshes: liquidStats.liquidVisibleMeshes,
+      liquidVertices: liquidStats.liquidVertices,
       meshBudget,
+      hydrologyFlowEnabled: hydrology?.flowEnabled ?? options.flowEnabled ?? false,
+      hydrologySimulationPaused: hydrology?.simulationPaused ?? false,
+      hydrologyTickCount: hydrology?.tickCount ?? 0,
+      hydrologyPendingUpdates: hydrology?.pendingVoxelUpdates ?? 0,
+      hydrologyLiquidRuns: hydrology?.liquidRuns ?? 0,
+      hydrologyLiquidSchedules: hydrology?.liquidSchedules ?? 0,
+      hydrologyWorldFlows: hydrology?.worldFlowActivations ?? 0,
+      hydrologyLastTickMs: hydrology?.lastTickMs ?? 0,
+      hydrologyAvgTickMs: hydrology?.avgTickMs ?? 0,
+      hydrologyWorldAgeMs: hydrology?.worldAgeMs ?? 0,
+      hydrologySettled: hydrology?.settled ?? false,
+      hydrologyEquilibriumMs: hydrology?.equilibriumTimeMs ?? null,
       flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
       notes: options.benchmarkScene.notes,
       sampleCount,
@@ -182,6 +303,15 @@ export function mountTerrainBenchmarkHUD(
       <p><strong>Active Meshes:</strong> ${snapshot.activeMeshes} / ${snapshot.meshBudget}${snapshot.activeMeshes > snapshot.meshBudget ? ' ⚠️ OVER BUDGET' : ''}</p>
       <p><strong>Liquid Meshes:</strong> ${snapshot.liquidVisibleMeshes} visible / ${snapshot.liquidMeshes} total</p>
       <p><strong>Liquid Vertices:</strong> ${snapshot.liquidVertices}</p>
+      <p><strong>Hydrology Flow:</strong> ${snapshot.hydrologyFlowEnabled ? "on" : "off"}</p>
+      <p><strong>Hydrology Simulation:</strong> ${snapshot.hydrologySimulationPaused ? "paused" : "play"}</p>
+      <p><strong>Hydrology Pending:</strong> ${snapshot.hydrologyPendingUpdates}</p>
+      <p><strong>Hydrology Liquid Runs:</strong> ${snapshot.hydrologyLiquidRuns}</p>
+      <p><strong>Hydrology Liquid Schedules:</strong> ${snapshot.hydrologyLiquidSchedules}</p>
+      <p><strong>Hydrology World Flows:</strong> ${snapshot.hydrologyWorldFlows}</p>
+      <p><strong>Hydrology Tick:</strong> ${formatNumber(snapshot.hydrologyLastTickMs)} ms / avg ${formatNumber(snapshot.hydrologyAvgTickMs)} ms</p>
+      <p><strong>Hydrology Age:</strong> ${formatNumber(snapshot.hydrologyWorldAgeMs)} ms</p>
+      <p><strong>Hydrology Settled:</strong> ${snapshot.hydrologySettled ? "yes" : "no"}${snapshot.hydrologyEquilibriumMs != null ? ` @ ${formatNumber(snapshot.hydrologyEquilibriumMs)} ms` : ""}</p>
       <p><strong>Samples:</strong> ${snapshot.sampleCount}</p>
       <p><strong>Warmup:</strong> ${snapshot.warmupRemaining > 0 ? `warming (${snapshot.warmupRemaining})` : "ready"}</p>
       <p><strong>Stable:</strong> ${snapshot.stable ? "yes" : "no"}</p>
@@ -202,6 +332,23 @@ export function mountTerrainBenchmarkHUD(
         frameTimes.shift();
       }
       _dcTotalFrames++;
+      if (
+        options.worldThread &&
+        !hydrologyPollPending &&
+        now - hydrologyPollAt > 500
+      ) {
+        hydrologyPollPending = true;
+        hydrologyPollAt = now;
+        void options.worldThread
+          .runTaskAsync<null, HydrologyDebugSnapshot>("get-hydrology-stats", null)
+          .then((snapshot) => {
+            hydrologySnapshot = snapshot;
+          })
+          .catch(() => {})
+          .finally(() => {
+            hydrologyPollPending = false;
+          });
+      }
       if (now - lastHUDUpdate > 300) {
         lastHUDUpdate = now;
         renderHUD();

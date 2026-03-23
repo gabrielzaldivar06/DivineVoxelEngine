@@ -1,19 +1,3011 @@
 "use strict";
 (self["webpackChunkvlox_demo"] = self["webpackChunkvlox_demo"] || []).push([["src_Demo_ts"],{
 
-/***/ "../../packages/vlox-babylon/src/Debug/GenMap/DebugGenMap.ts"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Debug/GenMap/DebugGenMap.ts ***!
-  \*******************************************************************/
+/***/ "./src/DecorativeFoliageOverlay.ts"
+/*!*****************************************!*\
+  !*** ./src/DecorativeFoliageOverlay.ts ***!
+  \*****************************************/
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DecorativeFoliageOverlay: () => (/* binding */ DecorativeFoliageOverlay)
+/* harmony export */ });
+/* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
+/* harmony import */ var _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/standardMaterial */ "../../node_modules/@babylonjs/core/Materials/standardMaterial.js");
+/* harmony import */ var _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Maths/math.color */ "../../node_modules/@babylonjs/core/Maths/math.color.js");
+/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
+/* harmony import */ var _babylonjs_core_Meshes_Builders_planeBuilder__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Meshes/Builders/planeBuilder */ "../../node_modules/@babylonjs/core/Meshes/Builders/planeBuilder.js");
+/* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
+/* harmony import */ var _babylonjs_core_Meshes_instancedMesh__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Meshes/instancedMesh */ "../../node_modules/@babylonjs/core/Meshes/instancedMesh.js");
+
+
+
+
+
+
+
+function hashNoise(x, z, seed) {
+    const value = Math.sin(x * 12.9898 + z * 78.233 + seed * 37.719) * 43758.5453;
+    return value - Math.floor(value);
+}
+function buildCrossMesh(scene, name, width, height, material) {
+    const planes = [];
+    const rotations = [0, Math.PI / 3, (Math.PI * 2) / 3];
+    for (let index = 0; index < rotations.length; index++) {
+        const plane = (0,_babylonjs_core_Meshes_Builders_planeBuilder__WEBPACK_IMPORTED_MODULE_4__.CreatePlane)(`${name}-${index}`, { width, height }, scene);
+        plane.position.y = height * 0.5;
+        plane.rotation.y = rotations[index];
+        planes.push(plane);
+    }
+    const mesh = _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_5__.Mesh.MergeMeshes(planes, true, true, undefined, false, true);
+    mesh.name = name;
+    mesh.material = material;
+    mesh.isVisible = false;
+    mesh.isPickable = false;
+    mesh.doNotSyncBoundingInfo = true;
+    mesh.renderingGroupId = 1;
+    return mesh;
+}
+function createOverlayMaterial(scene, id, texturePath, emissive, diffuse) {
+    const material = new _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_1__.StandardMaterial(id, scene);
+    const texture = new _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_0__.Texture(texturePath, scene, false, false, _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_0__.Texture.TRILINEAR_SAMPLINGMODE);
+    texture.hasAlpha = true;
+    material.diffuseTexture = texture;
+    material.opacityTexture = texture;
+    material.useAlphaFromDiffuseTexture = true;
+    material.backFaceCulling = false;
+    material.specularColor.set(0, 0, 0);
+    material.emissiveColor = emissive;
+    material.diffuseColor = diffuse;
+    material.ambientColor = diffuse.scale(0.6);
+    material.alphaCutOff = 0.28;
+    return material;
+}
+function getTextureAssetPath(relativePath) {
+    const textureAssetRoot = window.__DVE_TEXTURE_ASSET_ROOT__;
+    if (typeof textureAssetRoot === "string" && textureAssetRoot.length > 0) {
+        return `${textureAssetRoot}/${relativePath}`;
+    }
+    return `assets/textures/${relativePath}`;
+}
+class DecorativeFoliageOverlay {
+    scene;
+    benchmarkScene;
+    static async init(scene, benchmarkScene, enabled = true) {
+        if (!enabled)
+            return null;
+        const overlay = new DecorativeFoliageOverlay(scene, benchmarkScene);
+        await overlay.initialize();
+        return overlay;
+    }
+    pools = new Map();
+    sourceMeshes = new Map();
+    disposed = false;
+    constructor(scene, benchmarkScene) {
+        this.scene = scene;
+        this.benchmarkScene = benchmarkScene;
+    }
+    async initialize() {
+        const dreamGrassMaterial = createOverlayMaterial(this.scene, "dream-grass-overlay", getTextureAssetPath("dve_dream_grass.png"), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.26, 0.34, 0.16), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.82, 0.94, 0.62));
+        const dreadGrassMaterial = createOverlayMaterial(this.scene, "dread-grass-overlay", getTextureAssetPath("dve_dread_grass.png"), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.24, 0.18, 0.15), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.72, 0.66, 0.5));
+        const leavesMaterial = createOverlayMaterial(this.scene, "dream-leaves-overlay", getTextureAssetPath("dve_dream_leaves.png"), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.24, 0.32, 0.2), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.72, 0.86, 0.64));
+        this.sourceMeshes.set("dream-grass", buildCrossMesh(this.scene, "dream-grass-overlay-source", 1.45, 1.8, dreamGrassMaterial));
+        this.sourceMeshes.set("dread-grass", buildCrossMesh(this.scene, "dread-grass-overlay-source", 1.35, 1.65, dreadGrassMaterial));
+        this.sourceMeshes.set("dream-leaves", buildCrossMesh(this.scene, "dream-leaves-overlay-source", 2.8, 2.4, leavesMaterial));
+        this.createPool("dream-grass", 120);
+        this.createPool("dread-grass", 80);
+        this.createPool("dream-leaves", 64);
+        this.applySamples(this.seedSamples());
+    }
+    createPool(kind, count) {
+        const source = this.sourceMeshes.get(kind);
+        const pool = [];
+        for (let index = 0; index < count; index++) {
+            const instance = source.createInstance(`${kind}-${index}`);
+            instance.isVisible = false;
+            instance.isPickable = false;
+            pool.push(instance);
+        }
+        this.pools.set(kind, pool);
+    }
+    seedSamples() {
+        const center = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__.Vector3(this.benchmarkScene.cameraTarget[0], this.benchmarkScene.cameraTarget[1], this.benchmarkScene.cameraTarget[2]);
+        if (this.benchmarkScene.id === "sunlit-beach") {
+            center.x += 18;
+            center.y += 3;
+            center.z -= 4;
+        }
+        const results = [];
+        const configs = this.benchmarkScene.id === "forest-canopy"
+            ? [
+                { kind: "dream-grass", count: 120, radius: 24, height: 1.3 },
+                { kind: "dream-leaves", count: 42, radius: 22, height: 12 },
+            ]
+            : this.benchmarkScene.id === "ether-valley"
+                ? [
+                    { kind: "dread-grass", count: 80, radius: 26, height: 1.2 },
+                    { kind: "dream-leaves", count: 28, radius: 20, height: 10 },
+                ]
+                : this.benchmarkScene.id === "sunlit-beach"
+                    ? [{ kind: "dream-grass", count: 18, radius: 15, height: 0.75 }]
+                    : [{ kind: "dream-grass", count: 28, radius: 12, height: 0.9 }];
+        for (const config of configs) {
+            for (let index = 0; index < config.count; index++) {
+                const seed = index + config.radius * 7;
+                const angle = hashNoise(seed, config.count, 1) * Math.PI * 2;
+                const distance = Math.sqrt(hashNoise(seed, config.count, 2)) * config.radius;
+                const jitterY = (hashNoise(seed, config.count, 3) - 0.5) * (config.kind === "dream-leaves" ? 5 : 0.6);
+                const scaleBase = config.kind === "dream-leaves" ? 0.95 : 0.72;
+                const scaleVariance = config.kind === "dream-leaves" ? 0.5 : 0.42;
+                const scale = scaleBase + hashNoise(seed, config.count, 4) * scaleVariance;
+                results.push({
+                    kind: config.kind,
+                    position: new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__.Vector3(center.x + Math.cos(angle) * distance, center.y + config.height + jitterY, center.z + Math.sin(angle) * distance),
+                    rotationY: hashNoise(seed, config.count, 5) * Math.PI * 2,
+                    scale: new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__.Vector3(scale, scale * (config.kind === "dream-leaves" ? 0.95 : 1), scale),
+                });
+            }
+        }
+        return results;
+    }
+    applySamples(samples) {
+        const grouped = new Map([
+            ["dream-grass", []],
+            ["dread-grass", []],
+            ["dream-leaves", []],
+        ]);
+        for (const sample of samples) {
+            grouped.get(sample.kind).push(sample);
+        }
+        for (const [kind, pool] of this.pools) {
+            const items = grouped.get(kind);
+            for (let index = 0; index < pool.length; index++) {
+                const instance = pool[index];
+                const sample = items[index];
+                if (!sample) {
+                    instance.isVisible = false;
+                    continue;
+                }
+                instance.isVisible = true;
+                instance.position.copyFrom(sample.position);
+                instance.rotation.set(0, sample.rotationY, 0);
+                instance.scaling.copyFrom(sample.scale);
+            }
+        }
+    }
+    dispose() {
+        this.disposed = true;
+        for (const pool of this.pools.values()) {
+            for (const instance of pool) {
+                instance.dispose();
+            }
+        }
+        for (const mesh of this.sourceMeshes.values()) {
+            mesh.dispose(false, true);
+        }
+    }
+}
+
+
+/***/ },
+
+/***/ "./src/Demo.ts"
+/*!*********************!*\
+  !*** ./src/Demo.ts ***!
+  \*********************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Demo: () => (/* binding */ Demo)
+/* harmony export */ });
+/* harmony import */ var _divinevoxel_vlox_babylon_Init_Classic_InitDVEBRClassic__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/Classic/InitDVEBRClassic */ "../../packages/vlox-babylon/dist/Init/Classic/InitDVEBRClassic.js");
+/* harmony import */ var _divinevoxel_vlox_babylon_Init_PBR_InitDVEBRPBR__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/PBR/InitDVEBRPBR */ "../../packages/vlox-babylon/dist/Init/PBR/InitDVEBRPBR.js");
+/* harmony import */ var _divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/CreateDisplayIndex */ "../../packages/vlox-babylon/dist/Init/CreateDisplayIndex.js");
+/* harmony import */ var _babylonjs_core_Engines_engine__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Engines/engine */ "../../node_modules/@babylonjs/core/Engines/engine.js");
+/* harmony import */ var _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/scene */ "../../node_modules/@babylonjs/core/scene.js");
+/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
+/* harmony import */ var _babylonjs_core_Cameras_freeCamera__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Cameras/freeCamera */ "../../node_modules/@babylonjs/core/Cameras/freeCamera.js");
+/* harmony import */ var _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @babylonjs/core/Lights/hemisphericLight */ "../../node_modules/@babylonjs/core/Lights/hemisphericLight.js");
+/* harmony import */ var _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @babylonjs/core/Lights/pointLight */ "../../node_modules/@babylonjs/core/Lights/pointLight.js");
+/* harmony import */ var _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @dvetesting/vlox/Data/VoxelData */ "../../testing/VloxShared/dist/Data/VoxelData.js");
+/* harmony import */ var _divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartRenderer */ "../../packages/vlox/dist/Init/StartRenderer.js");
+/* harmony import */ var _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Debug/GenMap/DebugGenMap */ "../../packages/vlox-babylon/dist/Debug/GenMap/DebugGenMap.js");
+/* harmony import */ var _divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/Skybox/InitSkybox */ "../../packages/vlox-babylon/dist/Init/Skybox/InitSkybox.js");
+/* harmony import */ var _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @babylonjs/core/Misc/tools */ "../../node_modules/@babylonjs/core/Misc/tools.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _divinevoxel_vlox_Builder_VoxelBuildSpace__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @divinevoxel/vlox/Builder/VoxelBuildSpace */ "../../packages/vlox/dist/Builder/VoxelBuildSpace.js");
+/* harmony import */ var _TerrainPhase0__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./TerrainPhase0 */ "./src/TerrainPhase0.ts");
+/* harmony import */ var _TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./TerrainBenchmarkScenes */ "./src/TerrainBenchmarkScenes.ts");
+/* harmony import */ var _TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./TerrainBenchmarkHUD */ "./src/TerrainBenchmarkHUD.ts");
+/* harmony import */ var _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./DecorativeFoliageOverlay */ "./src/DecorativeFoliageOverlay.ts");
+/* harmony import */ var _ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./ImportedMaterialBenchmark */ "./src/ImportedMaterialBenchmark.ts");
+/* harmony import */ var _ImportedMaterialsPanel__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./ImportedMaterialsPanel */ "./src/ImportedMaterialsPanel.ts");
+/* harmony import */ var _VoxelGameplayEditor__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ./VoxelGameplayEditor */ "./src/VoxelGameplayEditor.ts");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function getNumericParam(params, key, fallback) {
+    const value = params.get(key);
+    if (value == null)
+        return fallback;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+}
+function clampNumber(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+}
+function getBooleanParam(params, key, fallback) {
+    const value = params.get(key);
+    if (value == null)
+        return fallback;
+    if (value === "1" || value === "true")
+        return true;
+    if (value === "0" || value === "false")
+        return false;
+    return fallback;
+}
+function remapTextureAssetRoot(textures, textureAssetRoot) {
+    return textures.map((texture) => {
+        const next = {
+            ...texture,
+            ...(texture.base64 || texture.path ? {} : { basePath: textureAssetRoot }),
+        };
+        if (!texture.variations?.length) {
+            return next;
+        }
+        next.variations = texture.variations.map((variation) => {
+            if (typeof variation === "string") {
+                return variation;
+            }
+            return {
+                ...variation,
+                ...(variation.base64 || variation.path
+                    ? {}
+                    : { basePath: textureAssetRoot }),
+            };
+        });
+        return next;
+    });
+}
+function getStartupWorldConfig(benchmarkSceneId, benchmarkPreset) {
+    const baseStreaming = {
+        renderRadius: 150,
+        generationRadius: 250,
+        maxRadius: 300,
+    };
+    if (benchmarkSceneId === "island") {
+        return {
+            initialLoad: {
+                renderRadius: benchmarkPreset === "definitivo" ? 88 : 96,
+                generationRadius: benchmarkPreset === "definitivo" ? 120 : 128,
+                maxRadius: benchmarkPreset === "definitivo" ? 160 : 176,
+            },
+            streaming: baseStreaming,
+        };
+    }
+    if (benchmarkSceneId === "editor-sandbox") {
+        return {
+            initialLoad: {
+                renderRadius: 88,
+                generationRadius: 120,
+                maxRadius: 160,
+            },
+            streaming: baseStreaming,
+        };
+    }
+    if (benchmarkSceneId === "hydrology-well-fill" ||
+        benchmarkSceneId === "hydrology-dam-break" ||
+        benchmarkSceneId === "hydrology-cave-flood") {
+        return {
+            initialLoad: {
+                renderRadius: 96,
+                generationRadius: 128,
+                maxRadius: 160,
+            },
+            streaming: {
+                renderRadius: 112,
+                generationRadius: 160,
+                maxRadius: 208,
+            },
+        };
+    }
+    return {
+        initialLoad: {
+            renderRadius: 112,
+            generationRadius: 160,
+            maxRadius: 208,
+        },
+        streaming: baseStreaming,
+    };
+}
+async function Demo() {
+    window.__DVE_BOOT_STAGE__ = "demo:start";
+    const appContainer = document.createElement("div");
+    appContainer.id = "render-canvas-container";
+    const canvas = document.createElement("canvas");
+    canvas.id = "render-canvas";
+    canvas.tabIndex = 0;
+    canvas.style.outline = "none";
+    appContainer.append(canvas);
+    const halfThreads = Math.ceil((navigator.hardwareConcurrency - 3) / 2);
+    const worldWorker = new Worker(new URL(/* worker import */ __webpack_require__.p + __webpack_require__.u("src_Contexts_World_index_ts"), __webpack_require__.b), {
+        type: undefined,
+    });
+    const mesherWorkers = [];
+    for (let i = 0; i < halfThreads; i++) {
+        mesherWorkers.push(new Worker(new URL(/* worker import */ __webpack_require__.p + __webpack_require__.u("src_Contexts_Mesher_index_ts"), __webpack_require__.b), {
+            type: undefined,
+        }));
+    }
+    const generatorWorkers = [];
+    for (let i = 0; i < halfThreads; i++) {
+        generatorWorkers.push(new Worker(new URL(/* worker import */ __webpack_require__.p + __webpack_require__.u("src_Contexts_Generator_index_ts"), __webpack_require__.b), {
+            type: undefined,
+        }));
+    }
+    let antialias = false;
+    const engine = new _babylonjs_core_Engines_engine__WEBPACK_IMPORTED_MODULE_3__.Engine(canvas, antialias, {
+        alpha: true,
+        premultipliedAlpha: false,
+    });
+    engine.doNotHandleContextLost = true;
+    engine.enableOfflineSupport = false;
+    engine.setSize(window.innerWidth, window.innerHeight);
+    let dirty = false;
+    window.addEventListener("resize", function () {
+        engine.resize();
+        dirty = true;
+    });
+    const canvasResized = new ResizeObserver(() => {
+        engine.resize();
+        dirty = true;
+    });
+    canvasResized.observe(canvas);
+    const params = new URLSearchParams(new URL(window.location.href).searchParams);
+    const requestedBenchmarkSceneId = params.get("terrain-scene") || "rocky-overview";
+    const editableSceneIds = new Set([
+        "hydrology-well-fill",
+        "hydrology-dam-break",
+        "hydrology-cave-flood",
+        "hydrology-waterfall-containment",
+    ]);
+    const hydrologySceneIds = new Set([
+        "hydrology-well-fill",
+        "hydrology-dam-break",
+        "hydrology-cave-flood",
+        "hydrology-waterfall-containment",
+    ]);
+    const enableHydrologyFlow = hydrologySceneIds.has(requestedBenchmarkSceneId) ||
+        requestedBenchmarkSceneId === "editor-sandbox" ||
+        getBooleanParam(params, "flow", false);
+    const scene = new _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_4__.Scene(engine);
+    scene.clearColor.set(1, 1, 1, 0);
+    // direction=(0,1,0): sky hemisphere points up (BabylonJS convention).
+    // (0,0,0) is invalid and produces undefined lighting behaviour.
+    // groundColor provides ambient fill for downward-facing surfaces.
+    const light = new _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_7__.HemisphericLight("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(0, 1, 0), scene);
+    light.specular.set(0, 0, 0);
+    light.groundColor.set(0.3, 0.32, 0.36);
+    const camera = new _babylonjs_core_Cameras_freeCamera__WEBPACK_IMPORTED_MODULE_6__.FreeCamera("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(-1, 64, -1), scene);
+    const mouse = camera.inputs.attached.mouse;
+    if (mouse) {
+        mouse.buttons = [2];
+    }
+    camera.setTarget(new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(8, 0, 8));
+    camera.speed = 2;
+    camera.maxZ = 500;
+    camera.minZ = 0.01;
+    camera.attachControl(canvas, true);
+    canvas.focus();
+    camera.inertia = 0.2;
+    scene.activeCamera = camera;
+    const terrainPhase0Settings = (0,_TerrainPhase0__WEBPACK_IMPORTED_MODULE_16__.getTerrainPhase0SettingsFromURL)(new URL(window.location.href).searchParams);
+    const isOptimumInspired = terrainPhase0Settings.benchmarkPreset === "optimum-inspired";
+    const isUniversalisInspired = terrainPhase0Settings.benchmarkPreset === "universalis-inspired";
+    const isDefinitivo = terrainPhase0Settings.benchmarkPreset === "definitivo";
+    const isPBRBenchmarkPreset = terrainPhase0Settings.benchmarkPreset === "material-import" ||
+        isOptimumInspired ||
+        isUniversalisInspired ||
+        isDefinitivo ||
+        terrainPhase0Settings.benchmarkPreset === "pbr-premium" ||
+        terrainPhase0Settings.benchmarkPreset === "pbr-premium-v2" ||
+        terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod";
+    const textureUpscale = clampNumber(Math.round(getNumericParam(params, "terrain-texture-upscale", terrainPhase0Settings.defaultTextureUpscale)), 1, 5);
+    const textureResolution = [
+        16 * textureUpscale,
+        16 * textureUpscale,
+    ];
+    const textureAssetRoot = textureUpscale > 1
+        ? `assets/textures-upscaled/x${textureUpscale}`
+        : "assets/textures";
+    const sharpTextureSampling = getBooleanParam(params, "terrain-sharp-textures", terrainPhase0Settings.defaultSharpTextureSampling && textureUpscale > 1);
+    const cameraFovDegrees = clampNumber(getNumericParam(params, "terrain-camera-fov", terrainPhase0Settings.defaultCameraFov), 42, 90);
+    const useImportedBenchmarkAssets = !(requestedBenchmarkSceneId === "island" &&
+        terrainPhase0Settings.benchmarkPreset === "definitivo");
+    const assetBenchmarkPreset = useImportedBenchmarkAssets
+        ? terrainPhase0Settings.benchmarkPreset
+        : "off";
+    const benchmarkAssets = await (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_20__.getBenchmarkAssets)(assetBenchmarkPreset, textureUpscale);
+    const benchmarkTextures = remapTextureAssetRoot(benchmarkAssets.textures, textureAssetRoot);
+    terrainPhase0Settings.seaLevel = 30;
+    _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__.EngineSettings.syncSettings({
+        rendererSettings: {
+            textureSize: textureResolution,
+            sharpTextureSampling,
+        },
+        propagation: {
+            flowEnabled: enableHydrologyFlow,
+        },
+        terrain: terrainPhase0Settings,
+    });
+    camera.fov = _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_13__.Tools.ToRadians(cameraFovDegrees);
+    const requestedRendererMode = params.get("renderer") === "pbr" ||
+        isPBRBenchmarkPreset
+        ? "pbr"
+        : "classic";
+    const allowExperimentalPBR = params.get("renderer-experimental") === "1" ||
+        params.get("renderer-experimental") === "true" ||
+        isPBRBenchmarkPreset;
+    const allowUnsafeHydrologyPBR = params.get("unsafe-hydrology-pbr") === "1" ||
+        params.get("unsafe-hydrology-pbr") === "true";
+    const shouldForceStableEditableRenderer = editableSceneIds.has(requestedBenchmarkSceneId) &&
+        requestedRendererMode === "pbr" &&
+        !allowUnsafeHydrologyPBR;
+    const rendererMode = requestedRendererMode === "pbr" &&
+        allowExperimentalPBR &&
+        !shouldForceStableEditableRenderer
+        ? "pbr"
+        : "classic";
+    if (requestedRendererMode === "pbr" && rendererMode !== "pbr") {
+        console.warn(shouldForceStableEditableRenderer
+            ? "DVE renderer mode: editable benchmark scenes force classic renderer because the current experimental PBR path can fail to render editable terrain. Add unsafe-hydrology-pbr=1 to bypass this safeguard."
+            : "DVE renderer mode: requested PBR, but falling back to classic. Add renderer-experimental=1 to force the current experimental PBR path.");
+    }
+    const renderer = await (rendererMode === "pbr"
+        ? (0,_divinevoxel_vlox_babylon_Init_PBR_InitDVEBRPBR__WEBPACK_IMPORTED_MODULE_1__["default"])({
+            textureTypes: [],
+            substances: [],
+            scene: scene,
+            textureData: benchmarkTextures,
+        })
+        : (0,_divinevoxel_vlox_babylon_Init_Classic_InitDVEBRClassic__WEBPACK_IMPORTED_MODULE_0__["default"])({
+            textureTypes: [],
+            substances: [],
+            scene: scene,
+            textureData: benchmarkTextures,
+        }));
+    window.__DVE_BOOT_STAGE__ = "demo:renderer-ready";
+    window.__DVE_SCENE__ = scene;
+    window.__DVE_BABYLON_RENDERER__ = renderer;
+    /* const renderer = await InitDVErenderer({
+      textureTypes: [],
+      substances: [],
+      scene: scene,
+      textureData: Textures,
+    }); */
+    renderer.sceneOptions.levels.sunLevel = 1;
+    const DVER = await (0,_divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_10__.StartRenderer)({
+        renderer,
+        worldWorker,
+        mesherWorkers,
+        generatorWorkers,
+        voxels: benchmarkAssets.voxels,
+        memoryAndCPU: {
+            useSharedMemory: false,
+        },
+        terrain: terrainPhase0Settings,
+        getProgress: (progress) => {
+            progress.onStartTask((task) => {
+                window.__DVE_START_RENDERER_PROGRESS__ = {
+                    ...window.__DVE_START_RENDERER_PROGRESS__,
+                    task,
+                };
+            });
+            progress.onUpdate((ratio, status) => {
+                window.__DVE_START_RENDERER_PROGRESS__ = {
+                    ...window.__DVE_START_RENDERER_PROGRESS__,
+                    ratio,
+                    completedWorkItems: progress.compltedWorkItems,
+                    status,
+                };
+            });
+        },
+    });
+    window.__DVE_BOOT_STAGE__ = "demo:start-renderer-ready";
+    window.__DVE_TEST_BUILD_SPACE__ = new _divinevoxel_vlox_Builder_VoxelBuildSpace__WEBPACK_IMPORTED_MODULE_15__.VoxelBuildSpace(DVER, {
+        origin: { x: 0, y: 0, z: 0 },
+        direction: { x: 0, y: 0, z: 1 },
+        length: 160,
+    });
+    window.__DVE_TERRAIN_PHASE0__ = terrainPhase0Settings;
+    window.__DVE_TEXTURE_UPSCALE__ = textureUpscale;
+    window.__DVE_TEXTURE_ASSET_ROOT__ = textureAssetRoot;
+    window.__DVE_SHARP_TEXTURE_SAMPLING__ = sharpTextureSampling;
+    window.__DVE_CAMERA_FOV_DEGREES__ = cameraFovDegrees;
+    window.__DVE_RENDERER_MODE__ = rendererMode;
+    window.__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
+    window.__DVE_RENDERER_FALLBACK_REASON__ =
+        shouldForceStableEditableRenderer ? "editable-scene-stable-renderer" : null;
+    console.table(terrainPhase0Settings);
+    console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
+    const benchmarkScene = (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_17__.applyTerrainBenchmarkSceneFromURL)(params, camera);
+    const startupWorldConfig = getStartupWorldConfig(benchmarkScene.id, String(terrainPhase0Settings.benchmarkPreset || "off"));
+    if (benchmarkScene.id !== "material-showcase") {
+        (0,_divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__.InitSkybox)({
+            renderer,
+        });
+    }
+    if (benchmarkScene.id === "material-showcase") {
+        scene.metadata = {
+            ...(scene.metadata || {}),
+            disableMeshCulling: true,
+        };
+        scene.fogEnabled = false;
+        scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_4__.Scene.FOGMODE_NONE;
+        scene.clearColor.set(0.1, 0.11, 0.13, 1);
+        scene.ambientColor.set(0.42, 0.44, 0.48);
+        light.direction.set(0.25, 1, -0.2);
+        light.intensity = 1.35;
+        for (const mesh of scene.meshes) {
+            if (mesh.name === "skyBox") {
+                mesh.setEnabled(false);
+                mesh.isVisible = false;
+            }
+        }
+        for (const particleSystem of [...scene.particleSystems]) {
+            particleSystem.stop();
+            particleSystem.dispose(false);
+        }
+        const showcaseLight = new _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__.PointLight("material-showcase-key", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(benchmarkScene.cameraTarget[0] + 10, benchmarkScene.cameraTarget[1] + 18, benchmarkScene.cameraTarget[2] - 14), scene);
+        showcaseLight.intensity = 3.2;
+        showcaseLight.range = 120;
+        const fillLight = new _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__.PointLight("material-showcase-fill", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(benchmarkScene.cameraTarget[0] - 16, benchmarkScene.cameraTarget[1] + 10, benchmarkScene.cameraTarget[2] + 18), scene);
+        fillLight.intensity = 1.45;
+        fillLight.range = 96;
+    }
+    const enableDisplayIndex = params.get("display-index") === "1" ||
+        params.get("display-index") === "true";
+    const enableDecorativeOverlay =  false &&
+        0;
+    await _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_19__.DecorativeFoliageOverlay.init(scene, benchmarkScene, enableDecorativeOverlay);
+    scene.collisionsEnabled = false;
+    const benchmarkHUD = (0,_TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_18__.mountTerrainBenchmarkHUD)(appContainer, engine, scene, {
+        terrainSettings: terrainPhase0Settings,
+        benchmarkScene,
+        rendererMode,
+        worldThread: DVER.threads.world,
+        flowEnabled: enableHydrologyFlow,
+    });
+    (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_17__.applyTerrainBenchmarkSceneFromURL)(params, camera);
+    if (isPBRBenchmarkPreset) {
+        const presetsWithImportedMaps = [
+            "material-import",
+            "optimum-inspired",
+            "universalis-inspired",
+            "pbr-premium-v2",
+            "definitivo",
+        ];
+        (0,_ImportedMaterialsPanel__WEBPACK_IMPORTED_MODULE_21__.mountImportedMaterialsPanel)(appContainer, {
+            preset: String(terrainPhase0Settings.benchmarkPreset || "off"),
+            hasImportedMaps: useImportedBenchmarkAssets &&
+                presetsWithImportedMaps.includes(String(terrainPhase0Settings.benchmarkPreset)),
+            textures: benchmarkAssets.textures,
+            voxels: benchmarkAssets.voxels,
+            sourceRoot: (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_20__.getImportedMaterialSourceRoot)(textureUpscale),
+        });
+    }
+    window.__DVE_BOOT_STAGE__ = "demo:hud-mounted";
+    const shouldStartEditorEnabled = editableSceneIds.has(requestedBenchmarkSceneId) ||
+        editableSceneIds.has(benchmarkScene.id);
+    const gameplayEditor = (0,_VoxelGameplayEditor__WEBPACK_IMPORTED_MODULE_22__.mountVoxelGameplayEditor)(appContainer, scene, camera, DVER, {
+        startEnabled: shouldStartEditorEnabled,
+    });
+    gameplayEditor.setEnabled(shouldStartEditorEnabled);
+    const demo = benchmarkScene.demo;
+    if (params.get("debug-map")) {
+        DVER.threads.world.runTask("enable-debug-map", []);
+        const map = new _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_11__.DebugGenMap(DVER);
+        map.init(camera.globalPosition, _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3.Zero(), 0);
+    }
+    engine.runRenderLoop(() => {
+        scene.render();
+        benchmarkHUD.onFrame();
+    });
+    for (const thread of DVER.threads.generators.getThreads()) {
+        await thread.waitTillTaskExist("set-gen-type");
+        await thread.runTaskAsync("set-gen-type", demo);
+    }
+    await DVER.threads.world.waitTillTaskExist("start-world");
+    DVER.threads.world.runTask("start-world", {
+        ...startupWorldConfig,
+        origin: {
+            x: benchmarkScene.cameraTarget[0],
+            y: benchmarkScene.cameraTarget[1],
+            z: benchmarkScene.cameraTarget[2],
+        },
+    });
+    window.__DVE_BOOT_STAGE__ = "demo:world-started";
+    if (enableDisplayIndex) {
+        void (0,_divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__["default"])(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_9__.DVEVoxelData, (progress) => {
+            progress.onStartTask((task) => {
+                window.__DVE_DISPLAY_INDEX_PROGRESS__ = {
+                    ...window.__DVE_DISPLAY_INDEX_PROGRESS__,
+                    task,
+                };
+            });
+            progress.onUpdate((ratio, status) => {
+                window.__DVE_DISPLAY_INDEX_PROGRESS__ = {
+                    ...window.__DVE_DISPLAY_INDEX_PROGRESS__,
+                    ratio,
+                    completedWorkItems: progress.compltedWorkItems,
+                    status,
+                };
+            });
+        })
+            .then(() => {
+            window.__DVE_BOOT_STAGE__ = "demo:display-index-ready";
+        })
+            .catch((error) => {
+            window.__DVE_DISPLAY_INDEX_ERROR__ = error;
+            console.error("DVE display index failed", error);
+        });
+    }
+    return appContainer;
+}
+
+
+/***/ },
+
+/***/ "./src/ImportedMaterialBenchmark.ts"
+/*!******************************************!*\
+  !*** ./src/ImportedMaterialBenchmark.ts ***!
+  \******************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getBenchmarkAssets: () => (/* binding */ getBenchmarkAssets),
+/* harmony export */   getImportedMaterialSourceRoot: () => (/* binding */ getImportedMaterialSourceRoot)
+/* harmony export */ });
+/* harmony import */ var _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ImportedMaterialManifest */ "./src/ImportedMaterialManifest.ts");
+/* harmony import */ var _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @dvetesting/vlox/Data/TextureData */ "../../testing/VloxShared/dist/Data/TextureData.js");
+/* harmony import */ var _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @dvetesting/vlox/Data/VoxelData */ "../../testing/VloxShared/dist/Data/VoxelData.js");
+/* harmony import */ var _ValidateImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./ValidateImportedMaterialBenchmark */ "./src/ValidateImportedMaterialBenchmark.ts");
+
+
+
+
+const channelTextureTypes = {
+    normal: "dve_voxel_normal",
+    material: "dve_voxel_material",
+};
+const placeholderCache = new Map();
+const atlasCache = new Map();
+const placeholderColors = {
+    albedo: [128, 128, 128, 255],
+    normal: [128, 128, 255, 255],
+    material: [96, 110, 128, 255],
+};
+function getImportedMaterialSourceRoot(textureUpscale = 1) {
+    if (textureUpscale > 1) {
+        return `assets/textures-upscaled/x${textureUpscale}/imported-materials/optimum-realism`;
+    }
+    return _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.sourceRoot;
+}
+function cloneTextureBase(texture) {
+    return {
+        ...texture,
+        atlas: texture.atlas
+            ? {
+                tiles: [...texture.atlas.tiles],
+                namedTiles: texture.atlas.namedTiles?.map((tile) => ({
+                    id: tile.id,
+                    index: Array.isArray(tile.index) ? [...tile.index] : tile.index,
+                })),
+            }
+            : undefined,
+        animated: texture.animated
+            ? {
+                ...texture.animated,
+                frames: texture.animated.frames?.map((frame) => typeof frame === "number" ? frame : { ...frame }),
+            }
+            : undefined,
+    };
+}
+function stripSourceFields(texture) {
+    const next = cloneTextureBase(texture);
+    delete next.base64;
+    delete next.basePath;
+    delete next.path;
+    return next;
+}
+function getTextureTypeForChannel(channel, texture) {
+    return channelTextureTypes[channel] || texture.type;
+}
+function getPlaceholderKey(channel, tilesX, tilesY) {
+    return `${channel}:${tilesX}x${tilesY}`;
+}
+function createCanvas(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+        throw new Error("Could not create 2D canvas context for imported material benchmark.");
+    }
+    context.imageSmoothingEnabled = false;
+    return { canvas, context };
+}
+function paintSolidTile(context, color, x, y, width, height) {
+    context.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})`;
+    context.fillRect(x, y, width, height);
+}
+function createPlaceholderDataUrl(channel, tilesX = 1, tilesY = 1, tileWidth = 16, tileHeight = 16) {
+    const cacheKey = getPlaceholderKey(channel, tilesX, tilesY);
+    const cached = placeholderCache.get(cacheKey);
+    if (cached)
+        return cached;
+    const { canvas, context } = createCanvas(tileWidth * tilesX, tileHeight * tilesY);
+    const color = placeholderColors[channel];
+    for (let y = 0; y < tilesY; y++) {
+        for (let x = 0; x < tilesX; x++) {
+            paintSolidTile(context, color, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
+        }
+    }
+    const dataUrl = canvas.toDataURL("image/png");
+    placeholderCache.set(cacheKey, dataUrl);
+    return dataUrl;
+}
+function loadImage(source) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error(`Could not load imported benchmark texture: ${source}`));
+        image.src = source;
+    });
+}
+function getTileCoordinates(base, tileId) {
+    const atlas = base.atlas;
+    if (!atlas)
+        return [0, 0];
+    if (tileId === "default")
+        return [0, 0];
+    const tile = atlas.namedTiles?.find((namedTile) => namedTile.id === tileId);
+    if (!tile)
+        return [0, 0];
+    if (Array.isArray(tile.index)) {
+        return tile.index;
+    }
+    return [tile.index % atlas.tiles[0], Math.floor(tile.index / atlas.tiles[0])];
+}
+async function createAtlasDataUrl(base, channel, sourceRoot) {
+    const atlas = base.atlas;
+    if (!atlas) {
+        return createPlaceholderDataUrl(channel);
+    }
+    const manifestEntry = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.get(base.id);
+    const cacheKey = `${sourceRoot}:${base.id}:${channel}:${atlas.tiles[0]}x${atlas.tiles[1]}`;
+    const cached = atlasCache.get(cacheKey);
+    if (cached)
+        return cached;
+    const pending = (async () => {
+        const atlasSources = manifestEntry?.atlas;
+        const tilesX = atlas.tiles[0];
+        const tilesY = atlas.tiles[1];
+        const tileEntries = atlasSources ? Object.entries(atlasSources) : [];
+        const results = await Promise.allSettled(tileEntries.map(async ([tileId, source]) => {
+            const path = source[channel];
+            return [tileId, await loadImage(`${sourceRoot}/${path}`)];
+        }));
+        const loadedImages = results
+            .filter((r) => r.status === "fulfilled")
+            .map((r) => r.value);
+        const failedTiles = results
+            .filter((r) => r.status === "rejected")
+            .map((r) => r.reason?.message || String(r.reason));
+        if (failedTiles.length > 0) {
+            console.warn(`[material-import] Atlas ${base.id}/${channel}: ${failedTiles.length}/${tileEntries.length} tiles failed to load.`, failedTiles);
+        }
+        if (loadedImages.length === 0 && tileEntries.length > 0) {
+            console.error(`[material-import] Atlas ${base.id}/${channel}: ALL ${tileEntries.length} tiles failed. Using placeholder.`);
+        }
+        const tileWidth = loadedImages[0]?.[1].width || 16;
+        const tileHeight = loadedImages[0]?.[1].height || 16;
+        const { canvas, context } = createCanvas(tileWidth * tilesX, tileHeight * tilesY);
+        const placeholder = placeholderColors[channel];
+        for (let y = 0; y < tilesY; y++) {
+            for (let x = 0; x < tilesX; x++) {
+                paintSolidTile(context, placeholder, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
+            }
+        }
+        const paintedPositions = new Set();
+        for (const [tileId, image] of loadedImages) {
+            const [tileX, tileY] = getTileCoordinates(base, tileId);
+            context.drawImage(image, tileX * tileWidth, tileY * tileHeight, tileWidth, tileHeight);
+            paintedPositions.add(`${tileX},${tileY}`);
+        }
+        if (loadedImages.length > 0) {
+            const fallbackImage = loadedImages[0][1];
+            for (let y = 0; y < tilesY; y++) {
+                for (let x = 0; x < tilesX; x++) {
+                    if (!paintedPositions.has(`${x},${y}`)) {
+                        context.drawImage(fallbackImage, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
+                    }
+                }
+            }
+        }
+        return canvas.toDataURL("image/png");
+    })();
+    atlasCache.set(cacheKey, pending);
+    return pending;
+}
+function createBaseTextureSource(base, channel, sourceRoot, type) {
+    const clonedBase = stripSourceFields(base);
+    const manifestEntry = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.get(base.id);
+    if (channel === "albedo" && !manifestEntry) {
+        return {
+            ...cloneTextureBase(base),
+            ...(type ? { type } : {}),
+        };
+    }
+    if (base.atlas) {
+        return createAtlasDataUrl(base, channel, sourceRoot).then((base64) => ({
+            ...clonedBase,
+            ...(type ? { type } : {}),
+            base64,
+        }));
+    }
+    if (manifestEntry?.source) {
+        const channelPath = manifestEntry.source[channel];
+        if (channelPath) {
+            return {
+                ...clonedBase,
+                ...(type ? { type } : {}),
+                path: `${sourceRoot}/${channelPath}`,
+            };
+        }
+        console.warn(`[material-import] ${base.id}/${channel}: manifest source entry missing channel path. Using placeholder.`);
+    }
+    if (channel === "albedo" && !manifestEntry?.atlas) {
+        console.warn(`[material-import] ${base.id}: albedo placeholder triggered (no source/atlas). Falling back to original texture.`);
+        return {
+            ...cloneTextureBase(base),
+            ...(type ? { type } : {}),
+        };
+    }
+    return {
+        ...clonedBase,
+        ...(type ? { type } : {}),
+        base64: createPlaceholderDataUrl(channel),
+    };
+}
+async function buildTextureVariant(texture, channel, sourceRoot) {
+    const type = getTextureTypeForChannel(channel, texture);
+    if (!texture.variations?.length) {
+        return await createBaseTextureSource(texture, channel, sourceRoot, type);
+    }
+    const clonedTexture = stripSourceFields(texture);
+    const variations = await Promise.all(texture.variations.map(async (variation) => {
+        if (typeof variation === "string") {
+            const placeholderBase = {
+                id: variation,
+            };
+            return await createBaseTextureSource(placeholderBase, channel, sourceRoot);
+        }
+        return await createBaseTextureSource(variation, channel, sourceRoot);
+    }));
+    if (channel === "albedo" && !_ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.has(texture.id)) {
+        return {
+            ...cloneTextureBase(texture),
+            ...(type ? { type } : {}),
+        };
+    }
+    return {
+        ...clonedTexture,
+        ...(type ? { type } : {}),
+        variations,
+    };
+}
+function getBenchmarkTextureBases(textures) {
+    const benchmarkTextures = [...textures];
+    const existingIds = new Set(textures.map((texture) => texture.id));
+    for (const entry of _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials) {
+        if (existingIds.has(entry.textureId))
+            continue;
+        benchmarkTextures.push({ id: entry.textureId });
+    }
+    return benchmarkTextures;
+}
+function validateManifestEntries() {
+    for (const entry of _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials) {
+        if (!entry.atlas && !entry.source) {
+            console.error(`[material-import] Manifest entry "${entry.textureId}" has neither atlas nor source. This will produce placeholder textures.`);
+        }
+        if (entry.source) {
+            for (const ch of ["albedo", "normal", "material"]) {
+                if (!entry.source[ch]) {
+                    console.warn(`[material-import] Manifest entry "${entry.textureId}" source missing "${ch}" channel.`);
+                }
+            }
+        }
+        if (entry.atlas) {
+            for (const [tileId, tileSources] of Object.entries(entry.atlas)) {
+                for (const ch of ["albedo", "normal", "material"]) {
+                    if (!tileSources[ch]) {
+                        console.warn(`[material-import] Manifest entry "${entry.textureId}" atlas tile "${tileId}" missing "${ch}" channel.`);
+                    }
+                }
+            }
+        }
+    }
+}
+async function createImportedBenchmarkTextures(textures, textureUpscale = 1) {
+    validateManifestEntries();
+    const benchmarkTextures = getBenchmarkTextureBases(textures);
+    const sourceRoot = getImportedMaterialSourceRoot(textureUpscale);
+    const [albedo, normal, material] = await Promise.all([
+        Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "albedo", sourceRoot))),
+        Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "normal", sourceRoot))),
+        Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "material", sourceRoot))),
+    ]);
+    return { albedo, normal, material };
+}
+function createImportedBenchmarkVoxels(voxels) {
+    const clonedVoxels = structuredClone(voxels);
+    const sand = clonedVoxels.find((voxel) => voxel.id === "dve_sand");
+    const sandTextureInputs = sand?.properties?.dve_model_data?.inputs?.["*"];
+    if (sandTextureInputs && typeof sandTextureInputs === "object" && "texture" in sandTextureInputs) {
+        sandTextureInputs.texture = "dve_sand";
+    }
+    return clonedVoxels;
+}
+const presetsWithImportedMaps = [
+    "material-import",
+    "optimum-inspired",
+    "universalis-inspired",
+    "pbr-premium-v2",
+    "definitivo",
+];
+function shouldLoadImportedMaps(preset) {
+    return presetsWithImportedMaps.includes(preset);
+}
+async function getBenchmarkAssets(benchmarkPreset, textureUpscale = 1) {
+    if (!shouldLoadImportedMaps(benchmarkPreset)) {
+        return {
+            textures: _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures,
+            voxels: _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__.DVEVoxelData,
+        };
+    }
+    const voxels = createImportedBenchmarkVoxels(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__.DVEVoxelData);
+    const channelTextures = await createImportedBenchmarkTextures(_dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures, textureUpscale);
+    const manifestEntries = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials.map((entry) => ({
+        textureId: entry.textureId,
+        voxelIds: entry.voxelIds,
+        atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
+    }));
+    (0,_ValidateImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_3__.assertValidImportedMaterialBenchmarkAssets)({
+        baseTextures: _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures,
+        voxels,
+        manifestEntries,
+        channelTextures,
+    });
+    const importedCount = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials.length;
+    const totalLayers = channelTextures.albedo.length;
+    const placeholderCount = totalLayers - importedCount;
+    console.info(`[material-import] ${benchmarkPreset}: loaded ${importedCount} imported materials (${totalLayers} layers, ${placeholderCount} placeholders).`);
+    return {
+        textures: [
+            ...channelTextures.albedo,
+            ...channelTextures.normal,
+            ...channelTextures.material,
+        ],
+        voxels,
+    };
+}
+
+
+/***/ },
+
+/***/ "./src/ImportedMaterialManifest.ts"
+/*!*****************************************!*\
+  !*** ./src/ImportedMaterialManifest.ts ***!
+  \*****************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   importedMaterialManifest: () => (/* binding */ importedMaterialManifest),
+/* harmony export */   importedMaterialManifestByTextureId: () => (/* binding */ importedMaterialManifestByTextureId)
+/* harmony export */ });
+/* harmony import */ var _static_assets_imported_materials_manifest_json__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../static/assets/imported-materials-manifest.json */ "../../static/assets/imported-materials-manifest.json");
+
+const importedMaterialManifest = _static_assets_imported_materials_manifest_json__WEBPACK_IMPORTED_MODULE_0__;
+const importedMaterialManifestByTextureId = new Map(importedMaterialManifest.materials.map((entry) => [entry.textureId, entry]));
+
+
+/***/ },
+
+/***/ "./src/ImportedMaterialsPanel.ts"
+/*!***************************************!*\
+  !*** ./src/ImportedMaterialsPanel.ts ***!
+  \***************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   mountImportedMaterialsPanel: () => (/* binding */ mountImportedMaterialsPanel)
+/* harmony export */ });
+/* harmony import */ var _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ImportedMaterialManifest */ "./src/ImportedMaterialManifest.ts");
+/* harmony import */ var _MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MaterialFamilyCatalog */ "./src/MaterialFamilyCatalog.ts");
+
+
+const familyLabels = {
+    soil: "Soil",
+    rock: "Rock",
+    flora: "Flora",
+    liquid: "Liquid",
+    wood: "Wood",
+    cultivated: "Cultivated",
+    exotic: "Exotic",
+    default: "Default",
+};
+const familyColors = {
+    soil: "#8B6914",
+    rock: "#708090",
+    flora: "#2E8B57",
+    liquid: "#1E90FF",
+    wood: "#A0522D",
+    cultivated: "#DAA520",
+    exotic: "#9370DB",
+    default: "#607080",
+};
+function channelIcon(has) {
+    return has
+        ? '<span class="imp-channel-ok">&#10003;</span>'
+        : '<span class="imp-channel-miss">&#10007;</span>';
+}
+function familyBadge(family) {
+    const label = familyLabels[family] || family;
+    const color = familyColors[family] || "#607080";
+    return `<span class="imp-family-badge" style="background:${color}">${label}</span>`;
+}
+function materialCardHTML(entry, manifest, sourceRoot) {
+    const isAtlas = !!manifest?.atlas;
+    const hasAlbedo = !!manifest;
+    const hasNormal = !!(manifest?.source?.normal || manifest?.atlas);
+    const hasMaterial = !!(manifest?.source?.material || manifest?.atlas);
+    const tileCount = isAtlas ? Object.keys(manifest.atlas).length : 0;
+    let thumbSrc = "";
+    if (manifest?.source?.albedo) {
+        thumbSrc = `${sourceRoot}/${manifest.source.albedo}`;
+    }
+    else if (manifest?.atlas) {
+        const firstTile = Object.values(manifest.atlas)[0];
+        if (firstTile?.albedo) {
+            thumbSrc = `${sourceRoot}/${firstTile.albedo}`;
+        }
+    }
+    const thumbHTML = thumbSrc
+        ? `<img class="imp-thumb" src="${thumbSrc}" alt="${entry.textureId}" width="32" height="32" />`
+        : `<div class="imp-thumb imp-thumb-placeholder"></div>`;
+    const atlasTag = isAtlas
+        ? `<span class="imp-atlas-tag">${tileCount} tiles</span>`
+        : "";
+    return `
+    <div class="imp-card${manifest ? "" : " imp-card-placeholder"}">
+      ${thumbHTML}
+      <div class="imp-card-info">
+        <div class="imp-card-id">${entry.textureId}</div>
+        <div class="imp-card-meta">
+          ${familyBadge(entry.family)}
+          ${atlasTag}
+        </div>
+        <div class="imp-card-channels">
+          ${channelIcon(hasAlbedo)} alb
+          ${channelIcon(hasNormal)} nrm
+          ${channelIcon(hasMaterial)} mtl
+        </div>
+      </div>
+    </div>`;
+}
+function familySummaryHTML(catalog) {
+    const counts = new Map();
+    for (const entry of catalog.entries) {
+        counts.set(entry.family, (counts.get(entry.family) || 0) + 1);
+    }
+    const items = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([family, count]) => `<span class="imp-family-stat">${familyBadge(family)} ${count}</span>`)
+        .join("");
+    return `<div class="imp-family-summary">${items}</div>`;
+}
+function downloadJSON(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+function mountImportedMaterialsPanel(container, options) {
+    const { preset, hasImportedMaps, textures, voxels, sourceRoot } = options;
+    const manifest = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest;
+    const manifestEntries = manifest.materials.map((entry) => ({
+        textureId: entry.textureId,
+        voxelIds: entry.voxelIds,
+        atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
+    }));
+    const catalog = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__.createMaterialFamilyCatalog)(textures, voxels, manifestEntries);
+    const importedEntries = catalog.entries.filter((e) => e.hasManifestEntry);
+    const placeholderEntries = catalog.entries.filter((e) => !e.hasManifestEntry);
+    const panel = document.createElement("aside");
+    panel.className = "imported-materials-panel";
+    let collapsed = true;
+    function render() {
+        if (collapsed) {
+            panel.innerHTML = `
+        <div class="imp-header imp-header-collapsed">
+          <span class="imp-toggle">&#9654;</span>
+          <span>Imported Materials</span>
+          <span class="imp-count">${manifest.materials.length}</span>
+          <span class="imp-status ${hasImportedMaps ? "imp-status-active" : "imp-status-inactive"}">
+            ${hasImportedMaps ? "Active" : "Inactive"}
+          </span>
+        </div>`;
+            panel.querySelector(".imp-header")?.addEventListener("click", () => {
+                collapsed = false;
+                render();
+            });
+            return;
+        }
+        const materialCards = importedEntries
+            .map((entry) => materialCardHTML(entry, _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.get(entry.textureId), sourceRoot))
+            .join("");
+        panel.innerHTML = `
+      <div class="imp-header">
+        <span class="imp-toggle">&#9660;</span>
+        <span>Imported Materials</span>
+        <span class="imp-count">${manifest.materials.length}</span>
+        <span class="imp-status ${hasImportedMaps ? "imp-status-active" : "imp-status-inactive"}">
+          ${hasImportedMaps ? "Active" : "Inactive"}
+        </span>
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-pack-info">
+          <strong>Pack:</strong> ${manifest.source}<br/>
+          <strong>Root:</strong> ${manifest.sourceRoot}<br/>
+          <strong>Preset:</strong> ${preset}
+        </div>
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-section-title">Catalog (${catalog.entries.length} families)</div>
+        ${familySummaryHTML(catalog)}
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-section-title">Imported (${importedEntries.length})</div>
+        <div class="imp-grid">${materialCards}</div>
+      </div>
+
+      <div class="imp-section">
+        <div class="imp-section-title">Coverage</div>
+        <div class="imp-coverage">
+          <span>Imported: <strong>${importedEntries.length}</strong></span>
+          <span>Placeholder: <strong>${placeholderEntries.length}</strong></span>
+          <span>Total: <strong>${catalog.entries.length}</strong></span>
+        </div>
+        <div class="imp-coverage-bar">
+          <div class="imp-coverage-fill" style="width:${((importedEntries.length / Math.max(catalog.entries.length, 1)) * 100).toFixed(1)}%"></div>
+        </div>
+      </div>
+
+      <div class="imp-section imp-actions">
+        <button class="imp-btn" id="imp-export-catalog">Export Catalog JSON</button>
+        <button class="imp-btn" id="imp-export-manifest">Export Manifest JSON</button>
+      </div>`;
+        panel.querySelector(".imp-header")?.addEventListener("click", () => {
+            collapsed = true;
+            render();
+        });
+        panel.querySelector("#imp-export-catalog")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const json = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__.exportCatalogToJSON)(catalog);
+            downloadJSON(json, "material-family-catalog.json");
+        });
+        panel.querySelector("#imp-export-manifest")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            downloadJSON(manifest, "imported-materials-manifest.json");
+        });
+    }
+    render();
+    container.append(panel);
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "m" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            const active = document.activeElement;
+            if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))
+                return;
+            collapsed = !collapsed;
+            render();
+        }
+    });
+}
+
+
+/***/ },
+
+/***/ "./src/MaterialFamilyCatalog.ts"
+/*!**************************************!*\
+  !*** ./src/MaterialFamilyCatalog.ts ***!
+  \**************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   TerrainMaterialFamily: () => (/* binding */ TerrainMaterialFamily),
+/* harmony export */   collectVoxelTextureIds: () => (/* binding */ collectVoxelTextureIds),
+/* harmony export */   createMaterialFamilyCatalog: () => (/* binding */ createMaterialFamilyCatalog),
+/* harmony export */   exportCatalogToJSON: () => (/* binding */ exportCatalogToJSON),
+/* harmony export */   importCatalogFromJSON: () => (/* binding */ importCatalogFromJSON)
+/* harmony export */ });
+const TerrainMaterialFamily = {
+    Default: "default",
+    Soil: "soil",
+    Rock: "rock",
+    Flora: "flora",
+    Liquid: "liquid",
+    Wood: "wood",
+    Cultivated: "cultivated",
+    Exotic: "exotic",
+};
+const textureFieldPattern = /(texture|tex)$/i;
+function classifyTerrainMaterial(id) {
+    const lowerId = id.toLowerCase();
+    const isLiquid = lowerId.includes("liquid") ||
+        lowerId.includes("foam") ||
+        lowerId.includes("ether");
+    const isTransparent = lowerId.includes("transparent");
+    const isGlow = lowerId.includes("glow");
+    const isFlora = lowerId.includes("flora") ||
+        lowerId.includes("grass") ||
+        lowerId.includes("leaves") ||
+        lowerId.includes("vine") ||
+        lowerId.includes("wheat");
+    const isCultivated = lowerId.includes("farmland");
+    const isSoil = lowerId.includes("dirt") ||
+        lowerId.includes("mud") ||
+        lowerId.includes("sand");
+    const isWood = lowerId.includes("log") || lowerId.includes("wood");
+    const isExotic = lowerId.includes("dream") || lowerId.includes("dread");
+    const isRock = lowerId.includes("rock") ||
+        lowerId.includes("stone") ||
+        lowerId.includes("gravel") ||
+        lowerId.includes("pillar");
+    let family = TerrainMaterialFamily.Default;
+    if (isLiquid)
+        family = TerrainMaterialFamily.Liquid;
+    else if (isFlora)
+        family = TerrainMaterialFamily.Flora;
+    else if (isCultivated)
+        family = TerrainMaterialFamily.Cultivated;
+    else if (isSoil)
+        family = TerrainMaterialFamily.Soil;
+    else if (isWood)
+        family = TerrainMaterialFamily.Wood;
+    else if (isExotic)
+        family = TerrainMaterialFamily.Exotic;
+    else if (isRock)
+        family = TerrainMaterialFamily.Rock;
+    return {
+        id,
+        family,
+        isLiquid,
+        isTransparent,
+        isGlow,
+        isFlora,
+        isRock,
+        isWood,
+        isSoil,
+        isCultivated,
+        isExotic,
+    };
+}
+function normalizeTextureId(value) {
+    return value.split(":")[0];
+}
+function sortUnique(values) {
+    return [...new Set(values)].sort();
+}
+function collectTextureIdsFromValue(value, keyName = "", refs = new Set()) {
+    if (typeof value === "string") {
+        if (textureFieldPattern.test(keyName) && value.startsWith("dve_")) {
+            refs.add(normalizeTextureId(value));
+        }
+        return refs;
+    }
+    if (Array.isArray(value)) {
+        for (const item of value) {
+            collectTextureIdsFromValue(item, keyName, refs);
+        }
+        return refs;
+    }
+    if (!value || typeof value !== "object") {
+        return refs;
+    }
+    for (const [childKey, childValue] of Object.entries(value)) {
+        collectTextureIdsFromValue(childValue, childKey, refs);
+    }
+    return refs;
+}
+function getVoxelMaterialId(voxel) {
+    const materialId = voxel.properties?.dve_voxel_material;
+    return typeof materialId === "string" ? materialId : null;
+}
+function getTextureAtlasTileIds(texture) {
+    if (!texture?.atlas) {
+        return [];
+    }
+    const tileIds = new Set(["default"]);
+    for (const tile of texture.atlas.namedTiles ?? []) {
+        tileIds.add(tile.id);
+    }
+    return sortUnique(tileIds);
+}
+function collectVoxelTextureIds(voxel) {
+    const inputs = voxel.properties?.dve_model_data?.inputs;
+    return sortUnique(collectTextureIdsFromValue(inputs));
+}
+function createMaterialFamilyCatalog(textures, voxels, manifestEntries = []) {
+    const orderedTextureIds = [];
+    const knownTextureIds = new Set();
+    const textureMap = new Map();
+    const discoveredVoxelIds = new Map();
+    const manifestVoxelIds = new Map();
+    const voxelMaterials = new Map();
+    const manifestTileIds = new Map();
+    const ensureTextureId = (textureId) => {
+        if (knownTextureIds.has(textureId)) {
+            return;
+        }
+        knownTextureIds.add(textureId);
+        orderedTextureIds.push(textureId);
+    };
+    for (const texture of textures) {
+        textureMap.set(texture.id, texture);
+        ensureTextureId(texture.id);
+    }
+    for (const voxel of voxels) {
+        const refs = collectVoxelTextureIds(voxel);
+        const voxelMaterial = getVoxelMaterialId(voxel);
+        for (const textureId of refs) {
+            ensureTextureId(textureId);
+            let ids = discoveredVoxelIds.get(textureId);
+            if (!ids) {
+                ids = new Set();
+                discoveredVoxelIds.set(textureId, ids);
+            }
+            ids.add(voxel.id);
+            if (voxelMaterial) {
+                let materials = voxelMaterials.get(textureId);
+                if (!materials) {
+                    materials = new Set();
+                    voxelMaterials.set(textureId, materials);
+                }
+                materials.add(voxelMaterial);
+            }
+        }
+    }
+    for (const entry of manifestEntries) {
+        ensureTextureId(entry.textureId);
+        let ids = manifestVoxelIds.get(entry.textureId);
+        if (!ids) {
+            ids = new Set();
+            manifestVoxelIds.set(entry.textureId, ids);
+        }
+        for (const voxelId of entry.voxelIds) {
+            ids.add(voxelId);
+        }
+        if (entry.atlasTileIds?.length) {
+            let tiles = manifestTileIds.get(entry.textureId);
+            if (!tiles) {
+                tiles = new Set();
+                manifestTileIds.set(entry.textureId, tiles);
+            }
+            for (const tileId of entry.atlasTileIds) {
+                tiles.add(tileId);
+            }
+        }
+    }
+    const entries = orderedTextureIds.map((textureId) => {
+        const texture = textureMap.get(textureId);
+        const textureTileIds = getTextureAtlasTileIds(texture);
+        const mergedTileIds = sortUnique([
+            ...textureTileIds,
+            ...(manifestTileIds.get(textureId) ?? []),
+        ]);
+        const classification = classifyTerrainMaterial(textureId);
+        const entry = {
+            textureId,
+            family: classification.family,
+            classification,
+            hasTextureData: textureMap.has(textureId),
+            hasManifestEntry: manifestVoxelIds.has(textureId),
+            voxelIds: sortUnique([
+                ...(discoveredVoxelIds.get(textureId) ?? []),
+                ...(manifestVoxelIds.get(textureId) ?? []),
+            ]),
+            discoveredVoxelIds: sortUnique(discoveredVoxelIds.get(textureId) ?? []),
+            manifestVoxelIds: sortUnique(manifestVoxelIds.get(textureId) ?? []),
+            voxelMaterials: sortUnique(voxelMaterials.get(textureId) ?? []),
+            atlasTileIds: mergedTileIds,
+        };
+        return entry;
+    });
+    return {
+        entries,
+        byTextureId: new Map(entries.map((entry) => [entry.textureId, entry])),
+    };
+}
+function exportCatalogToJSON(catalog) {
+    return {
+        version: 1,
+        generatedAt: new Date().toISOString(),
+        entries: catalog.entries.map(({ classification: _classification, ...rest }) => rest),
+    };
+}
+function importCatalogFromJSON(json) {
+    const entries = json.entries.map((entry) => ({
+        ...entry,
+        classification: classifyTerrainMaterial(entry.textureId),
+    }));
+    return {
+        entries,
+        byTextureId: new Map(entries.map((e) => [e.textureId, e])),
+    };
+}
+
+
+/***/ },
+
+/***/ "./src/TerrainBenchmarkHUD.ts"
+/*!************************************!*\
+  !*** ./src/TerrainBenchmarkHUD.ts ***!
+  \************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   mountTerrainBenchmarkHUD: () => (/* binding */ mountTerrainBenchmarkHUD)
+/* harmony export */ });
+function formatNumber(value) {
+    return Number.isFinite(value) ? value.toFixed(2) : "n/a";
+}
+function isLiquidMesh(mesh) {
+    const materialId = mesh?.material?.id || mesh?.material?.name || "";
+    return typeof materialId === "string" && materialId.includes("liquid");
+}
+function isLiquidMaterialId(materialId) {
+    return typeof materialId === "string" && materialId.includes("liquid");
+}
+function getMeshVertexCount(mesh) {
+    const totalVertices = mesh?.getTotalVertices?.() ?? 0;
+    if (totalVertices > 0)
+        return totalVertices;
+    const subMeshVertices = Array.isArray(mesh?.subMeshes)
+        ? mesh.subMeshes.reduce((sum, subMesh) => sum + (subMesh?.verticesCount ?? 0), 0)
+        : 0;
+    if (subMeshVertices > 0)
+        return subMeshVertices;
+    const positionData = mesh?.getVerticesData?.("position");
+    if (positionData && typeof positionData.length === "number") {
+        return Math.floor(positionData.length / 3);
+    }
+    return 0;
+}
+function collectLiquidStats(scene) {
+    let liquidMeshes = 0;
+    let liquidVisibleMeshes = 0;
+    let liquidVertices = 0;
+    const countedVoxelScenes = new Set();
+    const countedSubMeshes = new Set();
+    for (const mesh of scene.meshes) {
+        if (isLiquidMesh(mesh)) {
+            liquidMeshes += 1;
+            if (mesh.isVisible)
+                liquidVisibleMeshes += 1;
+            liquidVertices += getMeshVertexCount(mesh);
+        }
+        const voxelScene = mesh?.voxelScene;
+        const activeMap = voxelScene?.active;
+        if (!(activeMap instanceof Map) || countedVoxelScenes.has(voxelScene)) {
+            continue;
+        }
+        countedVoxelScenes.add(voxelScene);
+        for (const [subMesh, subBufferMesh] of activeMap) {
+            if (countedSubMeshes.has(subMesh))
+                continue;
+            const materialId = subBufferMesh?.baseMaterialId ||
+                subMesh?.getMaterial?.()?.id ||
+                subMesh?.getMaterial?.()?.name ||
+                "";
+            if (!isLiquidMaterialId(materialId))
+                continue;
+            countedSubMeshes.add(subMesh);
+            liquidMeshes += 1;
+            liquidVisibleMeshes += subBufferMesh?.isEnabled?.() ?? true ? 1 : 0;
+            liquidVertices += subBufferMesh?.verticesCount ?? subMesh?.verticesCount ?? 0;
+        }
+    }
+    return {
+        liquidMeshes,
+        liquidVisibleMeshes,
+        liquidVertices,
+    };
+}
+function getEffectiveTerrainFlagNames(terrainSettings, rendererMode) {
+    return Object.entries(terrainSettings)
+        .filter(([, value]) => value === true)
+        .map(([key]) => key);
+}
+function mountTerrainBenchmarkHUD(container, engine, scene, options) {
+    const panel = document.createElement("aside");
+    panel.className = "terrain-benchmark-panel";
+    panel.style.pointerEvents = "none";
+    container.append(panel);
+    const frameTimes = [];
+    let lastFrame = performance.now();
+    let lastHUDUpdate = 0;
+    let stableFrameCount = 0;
+    // Per-frame draw call tracking: compute delta between HUD updates rather than
+    // reading the cumulative PerfCounter total (which grows to millions over a session).
+    let _dcTotalFrames = 0;
+    let _dcTotalAtLastHUD = 0;
+    let _dcFramesAtLastHUD = 0;
+    let _dcPerFrame = "n/a";
+    let hydrologySnapshot = null;
+    let hydrologyPollPending = false;
+    let hydrologyPollAt = 0;
+    function getP95(values) {
+        if (!values.length)
+            return 0;
+        const ordered = [...values].sort((a, b) => a - b);
+        const index = Math.min(ordered.length - 1, Math.floor(ordered.length * 0.95));
+        return ordered[index];
+    }
+    function getSnapshot() {
+        const fps = engine.getFps();
+        const averageFrameTime = frameTimes.reduce((total, current) => total + current, 0) /
+            Math.max(frameTimes.length, 1);
+        const p95 = getP95(frameTimes);
+        // Compute per-frame draw calls from the cumulative PerfCounter delta.
+        const rawDCTotal = engine._drawCalls?.current;
+        if (Number.isFinite(rawDCTotal)) {
+            const dcDelta = rawDCTotal - _dcTotalAtLastHUD;
+            const frameDelta = _dcTotalFrames - _dcFramesAtLastHUD;
+            if (frameDelta > 0 && dcDelta >= 0) {
+                _dcPerFrame = Math.round(dcDelta / frameDelta);
+            }
+            _dcTotalAtLastHUD = rawDCTotal;
+            _dcFramesAtLastHUD = _dcTotalFrames;
+        }
+        const drawCalls = _dcPerFrame;
+        const activeMeshes = scene.getActiveMeshes().length;
+        const liquidStats = collectLiquidStats(scene);
+        const meshBudget = Number(options.terrainSettings.maxSceneMeshes ?? 800);
+        const sampleCount = frameTimes.length;
+        const warmupRemaining = Math.max(0, 180 - sampleCount);
+        const hasStableMetrics = activeMeshes > 0 &&
+            Number.isFinite(Number(drawCalls)) &&
+            Number(drawCalls) > 0 &&
+            sampleCount >= 120;
+        stableFrameCount = hasStableMetrics ? stableFrameCount + 1 : 0;
+        const hydrology = hydrologySnapshot;
+        return {
+            scene: options.benchmarkScene.title,
+            sceneId: options.benchmarkScene.id,
+            demo: options.benchmarkScene.demo,
+            renderer: options.rendererMode || "classic",
+            label: String(options.terrainSettings.benchmarkLabel || "default"),
+            preset: String(options.terrainSettings.benchmarkPreset || "off"),
+            fps,
+            frameAvg: averageFrameTime,
+            frameP95: p95,
+            drawCalls,
+            activeMeshes,
+            liquidMeshes: liquidStats.liquidMeshes,
+            liquidVisibleMeshes: liquidStats.liquidVisibleMeshes,
+            liquidVertices: liquidStats.liquidVertices,
+            meshBudget,
+            hydrologyFlowEnabled: hydrology?.flowEnabled ?? options.flowEnabled ?? false,
+            hydrologySimulationPaused: hydrology?.simulationPaused ?? false,
+            hydrologyTickCount: hydrology?.tickCount ?? 0,
+            hydrologyPendingUpdates: hydrology?.pendingVoxelUpdates ?? 0,
+            hydrologyLiquidRuns: hydrology?.liquidRuns ?? 0,
+            hydrologyLiquidSchedules: hydrology?.liquidSchedules ?? 0,
+            hydrologyWorldFlows: hydrology?.worldFlowActivations ?? 0,
+            hydrologyLastTickMs: hydrology?.lastTickMs ?? 0,
+            hydrologyAvgTickMs: hydrology?.avgTickMs ?? 0,
+            hydrologyWorldAgeMs: hydrology?.worldAgeMs ?? 0,
+            hydrologySettled: hydrology?.settled ?? false,
+            hydrologyEquilibriumMs: hydrology?.equilibriumTimeMs ?? null,
+            flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
+            notes: options.benchmarkScene.notes,
+            sampleCount,
+            warmupRemaining,
+            stable: stableFrameCount >= 12,
+        };
+    }
+    function renderHUD() {
+        const snapshot = getSnapshot();
+        const textureAssetRoot = window.__DVE_TEXTURE_ASSET_ROOT__ || "assets/textures";
+        const materialSwatches = snapshot.sceneId === "material-showcase"
+            ? `
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        ${[
+                ["Grass", "dve_dream_grass"],
+                ["Dirt", "dve_dirt"],
+                ["Sand", "dve_sand"],
+                ["Rock", "dve_dream_stone"],
+            ]
+                .map(([label, id]) => `
+          <div style="display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.14);padding:6px;background:rgba(255,255,255,0.03);">
+            <img src="${textureAssetRoot}/${id}.png" alt="${label}" width="28" height="28" style="image-rendering:pixelated;border:1px solid rgba(255,255,255,0.1);background:#111;" />
+            <span>${label}</span>
+          </div>`)
+                .join("")}
+      </div>`
+            : "";
+        window.__DVE_TERRAIN_BENCHMARK__ = snapshot;
+        panel.innerHTML = `
+      <h2>Terrain Benchmark</h2>
+      <p><strong>Scene:</strong> ${snapshot.scene}</p>
+      <p><strong>Demo:</strong> ${snapshot.demo}</p>
+      <p><strong>Renderer:</strong> ${snapshot.renderer}</p>
+      <p><strong>Label:</strong> ${snapshot.label}</p>
+      <p><strong>FPS:</strong> ${formatNumber(snapshot.fps)}</p>
+      <p><strong>Frame Avg:</strong> ${formatNumber(snapshot.frameAvg)} ms</p>
+      <p><strong>Frame P95:</strong> ${formatNumber(snapshot.frameP95)} ms</p>
+      <p><strong>Draw Calls:</strong> ${snapshot.drawCalls}</p>
+      <p><strong>Active Meshes:</strong> ${snapshot.activeMeshes} / ${snapshot.meshBudget}${snapshot.activeMeshes > snapshot.meshBudget ? ' ⚠️ OVER BUDGET' : ''}</p>
+      <p><strong>Liquid Meshes:</strong> ${snapshot.liquidVisibleMeshes} visible / ${snapshot.liquidMeshes} total</p>
+      <p><strong>Liquid Vertices:</strong> ${snapshot.liquidVertices}</p>
+      <p><strong>Hydrology Flow:</strong> ${snapshot.hydrologyFlowEnabled ? "on" : "off"}</p>
+      <p><strong>Hydrology Simulation:</strong> ${snapshot.hydrologySimulationPaused ? "paused" : "play"}</p>
+      <p><strong>Hydrology Pending:</strong> ${snapshot.hydrologyPendingUpdates}</p>
+      <p><strong>Hydrology Liquid Runs:</strong> ${snapshot.hydrologyLiquidRuns}</p>
+      <p><strong>Hydrology Liquid Schedules:</strong> ${snapshot.hydrologyLiquidSchedules}</p>
+      <p><strong>Hydrology World Flows:</strong> ${snapshot.hydrologyWorldFlows}</p>
+      <p><strong>Hydrology Tick:</strong> ${formatNumber(snapshot.hydrologyLastTickMs)} ms / avg ${formatNumber(snapshot.hydrologyAvgTickMs)} ms</p>
+      <p><strong>Hydrology Age:</strong> ${formatNumber(snapshot.hydrologyWorldAgeMs)} ms</p>
+      <p><strong>Hydrology Settled:</strong> ${snapshot.hydrologySettled ? "yes" : "no"}${snapshot.hydrologyEquilibriumMs != null ? ` @ ${formatNumber(snapshot.hydrologyEquilibriumMs)} ms` : ""}</p>
+      <p><strong>Samples:</strong> ${snapshot.sampleCount}</p>
+      <p><strong>Warmup:</strong> ${snapshot.warmupRemaining > 0 ? `warming (${snapshot.warmupRemaining})` : "ready"}</p>
+      <p><strong>Stable:</strong> ${snapshot.stable ? "yes" : "no"}</p>
+      <p><strong>Preset:</strong> ${snapshot.preset}</p>
+      <p><strong>Flags:</strong> ${snapshot.flags.join(", ") || "none"}</p>
+      <p class="terrain-benchmark-note">${snapshot.notes}</p>
+      ${materialSwatches}
+    `;
+    }
+    return {
+        onFrame() {
+            const now = performance.now();
+            const delta = now - lastFrame;
+            lastFrame = now;
+            frameTimes.push(delta);
+            if (frameTimes.length > 240) {
+                frameTimes.shift();
+            }
+            _dcTotalFrames++;
+            if (options.worldThread &&
+                !hydrologyPollPending &&
+                now - hydrologyPollAt > 500) {
+                hydrologyPollPending = true;
+                hydrologyPollAt = now;
+                void options.worldThread
+                    .runTaskAsync("get-hydrology-stats", null)
+                    .then((snapshot) => {
+                    hydrologySnapshot = snapshot;
+                })
+                    .catch(() => { })
+                    .finally(() => {
+                    hydrologyPollPending = false;
+                });
+            }
+            if (now - lastHUDUpdate > 300) {
+                lastHUDUpdate = now;
+                renderHUD();
+            }
+        },
+    };
+}
+
+
+/***/ },
+
+/***/ "./src/TerrainBenchmarkScenes.ts"
+/*!***************************************!*\
+  !*** ./src/TerrainBenchmarkScenes.ts ***!
+  \***************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   applyTerrainBenchmarkSceneFromURL: () => (/* binding */ applyTerrainBenchmarkSceneFromURL),
+/* harmony export */   getTerrainBenchmarkScenes: () => (/* binding */ getTerrainBenchmarkScenes)
+/* harmony export */ });
+/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
+
+const benchmarkScenes = {
+    "rocky-overview": {
+        id: "rocky-overview",
+        title: "Rocky Overview",
+        demo: "classic",
+        cameraPosition: [-30, 96, -30],
+        cameraTarget: [32, 38, 32],
+        notes: "Exterior baseline para relieve general, horizonte y materiales de roca/suelo.",
+    },
+    "forest-canopy": {
+        id: "forest-canopy",
+        title: "Forest Canopy",
+        demo: "forest",
+        cameraPosition: [14, 104, 8],
+        cameraTarget: [52, 34, 52],
+        notes: "Encuadre mas abierto para leer hombros, transiciones y culling sin perder densidad del bosque.",
+    },
+    "ether-valley": {
+        id: "ether-valley",
+        title: "Ether Valley",
+        demo: "dream-ether",
+        cameraPosition: [-32, 98, 18],
+        cameraTarget: [40, 35, 100],
+        notes: "Vista cinematica para amplitud, atmosfera y contraste exotico con lectura comercial del prototipo.",
+    },
+    "sunlit-beach": {
+        id: "sunlit-beach",
+        title: "Sunlit Beach",
+        demo: "beach",
+        cameraPosition: [30, 34, 54],
+        cameraTarget: [-34, 24, 62],
+        notes: "Costa abierta para validar agua, horizonte, reflejos rasantes y lectura de materiales cerca del shoreline.",
+    },
+    "material-showcase": {
+        id: "material-showcase",
+        title: "Material Showcase",
+        demo: "classic",
+        cameraPosition: [24, 88, -28],
+        cameraTarget: [24, 85, 18],
+        notes: "Encuadre de inspeccion cercano y diagonal para leer grass, dirt, sand y rock sobre el showcase elevado sin depender del framing atmosferico del benchmark.",
+    },
+    "organic-hollow": {
+        id: "organic-hollow",
+        title: "Organic Hollow",
+        demo: "forest",
+        cameraPosition: [36, 36, 24],
+        cameraTarget: [52, 28, 44],
+        notes: "Encuadre rasante a nivel de suelo sobre bloque organico deformado para validar: pillow displacement de SubdivisionBuilder, dveMicroAO en transiciones dirt/rock/grass, dissolution LOD morph y ausencia de seams en bordes expuestos.",
+    },
+    "editor-sandbox": {
+        id: "editor-sandbox",
+        title: "Editor Sandbox",
+        demo: "editor",
+        cameraPosition: [-42, 34, -42],
+        cameraTarget: [0, 22, 8],
+        notes: "Isla circular compacta (r=30) con features hidrologicos: reservorio elevado, canal con pendiente, poza de retencion y dren al oceano. PBR+definitivo. Flujo de agua activo. Valida edicion, flujo y rendering sin forzar classic.",
+    },
+    "island": {
+        id: "island",
+        title: "Island",
+        demo: "island",
+        cameraPosition: [-55, 38, 0],
+        cameraTarget: [10, 28, 0],
+        notes: "Isla central circular (ISLAND_CX=0, ISLAND_CZ=0, radius=38) rodeada de agua. Vista lateral costanera. Valida Surface Nets, transiciones sand/dirt/grassy-stone, arboles y shoreline.",
+    },
+    "hydrology-well-fill": {
+        id: "hydrology-well-fill",
+        title: "Hydrology Well Fill",
+        demo: "hydrology-well-fill",
+        cameraPosition: [-32, 30, -32],
+        cameraTarget: [-10, 15, 0],
+        notes: "Reservorio abierto conectado a pozo por canal con corte frontal visible. Debe leerse la lamina de agua y el llenado progresivo del pozo.",
+    },
+    "hydrology-dam-break": {
+        id: "hydrology-dam-break",
+        title: "Hydrology Dam Break",
+        demo: "hydrology-dam-break",
+        cameraPosition: [-26, 30, -38],
+        cameraTarget: [-2, 14, -2],
+        notes: "Represa rota con techo retirado y breach visible hacia el canal. Debe verse la descarga aguas abajo y la caida del volumen retenido.",
+    },
+    "hydrology-cave-flood": {
+        id: "hydrology-cave-flood",
+        title: "Hydrology Cave Flood",
+        demo: "hydrology-cave-flood",
+        cameraPosition: [-28, 26, -38],
+        cameraTarget: [12, 12, -10],
+        notes: "Cueva inundable con mar abierto y techo recortado sobre la camara. Debe verse el frente de agua entrando por el tunel y ocupando la cavidad.",
+    },
+    "hydrology-waterfall-containment": {
+        id: "hydrology-waterfall-containment",
+        title: "Hydrology Waterfall Containment",
+        demo: "hydrology-waterfall-containment",
+        cameraPosition: [22, 20, -20],
+        cameraTarget: [4, 12, 0],
+        notes: "Cascada desde acantilado cae en cubo abierto de roca. Agujero de fuga a 3 voxeles de altura. El agua debe llenar el contenedor y escapar por el punto de fuga al alcanzar ese nivel.",
+    },
+};
+function applyCameraPose(camera, position, target) {
+    camera.position.set(position[0], position[1], position[2]);
+    camera.setTarget(new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__.Vector3(target[0], target[1], target[2]));
+}
+function applyTerrainBenchmarkSceneFromURL(params, camera) {
+    const hasRequestedScene = params.has("terrain-scene");
+    const requested = params.get("terrain-scene") ||
+        "rocky-overview";
+    const scene = benchmarkScenes[requested] || benchmarkScenes["rocky-overview"];
+    if (hasRequestedScene) {
+        params.set("demo", scene.demo);
+    }
+    else if (!params.has("demo")) {
+        params.set("demo", scene.demo);
+    }
+    applyCameraPose(camera, scene.cameraPosition, scene.cameraTarget);
+    return scene;
+}
+function getTerrainBenchmarkScenes() {
+    return Object.values(benchmarkScenes);
+}
+
+
+/***/ },
+
+/***/ "./src/TerrainPhase0.ts"
+/*!******************************!*\
+  !*** ./src/TerrainPhase0.ts ***!
+  \******************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getTerrainPhase0SettingsFromURL: () => (/* binding */ getTerrainPhase0SettingsFromURL)
+/* harmony export */ });
+const terrainPhase0Presets = {
+    off: { surfaceNets: true },
+    baseline: {
+        benchmarkLabel: "baseline",
+        defaultTextureUpscale: 1,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 70,
+        surfaceNets: true,
+    },
+    "material-preview": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        benchmarkLabel: "material-preview",
+        defaultTextureUpscale: 1,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 70,
+        surfaceNets: true,
+    },
+    "material-import": {
+        visualV2: false,
+        macroVariation: false,
+        materialTriplanar: false,
+        materialWetness: false,
+        surfaceMetadata: false,
+        surfaceOverlays: false,
+        nearCameraHighDetail: false,
+        microVariation: false,
+        benchmarkLabel: "material-import",
+        defaultTextureUpscale: 5,
+        defaultSharpTextureSampling: true,
+        defaultCameraFov: 62,
+        surfaceNets: true,
+    },
+    "optimum-inspired": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: false,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "optimum-inspired",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: true,
+        defaultCameraFov: 60,
+        dissolution: true,
+        dissolutionIntensity: 1.0,
+        surfaceNets: true,
+    },
+    "universalis-inspired": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "universalis-inspired",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 58,
+        dissolution: true,
+        dissolutionIntensity: 1.0,
+        dissolutionSplats: true,
+        dissolutionTemporal: true,
+        atmosphericSplats: true,
+        lodMorph: true,
+        surfaceNets: true,
+    },
+    "phase-3-preview": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "phase-3-preview",
+        defaultTextureUpscale: 1,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 70,
+        surfaceNets: true,
+    },
+    "pbr-premium": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        transitionMeshMinDistance: 20,
+        transitionMeshMaxDistance: 44,
+        viewConeCulling: true,
+        viewConeThreshold: 0.12,
+        horizonCulling: true,
+        horizonExtraHeight: 48,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "pbr-premium",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 62,
+        surfaceNets: true,
+    },
+    "pbr-premium-v2": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        transitionMeshMinDistance: 20,
+        transitionMeshMaxDistance: 44,
+        viewConeCulling: true,
+        viewConeThreshold: 0.12,
+        horizonCulling: true,
+        horizonExtraHeight: 48,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "pbr-premium-v2",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 58,
+        dissolution: true,
+        dissolutionIntensity: 1.0,
+        dissolutionSplats: true,
+        dissolutionTemporal: true,
+        atmosphericSplats: true,
+        lodMorph: true,
+        surfaceNets: true,
+    },
+    "pbr-surface-lod": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        transitionMeshMinDistance: 18,
+        transitionMeshMaxDistance: 36,
+        viewConeCulling: true,
+        viewConeThreshold: 0.12,
+        horizonCulling: true,
+        horizonExtraHeight: 42,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "pbr-surface-lod",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 58,
+        surfaceNets: true,
+    },
+    "phase-4-geometry": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        transitionMeshMinDistance: 24,
+        transitionMeshMaxDistance: 48,
+        viewConeCulling: true,
+        viewConeThreshold: 0.12,
+        horizonCulling: true,
+        horizonExtraHeight: 48,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        benchmarkLabel: "phase-4-geometry",
+        defaultTextureUpscale: 3,
+        defaultSharpTextureSampling: false,
+        defaultCameraFov: 62,
+        surfaceNets: true,
+    },
+    "definitivo": {
+        visualV2: true,
+        macroVariation: true,
+        materialTriplanar: true,
+        materialWetness: true,
+        surfaceMetadata: true,
+        surfaceHeightGradient: true,
+        surfaceOverlays: true,
+        transitionMeshes: true,
+        transitionMeshMinDistance: 18,
+        transitionMeshMaxDistance: 40,
+        viewConeCulling: false,
+        viewConeThreshold: 0.12,
+        horizonCulling: false,
+        horizonExtraHeight: 48,
+        nearCameraHighDetail: true,
+        microVariation: true,
+        dissolution: true,
+        dissolutionIntensity: 1.0,
+        dissolutionSplats: true,
+        dissolutionTemporal: true,
+        atmosphericSplats: true,
+        lodMorph: true,
+        benchmarkLabel: "definitivo",
+        defaultTextureUpscale: 5,
+        defaultSharpTextureSampling: true,
+        defaultCameraFov: 60,
+        surfaceNets: true,
+    },
+};
+const defaultTerrainPhase0Settings = {
+    visualV2: false,
+    macroVariation: false,
+    materialTriplanar: false,
+    materialWetness: false,
+    surfaceMetadata: false,
+    surfaceHeightGradient: false,
+    surfaceOverlays: false,
+    transitionMeshes: false,
+    transitionMeshMinDistance: 16,
+    transitionMeshMaxDistance: 96,
+    viewConeCulling: false,
+    viewConeThreshold: 0.18,
+    horizonCulling: false,
+    horizonExtraHeight: 32,
+    nearCameraHighDetail: false,
+    microVariation: false,
+    benchmarkPreset: "off",
+    benchmarkLabel: "default",
+    defaultTextureUpscale: 1,
+    defaultSharpTextureSampling: false,
+    defaultCameraFov: 70,
+    dissolution: false,
+    dissolutionIntensity: 1.0,
+    dissolutionSplats: false,
+    dissolutionTemporal: false,
+    atmosphericSplats: false,
+    lodMorph: false,
+    surfaceNets: false,
+};
+function getNumberParam(params, key, fallback) {
+    const value = params.get(key);
+    if (value == null)
+        return fallback;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+}
+function getBooleanParam(params, key, fallback) {
+    const value = params.get(key);
+    if (value == null)
+        return fallback;
+    return value === "1" || value === "true" || value === "on";
+}
+function getTerrainPhase0SettingsFromURL(params) {
+    const preset = params.get("terrain-benchmark") || "off";
+    const presetSettings = terrainPhase0Presets[preset] || terrainPhase0Presets.off;
+    const visualV2 = getBooleanParam(params, "terrain-v2", presetSettings.visualV2 ?? defaultTerrainPhase0Settings.visualV2);
+    const nearCameraHighDetail = getBooleanParam(params, "terrain-near-detail", presetSettings.nearCameraHighDetail ?? defaultTerrainPhase0Settings.nearCameraHighDetail);
+    return {
+        ...defaultTerrainPhase0Settings,
+        ...presetSettings,
+        benchmarkPreset: preset,
+        benchmarkLabel: params.get("terrain-label") || presetSettings.benchmarkLabel || defaultTerrainPhase0Settings.benchmarkLabel,
+        visualV2,
+        macroVariation: getBooleanParam(params, "terrain-macro-variation", presetSettings.macroVariation ?? visualV2),
+        materialTriplanar: getBooleanParam(params, "terrain-triplanar", presetSettings.materialTriplanar ?? defaultTerrainPhase0Settings.materialTriplanar),
+        materialWetness: getBooleanParam(params, "terrain-wetness", presetSettings.materialWetness ?? defaultTerrainPhase0Settings.materialWetness),
+        surfaceMetadata: getBooleanParam(params, "terrain-surface-metadata", presetSettings.surfaceMetadata ?? defaultTerrainPhase0Settings.surfaceMetadata),
+        surfaceOverlays: getBooleanParam(params, "terrain-overlays", presetSettings.surfaceOverlays ?? defaultTerrainPhase0Settings.surfaceOverlays),
+        transitionMeshes: getBooleanParam(params, "terrain-transition-meshes", presetSettings.transitionMeshes ?? defaultTerrainPhase0Settings.transitionMeshes),
+        transitionMeshMinDistance: getNumberParam(params, "terrain-transition-min-distance", presetSettings.transitionMeshMinDistance ??
+            defaultTerrainPhase0Settings.transitionMeshMinDistance),
+        transitionMeshMaxDistance: getNumberParam(params, "terrain-transition-max-distance", presetSettings.transitionMeshMaxDistance ??
+            defaultTerrainPhase0Settings.transitionMeshMaxDistance),
+        viewConeCulling: getBooleanParam(params, "terrain-view-cone-culling", presetSettings.viewConeCulling ?? defaultTerrainPhase0Settings.viewConeCulling),
+        viewConeThreshold: getNumberParam(params, "terrain-view-cone-threshold", presetSettings.viewConeThreshold ?? defaultTerrainPhase0Settings.viewConeThreshold),
+        horizonCulling: getBooleanParam(params, "terrain-horizon-culling", presetSettings.horizonCulling ?? defaultTerrainPhase0Settings.horizonCulling),
+        horizonExtraHeight: getNumberParam(params, "terrain-horizon-extra-height", presetSettings.horizonExtraHeight ?? defaultTerrainPhase0Settings.horizonExtraHeight),
+        nearCameraHighDetail,
+        microVariation: getBooleanParam(params, "terrain-micro-variation", presetSettings.microVariation ?? nearCameraHighDetail),
+        dissolution: getBooleanParam(params, "dissolution", presetSettings.dissolution ?? defaultTerrainPhase0Settings.dissolution),
+        dissolutionIntensity: getNumberParam(params, "dissolution-intensity", presetSettings.dissolutionIntensity ?? defaultTerrainPhase0Settings.dissolutionIntensity),
+        dissolutionSplats: getBooleanParam(params, "dissolution-splats", presetSettings.dissolutionSplats ?? defaultTerrainPhase0Settings.dissolutionSplats),
+        dissolutionTemporal: getBooleanParam(params, "dissolution-temporal", presetSettings.dissolutionTemporal ?? defaultTerrainPhase0Settings.dissolutionTemporal),
+        atmosphericSplats: getBooleanParam(params, "atmospheric-splats", presetSettings.atmosphericSplats ?? defaultTerrainPhase0Settings.atmosphericSplats),
+        lodMorph: getBooleanParam(params, "lod-morph", presetSettings.lodMorph ?? defaultTerrainPhase0Settings.lodMorph),
+    };
+}
+
+
+/***/ },
+
+/***/ "./src/ValidateImportedMaterialBenchmark.ts"
+/*!**************************************************!*\
+  !*** ./src/ValidateImportedMaterialBenchmark.ts ***!
+  \**************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   assertValidImportedMaterialBenchmarkAssets: () => (/* binding */ assertValidImportedMaterialBenchmarkAssets)
+/* harmony export */ });
+/* harmony import */ var _MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MaterialFamilyCatalog */ "./src/MaterialFamilyCatalog.ts");
+
+const expectedChannelTypes = {
+    normal: "dve_voxel_normal",
+    material: "dve_voxel_material",
+};
+function compareIndices(a, b) {
+    if (Array.isArray(a) && Array.isArray(b)) {
+        return a[0] - b[0] || a[1] - b[1];
+    }
+    if (Array.isArray(a))
+        return 1;
+    if (Array.isArray(b))
+        return -1;
+    return a - b;
+}
+function toComparableTextureBaseShape(texture) {
+    if (typeof texture === "string") {
+        return {
+            id: texture,
+            atlas: null,
+            animated: null,
+        };
+    }
+    return {
+        id: texture.id,
+        atlas: texture.atlas
+            ? {
+                tiles: [...texture.atlas.tiles],
+                namedTiles: [...(texture.atlas.namedTiles ?? [])].sort((left, right) => {
+                    return left.id.localeCompare(right.id) || compareIndices(left.index, right.index);
+                }),
+            }
+            : null,
+        animated: texture.animated
+            ? {
+                frameTime: texture.animated.frameTime,
+                pingPong: Boolean(texture.animated.pingPong),
+                interpolate: Boolean(texture.animated.interpolate),
+                frames: [...(texture.animated.frames ?? [])],
+            }
+            : null,
+    };
+}
+function toComparableTextureShape(texture) {
+    return {
+        ...toComparableTextureBaseShape(texture),
+        variations: (texture.variations ?? []).map((variation) => toComparableTextureBaseShape(variation)),
+    };
+}
+function getManifestTileIds(entry) {
+    return [...new Set(entry.atlasTileIds ?? [])].sort();
+}
+function assertChannelTextureAlignment(channelTextures, errors) {
+    const { albedo, normal, material } = channelTextures;
+    if (albedo.length !== normal.length || albedo.length !== material.length) {
+        errors.push(`Imported material arrays are misaligned: albedo=${albedo.length}, normal=${normal.length}, material=${material.length}.`);
+        return;
+    }
+    for (let index = 0; index < albedo.length; index++) {
+        const reference = albedo[index];
+        const expectedShape = JSON.stringify(toComparableTextureShape(reference));
+        for (const channel of ["normal", "material"]) {
+            const candidate = channelTextures[channel][index];
+            const expectedType = expectedChannelTypes[channel];
+            if (candidate.id !== reference.id) {
+                errors.push(`Imported material arrays diverged at index ${index}: expected ${reference.id} in ${channel}, received ${candidate.id}.`);
+            }
+            if (expectedType && candidate.type !== expectedType) {
+                errors.push(`Imported material array ${channel} expected type ${expectedType} for ${candidate.id}, received ${candidate.type ?? "dve_voxel"}.`);
+            }
+            const candidateShape = JSON.stringify(toComparableTextureShape(candidate));
+            if (candidateShape !== expectedShape) {
+                errors.push(`Imported material array ${channel} does not mirror the albedo layout for ${reference.id}.`);
+            }
+        }
+    }
+}
+function assertManifestCoverage(catalog, baseTextures, voxels, manifestEntries, errors) {
+    const baseTextureIds = new Set(baseTextures.map((texture) => texture.id));
+    const voxelIds = new Set(voxels.map((voxel) => voxel.id));
+    for (const entry of manifestEntries) {
+        const catalogEntry = catalog.byTextureId.get(entry.textureId);
+        if (!catalogEntry) {
+            errors.push(`Manifest texture ${entry.textureId} is missing from the material family catalog.`);
+            continue;
+        }
+        const missingVoxelIds = entry.voxelIds.filter((voxelId) => !voxelIds.has(voxelId));
+        if (missingVoxelIds.length) {
+            errors.push(`Manifest texture ${entry.textureId} references missing voxels: ${missingVoxelIds.join(", ")}.`);
+        }
+        const missingCatalogVoxelIds = entry.voxelIds.filter((voxelId) => !catalogEntry.voxelIds.includes(voxelId));
+        if (missingCatalogVoxelIds.length) {
+            errors.push(`Material family catalog did not retain manifest voxel mappings for ${entry.textureId}: ${missingCatalogVoxelIds.join(", ")}.`);
+        }
+        const manifestTileIds = getManifestTileIds(entry);
+        const missingTileIds = manifestTileIds.filter((tileId) => !catalogEntry.atlasTileIds.includes(tileId));
+        if (missingTileIds.length) {
+            errors.push(`Manifest atlas tiles for ${entry.textureId} are missing from the benchmark texture layout: ${missingTileIds.join(", ")}.`);
+        }
+        if (!baseTextureIds.has(entry.textureId) && !catalogEntry.hasManifestEntry) {
+            errors.push(`Synthetic imported texture ${entry.textureId} was not preserved in the material family catalog.`);
+        }
+    }
+}
+function assertValidImportedMaterialBenchmarkAssets({ baseTextures, voxels, manifestEntries, channelTextures, }) {
+    const errors = [];
+    assertChannelTextureAlignment(channelTextures, errors);
+    const catalog = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_0__.createMaterialFamilyCatalog)(baseTextures, voxels, manifestEntries);
+    assertManifestCoverage(catalog, baseTextures, voxels, manifestEntries, errors);
+    if (errors.length) {
+        throw new Error(`Imported material benchmark validation failed.\n- ${errors.join("\n- ")}`);
+    }
+    console.info(`[material-import] validated ${catalog.entries.length} material families across ${channelTextures.albedo.length} texture layers.`);
+    return catalog;
+}
+
+
+/***/ },
+
+/***/ "./src/VoxelGameplayEditor.ts"
+/*!************************************!*\
+  !*** ./src/VoxelGameplayEditor.ts ***!
+  \************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VoxelGameplayEditor: () => (/* binding */ VoxelGameplayEditor),
+/* harmony export */   mountVoxelGameplayEditor: () => (/* binding */ mountVoxelGameplayEditor)
+/* harmony export */ });
+/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
+/* harmony import */ var _babylonjs_core_Culling_ray__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Culling/ray */ "../../node_modules/@babylonjs/core/Culling/ray.js");
+/* harmony import */ var _divinevoxel_vlox_Builder_VoxelBuildSpace__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Builder/VoxelBuildSpace */ "../../packages/vlox/dist/Builder/VoxelBuildSpace.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Cursor/VoxelLevelReader */ "../../packages/vlox/dist/Voxels/Cursor/VoxelLevelReader.js");
+/* harmony import */ var _divinevoxel_vlox_Templates_Shapes_VoxelShapeTemplate__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Templates/Shapes/VoxelShapeTemplate */ "../../packages/vlox/dist/Templates/Shapes/VoxelShapeTemplate.js");
+/* harmony import */ var _divinevoxel_vlox_Templates_Shapes_Selections_BoxVoxelShapeSelection__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Templates/Shapes/Selections/BoxVoxelShapeSelection */ "../../packages/vlox/dist/Templates/Shapes/Selections/BoxVoxelShapeSelection.js");
+/* harmony import */ var _divinevoxel_vlox_Templates_Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Templates/Full/FullVoxelTemplate */ "../../packages/vlox/dist/Templates/Full/FullVoxelTemplate.js");
+
+
+
+
+
+
+
+
+
+const presets = [
+    {
+        key: "1",
+        label: "Rock",
+        voxel: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__.PaintVoxelData.Create({
+            id: "dve_dream_stone",
+            modString: "grassy=false",
+        }),
+    },
+    {
+        key: "2",
+        label: "Grass Surface",
+        voxel: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__.PaintVoxelData.Create({
+            id: "dve_dream_stone",
+            modString: "grassy=true",
+        }),
+    },
+    {
+        key: "3",
+        label: "Dirt",
+        voxel: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__.PaintVoxelData.Create({ id: "dve_dirt" }),
+    },
+    {
+        key: "4",
+        label: "Sand",
+        voxel: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__.PaintVoxelData.Create({ id: "dve_sand" }),
+    },
+    {
+        key: "5",
+        label: "Water",
+        voxel: _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__.PaintVoxelData.Create({
+            id: "dve_liquid_dream_ether",
+            level: 7,
+            levelState: 1,
+        }),
+    },
+];
+const SURFACE_EDIT_PADDING = 2;
+const SURFACE_SHELL_LEVEL_MIN = 9;
+const SURFACE_SHELL_LEVEL_MAX = 14;
+const CARDINAL_NEIGHBORS = [
+    [1, 0, 0],
+    [-1, 0, 0],
+    [0, 1, 0],
+    [0, -1, 0],
+    [0, 0, 1],
+    [0, 0, -1],
+];
+function getVoxelSubstance(rawId) {
+    if (!rawId)
+        return "dve_air";
+    const trueId = _divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.voxelIdToTrueId[rawId];
+    return _divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.substance.getStringId(_divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.substanceMap[trueId]);
+}
+function isSolidRawVoxel(rawId) {
+    return rawId !== 0 && getVoxelSubstance(rawId) === "dve_solid";
+}
+function isLiquidPaintVoxel(voxel) {
+    return getVoxelSubstance(_divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__.VoxelLUT.getVoxelIdFromString(voxel.id)) === "dve_liquid";
+}
+function clearTemplateVoxel(template, index) {
+    template.ids[index] = 0;
+    template.light[index] = 0;
+    template.level[index] = 0;
+    template.secondary[index] = 0;
+    template.radiation[index] = 0;
+}
+function setTemplateVoxel(template, index, raw) {
+    template.ids[index] = raw[0];
+    template.light[index] = 0;
+    template.level[index] = raw[2];
+    template.secondary[index] = raw[3];
+    template.radiation[index] = 0;
+}
+function createFilledFullTemplate(size, raw) {
+    const template = new _divinevoxel_vlox_Templates_Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_8__.FullVoxelTemplate(_divinevoxel_vlox_Templates_Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_8__.FullVoxelTemplate.CreateNew([size, size, size]));
+    for (let x = 0; x < size; x++) {
+        for (let y = 0; y < size; y++) {
+            for (let z = 0; z < size; z++) {
+                const index = template.getIndex(x, y, z);
+                setTemplateVoxel(template, index, raw);
+            }
+        }
+    }
+    return template;
+}
+function createBoxTemplate(size) {
+    return new _divinevoxel_vlox_Templates_Shapes_VoxelShapeTemplate__WEBPACK_IMPORTED_MODULE_6__.VoxelShapeTemplate(_divinevoxel_vlox_Templates_Shapes_VoxelShapeTemplate__WEBPACK_IMPORTED_MODULE_6__.VoxelShapeTemplate.CreateNew({
+        shapeSelection: _divinevoxel_vlox_Templates_Shapes_Selections_BoxVoxelShapeSelection__WEBPACK_IMPORTED_MODULE_7__.BoxVoxelShapeSelection.CreateNew({
+            width: size,
+            height: size,
+            depth: size,
+        }),
+    }));
+}
+function centerPosition(x, y, z, size) {
+    const offset = Math.floor(size / 2);
+    return [x - offset, y - offset, z - offset];
+}
+class VoxelGameplayEditor {
+    appContainer;
+    scene;
+    camera;
+    enabled = true;
+    mode = "paint";
+    brushSize = 1;
+    activePresetIndex = 0;
+    placementDistance = 12;
+    lastErrorMessage = "";
+    /** Debug flag — set `__DVE_GAMEPLAY_EDITOR__.debugSkipRewrite = true` in console to bypass level rewrite */
+    debugSkipRewrite = false;
+    /** Debug flag — set `__DVE_GAMEPLAY_EDITOR__.debugSimplePaint = true` to use simple paintVoxel instead of structured edit */
+    debugSimplePaint = false;
+    ray;
+    identity = _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__.Matrix.Identity();
+    rayProvider = {
+        origin: { x: 0, y: 0, z: 0 },
+        direction: { x: 0, y: 0, z: 1 },
+        length: 160,
+    };
+    space;
+    panel;
+    worldThread;
+    pointerDown = false;
+    pointerCanvasX = null;
+    pointerCanvasY = null;
+    lastPaintKey = "";
+    applyInFlight = false;
+    queuedApply = false;
+    queuedMode = "paint";
+    queuedAllowFreePlacement = false;
+    strokeAllowFreePlacement = false;
+    strokeEditedPositions = new Set();
+    simulationPaused = false;
+    simulationBusy = false;
+    constructor(appContainer, scene, camera, DVER, options = {}) {
+        this.appContainer = appContainer;
+        this.scene = scene;
+        this.camera = camera;
+        this.enabled = options.startEnabled ?? true;
+        this.ray = new _babylonjs_core_Culling_ray__WEBPACK_IMPORTED_MODULE_1__.Ray(_babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__.Vector3.Zero(), _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__.Vector3.Zero());
+        this.space = new _divinevoxel_vlox_Builder_VoxelBuildSpace__WEBPACK_IMPORTED_MODULE_2__.VoxelBuildSpace(DVER, this.rayProvider);
+        this.worldThread = DVER.threads?.world ?? null;
+        this.panel = this.createPanel();
+        this.appContainer.append(this.panel);
+        this.bindEvents();
+        this.renderPanel();
+        void this.syncSimulationState();
+    }
+    get activePreset() {
+        return presets[this.activePresetIndex];
+    }
+    setEnabled(enabled) {
+        this.enabled = enabled;
+        this.renderPanel();
+    }
+    createPanel() {
+        const panel = document.createElement("div");
+        panel.style.position = "absolute";
+        panel.style.top = "16px";
+        panel.style.left = "16px";
+        panel.style.zIndex = "20";
+        panel.style.padding = "12px 14px";
+        panel.style.width = "320px";
+        panel.style.border = "1px solid rgba(255,255,255,0.18)";
+        panel.style.borderRadius = "14px";
+        panel.style.background = "rgba(10,14,20,0.76)";
+        panel.style.backdropFilter = "blur(10px)";
+        panel.style.color = "#f3f5f7";
+        panel.style.fontFamily = "Consolas, 'Courier New', monospace";
+        panel.style.fontSize = "12px";
+        panel.style.lineHeight = "1.45";
+        panel.style.userSelect = "none";
+        panel.style.whiteSpace = "pre-line";
+        panel.style.pointerEvents = "none";
+        return panel;
+    }
+    updatePointerFromEvent(event) {
+        const canvas = this.scene.getEngine().getRenderingCanvas();
+        if (!canvas)
+            return;
+        const rect = canvas.getBoundingClientRect();
+        this.pointerCanvasX = event.clientX - rect.left;
+        this.pointerCanvasY = event.clientY - rect.top;
+    }
+    bindEvents() {
+        window.addEventListener("keydown", (event) => {
+            if (event.repeat)
+                return;
+            if (event.code === "KeyE") {
+                this.enabled = !this.enabled;
+                this.endStroke();
+                this.renderPanel();
+                event.preventDefault();
+                return;
+            }
+            if (!this.enabled)
+                return;
+            if (event.code === "KeyQ") {
+                this.mode = "paint";
+                this.renderPanel();
+                event.preventDefault();
+                return;
+            }
+            if (event.code === "KeyR") {
+                this.mode = "erase";
+                this.renderPanel();
+                event.preventDefault();
+                return;
+            }
+            if (event.code === "KeyP") {
+                event.preventDefault();
+                void this.toggleSimulationPause();
+                return;
+            }
+            if (event.code === "BracketLeft") {
+                this.brushSize = Math.max(1, this.brushSize - 1);
+                this.renderPanel();
+                event.preventDefault();
+                return;
+            }
+            if (event.code === "BracketRight") {
+                this.brushSize = Math.min(8, this.brushSize + 1);
+                this.renderPanel();
+                event.preventDefault();
+                return;
+            }
+            if (event.code === "Minus") {
+                this.placementDistance = Math.max(2, this.placementDistance - 1);
+                this.renderPanel();
+                event.preventDefault();
+                return;
+            }
+            if (event.code === "Equal") {
+                this.placementDistance = Math.min(48, this.placementDistance + 1);
+                this.renderPanel();
+                event.preventDefault();
+                return;
+            }
+            const presetIndex = presets.findIndex((preset) => preset.key === event.key);
+            if (presetIndex >= 0) {
+                this.activePresetIndex = presetIndex;
+                this.renderPanel();
+                event.preventDefault();
+            }
+        });
+        const canvas = this.scene.getEngine().getRenderingCanvas();
+        if (!canvas)
+            return;
+        canvas.addEventListener("pointerdown", (event) => {
+            if (!this.enabled || event.button !== 0)
+                return;
+            canvas.focus();
+            this.updatePointerFromEvent(event);
+            this.beginStroke(event.altKey);
+            this.pointerDown = true;
+            event.preventDefault();
+            void this.queueApply(event.shiftKey ? "erase" : this.mode, this.strokeAllowFreePlacement || event.altKey);
+        });
+        canvas.addEventListener("pointermove", (event) => {
+            this.updatePointerFromEvent(event);
+            if (!this.enabled || !this.pointerDown)
+                return;
+            if ((event.buttons & 1) === 0) {
+                this.endStroke();
+                return;
+            }
+            void this.queueApply(event.shiftKey ? "erase" : this.mode, this.strokeAllowFreePlacement || event.altKey);
+        });
+        window.addEventListener("pointerup", (event) => {
+            if (event.button !== 0)
+                return;
+            this.endStroke();
+        });
+    }
+    async syncSimulationState() {
+        if (!this.worldThread)
+            return;
+        try {
+            const state = await this.worldThread.runTaskAsync("get-simulation-state", null);
+            this.simulationPaused = state.simulationPaused;
+            this.renderPanel();
+        }
+        catch {
+        }
+    }
+    async toggleSimulationPause() {
+        if (!this.worldThread || this.simulationBusy)
+            return;
+        this.simulationBusy = true;
+        this.renderPanel();
+        try {
+            const state = await this.worldThread.runTaskAsync("set-simulation-paused", {
+                paused: !this.simulationPaused,
+            });
+            this.simulationPaused = state.simulationPaused;
+        }
+        catch {
+        }
+        finally {
+            this.simulationBusy = false;
+            this.renderPanel();
+        }
+    }
+    beginStroke(allowFreePlacement = false) {
+        this.strokeAllowFreePlacement = allowFreePlacement;
+        // Don't clear dedup state if an apply is in-flight — the running
+        // queueApply loop relies on strokeEditedPositions to prevent
+        // runaway cascades when pick() returns the freshly-painted voxel.
+        if (!this.applyInFlight) {
+            this.strokeEditedPositions.clear();
+            this.lastPaintKey = "";
+        }
+    }
+    endStroke() {
+        this.pointerDown = false;
+        this.strokeAllowFreePlacement = false;
+        // Keep dedup state alive while applyInFlight — the running
+        // queueApply loop will call apply() one more time after
+        // pointerup and needs to honour the dedup set.
+        if (!this.applyInFlight) {
+            this.strokeEditedPositions.clear();
+            this.lastPaintKey = "";
+        }
+    }
+    reportApplyError(error) {
+        this.lastErrorMessage = "Last error: edit failed, check console";
+        console.error("[DVE Gameplay Editor] Failed to apply edit", error);
+        this.endStroke();
+        this.renderPanel();
+    }
+    getPositionKey(x, y, z) {
+        return `${x}:${y}:${z}`;
+    }
+    shouldUseStructuredSolidEditing(mode, picked, useFreePlacement) {
+        if (mode === "erase")
+            return true;
+        if (useFreePlacement || !picked)
+            return false;
+        return !isLiquidPaintVoxel(this.activePreset.voxel);
+    }
+    createPaintVoxel(picked, elevateSolidLevel = false) {
+        const voxel = _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__.PaintVoxelData.Create(this.activePreset.voxel);
+        if (picked) {
+            this.space.getPlaceState(voxel, picked);
+        }
+        if (elevateSolidLevel && !isLiquidPaintVoxel(voxel)) {
+            voxel.level = SURFACE_SHELL_LEVEL_MAX;
+            voxel.levelState = 0;
+        }
+        return voxel;
+    }
+    getPlacementTarget(mode, picked, useFreePlacement) {
+        if (mode === "erase") {
+            return picked ? picked.position : null;
+        }
+        // Paint always places ADJACENT to the hit surface (normalPosition)
+        // so existing terrain is never overwritten.
+        if (picked) {
+            return picked.normalPosition;
+        }
+        if (useFreePlacement) {
+            return {
+                x: this.ray.origin.x + this.ray.direction.x * this.placementDistance,
+                y: this.ray.origin.y + this.ray.direction.y * this.placementDistance,
+                z: this.ray.origin.z + this.ray.direction.z * this.placementDistance,
+            };
+        }
+        return null;
+    }
+    getStructuredEditBounds(x, y, z) {
+        const [coreMinX, coreMinY, coreMinZ] = centerPosition(x, y, z, this.brushSize);
+        return {
+            coreMin: { x: coreMinX, y: coreMinY, z: coreMinZ },
+            coreMax: {
+                x: coreMinX + this.brushSize - 1,
+                y: coreMinY + this.brushSize - 1,
+                z: coreMinZ + this.brushSize - 1,
+            },
+            sampleMin: {
+                x: coreMinX - SURFACE_EDIT_PADDING,
+                y: coreMinY - SURFACE_EDIT_PADDING,
+                z: coreMinZ - SURFACE_EDIT_PADDING,
+            },
+            sampleMax: {
+                x: coreMinX + this.brushSize + SURFACE_EDIT_PADDING,
+                y: coreMinY + this.brushSize + SURFACE_EDIT_PADDING,
+                z: coreMinZ + this.brushSize + SURFACE_EDIT_PADDING,
+            },
+        };
+    }
+    rewriteSolidSurfaceLevels(template) {
+        const size = template.bounds.size;
+        // Only rewrite levels for positions that have all 6 neighbors inside the
+        // template (skip the outermost layer to avoid boundary artifacts).
+        const minB = 1;
+        const maxXB = size.x - 1;
+        const maxYB = size.y - 1;
+        const maxZB = size.z - 1;
+        for (let lx = minB; lx < maxXB; lx++) {
+            for (let ly = minB; ly < maxYB; ly++) {
+                for (let lz = minB; lz < maxZB; lz++) {
+                    const index = template.getIndex(lx, ly, lz);
+                    const rawId = template.ids[index];
+                    if (!isSolidRawVoxel(rawId))
+                        continue;
+                    let exposedFaces = 0;
+                    for (const [dx, dy, dz] of CARDINAL_NEIGHBORS) {
+                        const nx = lx + dx;
+                        const ny = ly + dy;
+                        const nz = lz + dz;
+                        // All neighbors are guaranteed in-bounds since we start at minB=1
+                        // and end before max-1, so no boundary check needed.
+                        const neighborIndex = template.getIndex(nx, ny, nz);
+                        if (!isSolidRawVoxel(template.ids[neighborIndex])) {
+                            exposedFaces++;
+                        }
+                    }
+                    let nextLevel = template.level[index];
+                    if (exposedFaces === 0) {
+                        nextLevel = _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.setLevel(nextLevel, 0);
+                    }
+                    else {
+                        const shellLevel = Math.max(SURFACE_SHELL_LEVEL_MIN, Math.min(SURFACE_SHELL_LEVEL_MAX, 15 - Math.min(exposedFaces, 6)));
+                        nextLevel = _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.setLevel(nextLevel, shellLevel);
+                    }
+                    template.level[index] = nextLevel;
+                }
+            }
+        }
+    }
+    async applyStructuredSolidEdit(mode, x, y, z, picked) {
+        const bounds = this.getStructuredEditBounds(x, y, z);
+        const template = await this.space.createTemplate({
+            min: bounds.sampleMin,
+            max: bounds.sampleMax,
+        });
+        let raw = null;
+        if (mode === "paint") {
+            const voxel = this.createPaintVoxel(picked);
+            raw = _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_3__.PaintVoxelData.ToRaw(voxel);
+            console.log("[DVE Editor] structuredSolidEdit paint", { mode, x, y, z }, "preset:", this.activePreset.label, "voxel.id:", voxel.id, "voxel.state:", voxel.state, "voxel.mod:", voxel.mod, "voxel.modString:", voxel.modString, "raw:", [...raw]);
+            if (raw[0] === 0) {
+                console.warn("[DVE Editor] BUG: ToRaw produced id=0 (air) for", voxel.id);
+            }
+        }
+        else {
+            console.log("[DVE Editor] structuredSolidEdit erase", { x, y, z });
+        }
+        const coreIndex = template.getIndex(bounds.coreMin.x - bounds.sampleMin.x, bounds.coreMin.y - bounds.sampleMin.y, bounds.coreMin.z - bounds.sampleMin.z);
+        const prevCoreId = template.ids[coreIndex];
+        const prevCoreLevel = template.level[coreIndex];
+        for (let wx = bounds.coreMin.x; wx <= bounds.coreMax.x; wx++) {
+            for (let wy = bounds.coreMin.y; wy <= bounds.coreMax.y; wy++) {
+                for (let wz = bounds.coreMin.z; wz <= bounds.coreMax.z; wz++) {
+                    const lx = wx - bounds.sampleMin.x;
+                    const ly = wy - bounds.sampleMin.y;
+                    const lz = wz - bounds.sampleMin.z;
+                    const index = template.getIndex(lx, ly, lz);
+                    if (mode === "erase") {
+                        clearTemplateVoxel(template, index);
+                    }
+                    else if (raw) {
+                        // Preserve the original levelState (bits 4-7) from the world capture
+                        // so the marching-cubes surface shape stays consistent.
+                        const origLevel = template.level[index];
+                        const origLevelState = _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.getLevelState(origLevel);
+                        setTemplateVoxel(template, index, raw);
+                        // Restore the original levelState into the core's level data
+                        template.level[index] = _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.setLevelState(template.level[index], origLevelState);
+                    }
+                }
+            }
+        }
+        if (!this.debugSkipRewrite) {
+            this.rewriteSolidSurfaceLevels(template);
+        }
+        else {
+            console.warn("[DVE Editor] skipping rewriteSolidSurfaceLevels (debug)");
+        }
+        const afterCoreId = template.ids[coreIndex];
+        const afterCoreLevel = template.level[coreIndex];
+        console.log("[DVE Editor] core voxel before→after:", "prevId:", prevCoreId, "→", afterCoreId, "prevLevel:", prevCoreLevel, "(level=" + _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.getLevel(prevCoreLevel) +
+            ",levelState=" + _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.getLevelState(prevCoreLevel) + ")", "→", afterCoreLevel, "(level=" + _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.getLevel(afterCoreLevel) +
+            ",levelState=" + _divinevoxel_vlox_Voxels_Cursor_VoxelLevelReader__WEBPACK_IMPORTED_MODULE_5__.VoxelLevelReader.getLevelState(afterCoreLevel) + ")", "isSolid:", afterCoreId !== 0 && getVoxelSubstance(afterCoreId) === "dve_solid");
+        await this.space.replaceTemplate([bounds.sampleMin.x, bounds.sampleMin.y, bounds.sampleMin.z], template.toJSON());
+    }
+    updateRay() {
+        const pointerX = this.pointerCanvasX ?? this.scene.pointerX;
+        const pointerY = this.pointerCanvasY ?? this.scene.pointerY;
+        this.scene.createPickingRayToRef(pointerX, pointerY, this.identity, this.ray, this.camera);
+        this.rayProvider.origin.x = this.ray.origin.x;
+        this.rayProvider.origin.y = this.ray.origin.y;
+        this.rayProvider.origin.z = this.ray.origin.z;
+        this.rayProvider.direction.x = this.ray.direction.x;
+        this.rayProvider.direction.y = this.ray.direction.y;
+        this.rayProvider.direction.z = this.ray.direction.z;
+    }
+    async queueApply(mode, allowFreePlacement = false) {
+        this.queuedMode = mode;
+        this.queuedAllowFreePlacement = allowFreePlacement;
+        this.queuedApply = true;
+        if (this.applyInFlight)
+            return;
+        this.applyInFlight = true;
+        try {
+            while (this.queuedApply) {
+                this.queuedApply = false;
+                await this.apply(this.queuedMode, this.queuedAllowFreePlacement);
+                // Yield to the render loop between edits so the scene
+                // stays responsive during drag-painting.
+                if (this.queuedApply) {
+                    await new Promise((r) => requestAnimationFrame(() => r()));
+                }
+            }
+        }
+        catch (error) {
+            this.reportApplyError(error);
+        }
+        finally {
+            this.queuedApply = false;
+            this.applyInFlight = false;
+            // Now safe to clean dedup state that was deferred by
+            // beginStroke / endStroke while we were in-flight.
+            if (!this.pointerDown) {
+                this.strokeEditedPositions.clear();
+                this.lastPaintKey = "";
+            }
+        }
+    }
+    async apply(mode, allowFreePlacement = false) {
+        this.updateRay();
+        const picked = await this.space.pick();
+        const useFreePlacement = mode === "paint" && (!picked || allowFreePlacement);
+        if (!picked && mode === "erase")
+            return;
+        const target = this.getPlacementTarget(mode, picked, useFreePlacement);
+        if (!target)
+            return;
+        const x = Math.round(target.x);
+        const y = Math.round(target.y);
+        const z = Math.round(target.z);
+        const targetKey = this.getPositionKey(x, y, z);
+        if (this.strokeEditedPositions.has(targetKey))
+            return;
+        if (!useFreePlacement && picked) {
+            const pickedKey = this.getPositionKey(picked.position.x, picked.position.y, picked.position.z);
+            if (this.strokeEditedPositions.has(pickedKey)) {
+                return;
+            }
+        }
+        const paintKey = `${mode}:${x}:${y}:${z}:${this.brushSize}:${this.activePresetIndex}`;
+        if (paintKey === this.lastPaintKey)
+            return;
+        this.lastPaintKey = paintKey;
+        this.lastErrorMessage = "";
+        console.log("[DVE Editor] apply", { mode, useFreePlacement, brushSize: this.brushSize }, "target:", x, y, z, "picked:", picked ? `${picked.position.x},${picked.position.y},${picked.position.z}` : "null", "pickedRaw:", picked ? [...picked.voxelData] : "null");
+        // ── ERASE ──────────────────────────────────────────────
+        if (mode === "erase") {
+            if (this.brushSize === 1) {
+                await this.space.eraseVoxel([x, y, z]);
+            }
+            else {
+                const [sx, sy, sz] = centerPosition(x, y, z, this.brushSize);
+                const template = createBoxTemplate(this.brushSize);
+                await this.space.eraseTemplate([sx, sy, sz], template.toJSON());
+            }
+            this.strokeEditedPositions.add(targetKey);
+            return;
+        }
+        // ── PAINT ──────────────────────────────────────────────
+        // Always use direct paintVoxel / paintTemplate through
+        // SimulationBrush – the template capture-modify-replace
+        // path is disabled until its level/light handling is fixed.
+        const voxel = this.createPaintVoxel(picked, true);
+        console.log("[DVE Editor] paint voxel", "id:", voxel.id, "level:", voxel.level, "levelState:", voxel.levelState);
+        if (this.brushSize === 1) {
+            await this.space.paintVoxel([x, y, z], voxel);
+        }
+        else {
+            const [sx, sy, sz] = centerPosition(x, y, z, this.brushSize);
+            const template = createBoxTemplate(this.brushSize);
+            template.setVoxels(voxel);
+            await this.space.paintTemplate([sx, sy, sz], template.toJSON());
+        }
+        this.strokeEditedPositions.add(targetKey);
+        // Also mark the picked surface so the next pick that lands on
+        // the freshly-painted voxel is blocked (prevents vertical tower cascade).
+        if (picked) {
+            this.strokeEditedPositions.add(this.getPositionKey(picked.position.x, picked.position.y, picked.position.z));
+        }
+    }
+    renderPanel() {
+        const status = this.enabled ? "ON" : "OFF";
+        const mode = this.mode === "paint" ? "Paint" : "Erase";
+        const simulationMode = this.simulationPaused ? "Pause" : "Play";
+        const simulationStatus = this.simulationBusy ? " switching..." : "";
+        const presetLines = presets
+            .map((preset, index) => {
+            const active = index === this.activePresetIndex ? ">" : " ";
+            return `${active} ${preset.key} ${preset.label}`;
+        })
+            .join("\n");
+        this.panel.textContent = [
+            `Voxel Edit ${status}`,
+            "",
+            "E toggle editor",
+            "Q paint | R erase | Shift+Click temporary erase",
+            "P toggle simulation pause/play",
+            "Left click / drag replace | Alt+Click force free place",
+            "Right drag camera",
+            "[ / ] brush size | - / = distance",
+            "",
+            `Mode: ${mode}`,
+            `Simulation: ${simulationMode}${simulationStatus}`,
+            `Brush: ${this.brushSize}x${this.brushSize}x${this.brushSize}`,
+            `Free Distance: ${this.placementDistance}`,
+            `Selected: ${this.activePreset.label}`,
+            this.lastErrorMessage,
+            "",
+            presetLines,
+        ].join("\n");
+        this.panel.style.opacity = this.enabled ? "1" : "0.56";
+    }
+}
+function mountVoxelGameplayEditor(appContainer, scene, camera, DVER, options = {}) {
+    const editor = new VoxelGameplayEditor(appContainer, scene, camera, DVER, options);
+    window.__DVE_GAMEPLAY_EDITOR__ = editor;
+    return editor;
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox-babylon/dist/Debug/GenMap/DebugGenMap.js"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Debug/GenMap/DebugGenMap.js ***!
+  \********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DebugGenMap: () => (/* binding */ DebugGenMap)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Util/TickInterval */ "../../packages/vlox/src/Util/TickInterval.ts");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _divinevoxel_vlox_Util_TickInterval__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Util/TickInterval */ "../../packages/vlox/dist/Util/TickInterval.js");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
 
 
 
@@ -99,11 +3091,11 @@ class DebugGenMap {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Effects/Default/CandleParticles.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Effects/Default/CandleParticles.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Effects/Default/CandleParticles.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Effects/Default/CandleParticles.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -112,8 +3104,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Particles_particleSystem__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Particles/particleSystem */ "../../node_modules/@babylonjs/core/Particles/particleSystem.js");
 /* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Effects_VoxelEffect__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Effects/VoxelEffect */ "../../packages/vlox/src/Voxels/Effects/VoxelEffect.ts");
-/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Effects_VoxelEffect__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Effects/VoxelEffect */ "../../packages/vlox/dist/Voxels/Effects/VoxelEffect.js");
+/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/dist/Renderer/DVEBabylonRenderer.js");
 
 
 
@@ -195,18 +3187,18 @@ class CandleParticles extends _divinevoxel_vlox_Voxels_Effects_VoxelEffect__WEBP
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Effects/InitDefaultEffects.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Effects/InitDefaultEffects.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Effects/InitDefaultEffects.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Effects/InitDefaultEffects.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* export default binding */ __WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _divinevoxel_vlox_Voxels_Effects_VoxelEffectRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Effects/VoxelEffectRegister */ "../../packages/vlox/src/Voxels/Effects/VoxelEffectRegister.ts");
-/* harmony import */ var _Default_CandleParticles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Default/CandleParticles */ "../../packages/vlox-babylon/src/Effects/Default/CandleParticles.ts");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Effects_VoxelEffectRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Effects/VoxelEffectRegister */ "../../packages/vlox/dist/Voxels/Effects/VoxelEffectRegister.js");
+/* harmony import */ var _Default_CandleParticles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Default/CandleParticles */ "../../packages/vlox-babylon/dist/Effects/Default/CandleParticles.js");
 
 
 /* harmony default export */ function __WEBPACK_DEFAULT_EXPORT__() {
@@ -216,26 +3208,26 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Init/Classic/InitDVEBRClassic.ts"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Init/Classic/InitDVEBRClassic.ts ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Init/Classic/InitDVEBRClassic.js"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Init/Classic/InitDVEBRClassic.js ***!
+  \*************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ InitDVEBRClassic)
 /* harmony export */ });
-/* harmony import */ var _Shaders_DVEBRShaderStore__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Shaders/DVEBRShaderStore */ "../../packages/vlox-babylon/src/Shaders/DVEBRShaderStore.ts");
-/* harmony import */ var _Shaders_Code_VoxelBaseShader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Shaders/Code/VoxelBaseShader */ "../../packages/vlox-babylon/src/Shaders/Code/VoxelBaseShader.ts");
-/* harmony import */ var _Shaders_Code_ItemShader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Shaders/Code/ItemShader */ "../../packages/vlox-babylon/src/Shaders/Code/ItemShader.ts");
-/* harmony import */ var _Shaders_Code_VoxelParticleShader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Shaders/Code/VoxelParticleShader */ "../../packages/vlox-babylon/src/Shaders/Code/VoxelParticleShader.ts");
-/* harmony import */ var _Matereials_Classic_DVEBRClassicMaterial__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Matereials/Classic/DVEBRClassicMaterial */ "../../packages/vlox-babylon/src/Matereials/Classic/DVEBRClassicMaterial.ts");
-/* harmony import */ var _Default_CreateDefaultRenderer__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Default/CreateDefaultRenderer */ "../../packages/vlox-babylon/src/Init/Default/CreateDefaultRenderer.ts");
-/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/src/Util/WorkItemProgress.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts");
-/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager */ "../../packages/vlox/src/Textures/TextureManager.ts");
+/* harmony import */ var _Shaders_DVEBRShaderStore__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Shaders/DVEBRShaderStore */ "../../packages/vlox-babylon/dist/Shaders/DVEBRShaderStore.js");
+/* harmony import */ var _Shaders_Code_VoxelBaseShader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Shaders/Code/VoxelBaseShader */ "../../packages/vlox-babylon/dist/Shaders/Code/VoxelBaseShader.js");
+/* harmony import */ var _Shaders_Code_ItemShader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Shaders/Code/ItemShader */ "../../packages/vlox-babylon/dist/Shaders/Code/ItemShader.js");
+/* harmony import */ var _Shaders_Code_VoxelParticleShader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Shaders/Code/VoxelParticleShader */ "../../packages/vlox-babylon/dist/Shaders/Code/VoxelParticleShader.js");
+/* harmony import */ var _Matereials_Classic_DVEBRClassicMaterial__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Matereials/Classic/DVEBRClassicMaterial */ "../../packages/vlox-babylon/dist/Matereials/Classic/DVEBRClassicMaterial.js");
+/* harmony import */ var _Default_CreateDefaultRenderer__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Default/CreateDefaultRenderer */ "../../packages/vlox-babylon/dist/Init/Default/CreateDefaultRenderer.js");
+/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/dist/Scene/SceneUBO.js");
+/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager */ "../../packages/vlox/dist/Textures/TextureManager.js");
 
 
 
@@ -819,30 +3811,30 @@ async function InitDVEBRClassic(initData) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Init/CreateDisplayIndex.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Init/CreateDisplayIndex.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Init/CreateDisplayIndex.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Init/CreateDisplayIndex.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ CreateDisplayIndex)
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_MeshVoxel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/MeshVoxel */ "../../packages/vlox/src/Mesher/Voxels/MeshVoxel.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Cursor/VoxelCursor */ "../../packages/vlox/src/Voxels/Cursor/VoxelCursor.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels___WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/ */ "../../packages/vlox/src/Voxels/index.ts");
-/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/State/VoxelSchemas */ "../../packages/vlox/src/Voxels/State/VoxelSchemas.ts");
-/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager */ "../../packages/vlox/src/Textures/TextureManager.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Indexes_VoxelIndex__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Indexes/VoxelIndex */ "../../packages/vlox/src/Voxels/Indexes/VoxelIndex.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Indexes_VoxelModelIndex__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Indexes/VoxelModelIndex */ "../../packages/vlox/src/Voxels/Indexes/VoxelModelIndex.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Indexes_VoxelTextureIndex__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Indexes/VoxelTextureIndex */ "../../packages/vlox/src/Voxels/Indexes/VoxelTextureIndex.ts");
-/* harmony import */ var _divinevoxel_vlox_Cache_CacheManager__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Cache/CacheManager */ "../../packages/vlox/src/Cache/CacheManager.ts");
-/* harmony import */ var _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../Meshes/DVEBRVoxelMesh */ "../../packages/vlox-babylon/src/Meshes/DVEBRVoxelMesh.ts");
-/* harmony import */ var _Voxels_VoxelImager__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../Voxels/VoxelImager */ "../../packages/vlox-babylon/src/Voxels/VoxelImager.ts");
-/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/src/Util/WorkItemProgress.ts");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_MeshVoxel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/MeshVoxel */ "../../packages/vlox/dist/Mesher/Voxels/MeshVoxel.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Cursor/VoxelCursor */ "../../packages/vlox/dist/Voxels/Cursor/VoxelCursor.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels___WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/ */ "../../packages/vlox/dist/Voxels/index.js");
+/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/dist/Renderer/DVEBabylonRenderer.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
+/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager */ "../../packages/vlox/dist/Textures/TextureManager.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Indexes_VoxelIndex__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Indexes/VoxelIndex */ "../../packages/vlox/dist/Voxels/Indexes/VoxelIndex.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Indexes_VoxelModelIndex__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Indexes/VoxelModelIndex */ "../../packages/vlox/dist/Voxels/Indexes/VoxelModelIndex.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Indexes_VoxelTextureIndex__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Indexes/VoxelTextureIndex */ "../../packages/vlox/dist/Voxels/Indexes/VoxelTextureIndex.js");
+/* harmony import */ var _divinevoxel_vlox_Cache_CacheManager__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Cache/CacheManager */ "../../packages/vlox/dist/Cache/CacheManager.js");
+/* harmony import */ var _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../Meshes/DVEBRVoxelMesh */ "../../packages/vlox-babylon/dist/Meshes/DVEBRVoxelMesh.js");
+/* harmony import */ var _Voxels_VoxelImager__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../Voxels/VoxelImager */ "../../packages/vlox-babylon/dist/Voxels/VoxelImager.js");
+/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
 
 
 
@@ -999,27 +3991,27 @@ async function CreateDisplayIndex(data, getProgress) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Init/Default/CreateDefaultRenderer.ts"
-/*!*****************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Init/Default/CreateDefaultRenderer.ts ***!
-  \*****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Init/Default/CreateDefaultRenderer.js"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Init/Default/CreateDefaultRenderer.js ***!
+  \******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CreateDefaultRenderer: () => (/* binding */ CreateDefaultRenderer),
 /* harmony export */   CreateTextures: () => (/* binding */ CreateTextures)
 /* harmony export */ });
-/* harmony import */ var _Renderer_DVEBabylonRenderer_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Renderer/DVEBabylonRenderer.js */ "../../packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts");
+/* harmony import */ var _Renderer_DVEBabylonRenderer_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Renderer/DVEBabylonRenderer.js */ "../../packages/vlox-babylon/dist/Renderer/DVEBabylonRenderer.js");
 /* harmony import */ var _babylonjs_core_Engines_engine__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Engines/engine */ "../../node_modules/@babylonjs/core/Engines/engine.js");
 /* harmony import */ var _babylonjs_core_Materials_Textures_rawTexture__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/rawTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/rawTexture.js");
-/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager */ "../../packages/vlox/src/Textures/TextureManager.ts");
-/* harmony import */ var _Effects_InitDefaultEffects_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Effects/InitDefaultEffects.js */ "../../packages/vlox-babylon/src/Effects/InitDefaultEffects.ts");
-/* harmony import */ var _Textures_ImageArrayTexture_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Textures/ImageArrayTexture.js */ "../../packages/vlox-babylon/src/Textures/ImageArrayTexture.ts");
-/* harmony import */ var _divinevoxel_vlox_Cache_CacheManager_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Cache/CacheManager.js */ "../../packages/vlox/src/Cache/CacheManager.ts");
+/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager */ "../../packages/vlox/dist/Textures/TextureManager.js");
+/* harmony import */ var _Effects_InitDefaultEffects_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Effects/InitDefaultEffects.js */ "../../packages/vlox-babylon/dist/Effects/InitDefaultEffects.js");
+/* harmony import */ var _Textures_ImageArrayTexture_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Textures/ImageArrayTexture.js */ "../../packages/vlox-babylon/dist/Textures/ImageArrayTexture.js");
+/* harmony import */ var _divinevoxel_vlox_Cache_CacheManager_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Cache/CacheManager.js */ "../../packages/vlox/dist/Cache/CacheManager.js");
 /* harmony import */ var _babylonjs_core_Animations_animatable__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @babylonjs/core/Animations/animatable */ "../../node_modules/@babylonjs/core/Animations/animatable.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings.js */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Scene_SceneUBO_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../Scene/SceneUBO.js */ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings.js */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Scene_SceneUBO_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../Scene/SceneUBO.js */ "../../packages/vlox-babylon/dist/Scene/SceneUBO.js");
 
 
 
@@ -1163,18 +4155,18 @@ async function CreateDefaultRenderer(initData) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Init/PBR/InitDVEBRPBR.ts"
-/*!****************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Init/PBR/InitDVEBRPBR.ts ***!
-  \****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Init/PBR/InitDVEBRPBR.js"
+/*!*****************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Init/PBR/InitDVEBRPBR.js ***!
+  \*****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ InitDVEPBR)
 /* harmony export */ });
-/* harmony import */ var _Matereials_PBR_DVEBRPBRMaterial__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Matereials/PBR/DVEBRPBRMaterial */ "../../packages/vlox-babylon/src/Matereials/PBR/DVEBRPBRMaterial.ts");
-/* harmony import */ var _Default_CreateDefaultRenderer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Default/CreateDefaultRenderer */ "../../packages/vlox-babylon/src/Init/Default/CreateDefaultRenderer.ts");
+/* harmony import */ var _Matereials_PBR_DVEBRPBRMaterial__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Matereials/PBR/DVEBRPBRMaterial */ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEBRPBRMaterial.js");
+/* harmony import */ var _Default_CreateDefaultRenderer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Default/CreateDefaultRenderer */ "../../packages/vlox-babylon/dist/Init/Default/CreateDefaultRenderer.js");
 /* harmony import */ var _babylonjs_core_Lights_directionalLight__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Lights/directionalLight */ "../../node_modules/@babylonjs/core/Lights/directionalLight.js");
 /* harmony import */ var _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Lights/hemisphericLight */ "../../node_modules/@babylonjs/core/Lights/hemisphericLight.js");
 /* harmony import */ var _babylonjs_core_Lights_Shadows_shadowGenerator__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Lights/Shadows/shadowGenerator */ "../../node_modules/@babylonjs/core/Lights/Shadows/shadowGenerator.js");
@@ -1186,19 +4178,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Materials_colorCurves__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @babylonjs/core/Materials/colorCurves */ "../../node_modules/@babylonjs/core/Materials/colorCurves.js");
 /* harmony import */ var _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @babylonjs/core/Materials/material */ "../../node_modules/@babylonjs/core/Materials/material.js");
 /* harmony import */ var _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_defaultRenderingPipeline__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline */ "../../node_modules/@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline.js");
-/* harmony import */ var _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/hdrCubeTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/hdrCubeTexture.js");
-/* harmony import */ var _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @babylonjs/core/scene */ "../../node_modules/@babylonjs/core/scene.js");
-/* harmony import */ var _babylonjs_core_Lights_Shadows_shadowGeneratorSceneComponent__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent */ "../../node_modules/@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent.js");
-/* harmony import */ var _babylonjs_core_Rendering_depthRendererSceneComponent__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @babylonjs/core/Rendering/depthRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/depthRendererSceneComponent.js");
-/* harmony import */ var _babylonjs_core_Rendering_geometryBufferRendererSceneComponent__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @babylonjs/core/Rendering/geometryBufferRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/geometryBufferRendererSceneComponent.js");
-/* harmony import */ var _babylonjs_core_Rendering_prePassRendererSceneComponent__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @babylonjs/core/Rendering/prePassRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/prePassRendererSceneComponent.js");
-/* harmony import */ var _babylonjs_core_PostProcesses_RenderPipeline_postProcessRenderPipelineManagerSceneComponent__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! @babylonjs/core/PostProcesses/RenderPipeline/postProcessRenderPipelineManagerSceneComponent */ "../../node_modules/@babylonjs/core/PostProcesses/RenderPipeline/postProcessRenderPipelineManagerSceneComponent.js");
-/* harmony import */ var _LevelParticles__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./LevelParticles */ "../../packages/vlox-babylon/src/Init/PBR/LevelParticles.ts");
-/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/src/Util/WorkItemProgress.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../Skybox/InitSkybox */ "../../packages/vlox-babylon/src/Init/Skybox/InitSkybox.ts");
-/* harmony import */ var _PostProcess_BilateralNormalSmooth__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../../PostProcess/BilateralNormalSmooth */ "../../packages/vlox-babylon/src/PostProcess/BilateralNormalSmooth.ts");
-/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
+/* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
+/* harmony import */ var _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/hdrCubeTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/hdrCubeTexture.js");
+/* harmony import */ var _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @babylonjs/core/scene */ "../../node_modules/@babylonjs/core/scene.js");
+/* harmony import */ var _babylonjs_core_Lights_Shadows_shadowGeneratorSceneComponent__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent */ "../../node_modules/@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent.js");
+/* harmony import */ var _babylonjs_core_Rendering_depthRendererSceneComponent__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @babylonjs/core/Rendering/depthRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/depthRendererSceneComponent.js");
+/* harmony import */ var _babylonjs_core_Rendering_geometryBufferRendererSceneComponent__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @babylonjs/core/Rendering/geometryBufferRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/geometryBufferRendererSceneComponent.js");
+/* harmony import */ var _babylonjs_core_Rendering_prePassRendererSceneComponent__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! @babylonjs/core/Rendering/prePassRendererSceneComponent */ "../../node_modules/@babylonjs/core/Rendering/prePassRendererSceneComponent.js");
+/* harmony import */ var _babylonjs_core_PostProcesses_RenderPipeline_postProcessRenderPipelineManagerSceneComponent__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! @babylonjs/core/PostProcesses/RenderPipeline/postProcessRenderPipelineManagerSceneComponent */ "../../node_modules/@babylonjs/core/PostProcesses/RenderPipeline/postProcessRenderPipelineManagerSceneComponent.js");
+/* harmony import */ var _LevelParticles__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./LevelParticles */ "../../packages/vlox-babylon/dist/Init/PBR/LevelParticles.js");
+/* harmony import */ var _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! @divinevoxel/vlox/Util/WorkItemProgress */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../Skybox/InitSkybox */ "../../packages/vlox-babylon/dist/Init/Skybox/InitSkybox.js");
+/* harmony import */ var _PostProcess_BilateralNormalSmooth__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../../PostProcess/BilateralNormalSmooth */ "../../packages/vlox-babylon/dist/PostProcess/BilateralNormalSmooth.js");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+
 
 
 
@@ -1272,9 +4266,20 @@ const RENDERER_PRESET_CONFIGS = {
         ssao: { totalStrength: 0.88, samples: 14, radius: 2.2 },
     },
 };
+const WATER_NORMAL_ASSET_PATH = "assets/water/water-001-normal.jpg";
+const WATER_FOAM_ASSET_PATH = "assets/water/water-droplets-001-mask.jpg";
+const WATER_HDRI_ASSET_PATH = "assets/skybox-blouberg-sunrise-2.hdr";
+function createLinearWaterTexture(scene, path) {
+    const texture = new _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_13__.Texture(path, scene, false, false, _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_13__.Texture.TRILINEAR_SAMPLINGMODE);
+    texture.wrapU = _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_13__.Texture.WRAP_ADDRESSMODE;
+    texture.wrapV = _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_13__.Texture.WRAP_ADDRESSMODE;
+    texture.gammaSpace = false;
+    texture.anisotropicFilteringLevel = 4;
+    return texture;
+}
 // ────────────────────────────────────────────────────────────────────────────
 function applyTerrainPhase1SkyProfile(renderer) {
-    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
     const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
@@ -1366,7 +4371,7 @@ function applyTerrainPhase1SkyProfile(renderer) {
     renderer.sceneOptions.ubo.buffer?.update();
 }
 function applyTerrainPhase1RendererProfile(pipeline, ssr, sunLight) {
-    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
     const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
@@ -1449,7 +4454,7 @@ function applyTerrainPhase1RendererProfile(pipeline, ssr, sunLight) {
     }
 }
 function applyTerrainPhase1Atmosphere(scene, isPBRPremium) {
-    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain;
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
     const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
     const isUniversalisInspired = terrain.benchmarkPreset === "universalis-inspired";
@@ -1466,7 +4471,7 @@ function applyTerrainPhase1Atmosphere(scene, isPBRPremium) {
         !isDefinitivo) {
         return;
     }
-    scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_14__.Scene.FOGMODE_EXP2;
+    scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_15__.Scene.FOGMODE_EXP2;
     scene.fogDensity = isDefinitivo
         ? 0.0022
         : isPBRPremiumV2
@@ -1484,7 +4489,7 @@ function applyTerrainPhase1Atmosphere(scene, isPBRPremium) {
                                 : 0.00145;
     if (isMaterialImport) {
         scene.fogEnabled = false;
-        scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_14__.Scene.FOGMODE_NONE;
+        scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_15__.Scene.FOGMODE_NONE;
         scene.fogColor.set(0.74, 0.78, 0.8);
         scene.clearColor.set(0.58, 0.64, 0.7, 1);
         return;
@@ -1524,7 +4529,7 @@ function applyTerrainPhase1Atmosphere(scene, isPBRPremium) {
     scene.clearColor.set(0.84, 0.9, 0.97, 1);
 }
 function applyTerrainPhase1MaterialProfile(materials) {
-    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
     const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     const isMaterialImport = terrain.benchmarkPreset === "material-import";
@@ -1545,8 +4550,10 @@ function applyTerrainPhase1MaterialProfile(materials) {
     for (const material of materials) {
         if (!(material instanceof _Matereials_PBR_DVEBRPBRMaterial__WEBPACK_IMPORTED_MODULE_0__.DVEBRPBRMaterial))
             continue;
+        if ((0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_26__.classifyTerrainMaterial)(material.id).isLiquid)
+            continue;
         const pbr = material._material;
-        (0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_25__.applyActiveTerrainMaterialProfiles)(pbr, material.id, terrain);
+        (0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_26__.applyActiveTerrainMaterialProfiles)(pbr, material.id, terrain);
         pbr.markAsDirty(_babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_11__.Material.AllDirtyFlag);
     }
 }
@@ -1659,16 +4666,16 @@ function scheduleTerrainPhase1PostRenderWarmup(scene, materials) {
 }
 async function InitDVEPBR(initData) {
     if (initData.textureSize) {
-        _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.rendererSettings.textureSize = [
+        _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.rendererSettings.textureSize = [
             ...initData.textureSize,
         ];
     }
-    const progress = new _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_21__.WorkItemProgress();
+    const progress = new _divinevoxel_vlox_Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_22__.WorkItemProgress();
     if (initData.getProgress)
         initData.getProgress(progress);
     progress.startTask("Init PBR Renderer");
     const scene = initData.scene;
-    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain;
+    const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain;
     const isPBRPremium = terrain.benchmarkPreset === "pbr-premium";
     const isPBRPremiumV2 = terrain.benchmarkPreset === "pbr-premium-v2";
     const isOptimumInspired = terrain.benchmarkPreset === "optimum-inspired";
@@ -1682,7 +4689,7 @@ async function InitDVEPBR(initData) {
         throw new Error("InitDVEPBR requires an active camera on the scene before initialization.");
     }
     await (0,_Default_CreateDefaultRenderer__WEBPACK_IMPORTED_MODULE_1__.CreateTextures)(initData.scene, initData.textureData, progress);
-    const hdrTexture = new _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_13__.HDRCubeTexture("assets/skybox.hdr", scene, 512);
+    const hdrTexture = new _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_14__.HDRCubeTexture(WATER_HDRI_ASSET_PATH, scene, 512);
     initData.scene.environmentTexture = hdrTexture;
     // BUG-G02: dispose the HDR texture (~3–6 MB VRAM) when the scene is torn down;
     // without this, reloads leak the old texture in GPU memory indefinitely.
@@ -1745,7 +4752,7 @@ async function InitDVEPBR(initData) {
     /*   const glow = new GlowLayer("", scene);
     glow.intensity = 1;
    */
-    _LevelParticles__WEBPACK_IMPORTED_MODULE_20__.LevelParticles.init(scene);
+    _LevelParticles__WEBPACK_IMPORTED_MODULE_21__.LevelParticles.init(scene);
     applyTerrainPhase1Atmosphere(scene, isPBRPremium || isPBRPremiumV2);
     const ssr = new _babylonjs_core_PostProcesses_RenderPipeline_Pipelines_ssrRenderingPipeline__WEBPACK_IMPORTED_MODULE_7__.SSRRenderingPipeline("ssr", initData.scene, [
         activeCamera,
@@ -1780,7 +4787,7 @@ async function InitDVEPBR(initData) {
     // SE-02: Bilateral normal filter — edge-preserving colour blend at cube face boundaries.
     // Fix 3: capture instance for runtime toggle/strength tuning and deterministic cleanup.
     const bilateralNormalSmooth = presetCfg.bilateralStrength > 0
-        ? new _PostProcess_BilateralNormalSmooth__WEBPACK_IMPORTED_MODULE_24__.BilateralNormalSmoothPostProcess(initData.scene, activeCamera, presetCfg.bilateralStrength)
+        ? new _PostProcess_BilateralNormalSmooth__WEBPACK_IMPORTED_MODULE_25__.BilateralNormalSmoothPostProcess(initData.scene, activeCamera, presetCfg.bilateralStrength)
         : null;
     if (bilateralNormalSmooth) {
         scene.onDisposeObservable.addOnce(() => bilateralNormalSmooth.dispose());
@@ -1810,6 +4817,18 @@ async function InitDVEPBR(initData) {
         textureTypes: initData.textureTypes,
         substances: initData.substances,
         afterCreate: async (_renderer, materials) => {
+            const waterNormalTexture = createLinearWaterTexture(scene, WATER_NORMAL_ASSET_PATH);
+            const waterFoamTexture = createLinearWaterTexture(scene, WATER_FOAM_ASSET_PATH);
+            scene.onDisposeObservable.addOnce(() => {
+                waterNormalTexture.dispose();
+                waterFoamTexture.dispose();
+            });
+            for (const material of materials) {
+                if (!(0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_26__.classifyTerrainMaterial)(material.id).isLiquid)
+                    continue;
+                material.setTexture("dve_water_normal", waterNormalTexture);
+                material.setTexture("dve_water_foam", waterFoamTexture);
+            }
             scene.ambientColor.set(1, 1, 1);
             // Prevenir que el depth buffer se limpie entre render groups, permitiendo 
             // que el shader de líquidos (Group 1) colisione con el terreno (Group 0).
@@ -1841,7 +4860,7 @@ async function InitDVEPBR(initData) {
             } */
             // probe.renderList = [];
             const sunLight = new _babylonjs_core_Lights_directionalLight__WEBPACK_IMPORTED_MODULE_2__.DirectionalLight("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_6__.Vector3(-1, -1, -0.5), initData.scene);
-            const isMaterialImport = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain.benchmarkPreset === "material-import";
+            const isMaterialImport = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain.benchmarkPreset === "material-import";
             sunLight.intensity = 10;
             sunLight.shadowMinZ = 1;
             sunLight.shadowMaxZ = 500;
@@ -1904,9 +4923,9 @@ async function InitDVEPBR(initData) {
                 const dve_cam = scene.activeCamera;
                 if (dve_cam) {
                     const cp = dve_cam.globalPosition;
-                    _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain.lodCameraPos = [cp.x, cp.y, cp.z];
+                    _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain.lodCameraPos = [cp.x, cp.y, cp.z];
                 }
-                const dve_ws = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_22__.EngineSettings.settings.terrain.weatherState ?? 0.0;
+                const dve_ws = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_23__.EngineSettings.settings.terrain.weatherState ?? 0.0;
                 if (dve_ws < 0.001) {
                     scene.fogDensity = dve_baseFogDensity;
                     sunLight.intensity = dve_baseSunIntensity;
@@ -1922,17 +4941,12 @@ async function InitDVEPBR(initData) {
             applyTerrainPhase1MaterialProfile(materials);
             scheduleTerrainPhase1MaterialProfileRefresh(scene, materials);
             scheduleTerrainPhase1PostRenderWarmup(scene, materials);
-            _LevelParticles__WEBPACK_IMPORTED_MODULE_20__.LevelParticles.startNatureAmbient(isPBRPremium || isPBRPremiumV2 || isUniversalisInspired || isDefinitivo ? "premium" : "lush");
+            _LevelParticles__WEBPACK_IMPORTED_MODULE_21__.LevelParticles.startNatureAmbient(isPBRPremium || isPBRPremiumV2 || isUniversalisInspired || isDefinitivo ? "premium" : "lush");
             initData.scene.ambientColor.set(0.32, 0.33, 0.38);
-            const proceduralSkybox = (0,_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_23__.InitSkybox)({ renderer: _renderer });
-            proceduralSkybox.renderingGroupId = 0;
-            proceduralSkybox.infiniteDistance = true;
-            proceduralSkybox.isPickable = false;
-            // Sync sun direction to skybox shader every frame so the sun disk matches the DirectionalLight.
-            const skyboxMat = proceduralSkybox.material;
-            scene.onBeforeRenderObservable.add(() => {
-                skyboxMat.setVector3("dveSunDirection", sunLight.direction);
-            });
+            const visibleSkybox = (0,_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_24__.InitSkybox)({ renderer: _renderer });
+            visibleSkybox.renderingGroupId = 0;
+            visibleSkybox.infiniteDistance = true;
+            visibleSkybox.isPickable = false;
             _Matereials_PBR_DVEBRPBRMaterial__WEBPACK_IMPORTED_MODULE_0__.DVEBRPBRMaterial.flushImportedMapLog();
             /*    LevelParticles.start(
               new Color4(0, 1, 1, 1),
@@ -1948,11 +4962,11 @@ async function InitDVEPBR(initData) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Init/PBR/LevelParticles.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Init/PBR/LevelParticles.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Init/PBR/LevelParticles.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Init/PBR/LevelParticles.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2098,81 +5112,66 @@ class LevelParticles {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Init/Skybox/InitSkybox.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Init/Skybox/InitSkybox.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Init/Skybox/InitSkybox.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Init/Skybox/InitSkybox.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   InitSkybox: () => (/* binding */ InitSkybox)
 /* harmony export */ });
-/* harmony import */ var _babylonjs_core_Materials_shaderMaterial__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/shaderMaterial */ "../../node_modules/@babylonjs/core/Materials/shaderMaterial.js");
-/* harmony import */ var _babylonjs_core_Meshes_Builders_sphereBuilder__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Meshes/Builders/sphereBuilder */ "../../node_modules/@babylonjs/core/Meshes/Builders/sphereBuilder.js");
-/* harmony import */ var _Shaders_Code_SkyboxShader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Shaders/Code/SkyboxShader */ "../../packages/vlox-babylon/src/Shaders/Code/SkyboxShader.ts");
-/* harmony import */ var _Shaders_DVEBRShaderStore__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Shaders/DVEBRShaderStore */ "../../packages/vlox-babylon/src/Shaders/DVEBRShaderStore.ts");
+/* harmony import */ var _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/PBR/pbrMaterial */ "../../node_modules/@babylonjs/core/Materials/PBR/pbrMaterial.js");
+/* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
+/* harmony import */ var _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/hdrCubeTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/hdrCubeTexture.js");
+/* harmony import */ var _babylonjs_core_Meshes_Builders_boxBuilder__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Meshes/Builders/boxBuilder */ "../../node_modules/@babylonjs/core/Meshes/Builders/boxBuilder.js");
 
 
 
 
+const DEFAULT_VISIBLE_SKYBOX_HDRI = "assets/skybox-blouberg-sunrise-2.hdr";
 function InitSkybox({ renderer }) {
-    const sceneOptions = renderer.sceneOptions;
-    _Shaders_DVEBRShaderStore__WEBPACK_IMPORTED_MODULE_3__.DVEBRShaderStore.storeShader("dve_skybox", "vertex", _Shaders_Code_SkyboxShader__WEBPACK_IMPORTED_MODULE_2__.SkyboxShader.GetVertex());
-    _Shaders_DVEBRShaderStore__WEBPACK_IMPORTED_MODULE_3__.DVEBRShaderStore.storeShader("dve_skybox", "frag", _Shaders_Code_SkyboxShader__WEBPACK_IMPORTED_MODULE_2__.SkyboxShader.GetFragment());
-    const uniforms = [
-        "world",
-        "viewProjection",
-        "worldOrigin",
-        "cameraPosition",
-        "dveSunDirection",
-    ];
-    if (!sceneOptions.ubo.suppourtsUBO) {
-        uniforms.push(...sceneOptions.ubo.allUniformsNames);
+    const scene = renderer.scene;
+    const existingSkyboxes = scene.meshes.filter((mesh) => mesh.name === "skyBox");
+    for (const mesh of existingSkyboxes) {
+        mesh.material?.dispose(false, true);
+        mesh.dispose(false, true);
     }
-    const skyboxMat = new _babylonjs_core_Materials_shaderMaterial__WEBPACK_IMPORTED_MODULE_0__.ShaderMaterial("skybox", renderer.scene, "dve_skybox", {
-        uniforms,
-        attributes: ["position", "normal"],
-        ...(sceneOptions.ubo.suppourtsUBO
-            ? {
-                uniformBuffers: ["SceneOptions"],
-            }
-            : {}),
-        needAlphaBlending: false,
-        needAlphaTesting: false,
-    }, false);
+    const sourceTexture = scene.environmentTexture instanceof _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_2__.HDRCubeTexture
+        ? scene.environmentTexture.clone()
+        : new _babylonjs_core_Materials_Textures_hdrCubeTexture__WEBPACK_IMPORTED_MODULE_2__.HDRCubeTexture(DEFAULT_VISIBLE_SKYBOX_HDRI, scene, 512);
+    const reflectionTexture = sourceTexture;
+    reflectionTexture.coordinatesMode = _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_1__.Texture.SKYBOX_MODE;
+    const skyboxMat = new _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_0__.PBRMaterial("skybox", scene);
+    skyboxMat.reflectionTexture = reflectionTexture;
+    skyboxMat.backFaceCulling = false;
+    skyboxMat.microSurface = 1.0;
+    skyboxMat.cameraExposure = 0.5;
+    skyboxMat.cameraContrast = 1.0;
+    skyboxMat.disableLighting = true;
+    skyboxMat.unlit = true;
+    skyboxMat.disableDepthWrite = true;
+    scene.onDisposeObservable.addOnce(() => reflectionTexture.dispose());
     const renderDistance = 250;
-    const skybox = (0,_babylonjs_core_Meshes_Builders_sphereBuilder__WEBPACK_IMPORTED_MODULE_1__.CreateSphere)("skyBox", {
-        diameterX: renderDistance,
-        diameterZ: renderDistance,
-        diameterY: renderDistance,
-    }, renderer.scene);
+    const skybox = (0,_babylonjs_core_Meshes_Builders_boxBuilder__WEBPACK_IMPORTED_MODULE_3__.CreateBox)("skyBox", {
+        size: renderDistance,
+    }, scene);
     skybox.renderingGroupId = 0;
     skybox.infiniteDistance = true;
-    skyboxMat.sideOrientation = 0;
-    skyboxMat.backFaceCulling = true;
+    skybox.isPickable = false;
     skybox.material = skyboxMat;
-    skyboxMat.disableDepthWrite = true;
-    if (sceneOptions.ubo.buffer) {
-        skyboxMat.setUniformBuffer("SceneOptions", sceneOptions.ubo.buffer);
-    }
-    else {
-        sceneOptions.ubo.syncToShaderMaterial(true, skyboxMat);
-        sceneOptions.ubo.observers.beforeSync.add(() => {
-            sceneOptions.ubo.syncToShaderMaterial(false, skyboxMat);
-        });
-    }
     return skybox;
 }
 
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/LOD/LODBandCalculator.ts"
-/*!****************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/LOD/LODBandCalculator.ts ***!
-  \****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/LOD/LODBandCalculator.js"
+/*!*****************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/LOD/LODBandCalculator.js ***!
+  \*****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2180,7 +5179,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   calculateLODBand: () => (/* binding */ calculateLODBand),
 /* harmony export */   initialBand: () => (/* binding */ initialBand)
 /* harmony export */ });
-/* harmony import */ var _LODConstants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LODConstants */ "../../packages/vlox-babylon/src/LOD/LODConstants.ts");
+/* harmony import */ var _LODConstants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LODConstants */ "../../packages/vlox-babylon/dist/LOD/LODConstants.js");
 /**
  * LODBandCalculator — Fase 4
  *
@@ -2270,11 +5269,11 @@ function initialBand(dist) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/LOD/LODConstants.ts"
-/*!***********************************************************!*\
-  !*** ../../packages/vlox-babylon/src/LOD/LODConstants.ts ***!
-  \***********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/LOD/LODConstants.js"
+/*!************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/LOD/LODConstants.js ***!
+  \************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2351,20 +5350,20 @@ function smoothstep(edge0, edge1, x) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/LOD/LODSectorTracker.ts"
-/*!***************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/LOD/LODSectorTracker.ts ***!
-  \***************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/LOD/LODSectorTracker.js"
+/*!****************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/LOD/LODSectorTracker.js ***!
+  \****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   LODSectorTracker: () => (/* binding */ LODSectorTracker)
 /* harmony export */ });
-/* harmony import */ var _LODConstants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LODConstants */ "../../packages/vlox-babylon/src/LOD/LODConstants.ts");
-/* harmony import */ var _LODBandCalculator__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./LODBandCalculator */ "../../packages/vlox-babylon/src/LOD/LODBandCalculator.ts");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshRegister */ "../../packages/vlox/src/Renderer/MeshRegister.ts");
+/* harmony import */ var _LODConstants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LODConstants */ "../../packages/vlox-babylon/dist/LOD/LODConstants.js");
+/* harmony import */ var _LODBandCalculator__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./LODBandCalculator */ "../../packages/vlox-babylon/dist/LOD/LODBandCalculator.js");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshRegister */ "../../packages/vlox/dist/Renderer/MeshRegister.js");
 /**
  * LODSectorTracker — Fase 4
  *
@@ -2531,11 +5530,11 @@ function needsRemesh(from, to) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/Classic/DVEBRClassicMaterial.ts"
-/*!**********************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/Classic/DVEBRClassicMaterial.ts ***!
-  \**********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/Classic/DVEBRClassicMaterial.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/Classic/DVEBRClassicMaterial.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2544,9 +5543,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Materials_Textures_rawTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/rawTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/rawTexture.js");
 /* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
 /* harmony import */ var _babylonjs_core_Materials_shaderMaterial_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Materials/shaderMaterial.js */ "../../node_modules/@babylonjs/core/Materials/shaderMaterial.js");
-/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager.js */ "../../packages/vlox/src/Textures/TextureManager.ts");
-/* harmony import */ var _Shaders_DVEBRShaderStore_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Shaders/DVEBRShaderStore.js */ "../../packages/vlox-babylon/src/Shaders/DVEBRShaderStore.ts");
-/* harmony import */ var _Textures_ImageArrayTexture_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Textures/ImageArrayTexture.js */ "../../packages/vlox-babylon/src/Textures/ImageArrayTexture.ts");
+/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager.js */ "../../packages/vlox/dist/Textures/TextureManager.js");
+/* harmony import */ var _Shaders_DVEBRShaderStore_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Shaders/DVEBRShaderStore.js */ "../../packages/vlox-babylon/dist/Shaders/DVEBRShaderStore.js");
+/* harmony import */ var _Textures_ImageArrayTexture_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Textures/ImageArrayTexture.js */ "../../packages/vlox-babylon/dist/Textures/ImageArrayTexture.js");
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
 
 
@@ -2704,11 +5703,11 @@ class DVEBRClassicMaterial {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/DVEBRNodeMaterialsManager.ts"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/DVEBRNodeMaterialsManager.ts ***!
-  \*******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/DVEBRNodeMaterialsManager.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/DVEBRNodeMaterialsManager.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2730,11 +5729,11 @@ class DVEBRMaterialRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/PBR/ActiveTerrainPBRFlags.ts"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/PBR/ActiveTerrainPBRFlags.ts ***!
-  \*******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/ActiveTerrainPBRFlags.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/ActiveTerrainPBRFlags.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2772,11 +5771,11 @@ function getEffectiveTerrainFlagNames(terrain, rendererMode) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/PBR/DVEBRPBRMaterial.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/PBR/DVEBRPBRMaterial.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEBRPBRMaterial.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/DVEBRPBRMaterial.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2787,12 +5786,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
 /* harmony import */ var _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Materials/PBR/pbrMaterial */ "../../node_modules/@babylonjs/core/Materials/PBR/pbrMaterial.js");
 /* harmony import */ var _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Maths/ */ "../../node_modules/@babylonjs/core/Maths/index.js");
-/* harmony import */ var _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./DVEPBRMaterialPlugin */ "../../packages/vlox-babylon/src/Matereials/PBR/DVEPBRMaterialPlugin.ts");
-/* harmony import */ var _DVEDissolutionPlugin__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./DVEDissolutionPlugin */ "../../packages/vlox-babylon/src/Matereials/PBR/DVEDissolutionPlugin.ts");
-/* harmony import */ var _DVELODMorphPlugin__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./DVELODMorphPlugin */ "../../packages/vlox-babylon/src/Matereials/PBR/DVELODMorphPlugin.ts");
-/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager.js */ "../../packages/vlox/src/Textures/TextureManager.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings.js */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
+/* harmony import */ var _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./DVEPBRMaterialPlugin */ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEPBRMaterialPlugin.js");
+/* harmony import */ var _DVEWaterMaterialPlugin__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./DVEWaterMaterialPlugin */ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEWaterMaterialPlugin.js");
+/* harmony import */ var _DVEDissolutionPlugin__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./DVEDissolutionPlugin */ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEDissolutionPlugin.js");
+/* harmony import */ var _DVELODMorphPlugin__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./DVELODMorphPlugin */ "../../packages/vlox-babylon/dist/Matereials/PBR/DVELODMorphPlugin.js");
+/* harmony import */ var _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Textures/TextureManager.js */ "../../packages/vlox/dist/Textures/TextureManager.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings.js */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+
 
 
 
@@ -2813,6 +5814,16 @@ function getNeutralDetailTexture(scene) {
     const texture = _babylonjs_core_Materials_Textures_rawTexture__WEBPACK_IMPORTED_MODULE_1__.RawTexture.CreateRGBATexture(new Uint8Array([128, 128, 255, 128]), 1, 1, scene, false, false, _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_2__.Texture.NEAREST_NEAREST_MIPLINEAR);
     neutralDetailTextures.set(scene, texture);
     return texture;
+}
+function createMaterialPluginClass(pluginBase, pluginId) {
+    return new Function("extendedClass", 
+    /* js */ `
+    return class ${pluginId} extends extendedClass {
+      getClassName() {
+        return ${pluginId};
+      }
+    };
+  `)(pluginBase);
 }
 class DVEBRPBRMaterial {
     options;
@@ -2847,7 +5858,7 @@ class DVEBRPBRMaterial {
         let texture;
         let animationTexture;
         if (data.data.textureTypeId) {
-            texture = _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_8__.TextureManager.getTexture(data.data.textureTypeId ? data.data.textureTypeId : this.id);
+            texture = _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_9__.TextureManager.getTexture(data.data.textureTypeId ? data.data.textureTypeId : this.id);
             if (!texture && data.data.textureTypeId) {
                 throw new Error(`Could find the texture type for material ${this.id}. Texture typeid:  ${data.data.textureTypeId}`);
             }
@@ -2856,22 +5867,18 @@ class DVEBRPBRMaterial {
         const extraTextureTypes = [...DVEBRPBRMaterial.importedMaterialMapSamplerIds];
         const material = new _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_3__.PBRMaterial(this.id, data.scene);
         const pluginId = `${this.id.replace("#", "")}`;
-        const pluginBase = _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__.DVEPBRMaterialPlugin;
-        const newPlugin = new Function("extendedClass", 
-        /* js */ `
-      return class ${pluginId} extends extendedClass {
-        getClassName() {
-          return ${pluginId};
-        }
-      };
-    `)(pluginBase);
+        const isLiquidMaterial = this.id.includes("liquid");
+        const pluginBase = isLiquidMaterial
+            ? _DVEWaterMaterialPlugin__WEBPACK_IMPORTED_MODULE_6__.DVEWaterMaterialPlugin
+            : _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__.DVEPBRMaterialPlugin;
+        const newPlugin = createMaterialPluginClass(pluginBase, pluginId);
         const plugin = new newPlugin(material, pluginId, this, () => { });
         this.plugin = plugin;
         this._material = material;
         // Dissolution shader plugin (conditionally active via EngineSettings)
-        new _DVEDissolutionPlugin__WEBPACK_IMPORTED_MODULE_6__.DVEDissolutionPlugin(material, `dissolution_${pluginId}`, data.scene);
+        new _DVEDissolutionPlugin__WEBPACK_IMPORTED_MODULE_7__.DVEDissolutionPlugin(material, `dissolution_${pluginId}`, data.scene);
         // LOD morph shader plugin (conditionally active via EngineSettings)
-        new _DVELODMorphPlugin__WEBPACK_IMPORTED_MODULE_7__.DVELODMorphPlugin(material, `lodmorph_${pluginId}`, data.scene);
+        new _DVELODMorphPlugin__WEBPACK_IMPORTED_MODULE_8__.DVELODMorphPlugin(material, `lodmorph_${pluginId}`, data.scene);
         if (this.data.alphaTesting) {
             material.alphaMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHATEST;
             material.transparencyMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHATEST;
@@ -2884,17 +5891,28 @@ class DVEBRPBRMaterial {
         if (this.data.backFaceCulling !== undefined) {
             material.backFaceCulling = this.data.backFaceCulling;
         }
-        if (this.id.includes("liquid")) {
-            material.roughness = 0.1;
-            material.reflectionColor.set(0.1, 0.1, 0.1);
-            material.metallic = 1;
-            material.reflectivityColor.set(0.8, 0.8, 0.8);
-            //  material.wireframe = true;
-            material.alphaMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHABLEND;
-            material.transparencyMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_ALPHABLEND;
-            material.needAlphaBlending = () => true;
+        if (isLiquidMaterial) {
+            material.roughness = 0.02;
+            material.reflectionColor.set(1.0, 1.0, 1.0);
+            material.metallic = 0;
+            material.reflectivityColor.set(0.24, 0.3, 0.36);
+            material.environmentIntensity = 1.28;
+            material.directIntensity = 1;
+            material.emissiveColor.set(0.015, 0.045, 0.06);
+            material.alphaMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_OPAQUE;
+            material.transparencyMode = _babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.MATERIAL_OPAQUE;
+            material.needAlphaBlending = () => false;
             material.needDepthPrePass = false;
+            material.forceDepthWrite = false;
             material.backFaceCulling = false;
+            material.twoSidedLighting = true;
+            material.forceNormalForward = false;
+            material.separateCullingPass = false;
+            material.useRadianceOverAlpha = false;
+            material.forceIrradianceInFragment = true;
+            if (this.scene.environmentTexture) {
+                material.reflectionTexture = this.scene.environmentTexture;
+            }
             material.alpha = 1.0;
         }
         else {
@@ -2929,7 +5947,7 @@ class DVEBRPBRMaterial {
         }
         for (const textureType of extraTextureTypes) {
             try {
-                const extraTexture = _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_8__.TextureManager.getTexture(textureType);
+                const extraTexture = _divinevoxel_vlox_Textures_TextureManager_js__WEBPACK_IMPORTED_MODULE_9__.TextureManager.getTexture(textureType);
                 if (!extraTexture.shaderTexture)
                     continue;
                 this.textures.set(extraTexture.id, extraTexture.shaderTexture);
@@ -2947,7 +5965,9 @@ class DVEBRPBRMaterial {
             material.forceIrradianceInFragment = true;
             DVEBRPBRMaterial._importedMapLog.push(this.id);
         }
-        (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_10__.applyActiveTerrainMaterialProfiles)(material, this.id, _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_9__.EngineSettings.settings.terrain);
+        if (!isLiquidMaterial) {
+            (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_11__.applyActiveTerrainMaterialProfiles)(material, this.id, _divinevoxel_vlox_Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_10__.EngineSettings.settings.terrain);
+        }
         material.markAsDirty(_babylonjs_core_Materials_material__WEBPACK_IMPORTED_MODULE_0__.Material.AllDirtyFlag);
         //  material.wireframe = true;
         //  material.refraction.set(0.1,0.1,0.1);
@@ -2975,7 +5995,7 @@ class DVEBRPBRMaterial {
         // Per-voxel differentiation happens via texture layers in the shader.
         if (this.id === "dve_solid")
             return true;
-        const classification = (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_10__.classifyTerrainMaterial)(this.id);
+        const classification = (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_11__.classifyTerrainMaterial)(this.id);
         return (!classification.isLiquid &&
             !classification.isTransparent &&
             !classification.isGlow &&
@@ -3003,21 +6023,16 @@ class DVEBRPBRMaterial {
             }
         }
         const pluginId = `${this.id.replace("#", "")}`;
-        const pluginBase = _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__.DVEPBRMaterialPlugin;
-        const newPlugin = new Function("extendedClass", 
-        /* js */ `
-      return class ${pluginId} extends extendedClass {
-        getClassName() {
-          return ${pluginId};
-        }
-      };
-    `)(pluginBase);
+        const pluginBase = this.id.includes("liquid")
+            ? _DVEWaterMaterialPlugin__WEBPACK_IMPORTED_MODULE_6__.DVEWaterMaterialPlugin
+            : _DVEPBRMaterialPlugin__WEBPACK_IMPORTED_MODULE_5__.DVEPBRMaterialPlugin;
+        const newPlugin = createMaterialPluginClass(pluginBase, pluginId);
         const newMat = _babylonjs_core_Materials_PBR_pbrMaterial__WEBPACK_IMPORTED_MODULE_3__.PBRMaterial.Parse(this._material.serialize(), scene, "/");
         const plugin = new newPlugin(newMat, pluginId, this, () => { });
         // Dissolution shader plugin for cloned material
-        new _DVEDissolutionPlugin__WEBPACK_IMPORTED_MODULE_6__.DVEDissolutionPlugin(newMat, `dissolution_${pluginId}`, scene);
+        new _DVEDissolutionPlugin__WEBPACK_IMPORTED_MODULE_7__.DVEDissolutionPlugin(newMat, `dissolution_${pluginId}`, scene);
         // LOD morph shader plugin for cloned material
-        new _DVELODMorphPlugin__WEBPACK_IMPORTED_MODULE_7__.DVELODMorphPlugin(newMat, `lodmorph_${pluginId}`, scene);
+        new _DVELODMorphPlugin__WEBPACK_IMPORTED_MODULE_8__.DVELODMorphPlugin(newMat, `lodmorph_${pluginId}`, scene);
         const textures = new Map();
         for (const [textId, texture] of this.textures) {
             const newTexture = texture.clone();
@@ -3079,11 +6094,11 @@ class DVEBRPBRMaterial {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/PBR/DVEDissolutionPlugin.ts"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/PBR/DVEDissolutionPlugin.ts ***!
-  \******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEDissolutionPlugin.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/DVEDissolutionPlugin.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3093,9 +6108,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
 /* harmony import */ var _babylonjs_core_Materials_Textures_rawTexture__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/rawTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/rawTexture.js");
 /* harmony import */ var _babylonjs_core_Lights_directionalLight__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Lights/directionalLight */ "../../node_modules/@babylonjs/core/Lights/directionalLight.js");
-/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
-/* harmony import */ var _SharedVoxelAttributes__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./SharedVoxelAttributes */ "../../packages/vlox-babylon/src/Matereials/PBR/SharedVoxelAttributes.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+/* harmony import */ var _SharedVoxelAttributes__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./SharedVoxelAttributes */ "../../packages/vlox-babylon/dist/Matereials/PBR/SharedVoxelAttributes.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 
 
 
@@ -3602,20 +6617,20 @@ if (vDissolutionProximity > 0.01) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/PBR/DVELODMorphPlugin.ts"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/PBR/DVELODMorphPlugin.ts ***!
-  \***************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/DVELODMorphPlugin.js"
+/*!****************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/DVELODMorphPlugin.js ***!
+  \****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DVELODMorphPlugin: () => (/* binding */ DVELODMorphPlugin)
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Materials_materialPluginBase__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/materialPluginBase */ "../../node_modules/@babylonjs/core/Materials/materialPluginBase.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
-/* harmony import */ var _SharedVoxelAttributes__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./SharedVoxelAttributes */ "../../packages/vlox-babylon/src/Matereials/PBR/SharedVoxelAttributes.ts");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+/* harmony import */ var _SharedVoxelAttributes__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./SharedVoxelAttributes */ "../../packages/vlox-babylon/dist/Matereials/PBR/SharedVoxelAttributes.js");
 /**
  * DVELODMorphPlugin — Fase 4
  *
@@ -3769,20 +6784,22 @@ varying float vLodMorphFactor;
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/PBR/DVEPBRMaterialPlugin.ts"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/PBR/DVEPBRMaterialPlugin.ts ***!
-  \******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEPBRMaterialPlugin.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/DVEPBRMaterialPlugin.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DVEPBRMaterialPlugin: () => (/* binding */ DVEPBRMaterialPlugin)
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Materials_materialPluginBase__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/materialPluginBase */ "../../node_modules/@babylonjs/core/Materials/materialPluginBase.js");
-/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
-/* harmony import */ var _ActiveTerrainPBRFlags__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ActiveTerrainPBRFlags */ "../../packages/vlox-babylon/src/Matereials/PBR/ActiveTerrainPBRFlags.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+/* harmony import */ var _ActiveTerrainPBRFlags__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ActiveTerrainPBRFlags */ "../../packages/vlox-babylon/dist/Matereials/PBR/ActiveTerrainPBRFlags.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _DepthTextureBinding__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./DepthTextureBinding */ "../../packages/vlox-babylon/dist/Matereials/PBR/DepthTextureBinding.js");
+
 
 
 
@@ -3944,24 +6961,20 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
                 DVEPBRMaterialPlugin.frameTimes.set(scene, frameTime);
             }
             effect.setFloat("dve_time", frameTime.time);
-            const activeCamera = scene.activeCamera;
-            if (activeCamera) {
-                const depthRenderer = scene.enableDepthRenderer(activeCamera, false, true);
-                effect.setTexture("dve_depthTexture", depthRenderer.getDepthMap());
-                effect.setFloat2("dve_cameraNearFar", activeCamera.minZ, activeCamera.maxZ);
-                effect.setFloat2("dve_screenSize", scene.getEngine().getRenderWidth(), scene.getEngine().getRenderHeight());
-            }
         }
         else {
             effect.setFloat("dve_time", performance.now() * 0.001);
         }
+        const depthBinding = (0,_DepthTextureBinding__WEBPACK_IMPORTED_MODULE_4__.getDepthTextureBinding)(this._material, scene);
+        effect.setTexture("dve_depthTexture", depthBinding.depthTexture);
+        effect.setFloat2("dve_cameraNearFar", depthBinding.near, depthBinding.far);
+        effect.setFloat2("dve_screenSize", depthBinding.screenWidth, depthBinding.screenHeight);
     }
     //@ts-ignore
     getCustomCode(shaderType) {
         const terrain = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__.EngineSettings.settings.terrain;
         const benchmarkPreset = String(terrain.benchmarkPreset);
         const materialClass = (0,_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_1__.classifyTerrainMaterial)(this.name);
-        const isLiquid = materialClass.isLiquid;
         const isTransparent = materialClass.isTransparent;
         const isGlow = materialClass.isGlow;
         const isRock = materialClass.isRock;
@@ -3971,33 +6984,28 @@ class DVEPBRMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase_
         const isCultivated = materialClass.isCultivated;
         const isExotic = materialClass.isExotic;
         const disableUnstablePBRSurfaceContext = (0,_ActiveTerrainPBRFlags__WEBPACK_IMPORTED_MODULE_2__.isUnstablePBRSurfaceContextPreset)(benchmarkPreset);
-        const enableVisualV2 = terrain.visualV2 && !isLiquid && !disableUnstablePBRSurfaceContext;
-        const enableMacroVariation = terrain.macroVariation && !isLiquid && !isTransparent && !isGlow;
-        const enableTriplanar = terrain.materialTriplanar && !isLiquid && !isTransparent && !disableUnstablePBRSurfaceContext;
-        const enableWetness = terrain.materialWetness && !isLiquid && !isTransparent && !isGlow;
+        const enableVisualV2 = terrain.visualV2 && !disableUnstablePBRSurfaceContext;
+        const enableMacroVariation = terrain.macroVariation && !isTransparent && !isGlow;
+        const enableTriplanar = terrain.materialTriplanar && !isTransparent && !disableUnstablePBRSurfaceContext;
+        const enableWetness = terrain.materialWetness && !isTransparent && !isGlow;
         const enableSurfaceOverlays = terrain.surfaceOverlays &&
             !disableUnstablePBRSurfaceContext &&
-            !isLiquid &&
             !isTransparent &&
             !isGlow;
-        const enableMicroVariation = terrain.microVariation && !isLiquid && !isTransparent && !disableUnstablePBRSurfaceContext;
+        const enableMicroVariation = terrain.microVariation && !isTransparent && !disableUnstablePBRSurfaceContext;
         const enableNearCameraHighDetail = terrain.nearCameraHighDetail &&
-            !isLiquid &&
             !isTransparent &&
             !disableUnstablePBRSurfaceContext;
         const enableSurfaceMetadata = terrain.surfaceMetadata &&
-            !isLiquid &&
             !isTransparent &&
             !isGlow &&
             !disableUnstablePBRSurfaceContext;
-        const enableLiquidSurfaceContext = isLiquid;
         const enableSurfaceHeightGradient = terrain.surfaceHeightGradient &&
-            !isLiquid &&
             !isTransparent &&
             !isGlow &&
             !disableUnstablePBRSurfaceContext;
-        const enablePBRPremium = (benchmarkPreset === "pbr-premium" || benchmarkPreset === "pbr-premium-v2") && !isLiquid && !isTransparent;
-        const enableImportedMaterialMaps = this.shouldUseImportedMaterialMaps() && !isLiquid && !isTransparent;
+        const enablePBRPremium = (benchmarkPreset === "pbr-premium" || benchmarkPreset === "pbr-premium-v2") && !isTransparent;
+        const enableImportedMaterialMaps = this.shouldUseImportedMaterialMaps() && !isTransparent;
         // R11: POM enabled when imported material maps are active and runtime flag is set
         const enablePOM = enableImportedMaterialMaps &&
             !!(terrain?.pomEnabled);
@@ -4046,13 +7054,13 @@ varying vec3 dveLight2;
 varying vec3 dveLight3;
 varying vec3 dveLight4;
   ${enableSurfaceMetadata ? "varying vec4 dveMetadata;" : ""}
-  ${(enableSurfaceMetadata || enableLiquidSurfaceContext) ? "varying vec3 dveWorldContext;" : ""}
+  ${enableSurfaceMetadata ? "varying vec3 dveWorldContext;" : ""}
 `;
         const attributes = /* glsl */ `
 attribute vec3 textureIndex;
 attribute vec4 voxelData;
   ${enableSurfaceMetadata ? "attribute vec4 metadata;" : ""}
-  ${(enableSurfaceMetadata || enableLiquidSurfaceContext) ? "attribute vec3 worldContext;" : ""}
+  ${enableSurfaceMetadata ? "attribute vec3 worldContext;" : ""}
 `;
         const coreFunctions = /* glsl */ `
 const uint dveLightMask = uint(0xf);
@@ -4253,27 +7261,14 @@ vec3 dveDecodeLightValue(uint value) {
   dveLight4 = dveDecodeLightValue(uint(voxelData.w));
   dveIUV = dveQuadUVArray[(uint(voxelData.z) >> dveVertexIndex) & dveVertexMask];
   ${enableSurfaceMetadata ? "dveMetadata = metadata;" : ""}
-  ${(enableSurfaceMetadata || enableLiquidSurfaceContext) ? "dveWorldContext = worldContext;" : ""}
+  ${enableSurfaceMetadata ? "dveWorldContext = worldContext;" : ""}
 
 #endif
         `,
-                CUSTOM_VERTEX_UPDATE_POSITION: /*glsl*/ `
-${isLiquid ? `
-  float dveLiquidTime = dve_time * 0.42;
-  float dveCoastMask = smoothstep(0.08, 0.58, clamp(dveWorldContext.y + (1.0 - dveWorldContext.z) * 0.35, 0.0, 1.0));
-  float dveWaveAmp = mix(1.0, 0.2, dveCoastMask);
-  float dveWaveA = sin(position.x * 1.8 + dveLiquidTime * 1.35) * 0.024;
-  float dveWaveB = sin(position.z * 2.4 + dveLiquidTime * 1.05 + 1.7) * 0.018;
-  float dveWaveC = sin((position.x + position.z) * 1.1 + dveLiquidTime * 1.8) * 0.012;
-  float dveCoastLift = dveCoastMask * 0.01;
-  positionUpdated.y += (dveWaveA + dveWaveB + dveWaveC) * dveWaveAmp + dveCoastLift;
-` : ""}
-`,
             };
         }
         if (shaderType === "fragment") {
-            const albedoEnhancement = !isLiquid
-                ? /* glsl */ `
+            const albedoEnhancement = /* glsl */ `
 vec3 dveNormalW = normalize(vNormalW);
 float dveSlope = 1.0 - abs(dveNormalW.y);
       float dveCameraDistance = length(vPositionW - vEyePosition.xyz);
@@ -4294,8 +7289,7 @@ float dveSlope = 1.0 - abs(dveNormalW.y);
       float dveHeightNorm = ${enableSurfaceMetadata ? "dveBakedHeight" : enableSurfaceHeightGradient ? "clamp((vPositionW.y - 16.0) / 112.0, 0.0, 1.0)" : "0.0"};
       float dveBaseCavity = clamp(max(dveSurfaceCavity * 0.82, dveEdgeMask(fract(dveBaseUV * 0.85 + vec2(vPositionW.y * 0.03))) * 0.18), 0.0, 1.0);
       float dveWetnessBase = clamp(dveComputeWetness(dveNormalW, vPositionW) * 0.56 + dveSurfaceCavity * 0.14 + (1.0 - dveSurfaceExposure) * 0.06 + (1.0 - dveHeightNorm) * 0.14 - dveHeightNorm * 0.08 + (1.0 - dveSunExposure) * 0.1 + dveEnclosure * 0.08, 0.0, 1.0);
-`
-                : "";
+    `;
             const visualV2Code = enableVisualV2
                 ? /* glsl */ `
   voxelBaseColor.rgb = pow(max(voxelBaseColor.rgb, vec3(0.0)), vec3(0.9));
@@ -4321,16 +7315,12 @@ float dveMacroTintMask = clamp(dveMacro * 0.6 + dveMacroPatch * 0.32 + dveSurfac
 vec3 dveMacroTint = mix(vec3(0.80, 0.75, 0.70), vec3(1.14, 1.08, 1.00), dveMacroTintMask);
 voxelBaseColor.rgb *= dveMacroTint;
 // Per-block brightness variation: breaks uniform same-type blocks.
-// Not applied to liquid — water is a continuous surface; per-tile hash creates
-// a visible 1×1 grid seam pattern on the water surface.
-#ifndef DVE_dve_liquid
 vec3 dveBlockSeed = vec3(floor(vPositionW.x), floor(vPositionW.z), dveTextureLayer * 0.03125 + 17.3);
 float dveBlockVar = (dveHash13(dveBlockSeed) * 2.0 - 1.0) * 0.08;    // ±8% brightness
 float dveBlockHue = (dveHash13(dveBlockSeed + vec3(5.1, 3.7, 2.9)) - 0.5) * 0.04;  // ±4% hue twist
 voxelBaseColor.rgb *= (1.0 + dveBlockVar);
 voxelBaseColor.r   += dveBlockHue;
 voxelBaseColor.b   -= dveBlockHue * 0.5;
-#endif
 `
                 : "";
             const triplanarCode = enableTriplanar
@@ -4503,7 +7493,7 @@ voxelBaseColor.rgb = mix(
 );
 `
                 : "";
-            const unstableSurfaceContextLiftCode = disableUnstablePBRSurfaceContext && !isLiquid
+            const unstableSurfaceContextLiftCode = disableUnstablePBRSurfaceContext
                 ? /* glsl */ `
 float dveBaseLightLift = mix(0.18, 0.32, dveTopExposure);
 float dveCavityRecovery = (1.0 - dveBaseCavity) * 0.06;
@@ -4587,45 +7577,11 @@ float dveWetnessMask = dveComputeWetness(dveNormalW, vPositionW);
 finalDiffuse.rgb = mix(finalDiffuse.rgb, finalDiffuse.rgb * vec3(0.92, 0.94, 0.97), dveWetnessMask * 0.18);
 `
                 : "";
-            const voxelLightFinalCode = !isLiquid
-                ? /* glsl */ `
+            const voxelLightFinalCode = /* glsl */ `
 vec3 dveVoxelLight = dveGetVoxelLight();
       finalDiffuse.rgb *= mix(vec3(1.0), dveVoxelLight, ${voxelLightMix.toFixed(2)});
 finalDiffuse.rgb += dveVoxelLight * 0.02;
-`
-                : /* glsl */ `
-vec3 dveVoxelLight = dveGetVoxelLight();
-finalDiffuse.rgb *= mix(vec3(1.0), dveVoxelLight, 0.22);
 `;
-            const liquidSSSCode = isLiquid
-                ? /* glsl */ `
-#ifdef DVE_dve_liquid
-{
-  // --- Sub-surface scattering approximation ---
-  float dveSSSfresnel = 1.0 - max(dot(viewDirectionW, normalW), 0.0);
-  float dveSSSedge = pow(dveSSSfresnel, 3.0);
-  float dveSSSdepth = clamp((64.0 - vPositionW.y) * 0.02, 0.0, 1.0);
-  float dveSSSthickness = 1.0 - dveSSSdepth;
-  vec3 dveSSScolor = vec3(0.04, 0.14, 0.22);
-  float dveSSSintensity = dveSSSedge * 0.28 + dveSSSthickness * 0.08;
-  finalDiffuse.rgb += dveSSScolor * dveSSSintensity;
-  finalDiffuse.rgb += vec3(0.02, 0.06, 0.1) * dveSSSedge * 0.4;
-
-  // --- Refraction depth approximation ---
-  float dveViewDot = max(dot(viewDirectionW, vec3(0.0, 1.0, 0.0)), 0.0);
-  float dveRefrDepth = (1.0 - dveViewDot) * dveSSSdepth * 0.15;
-  finalDiffuse.rgb *= 1.0 - dveRefrDepth;
-
-  // --- Caustics ---
-  vec2 dveCaustUV = vPositionW.xz * 0.15 + vec2(dve_time * 0.04, dve_time * 0.03);
-  float dveCaust = dveNoise3(vec3(dveCaustUV * 5.0, dve_time * 0.5));
-  dveCaust = pow(dveCaust, 2.8) * 1.6;
-  float dveCaustMask = dveSSSthickness * dveViewDot;
-  finalDiffuse.rgb += vec3(0.06, 0.1, 0.12) * dveCaust * dveCaustMask;
-}
-#endif
-`
-                : "";
             return {
                 CUSTOM_FRAGMENT_DEFINITIONS: /*glsl*/ `
 #ifdef  DVE_${this.name}
@@ -4673,7 +7629,6 @@ ${enablePOM ? `
 }
 #endif` : ""}
 
-#ifndef  DVE_dve_liquid
 vec4 voxelBaseColor = texture(dve_voxel, vec3(dveBaseUV + dvePOMDelta, dveTextureLayer));
 if (dveOverlayTextureIndex.x > 0.) {
   vec4 oRGB = texture(dve_voxel, vec3(dveBaseUV + dvePOMDelta, dveOverlayTextureIndex.x));
@@ -4712,45 +7667,6 @@ vec3 dveSnowColor = vec3(0.92, 0.94, 0.98);
 voxelBaseColor.rgb = mix(voxelBaseColor.rgb, dveSnowColor, dveSnowMask * 0.85);
 surfaceAlbedo = toLinearSpace(vec3(voxelBaseColor.r, voxelBaseColor.g, voxelBaseColor.b));
 alpha *= voxelBaseColor.a;
-#endif
-
-#ifdef  DVE_dve_liquid
-vec4 dveLiquidSample = texture(dve_voxel, vec3(dveBaseUV, dveTextureLayer));
-if (dveOverlayTextureIndex.x > 0.) {
-  vec4 oRGB = texture(dve_voxel, vec3(dveBaseUV, dveOverlayTextureIndex.x));
-  if (oRGB.a > 0.5) dveLiquidSample = oRGB;
-}
-// Dual-normal scrolling for wave detail
-float dveLiquidTime = dve_time * 0.42;
-vec2 dveWaterUV1 = vPositionW.xz * 0.08 + vec2(dveLiquidTime * 0.045, dveLiquidTime * 0.03);
-vec2 dveWaterUV2 = vPositionW.xz * 0.12 + vec2(-dveLiquidTime * 0.035, dveLiquidTime * 0.05);
-float dveWaveN1 = dveNoise3(vec3(dveWaterUV1 * 8.0, dveLiquidTime * 0.5)) * 2.0 - 1.0;
-float dveWaveN2 = dveNoise3(vec3(dveWaterUV2 * 6.0, dveLiquidTime * 0.38 + 5.0)) * 2.0 - 1.0;
-float dveDualWave = (dveWaveN1 + dveWaveN2) * 0.5;
-// Simple world-Y absorption tinting
-float dveWaterDepthFactor = clamp((64.0 - vPositionW.y) * 0.02, 0.0, 1.0);
-vec3 dveShallowColor = vec3(0.22, 0.52, 0.72);
-vec3 dveDeepColor = vec3(0.06, 0.18, 0.34);
-vec3 dveAbsorptionColor = mix(dveShallowColor, dveDeepColor, dveWaterDepthFactor);
-vec3 dveLiquidColor = mix(dveLiquidSample.rgb * vec3(0.3, 0.6, 0.82), dveAbsorptionColor, 0.6);
-float dveShimmer = dveDualWave * 0.028 + 0.016;
-dveLiquidColor += vec3(dveShimmer * 0.2, dveShimmer * 0.3, dveShimmer * 0.4);
-
-// Keep liquid alpha stable. The previous shore fade compared a normalized depth
-// texture sample against view-space Z, which produced fast-moving false holes.
-float dveCrestLight = max(dveDualWave, 0.0);
-dveLiquidColor = mix(
-  dveLiquidColor,
-  vec3(0.82, 0.9, 0.98),
-  dveCrestLight * 0.14
-);
-
-vec4 voxelBaseColor = vec4(dveLiquidColor, 1.0);
-surfaceAlbedo = toLinearSpace(voxelBaseColor.rgb);
-alpha = ${benchmarkPreset === "material-import" ? "1.0" : "0.82"};
-
-
-#endif
 `,
                 CUSTOM_FRAGMENT_UPDATE_MICROSURFACE: /*glsl*/ `
 ${wetnessMicroSurfaceCode}
@@ -4758,7 +7674,6 @@ ${heightGradientMicroSurfaceCode}
 ${importedMaterialMicroSurfaceCode}
 // R15: Snow microsurface — snow is glossy/icy on top surfaces at altitude
 #ifdef  DVE_${this.name}
-#ifndef  DVE_dve_liquid
 {
   vec3 dveSnowNW = normalize(vNormalW);
   float dveSnowTop = smoothstep(0.45, 0.8, dveSnowNW.y);
@@ -4769,12 +7684,10 @@ ${importedMaterialMicroSurfaceCode}
   microSurface = mix(microSurface, 0.88, dveSnowM * 0.7);
 }
 #endif
-#endif
 `,
                 CUSTOM_FRAGMENT_BEFORE_LIGHTS: /*glsl*/ `
 ${importedMaterialBeforeLightsCode}
 #ifdef DVE_${this.name}
-#ifndef DVE_dve_liquid
 // SE-01: Screen-space edge normal softening via dFdx/dFdy reconstruction.
 // At flat face interiors the derivative normal matches the geometry normal → edgeFactor ≈ 0 → no change.
 // At edge pixels where the hardware 2×2 derivative quad spans two adjacent face orientations,
@@ -4799,17 +7712,6 @@ ${importedMaterialBeforeLightsCode}
   // Specular occlusion removed to avoid GLSL compile error; edge normal softening still active above.
 }
 #endif
-#endif
-#ifdef DVE_dve_liquid
-{
-  float dveLiquidTimeBL = dve_time * 0.42;
-  vec2 dveBL_uv1 = vPositionW.xz * 0.08 + vec2(dveLiquidTimeBL * 0.045, dveLiquidTimeBL * 0.03);
-  vec2 dveBL_uv2 = vPositionW.xz * 0.12 + vec2(-dveLiquidTimeBL * 0.035, dveLiquidTimeBL * 0.05);
-  float dveBL_n1 = dveNoise3(vec3(dveBL_uv1 * 8.0, dveLiquidTimeBL * 0.5)) * 2.0 - 1.0;
-  float dveBL_n2 = dveNoise3(vec3(dveBL_uv2 * 6.0, dveLiquidTimeBL * 0.38 + 5.0)) * 2.0 - 1.0;
-  normalW = normalize(normalW + vec3(dveBL_n1 * 0.075, 0.0, dveBL_n2 * 0.075));
-}
-#endif
 `,
                 /* "!finalIrradiance\\*\\=surfaceAlbedo.rgb;":
         `finalIrradiance*=surfaceAlbedo.rgb;\nfinalIrradiance = vec3(VOXEL[2].rgb ) ;`, */
@@ -4818,12 +7720,10 @@ ${importedMaterialBeforeLightsCode}
 finalDiffuse.rgb += .01;
       ${voxelLightFinalCode}
 ${wetnessFinalCode}
-${liquidSSSCode}
 #endif
 `,
                 CUSTOM_FRAGMENT_MAIN_END: /*glsl*/ `
 #ifdef  DVE_${this.name}
-
 if (glFragColor.a < 0.05) {
   discard;
 }
@@ -4838,11 +7738,665 @@ if (glFragColor.a < 0.05) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts"
-/*!********************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts ***!
-  \********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/DVEWaterMaterialPlugin.js"
+/*!*********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/DVEWaterMaterialPlugin.js ***!
+  \*********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DVEWaterMaterialPlugin: () => (/* binding */ DVEWaterMaterialPlugin)
+/* harmony export */ });
+/* harmony import */ var _babylonjs_core_Materials_materialPluginBase__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/materialPluginBase */ "../../node_modules/@babylonjs/core/Materials/materialPluginBase.js");
+/* harmony import */ var _DepthTextureBinding__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DepthTextureBinding */ "../../packages/vlox-babylon/dist/Matereials/PBR/DepthTextureBinding.js");
+
+
+class DVEWaterMaterialPlugin extends _babylonjs_core_Materials_materialPluginBase__WEBPACK_IMPORTED_MODULE_0__.MaterialPluginBase {
+    dveMaterial;
+    onUBSet;
+    uniformBuffer;
+    static frameTimes = new WeakMap();
+    id = crypto.randomUUID();
+    constructor(material, name, dveMaterial, onUBSet) {
+        super(material, name, 21, {
+            [`DVE_${name}`]: true,
+        });
+        this.dveMaterial = dveMaterial;
+        this.onUBSet = onUBSet;
+        this._enable(true);
+    }
+    hasTexture(texture) {
+        for (const [, activeTexture] of this.dveMaterial.textures) {
+            if (activeTexture === texture) {
+                return true;
+            }
+        }
+        return false;
+    }
+    getActiveTextures(activeTextures) {
+        for (const [, texture] of this.dveMaterial.textures) {
+            activeTextures.push(texture);
+        }
+        return activeTextures;
+    }
+    prepareDefines(defines) {
+        defines[`DVE_${this.name}`] = true;
+        defines.UV1 = true;
+        defines.NORMAL = true;
+    }
+    getClassName() {
+        return "DVEWaterMaterialPlugin";
+    }
+    getSamplers(samplers) {
+        samplers.push("dve_voxel", "dve_voxel_animation", "dve_water_normal", "dve_water_foam", "dve_depthTexture");
+    }
+    getAttributes(attributes) {
+        attributes.push("textureIndex", "uv", "worldContext", "metadata", "phNormalized", "subdivAO");
+    }
+    getUniforms() {
+        return {
+            ubo: [
+                { name: "dve_voxel_animation_size" },
+                { name: "dve_time" },
+                { name: "dve_cameraNearFar", size: 2 },
+                { name: "dve_screenSize", size: 2 },
+            ],
+        };
+    }
+    bindForSubMesh(uniformBuffer, scene, engine) {
+        this.bindResources(uniformBuffer, scene);
+    }
+    hardBindForSubMesh(uniformBuffer, scene, engine) {
+        this.bindResources(uniformBuffer, scene);
+    }
+    isReadyForSubMesh() {
+        for (const [, texture] of this.dveMaterial.textures) {
+            if (!texture || !texture.isReady()) {
+                return false;
+            }
+        }
+        return true;
+    }
+    bindResources(uniformBuffer, scene) {
+        if (!this.uniformBuffer) {
+            this.uniformBuffer = uniformBuffer;
+            this.onUBSet(uniformBuffer);
+        }
+        const effect = this._material.getEffect();
+        if (!effect)
+            return;
+        for (const [samplerId, texture] of this.dveMaterial.textures) {
+            effect.setTexture(samplerId, texture);
+        }
+        for (const [uniformId, size] of this.dveMaterial.animationSizes) {
+            effect.setInt(uniformId, size);
+        }
+        if (scene) {
+            const frameId = scene.getFrameId();
+            let frameTime = DVEWaterMaterialPlugin.frameTimes.get(scene);
+            if (!frameTime || frameTime.frameId !== frameId) {
+                frameTime = { frameId, time: performance.now() * 0.001 };
+                DVEWaterMaterialPlugin.frameTimes.set(scene, frameTime);
+            }
+            effect.setFloat("dve_time", frameTime.time);
+        }
+        else {
+            effect.setFloat("dve_time", performance.now() * 0.001);
+        }
+        const depthBinding = (0,_DepthTextureBinding__WEBPACK_IMPORTED_MODULE_1__.getDepthTextureBinding)(this._material, scene);
+        effect.setTexture("dve_depthTexture", depthBinding.depthTexture);
+        effect.setFloat2("dve_cameraNearFar", depthBinding.near, depthBinding.far);
+        effect.setFloat2("dve_screenSize", depthBinding.screenWidth, depthBinding.screenHeight);
+    }
+    getCustomCode(shaderType) {
+        const textures = /* glsl */ `
+uniform sampler2DArray dve_voxel;
+uniform highp usampler2D dve_voxel_animation;
+uniform highp int dve_voxel_animation_size;
+uniform sampler2D dve_water_normal;
+uniform sampler2D dve_water_foam;
+uniform sampler2D dve_depthTexture;
+uniform vec2 dve_cameraNearFar;
+uniform vec2 dve_screenSize;
+`;
+        const varying = /* glsl */ `
+varying vec2 dveBaseUV;
+varying float dveTextureLayer;
+varying vec4 dveOverlayTextureIndex;
+varying vec3 dveWorldContext;
+varying vec4 dveWaterFlowData;
+varying float dveShoreDistanceNormalized;
+varying float dveStableWaterSurfaceY;
+`;
+        const attributes = /* glsl */ `
+attribute vec3 textureIndex;
+attribute vec3 worldContext;
+attribute vec4 metadata;
+attribute float phNormalized;
+attribute float subdivAO;
+`;
+        const functions = /* glsl */ `
+const uint dveTextureIndexMask = uint(0xffff);
+const uint dveSecondaryTextureIndex = uint(0x10);
+const float DVE_SHORE_MOTION_DAMPING_START = 0.16;
+const float DVE_SHORE_MOTION_DAMPING_END = 0.58;
+const float DVE_SHALLOW_CLARITY_START = 0.02;
+const float DVE_SHALLOW_CLARITY_END = 0.38;
+const float DVE_FOAM_BAND_START = 0.18;
+const float DVE_FOAM_BAND_END = 0.68;
+const float DVE_FOAM_BAND_FADE_START = 0.78;
+const float DVE_FOAM_BAND_FADE_END = 0.985;
+const float DVE_FOAM_EDGE_START = 0.16;
+const float DVE_FOAM_EDGE_END = 0.52;
+const float DVE_BANK_DAMPING_START = 0.18;
+const float DVE_BANK_DAMPING_END = 0.82;
+
+float dveGetLargeScaleWaterVariation(vec2 positionXZ) {
+  float primary = sin(dot(positionXZ, vec2(0.031, 0.021)) + sin(positionXZ.x * 0.009 - positionXZ.y * 0.013) * 1.4);
+  float secondary = cos(dot(positionXZ, vec2(-0.018, 0.027)) - cos(positionXZ.x * 0.006 + positionXZ.y * 0.01) * 1.1);
+  float tertiary = sin(dot(positionXZ, vec2(0.011, -0.008)) + 1.7);
+  return clamp(primary * 0.28 + secondary * 0.22 + tertiary * 0.14 + 0.5, 0.0, 1.0);
+}
+
+vec2 dveGetWaterPatternWarp(vec2 positionXZ) {
+  float warpX = sin(dot(positionXZ, vec2(0.014, 0.019)) + 0.7) + cos(dot(positionXZ, vec2(-0.009, 0.013)) - 1.1);
+  float warpY = cos(dot(positionXZ, vec2(0.012, -0.016)) - 0.5) - sin(dot(positionXZ, vec2(0.01, 0.007)) + 1.3);
+  return vec2(warpX, warpY) * 0.5;
+}
+
+float dveGetSoftWaterContextValue(float value, float macroVariation, float detailSample, float strength) {
+  float centeredMacro = macroVariation - 0.5;
+  float centeredDetail = detailSample - 0.5;
+  float perturbed = clamp(value + centeredMacro * strength + centeredDetail * strength * 0.55, 0.0, 1.0);
+  return clamp(mix(value, perturbed, 0.46), 0.0, 1.0);
+}
+
+float dveGetTextureIndex(int index) {
+  uint tInt = texelFetch(
+    dve_voxel_animation,
+    ivec2(index % dve_voxel_animation_size, index / dve_voxel_animation_size),
+    0
+  ).r;
+  if (tInt == 0u) return float(index);
+  return float(tInt);
+}
+
+float dveWaterFresnel(float viewDot, float power) {
+  return pow(clamp(1.0 - viewDot, 0.0, 1.0), power);
+}
+
+float dveGetWaterFresnelResponse(float waterViewDot) {
+  return dveWaterFresnel(waterViewDot, 5.0);
+}
+
+vec3 dveGetWaterNormal(vec3 normalW) {
+  return normalize(normalW);
+}
+
+vec3 dveGetWaterViewDirection(vec3 eyePosition, vec3 positionW) {
+  return normalize(eyePosition - positionW);
+}
+
+float dveGetWaterViewDot(vec3 waterNormal, vec3 waterViewDir) {
+  return clamp(abs(dot(waterNormal, waterViewDir)), 0.0, 1.0);
+}
+
+float dveGetUnderwaterFactor(vec3 eyePosition, float stableSurfaceY) {
+  if (stableSurfaceY < 0.0) return 0.0;
+  return smoothstep(0.12, 1.75, max(stableSurfaceY - eyePosition.y, 0.0));
+}
+
+float dveGetWaterFacing(vec3 waterNormal) {
+  return clamp(waterNormal.y * 0.5 + 0.5, 0.0, 1.0);
+}
+
+float dveLinearizeDepth(float depthSample, vec2 nearFar) {
+  float z = depthSample * 2.0 - 1.0;
+  return (2.0 * nearFar.x * nearFar.y) / max(nearFar.y + nearFar.x - z * (nearFar.y - nearFar.x), 0.0001);
+}
+
+vec3 dveClampWorldContextValues(vec3 worldContext) {
+  return clamp(worldContext, vec3(0.0), vec3(1.0));
+}
+
+float dveGetShoreDistanceNormalized(float shoreDistanceNormalized) {
+  return clamp(shoreDistanceNormalized, 0.0, 1.0);
+}
+
+float dveGetShorelineBand(float shoreFactor, float shoreDistanceNormalized) {
+  return clamp(max(shoreFactor, 1.0 - shoreDistanceNormalized), 0.0, 1.0);
+}
+
+float dveGetShoreMotionDamping(float shoreDistanceNormalized) {
+  return smoothstep(
+    DVE_SHORE_MOTION_DAMPING_START,
+    DVE_SHORE_MOTION_DAMPING_END,
+    shoreDistanceNormalized
+  );
+}
+
+float dveGetWaveAttenuation(float shoreFactor, float boundaryFactor) {
+  return clamp((1.0 - shoreFactor) * (0.5 + boundaryFactor * 0.5), 0.0, 1.0);
+}
+
+float dveGetBankWaveDamping(float shorelineBand, float shoreDistanceNormalized) {
+  float bankFactor = clamp(shorelineBand * 0.72 + (1.0 - shoreDistanceNormalized) * 0.28, 0.0, 1.0);
+  return 1.0 - smoothstep(DVE_BANK_DAMPING_START, DVE_BANK_DAMPING_END, bankFactor) * 0.86;
+}
+
+float dveGetClassWaveScale(vec3 classWeights) {
+  return classWeights.x * 0.68 + classWeights.y * 0.42 + classWeights.z * 1.08;
+}
+
+float dveGetClassDirectionalScale(vec3 classWeights) {
+  return classWeights.x * 1.15 + classWeights.y * 0.42 + classWeights.z * 0.16;
+}
+
+float dveGetClassLateralScale(vec3 classWeights) {
+  return classWeights.x * 0.05 + classWeights.y * 0.18 + classWeights.z * 0.62;
+}
+
+vec3 dveGetClassTint(vec3 classWeights) {
+  return
+    classWeights.x * vec3(0.9, 1.0, 0.92) +
+    classWeights.y * vec3(0.98, 1.0, 1.02) +
+    classWeights.z * vec3(0.88, 0.97, 1.12);
+}
+
+float dveGetClassCalmness(vec3 classWeights) {
+  return classWeights.x * 0.02 + classWeights.y * 0.24 + classWeights.z * 0.06;
+}
+
+float dveGetClassFoamResponse(vec3 classWeights) {
+  return classWeights.x * 0.9 + classWeights.y * 0.45 + classWeights.z * 1.14;
+}
+
+vec3 dveGetClassSurfacePreset(vec3 classWeights) {
+  vec3 riverPreset = vec3(0.26, 0.105, -0.024);
+  vec3 lakePreset = vec3(0.2, 0.082, 0.036);
+  vec3 seaPreset = vec3(0.6, 0.26, 0.018);
+  return riverPreset * classWeights.x + lakePreset * classWeights.y + seaPreset * classWeights.z;
+}
+
+float dveGetWaveResponse(
+  float shoreFactor,
+  float boundaryFactor,
+  float shoreDistanceNormalized,
+  vec3 classWeights
+) {
+  float shoreMotionDamping = dveGetShoreMotionDamping(shoreDistanceNormalized);
+  float shorelineBand = dveGetShorelineBand(shoreFactor, shoreDistanceNormalized);
+  float bankWaveDamping = dveGetBankWaveDamping(shorelineBand, shoreDistanceNormalized);
+  float classWaveScale = dveGetClassWaveScale(classWeights);
+  return dveGetWaveAttenuation(shoreFactor, boundaryFactor) * mix(0.12, 1.0, shoreMotionDamping) * bankWaveDamping * classWaveScale;
+}
+
+vec2 dveGetMacroMotion(float time, float waveAttenuation) {
+  return vec2(0.006, 0.003) * time * mix(0.12, 0.45, waveAttenuation);
+}
+
+vec2 dveGetMicroMotion(float time, float waveAttenuation) {
+  return vec2(-0.024, 0.017) * time * mix(0.18, 0.78, waveAttenuation);
+}
+
+vec2 dveGetFoamMotion(float time, float waveAttenuation) {
+  return vec2(0.012, -0.007) * time * mix(0.12, 0.48, waveAttenuation);
+}
+
+float dveGetClassLocalShimmerScale(vec3 classWeights) {
+  return classWeights.x * 0.012 + classWeights.y * 0.003 + classWeights.z * 0.009;
+}
+
+vec2 dveGetFlowDirection(vec4 flowData) {
+  float len = length(flowData.xy);
+  if (len <= 0.0001) return vec2(0.0, 1.0);
+  return flowData.xy / len;
+}
+
+float dveGetFlowStrength(vec4 flowData) {
+  return clamp(flowData.z, 0.0, 1.0);
+}
+
+vec3 dveGetWaterClassWeights(float classValue) {
+  float river = 1.0 - smoothstep(0.08, 0.3, classValue);
+  float sea = smoothstep(0.58, 0.82, classValue);
+  float lake = clamp(1.0 - river - sea, 0.0, 1.0);
+  return vec3(river, lake, sea);
+}
+
+vec2 dveGetPerpendicular(vec2 direction) {
+  return vec2(-direction.y, direction.x);
+}
+
+vec2 dveGetDirectionalMotion(
+  vec2 flowDirection,
+  float flowStrength,
+  vec3 classWeights,
+  float time,
+  float speed,
+  float lateralScale,
+  float waveAttenuation
+) {
+  float directionalBias = dveGetClassDirectionalScale(classWeights);
+  float effectiveStrength = flowStrength * directionalBias * mix(0.25, 1.0, waveAttenuation);
+  vec2 lateral = dveGetPerpendicular(flowDirection);
+  return (
+    flowDirection * speed +
+    lateral * speed * lateralScale * dveGetClassLateralScale(classWeights)
+  ) * time * effectiveStrength;
+}
+
+float dveGetLocalShimmerPattern(vec2 positionXZ, vec2 flowDirection, float time) {
+  vec2 lateral = dveGetPerpendicular(flowDirection);
+  float primary = sin(dot(positionXZ, flowDirection * 8.0 + lateral * 3.0) + time * 0.9);
+  float secondary = cos(dot(positionXZ, lateral * 10.0 - flowDirection * 2.0) - time * 0.65);
+  return (primary * 0.6 + secondary * 0.4) * 0.5 + 0.5;
+}
+`;
+        if (shaderType === "vertex") {
+            const code = {
+                CUSTOM_VERTEX_DEFINITIONS: /* glsl */ `
+#ifdef DVE_${this.name}
+uniform highp usampler2D dve_voxel_animation;
+uniform highp int dve_voxel_animation_size;
+${attributes}
+${varying}
+${functions}
+#endif
+`,
+                CUSTOM_VERTEX_MAIN_BEGIN: /* glsl */ `
+#ifdef DVE_${this.name}
+dveBaseUV = uv;
+dveTextureLayer = dveGetTextureIndex(int(uint(textureIndex.x) & dveTextureIndexMask));
+dveOverlayTextureIndex.x = dveGetTextureIndex(int((uint(textureIndex.x) >> dveSecondaryTextureIndex) & dveTextureIndexMask));
+dveOverlayTextureIndex.y = dveGetTextureIndex(int(uint(textureIndex.y) & dveTextureIndexMask));
+dveOverlayTextureIndex.z = dveGetTextureIndex(int((uint(textureIndex.y) >> dveSecondaryTextureIndex) & dveTextureIndexMask));
+dveOverlayTextureIndex.w = dveGetTextureIndex(int(uint(textureIndex.z) & dveTextureIndexMask));
+dveWorldContext = worldContext;
+dveWaterFlowData = metadata;
+dveShoreDistanceNormalized = phNormalized;
+dveStableWaterSurfaceY = subdivAO;
+#endif
+`,
+            };
+            return code;
+        }
+        if (shaderType === "fragment") {
+            const code = {
+                CUSTOM_FRAGMENT_DEFINITIONS: /* glsl */ `
+#ifdef DVE_${this.name}
+precision highp sampler2DArray;
+uniform float dve_time;
+${textures}
+${varying}
+${functions}
+#endif
+`,
+                CUSTOM_FRAGMENT_UPDATE_ALBEDO: /* glsl */ `
+#ifdef DVE_${this.name}
+vec4 dveLiquidSample = texture(dve_voxel, vec3(dveBaseUV, dveTextureLayer));
+if (dveOverlayTextureIndex.x > 0.) {
+  vec4 oRGB = texture(dve_voxel, vec3(dveBaseUV, dveOverlayTextureIndex.x));
+  if (oRGB.a > 0.5) dveLiquidSample = oRGB;
+}
+vec3 dveWaterNormal = dveGetWaterNormal(vNormalW);
+vec3 dveWaterViewDir = dveGetWaterViewDirection(vEyePosition.xyz, vPositionW);
+float dveWaterViewDot = dveGetWaterViewDot(dveWaterNormal, dveWaterViewDir);
+float dveUnderwaterFactor = dveGetUnderwaterFactor(vEyePosition.xyz, dveStableWaterSurfaceY);
+vec3 dveUnderwaterNormal = normalize(mix(dveWaterNormal, vec3(0.0, -1.0, 0.0), dveUnderwaterFactor * 0.96));
+dveWaterNormal = dveUnderwaterNormal;
+dveWaterViewDot = dveGetWaterViewDot(dveWaterNormal, dveWaterViewDir);
+dveWaterViewDot = max(dveWaterViewDot, dveUnderwaterFactor * 0.18);
+float dveWaterFacing = dveGetWaterFacing(dveWaterNormal);
+vec3 dveContext = dveClampWorldContextValues(dveWorldContext);
+float dveFillFactor = dveContext.x;
+float dveShoreFactor = dveContext.y;
+float dveShoreDistanceFactor = dveGetShoreDistanceNormalized(dveShoreDistanceNormalized);
+float dveShorelineBand = dveGetShorelineBand(dveShoreFactor, dveShoreDistanceFactor);
+float dveOpenWaterFactor = 1.0 - dveShoreFactor;
+float dveBoundaryFactor = dveContext.z;
+vec2 dveFlowDirection = dveGetFlowDirection(dveWaterFlowData);
+float dveFlowStrength = dveGetFlowStrength(dveWaterFlowData);
+vec3 dveWaterClassWeights = dveGetWaterClassWeights(clamp(dveWaterFlowData.w, 0.0, 1.0));
+float dveWaveAttenuation = dveGetWaveResponse(dveShoreFactor, dveBoundaryFactor, dveShoreDistanceFactor, dveWaterClassWeights);
+float dveBankWaveDamping = dveGetBankWaveDamping(dveShorelineBand, dveShoreDistanceFactor);
+float dveFresnel = dveGetWaterFresnelResponse(dveWaterViewDot);
+float dveUnderwaterFresnel = mix(dveFresnel, dveFresnel * 0.12, dveUnderwaterFactor);
+float dveMacroVariation = dveGetLargeScaleWaterVariation(vPositionW.xz);
+vec2 dvePatternWarp = dveGetWaterPatternWarp(vPositionW.xz) * mix(0.2, 0.55, dveWaveAttenuation);
+vec2 dveStaticWaterUV = (
+  vPositionW.xz * 0.035 +
+  dvePatternWarp * 0.12 +
+  dveGetFoamMotion(dve_time, dveWaveAttenuation) +
+  dveGetDirectionalMotion(dveFlowDirection, dveFlowStrength, dveWaterClassWeights, dve_time, 0.016, 0.35, dveWaveAttenuation)
+);
+vec2 dveScreenUV = clamp(gl_FragCoord.xy / max(dve_screenSize, vec2(1.0)), vec2(0.001), vec2(0.999));
+vec2 dveRefractOffset = vec2(dveWaterNormal.x, -dveWaterNormal.z) * 0.012 * (1.0 - dveWaterViewDot);
+float dveSceneDepthRaw = texture(dve_depthTexture, clamp(dveScreenUV + dveRefractOffset, vec2(0.001), vec2(0.999))).r;
+float dveWaterDepthRaw = gl_FragCoord.z;
+float dveSceneDepthLinear = dveLinearizeDepth(dveSceneDepthRaw, dve_cameraNearFar);
+float dveWaterDepthLinear = dveLinearizeDepth(dveWaterDepthRaw, dve_cameraNearFar);
+float dveWaterThickness = max(dveSceneDepthLinear - dveWaterDepthLinear, 0.0);
+float dveThicknessFactor = clamp(dveWaterThickness * 0.1, 0.0, 1.0);
+float dveWaterDepthFactor = clamp(max((64.0 - vPositionW.y) * 0.024, dveThicknessFactor * 1.05), 0.0, 1.0);
+float dveShallowClarity = 1.0 - smoothstep(
+  DVE_SHALLOW_CLARITY_START,
+  DVE_SHALLOW_CLARITY_END,
+  dveThicknessFactor
+);
+float dveRefractionDarkening = (1.0 - dveWaterViewDot) * (0.14 + dveThicknessFactor * 0.42) * mix(1.0, 0.82, dveUnderwaterFactor);
+float dveFoamMask = texture(dve_water_foam, dveStaticWaterUV * mix(1.4, 2.2, dveWaveAttenuation)).r;
+float dveSoftFillFactor = dveGetSoftWaterContextValue(dveFillFactor, dveMacroVariation, dveFoamMask, 0.16);
+float dveSoftBoundaryFactor = dveGetSoftWaterContextValue(dveBoundaryFactor, dveMacroVariation, dveFoamMask, 0.22);
+float dveFoamBand = smoothstep(DVE_FOAM_BAND_START, DVE_FOAM_BAND_END, dveShorelineBand) * (
+  1.0 - smoothstep(DVE_FOAM_BAND_FADE_START, DVE_FOAM_BAND_FADE_END, dveShoreDistanceFactor)
+);
+float dveOrganicFoamBand = clamp(dveFoamBand * (0.84 + dveMacroVariation * 0.24), 0.0, 1.0);
+float dveSoftShorelineBand = clamp(mix(dveShorelineBand, dveOrganicFoamBand, 0.62), 0.0, 1.0);
+float dveFoamEdge = smoothstep(DVE_FOAM_EDGE_START, DVE_FOAM_EDGE_END, 1.0 - dveSoftBoundaryFactor);
+float dveCoastalFoam = dveFoamMask * clamp((dveOrganicFoamBand * 0.9 + dveFoamEdge * 0.22 + dveMacroVariation * 0.08) * dveGetClassFoamResponse(dveWaterClassWeights), 0.0, 1.0) * mix(1.0, 0.68, 1.0 - dveBankWaveDamping);
+float dveOrganicShoreline = clamp(dveSoftShorelineBand * (0.8 + dveMacroVariation * 0.16) + dveFoamMask * 0.05, 0.0, 1.0);
+float dveShallowBreakup = clamp(dveShallowClarity * 0.36 + dveOrganicShoreline * 0.22 + dveMacroVariation * 0.18 + (1.0 - dveSoftFillFactor) * 0.035, 0.0, 1.0);
+vec3 dveShallowColor = vec3(0.34, 0.74, 0.95);
+vec3 dveMidColor = vec3(0.1, 0.34, 0.62);
+vec3 dveDeepColor = vec3(0.02, 0.09, 0.24);
+vec3 dveReflectionColor = vec3(0.8, 0.9, 1.0);
+float dveDepthToDeep = clamp(dveWaterDepthFactor * 0.9 + dveOpenWaterFactor * 0.24 - dveShallowClarity * 0.08, 0.0, 1.0);
+vec3 dveAbsorptionColor = mix(dveShallowColor, dveMidColor, smoothstep(0.0, 0.45, dveDepthToDeep));
+dveAbsorptionColor = mix(dveAbsorptionColor, dveDeepColor, smoothstep(0.38, 1.0, dveDepthToDeep));
+vec3 dveClassTint = dveGetClassTint(dveWaterClassWeights);
+float dveClassCalmness = dveGetClassCalmness(dveWaterClassWeights);
+vec3 dveTransmissionColor = mix(dveAbsorptionColor, vec3(0.58, 0.89, 1.0), dveOrganicShoreline * 0.12 + dveWaterFacing * 0.06 + dveShallowClarity * 0.22 + dveMacroVariation * 0.09 + dveSoftFillFactor * 0.015);
+vec3 dveTransmissionBase = dveTransmissionColor;
+dveTransmissionColor = dveTransmissionBase * dveClassTint;
+vec3 dveShallowBreakupTint = mix(vec3(0.8, 0.95, 1.01), vec3(1.06, 1.1, 1.15), dveFoamMask);
+vec3 dveShallowBreakupColor = dveTransmissionColor * dveShallowBreakupTint;
+vec3 dveReflectiveLift = mix(dveReflectionColor, vec3(0.96, 0.98, 1.0), dveUnderwaterFresnel * 0.76 + dveSoftFillFactor * 0.03 + dveWaterClassWeights.z * 0.06);
+vec3 dveLiquidColor = mix(dveTransmissionColor, dveReflectiveLift, 0.11 + dveUnderwaterFresnel * 0.42 + dveWaterClassWeights.z * 0.08 - dveWaterClassWeights.x * 0.06 - dveUnderwaterFactor * 0.09);
+dveLiquidColor = mix(dveLiquidColor, dveShallowBreakupColor, dveShallowBreakup * 0.22);
+dveLiquidColor = mix(dveLiquidColor, vec3(0.95, 0.98, 1.0), dveCoastalFoam * 0.32);
+dveLiquidColor = mix(dveLiquidColor, dveLiquidColor * vec3(0.985, 0.995, 1.01), dveMacroVariation * 0.08);
+dveLiquidColor = mix(dveLiquidColor, dveLiquidColor * vec3(0.978, 0.989, 1.0), (1.0 - dveSoftFillFactor) * 0.03);
+dveLiquidColor = mix(dveLiquidColor, dveLiquidColor * vec3(1.015, 1.02, 1.03), max(dveWaveAttenuation * 0.05 + dveFoamMask * 0.028 - dveClassCalmness, 0.0));
+dveLiquidColor *= 1.0 - dveRefractionDarkening;
+dveLiquidColor = mix(dveLiquidColor, dveLiquidColor * vec3(0.972, 0.989, 1.02), dveSoftBoundaryFactor * 0.045);
+dveLiquidColor = mix(dveLiquidColor, dveLiquidColor * vec3(1.07, 1.1, 1.16), dveShallowBreakup * (0.18 + dveBankWaveDamping * 0.08));
+dveLiquidColor *= mix(vec3(0.9, 0.94, 0.98), vec3(1.0), dveWaterFacing * 0.6 + dveUnderwaterFresnel * 0.2);
+surfaceAlbedo = toLinearSpace(dveLiquidColor);
+alpha = 1.0;
+#endif
+`,
+                CUSTOM_FRAGMENT_UPDATE_MICROSURFACE: /* glsl */ `
+#ifdef DVE_${this.name}
+vec3 dveWaterNormal = dveGetWaterNormal(vNormalW);
+vec3 dveWaterViewDir = dveGetWaterViewDirection(vEyePosition.xyz, vPositionW);
+float dveWaterViewDot = dveGetWaterViewDot(dveWaterNormal, dveWaterViewDir);
+float dveUnderwaterFactor = dveGetUnderwaterFactor(vEyePosition.xyz, dveStableWaterSurfaceY);
+vec3 dveUnderwaterNormal = normalize(mix(dveWaterNormal, vec3(0.0, -1.0, 0.0), dveUnderwaterFactor * 0.96));
+dveWaterNormal = dveUnderwaterNormal;
+dveWaterViewDot = dveGetWaterViewDot(dveWaterNormal, dveWaterViewDir);
+dveWaterViewDot = max(dveWaterViewDot, dveUnderwaterFactor * 0.18);
+vec3 dveContext = dveClampWorldContextValues(dveWorldContext);
+float dveFillFactor = dveContext.x;
+float dveShoreFactor = dveContext.y;
+float dveShoreDistanceFactor = dveGetShoreDistanceNormalized(dveShoreDistanceNormalized);
+float dveShorelineBand = dveGetShorelineBand(dveShoreFactor, dveShoreDistanceFactor);
+float dveBoundaryFactor = dveContext.z;
+vec3 dveWaterClassWeights = dveGetWaterClassWeights(clamp(dveWaterFlowData.w, 0.0, 1.0));
+vec3 dveClassSurfacePreset = dveGetClassSurfacePreset(dveWaterClassWeights);
+float dveWaveAttenuation = dveGetWaveResponse(dveShoreFactor, dveBoundaryFactor, dveShoreDistanceFactor, dveWaterClassWeights);
+float dveFresnel = dveGetWaterFresnelResponse(dveWaterViewDot);
+float dveUnderwaterFresnel = mix(dveFresnel, dveFresnel * 0.1, dveUnderwaterFactor);
+float dveMacroVariation = dveGetLargeScaleWaterVariation(vPositionW.xz);
+vec2 dveGlossWarp = dveGetWaterPatternWarp(vPositionW.xz) * mix(0.12, 0.38, dveWaveAttenuation);
+float dveContextMask = texture(dve_water_foam, vPositionW.xz * 0.028 + dveGlossWarp * 0.08).r;
+float dveSoftFillFactor = dveGetSoftWaterContextValue(dveFillFactor, dveMacroVariation, dveContextMask, 0.14);
+float dveSoftBoundaryFactor = dveGetSoftWaterContextValue(dveBoundaryFactor, dveMacroVariation, dveContextMask, 0.18);
+float dveSoftShorelineBand = clamp(mix(dveShorelineBand, dveShorelineBand * (0.82 + dveMacroVariation * 0.16) + dveContextMask * 0.04, 0.58), 0.0, 1.0);
+float dveMotionGloss = sin(dve_time * 0.65 + vPositionW.x * 0.035 + vPositionW.z * 0.028) * 0.5 + 0.5;
+float dveClassGlossBias = dveWaterClassWeights.y * 0.05 - dveWaterClassWeights.x * 0.04 + dveWaterClassWeights.z * 0.03;
+float dveLocalShimmer = dveGetLocalShimmerPattern(vPositionW.xz, dveGetFlowDirection(dveWaterFlowData), dve_time);
+float dveLocalShimmerStrength = dveGetClassLocalShimmerScale(dveWaterClassWeights) * mix(0.38, 1.0, dveGetFlowStrength(dveWaterFlowData)) * mix(0.42, 1.0, dveShoreDistanceFactor) * mix(0.65, 1.0, dveBoundaryFactor);
+microSurface = mix(0.88, 0.996, 0.33 + dveUnderwaterFresnel * 0.52 + dveSoftFillFactor * 0.04 - (1.0 - dveSoftBoundaryFactor) * 0.025 + dveMotionGloss * dveWaveAttenuation * 0.065 * (1.0 - dveUnderwaterFactor * 0.96) + dveClassGlossBias * (1.0 - dveUnderwaterFactor * 0.45) + dveClassSurfacePreset.z * (1.0 - dveUnderwaterFactor * 0.9) + dveLocalShimmer * dveLocalShimmerStrength * (1.0 - dveUnderwaterFactor * 0.97));
+microSurface = mix(microSurface, 0.9, dveUnderwaterFactor * 0.82);
+surfaceReflectivityColor = max(
+  surfaceReflectivityColor,
+  mix(vec3(0.035, 0.05, 0.07), vec3(0.16, 0.2, 0.25), dveUnderwaterFresnel * 0.56 + (1.0 - dveSoftShorelineBand) * 0.1 + dveSoftFillFactor * 0.03 + dveClassSurfacePreset.z * 0.58 * (1.0 - dveUnderwaterFactor * 0.9) + dveWaterClassWeights.z * 0.03 + max(dveLocalShimmer, 0.0) * dveLocalShimmerStrength * 0.92 * (1.0 - dveUnderwaterFactor * 0.97))
+);
+surfaceReflectivityColor = mix(surfaceReflectivityColor, vec3(0.04, 0.055, 0.07), dveUnderwaterFactor * 0.86);
+#endif
+`,
+                CUSTOM_FRAGMENT_BEFORE_LIGHTS: /* glsl */ `
+#ifdef DVE_${this.name}
+{
+  float dveUnderwaterFactor = dveGetUnderwaterFactor(vEyePosition.xyz, dveStableWaterSurfaceY);
+  vec3 dveContext = dveClampWorldContextValues(dveWorldContext);
+  float dveShoreDistanceFactor = dveGetShoreDistanceNormalized(dveShoreDistanceNormalized);
+  vec2 dveFlowDirection = dveGetFlowDirection(dveWaterFlowData);
+  float dveFlowStrength = dveGetFlowStrength(dveWaterFlowData);
+  vec3 dveWaterClassWeights = dveGetWaterClassWeights(clamp(dveWaterFlowData.w, 0.0, 1.0));
+  vec3 dveClassSurfacePreset = dveGetClassSurfacePreset(dveWaterClassWeights);
+  float dveWaveAttenuation = dveGetWaveResponse(dveContext.y, dveContext.z, dveShoreDistanceFactor, dveWaterClassWeights);
+  vec2 dvePatternWarp = dveGetWaterPatternWarp(vPositionW.xz) * mix(0.22, 0.7, dveWaveAttenuation);
+  vec2 dveMacroUV = (
+    vPositionW.xz * 0.012 +
+    vec2(0.17, 0.31) +
+    dvePatternWarp * 0.05 +
+    dveGetMacroMotion(dve_time, dveWaveAttenuation) +
+    dveGetDirectionalMotion(dveFlowDirection, dveFlowStrength, dveWaterClassWeights, dve_time, 0.006, 0.28, dveWaveAttenuation)
+  );
+  vec2 dveMicroUV = (
+    vPositionW.xz * 0.085 +
+    vec2(0.53, 0.11) +
+    dvePatternWarp * 0.2 +
+    dveGetMicroMotion(dve_time, dveWaveAttenuation) +
+    dveGetDirectionalMotion(dveFlowDirection, dveFlowStrength, dveWaterClassWeights, dve_time, 0.018, 0.12, dveWaveAttenuation)
+  );
+  vec3 dveMacroSample = texture(dve_water_normal, dveMacroUV).xyz * 2.0 - 1.0;
+  vec3 dveMicroSample = texture(dve_water_normal, dveMicroUV).xyz * 2.0 - 1.0;
+  vec3 dveMacroNormal = normalize(vec3(dveMacroSample.x * dveClassSurfacePreset.x, 1.0, dveMacroSample.y * dveClassSurfacePreset.x));
+  vec3 dveMicroNormal = normalize(vec3(dveMicroSample.x * dveClassSurfacePreset.y, 1.0, dveMicroSample.y * dveClassSurfacePreset.y));
+  vec3 dveWaterDetailNormal = normalize(mix(dveMacroNormal, dveMicroNormal, 0.38 + dveWaveAttenuation * 0.12));
+  float dveUnderwaterDetailMix = (0.24 + dveWaveAttenuation * 0.24) * (1.0 - dveUnderwaterFactor * 0.985);
+  vec3 dveUnderwaterBaseNormal = normalize(mix(normalW, vec3(0.0, -1.0, 0.0), dveUnderwaterFactor * 0.96));
+  normalW = normalize(mix(dveUnderwaterBaseNormal, dveWaterDetailNormal, dveUnderwaterDetailMix));
+}
+#endif
+`,
+                CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: /* glsl */ `
+#ifdef DVE_${this.name}
+vec3 dveWaterNormal = dveGetWaterNormal(vNormalW);
+vec3 dveWaterViewDir = dveGetWaterViewDirection(vEyePosition.xyz, vPositionW);
+float dveUnderwaterFactor = dveGetUnderwaterFactor(vEyePosition.xyz, dveStableWaterSurfaceY);
+dveWaterNormal = normalize(mix(dveWaterNormal, vec3(0.0, -1.0, 0.0), dveUnderwaterFactor * 0.96));
+float dveWaterViewDot = dveGetWaterViewDot(dveWaterNormal, dveWaterViewDir);
+float dveFresnel = dveGetWaterFresnelResponse(dveWaterViewDot);
+finalDiffuse.rgb = mix(finalDiffuse.rgb, finalDiffuse.rgb * vec3(1.03, 1.05, 1.08), dveFresnel * 0.18 * (1.0 - dveUnderwaterFactor * 0.9));
+#endif
+`,
+            };
+            return code;
+        }
+        return null;
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/DepthTextureBinding.js"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/DepthTextureBinding.js ***!
+  \******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getDepthTextureBinding: () => (/* binding */ getDepthTextureBinding)
+/* harmony export */ });
+/* harmony import */ var _babylonjs_core_Materials_Textures_rawTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/rawTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/rawTexture.js");
+/* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
+
+
+const sceneDepthMaps = new WeakMap();
+const fallbackDepthTextures = new WeakMap();
+function getFallbackDepthTexture(scene) {
+    const cached = fallbackDepthTextures.get(scene);
+    if (cached) {
+        return cached;
+    }
+    const texture = _babylonjs_core_Materials_Textures_rawTexture__WEBPACK_IMPORTED_MODULE_0__.RawTexture.CreateRGBATexture(new Uint8Array([255, 255, 255, 255]), 1, 1, scene, false, false, _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_1__.Texture.NEAREST_NEAREST);
+    fallbackDepthTextures.set(scene, texture);
+    return texture;
+}
+function getSceneCameraDepthTexture(scene, activeCamera) {
+    let depthMaps = sceneDepthMaps.get(scene);
+    if (!depthMaps) {
+        depthMaps = new WeakMap();
+        sceneDepthMaps.set(scene, depthMaps);
+    }
+    let depthTexture = depthMaps.get(activeCamera);
+    if (!depthTexture) {
+        const depthRenderer = scene.enableDepthRenderer(scene.activeCamera || undefined, false, true);
+        depthTexture = depthRenderer.getDepthMap();
+        depthMaps.set(activeCamera, depthTexture);
+    }
+    return depthTexture;
+}
+function getDepthTextureBinding(material, scene) {
+    const materialScene = scene || material.getScene();
+    const activeCamera = materialScene?.activeCamera;
+    if (materialScene && activeCamera) {
+        const engine = materialScene.getEngine();
+        return {
+            depthTexture: getSceneCameraDepthTexture(materialScene, activeCamera),
+            near: activeCamera.minZ,
+            far: activeCamera.maxZ,
+            screenWidth: Math.max(1, engine.getRenderWidth()),
+            screenHeight: Math.max(1, engine.getRenderHeight()),
+        };
+    }
+    if (materialScene) {
+        return {
+            depthTexture: getFallbackDepthTexture(materialScene),
+            near: 0.1,
+            far: 1000,
+            screenWidth: 1,
+            screenHeight: 1,
+        };
+    }
+    throw new Error("Could not resolve a scene for depth texture binding.");
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js"
+/*!*********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js ***!
+  \*********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -5196,11 +8750,11 @@ function applyActiveTerrainMaterialProfiles(pbr, materialId, terrain) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Matereials/PBR/SharedVoxelAttributes.ts"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Matereials/PBR/SharedVoxelAttributes.ts ***!
-  \*******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Matereials/PBR/SharedVoxelAttributes.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Matereials/PBR/SharedVoxelAttributes.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -5226,11 +8780,11 @@ const SharedVoxelAttributes = {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Meshes/DVEBRVoxelMesh.ts"
-/*!****************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Meshes/DVEBRVoxelMesh.ts ***!
-  \****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Meshes/DVEBRVoxelMesh.js"
+/*!*****************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Meshes/DVEBRVoxelMesh.js ***!
+  \*****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -5238,8 +8792,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Meshes_mesh_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh.js */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
 /* harmony import */ var _babylonjs_core_Meshes_buffer_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Meshes/buffer.js */ "../../node_modules/@babylonjs/core/Meshes/buffer.js");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.ts");
-/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.js");
+/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/dist/Renderer/DVEBabylonRenderer.js");
 
 
 
@@ -5339,11 +8893,11 @@ class DVEBRVoxelMesh {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/PostProcess/BilateralNormalSmooth.ts"
-/*!****************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/PostProcess/BilateralNormalSmooth.ts ***!
-  \****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/PostProcess/BilateralNormalSmooth.js"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/PostProcess/BilateralNormalSmooth.js ***!
+  \*****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -5526,11 +9080,11 @@ class BilateralNormalSmoothPostProcess {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Renderer/DVEBRFOManger.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Renderer/DVEBRFOManger.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Renderer/DVEBRFOManger.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Renderer/DVEBRFOManger.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -5568,11 +9122,11 @@ class DVEBRFOManager {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Renderer/DVEBRMeshCuller.ts"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Renderer/DVEBRMeshCuller.ts ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Renderer/DVEBRMeshCuller.js"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Renderer/DVEBRMeshCuller.js ***!
+  \********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -5580,9 +9134,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Culling_boundingBox__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Culling/boundingBox */ "../../node_modules/@babylonjs/core/Culling/boundingBox.js");
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshRegister */ "../../packages/vlox/src/Renderer/MeshRegister.ts");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshRegister */ "../../packages/vlox/dist/Renderer/MeshRegister.js");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+
 
 
 
@@ -5599,6 +9155,8 @@ const _BUDGET_WARN_INTERVAL = 300; // frames between warnings
 const sectorCenter = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3();
 const sectorDirection = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3();
 const forwardDirection = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_1__.Vector3();
+const SECTOR_FRUSTUM_PADDING = 1;
+const LIQUID_SECTOR_FRUSTUM_PADDING = 8;
 // Lazily-computed squared near-distance below which viewCone culling is skipped.
 // Sectors within 2× the sector diagonal are too close for the center-dot test
 // to be reliable — the frustum check handles them correctly instead.
@@ -5637,6 +9195,22 @@ function isResidentSector(sector, cameraPosition) {
 }
 function isTransitionGeometryMesh(mesh) {
     return mesh.metadata?.transitionGeometry === true;
+}
+function isLiquidMaterialId(materialId) {
+    if (!materialId)
+        return false;
+    return (0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_5__.classifyTerrainMaterial)(materialId).isLiquid;
+}
+function sectorHasLiquidMeshes(sector) {
+    for (const section of sector.sections) {
+        if (!section)
+            continue;
+        for (const [, mesh] of section.meshes) {
+            if (isLiquidMaterialId(mesh.metadata?.baseMaterialId))
+                return true;
+        }
+    }
+    return false;
 }
 function getDistanceSquared(a, b) {
     const dx = a.x - b.x;
@@ -5731,8 +9305,11 @@ function CullSectors(scene) {
     for (const [, dimension] of _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_3__.MeshRegister._dimensions) {
         for (const [, sector] of dimension) {
             const residentSector = isResidentSector(sector, camera.globalPosition);
-            min.set(sector.position[0], sector.position[1], sector.position[2]);
-            max.set(sector.position[0] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.x, sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.y, sector.position[2] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.z);
+            const sectorPadding = sectorHasLiquidMeshes(sector)
+                ? LIQUID_SECTOR_FRUSTUM_PADDING
+                : SECTOR_FRUSTUM_PADDING;
+            min.set(sector.position[0] - sectorPadding, sector.position[1] - sectorPadding, sector.position[2] - sectorPadding);
+            max.set(sector.position[0] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.x + sectorPadding, sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.y + sectorPadding, sector.position[2] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_4__.WorldSpaces.sector.bounds.z + sectorPadding);
             boundingBox.reConstruct(min, max);
             const sectorVisible = disableMeshCulling ||
                 residentSector ||
@@ -5814,31 +9391,31 @@ class DVEBRMeshCuller {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts"
-/*!**********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts ***!
-  \**********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Renderer/DVEBabylonRenderer.js"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Renderer/DVEBabylonRenderer.js ***!
+  \***********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DVEBabylonRenderer: () => (/* binding */ DVEBabylonRenderer)
 /* harmony export */ });
-/* harmony import */ var _divinevoxel_vlox_Renderer_DVERenderer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/DVERenderer */ "../../packages/vlox/src/Renderer/DVERenderer.ts");
-/* harmony import */ var _DVEBRMeshCuller__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DVEBRMeshCuller */ "../../packages/vlox-babylon/src/Renderer/DVEBRMeshCuller.ts");
-/* harmony import */ var _DVEBRFOManger__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./DVEBRFOManger */ "../../packages/vlox-babylon/src/Renderer/DVEBRFOManger.ts");
-/* harmony import */ var _Scene_SingleBuffer_DVEBRSectionMeshesSingleBuffer__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer */ "../../packages/vlox-babylon/src/Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer.ts");
-/* harmony import */ var _Matereials_DVEBRNodeMaterialsManager__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Matereials/DVEBRNodeMaterialsManager */ "../../packages/vlox-babylon/src/Matereials/DVEBRNodeMaterialsManager.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Scene_SingleBuffer_SingleBufferVoxelScene__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Scene/SingleBuffer/SingleBufferVoxelScene */ "../../packages/vlox-babylon/src/Scene/SingleBuffer/SingleBufferVoxelScene.ts");
-/* harmony import */ var _Scene_SceneOptions__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Scene/SceneOptions */ "../../packages/vlox-babylon/src/Scene/SceneOptions.ts");
-/* harmony import */ var _Scene_MultiBuffer_DVEBRSectionMeshesMultiBuffer__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer */ "../../packages/vlox-babylon/src/Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer.ts");
-/* harmony import */ var _Splats_SplatManager__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Splats/SplatManager */ "../../packages/vlox-babylon/src/Splats/SplatManager.ts");
-/* harmony import */ var _LOD_LODSectorTracker__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../LOD/LODSectorTracker */ "../../packages/vlox-babylon/src/LOD/LODSectorTracker.ts");
-/* harmony import */ var _divinevoxel_vlox_Renderer_MeshManager__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshManager */ "../../packages/vlox/src/Renderer/MeshManager.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/src/Voxels/Data/VoxelTagsRegister.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelTag.types */ "../../packages/vlox/src/Voxels/Data/VoxelTag.types.ts");
-/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
+/* harmony import */ var _divinevoxel_vlox_Renderer_DVERenderer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/DVERenderer */ "../../packages/vlox/dist/Renderer/DVERenderer.js");
+/* harmony import */ var _DVEBRMeshCuller__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DVEBRMeshCuller */ "../../packages/vlox-babylon/dist/Renderer/DVEBRMeshCuller.js");
+/* harmony import */ var _DVEBRFOManger__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./DVEBRFOManger */ "../../packages/vlox-babylon/dist/Renderer/DVEBRFOManger.js");
+/* harmony import */ var _Scene_SingleBuffer_DVEBRSectionMeshesSingleBuffer__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer */ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer.js");
+/* harmony import */ var _Matereials_DVEBRNodeMaterialsManager__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Matereials/DVEBRNodeMaterialsManager */ "../../packages/vlox-babylon/dist/Matereials/DVEBRNodeMaterialsManager.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Scene_SingleBuffer_SingleBufferVoxelScene__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Scene/SingleBuffer/SingleBufferVoxelScene */ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/SingleBufferVoxelScene.js");
+/* harmony import */ var _Scene_SceneOptions__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Scene/SceneOptions */ "../../packages/vlox-babylon/dist/Scene/SceneOptions.js");
+/* harmony import */ var _Scene_MultiBuffer_DVEBRSectionMeshesMultiBuffer__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer */ "../../packages/vlox-babylon/dist/Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer.js");
+/* harmony import */ var _Splats_SplatManager__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Splats/SplatManager */ "../../packages/vlox-babylon/dist/Splats/SplatManager.js");
+/* harmony import */ var _LOD_LODSectorTracker__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../LOD/LODSectorTracker */ "../../packages/vlox-babylon/dist/LOD/LODSectorTracker.js");
+/* harmony import */ var _divinevoxel_vlox_Renderer_MeshManager__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshManager */ "../../packages/vlox/dist/Renderer/MeshManager.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelTag.types */ "../../packages/vlox/dist/Voxels/Data/VoxelTag.types.js");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
 
 
 
@@ -5953,26 +9530,26 @@ class DVEBabylonRenderer extends _divinevoxel_vlox_Renderer_DVERenderer__WEBPACK
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer.ts"
-/*!******************************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer.ts ***!
-  \******************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer.js"
+/*!*******************************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/MultiBuffer/DVEBRSectionMeshesMultiBuffer.js ***!
+  \*******************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DVEBRSectionMeshesMultiBuffer: () => (/* binding */ DVEBRSectionMeshesMultiBuffer)
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Meshes_geometry__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Meshes/geometry */ "../../node_modules/@babylonjs/core/Meshes/geometry.js");
-/* harmony import */ var _babylonjs_core_Meshes_buffer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Meshes/buffer */ "../../node_modules/@babylonjs/core/Meshes/buffer.js");
-/* harmony import */ var _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Maths/ */ "../../node_modules/@babylonjs/core/Maths/index.js");
-/* harmony import */ var _babylonjs_core_Meshes_mesh_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh.js */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
-/* harmony import */ var _babylonjs_core_Culling_boundingInfo_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Culling/boundingInfo.js */ "../../node_modules/@babylonjs/core/Culling/boundingInfo.js");
-/* harmony import */ var _divinevoxel_vlox_Renderer__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer */ "../../packages/vlox/src/Renderer/index.ts");
-/* harmony import */ var _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Meshes/DVEBRVoxelMesh */ "../../packages/vlox-babylon/src/Meshes/DVEBRVoxelMesh.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/src/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.ts");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Models/TransitionMaterialIds */ "../../packages/vlox/src/Mesher/Voxels/Models/TransitionMaterialIds.ts");
+/* harmony import */ var _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Maths/ */ "../../node_modules/@babylonjs/core/Maths/index.js");
+/* harmony import */ var _babylonjs_core_Meshes_mesh_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh.js */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
+/* harmony import */ var _babylonjs_core_Culling_boundingInfo_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Culling/boundingInfo.js */ "../../node_modules/@babylonjs/core/Culling/boundingInfo.js");
+/* harmony import */ var _divinevoxel_vlox_Renderer__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer */ "../../packages/vlox/dist/Renderer/index.js");
+/* harmony import */ var _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Meshes/DVEBRVoxelMesh */ "../../packages/vlox-babylon/dist/Meshes/DVEBRVoxelMesh.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.js");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Models/TransitionMaterialIds */ "../../packages/vlox/dist/Mesher/Voxels/Models/TransitionMaterialIds.js");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
 
 
 
@@ -5983,14 +9560,21 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-const min = _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__.Vector3.Zero();
-const max = new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__.Vector3(16, 16, 16);
+const min = _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_1__.Vector3.Zero();
+const max = new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_1__.Vector3(16, 16, 16);
 const empty = new Float32Array(1);
 const emptyIndice = new Uint16Array(1);
-const meshData = new _divinevoxel_vlox_Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_8__.CompactedMeshData();
+const meshData = new _divinevoxel_vlox_Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_7__.CompactedMeshData();
 const location = [0, 0, 0, 0];
 const found = new Set();
-class DVEBRSectionMeshesMultiBuffer extends _divinevoxel_vlox_Renderer__WEBPACK_IMPORTED_MODULE_5__.DVESectionMeshes {
+const MESH_BOUND_PADDING = 1;
+const LIQUID_MESH_BOUND_PADDING = 6;
+function getBoundsPadding(materialId) {
+    return (0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_9__.classifyTerrainMaterial)((0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_8__.getBaseMaterialId)(materialId)).isLiquid
+        ? LIQUID_MESH_BOUND_PADDING
+        : MESH_BOUND_PADDING;
+}
+class DVEBRSectionMeshesMultiBuffer extends _divinevoxel_vlox_Renderer__WEBPACK_IMPORTED_MODULE_4__.DVESectionMeshes {
     scene;
     engine;
     renderer;
@@ -6004,89 +9588,89 @@ class DVEBRSectionMeshesMultiBuffer extends _divinevoxel_vlox_Renderer__WEBPACK_
         this.scene = scene;
         this.engine = engine;
         this.renderer = renderer;
-        this.defaultBb = new _babylonjs_core_Culling_boundingInfo_js__WEBPACK_IMPORTED_MODULE_4__.BoundingInfo(_babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__.Vector3.Zero(), new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__.Vector3(16, 16, 16));
+        this.defaultBb = new _babylonjs_core_Culling_boundingInfo_js__WEBPACK_IMPORTED_MODULE_3__.BoundingInfo(_babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_1__.Vector3.Zero(), new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_1__.Vector3(16, 16, 16));
     }
     returnMesh(mesh) {
+        _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_5__.DVEBRVoxelMesh.releaseBuffer(mesh);
         mesh.dispose();
     }
     updateVertexData(section, data) {
         data.getLocation(location);
-        const totalMeshes = data.getTotalMeshes();
-        for (let i = 0; i < totalMeshes; i++) {
-            data.getMeshData(i, meshData);
-            const subMeshMaterial = meshData.materialId;
-            found.add(subMeshMaterial);
-            let mesh;
-            if (section.meshes.has(subMeshMaterial)) {
-                mesh = section.meshes.get(subMeshMaterial);
-            }
-            else {
-                const newMesh = new _babylonjs_core_Meshes_mesh_js__WEBPACK_IMPORTED_MODULE_3__.Mesh("", this.scene);
-                newMesh.renderingGroupId = subMeshMaterial.includes("liquid") ? 1 : 0;
-                newMesh.isPickable = false;
-                newMesh.checkCollisions = false;
-                newMesh.doNotSerialize = true;
-                newMesh.metadata = {
-                    section: true,
-                    buffer: null,
-                    transitionGeometry: (0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_9__.isTransitionMaterialId)(subMeshMaterial),
-                    baseMaterialId: (0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_9__.getBaseMaterialId)(subMeshMaterial),
-                };
-                newMesh.alwaysSelectAsActiveMesh = true;
-                const geometry = new _babylonjs_core_Meshes_geometry__WEBPACK_IMPORTED_MODULE_0__.Geometry(_babylonjs_core_Meshes_geometry__WEBPACK_IMPORTED_MODULE_0__.Geometry.RandomId(), this.scene, undefined, false, newMesh);
-                geometry._boundingInfo = new _babylonjs_core_Culling_boundingInfo_js__WEBPACK_IMPORTED_MODULE_4__.BoundingInfo(new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__.Vector3(0, 0, 0), new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_2__.Vector3(0, 0, 0));
-                geometry.useBoundingInfoFromGeometry = true;
-                newMesh.doNotSyncBoundingInfo = true;
-                newMesh.setEnabled(false);
-                newMesh.freezeWorldMatrix();
-                for (let i = this.scene.meshes.length - 1; i > -1; i--) {
-                    if (this.scene.meshes[i] == newMesh) {
-                        this.scene.meshes.splice(i, 1);
-                        break;
-                    }
-                }
-                mesh = newMesh;
-            }
-            mesh.unfreezeWorldMatrix();
-            mesh.position.set(location[1], location[2], location[3]);
-            mesh.computeWorldMatrix();
-            if (mesh.metadata.buffer && mesh.metadata.buffer instanceof _babylonjs_core_Meshes_buffer__WEBPACK_IMPORTED_MODULE_1__.Buffer) {
-                const buffer = mesh.metadata.buffer;
-                for (const bufferKind of mesh.getVerticesDataKinds()) {
-                    mesh.geometry.removeVerticesData(bufferKind);
-                }
-                mesh.geometry.releaseForMesh(mesh);
-                buffer.dispose();
-            }
-            mesh.metadata.buffer = _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_6__.DVEBRVoxelMesh.UpdateVertexDataBuffers(mesh, this.engine, meshData.verticies, meshData.indices);
-            const minBounds = meshData.minBounds;
-            const maxBounds = meshData.maxBounds;
-            min.x = minBounds[0];
-            min.y = minBounds[1];
-            min.z = minBounds[2];
-            max.x = maxBounds[0];
-            max.y = maxBounds[1];
-            max.z = maxBounds[2];
-            mesh.getBoundingInfo().reConstruct(min, max, mesh.getWorldMatrix());
-            mesh.freezeWorldMatrix();
-            mesh.material = this.renderer.materials.get((0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_9__.getBaseMaterialId)(subMeshMaterial))._material;
-            section.meshes.set(subMeshMaterial, mesh);
-            if (!_divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_7__.EngineSettings.settings.rendererSettings.cpuBound) {
-                mesh.geometry.clearCachedData();
-                if (mesh.subMeshes) {
-                    for (const sm of mesh.subMeshes) {
-                        sm.setBoundingInfo(this.defaultBb);
-                    }
-                }
-            }
-        }
-        for (const [key, mesh] of section.meshes) {
-            if (!found.has(key)) {
-                this.returnMesh(mesh);
-                section.meshes.delete(key);
-            }
-        }
+        // Clear at the start to avoid stale state from a previous failed call.
         found.clear();
+        const totalMeshes = data.getTotalMeshes();
+        try {
+            for (let i = 0; i < totalMeshes; i++) {
+                data.getMeshData(i, meshData);
+                const subMeshMaterial = meshData.materialId;
+                found.add(subMeshMaterial);
+                let mesh;
+                if (section.meshes.has(subMeshMaterial)) {
+                    mesh = section.meshes.get(subMeshMaterial);
+                }
+                else {
+                    const newMesh = new _babylonjs_core_Meshes_mesh_js__WEBPACK_IMPORTED_MODULE_2__.Mesh("", this.scene);
+                    newMesh.renderingGroupId = subMeshMaterial.includes("liquid") ? 1 : 0;
+                    newMesh.isPickable = false;
+                    newMesh.checkCollisions = false;
+                    newMesh.doNotSerialize = true;
+                    newMesh.metadata = {
+                        section: true,
+                        buffer: null,
+                        transitionGeometry: (0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_8__.isTransitionMaterialId)(subMeshMaterial),
+                        baseMaterialId: (0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_8__.getBaseMaterialId)(subMeshMaterial),
+                    };
+                    newMesh.alwaysSelectAsActiveMesh = true;
+                    const geometry = new _babylonjs_core_Meshes_geometry__WEBPACK_IMPORTED_MODULE_0__.Geometry(_babylonjs_core_Meshes_geometry__WEBPACK_IMPORTED_MODULE_0__.Geometry.RandomId(), this.scene, undefined, false, newMesh);
+                    geometry._boundingInfo = new _babylonjs_core_Culling_boundingInfo_js__WEBPACK_IMPORTED_MODULE_3__.BoundingInfo(new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_1__.Vector3(0, 0, 0), new _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_1__.Vector3(0, 0, 0));
+                    geometry.useBoundingInfoFromGeometry = true;
+                    newMesh.doNotSyncBoundingInfo = true;
+                    newMesh.setEnabled(false);
+                    newMesh.freezeWorldMatrix();
+                    for (let i = this.scene.meshes.length - 1; i > -1; i--) {
+                        if (this.scene.meshes[i] == newMesh) {
+                            this.scene.meshes.splice(i, 1);
+                            break;
+                        }
+                    }
+                    mesh = newMesh;
+                }
+                mesh.unfreezeWorldMatrix();
+                mesh.position.set(location[1], location[2], location[3]);
+                mesh.computeWorldMatrix();
+                mesh.metadata.buffer = _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_5__.DVEBRVoxelMesh.UpdateVertexDataBuffers(mesh, this.engine, meshData.verticies, meshData.indices);
+                const minBounds = meshData.minBounds;
+                const maxBounds = meshData.maxBounds;
+                const boundsPadding = getBoundsPadding(subMeshMaterial);
+                min.x = minBounds[0] - boundsPadding;
+                min.y = minBounds[1] - boundsPadding;
+                min.z = minBounds[2] - boundsPadding;
+                max.x = maxBounds[0] + boundsPadding;
+                max.y = maxBounds[1] + boundsPadding;
+                max.z = maxBounds[2] + boundsPadding;
+                mesh.getBoundingInfo().reConstruct(min, max, mesh.getWorldMatrix());
+                mesh.freezeWorldMatrix();
+                mesh.material = this.renderer.materials.get((0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_8__.getBaseMaterialId)(subMeshMaterial))._material;
+                section.meshes.set(subMeshMaterial, mesh);
+                if (!_divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__.EngineSettings.settings.rendererSettings.cpuBound) {
+                    mesh.geometry.clearCachedData();
+                    if (mesh.subMeshes) {
+                        for (const sm of mesh.subMeshes) {
+                            sm.setBoundingInfo(this.defaultBb);
+                        }
+                    }
+                }
+            }
+            for (const [key, mesh] of section.meshes) {
+                if (!found.has(key)) {
+                    this.returnMesh(mesh);
+                    section.meshes.delete(key);
+                }
+            }
+        }
+        finally {
+            found.clear();
+        }
         return section;
     }
 }
@@ -6094,18 +9678,18 @@ class DVEBRSectionMeshesMultiBuffer extends _divinevoxel_vlox_Renderer__WEBPACK_
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/SceneOptions.ts"
-/*!*************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/SceneOptions.ts ***!
-  \*************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/SceneOptions.js"
+/*!**************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/SceneOptions.js ***!
+  \**************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   FogModes: () => (/* binding */ FogModes),
 /* harmony export */   SceneOptions: () => (/* binding */ SceneOptions)
 /* harmony export */ });
-/* harmony import */ var _SceneUBO__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SceneUBO */ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts");
+/* harmony import */ var _SceneUBO__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SceneUBO */ "../../packages/vlox-babylon/dist/Scene/SceneUBO.js");
 
 class UBOColor3 {
     _color;
@@ -6381,11 +9965,11 @@ class SceneOptions {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts"
-/*!*********************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/SceneUBO.ts ***!
-  \*********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/SceneUBO.js"
+/*!**********************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/SceneUBO.js ***!
+  \**********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -6731,11 +10315,11 @@ class SceneUBO {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer.ts"
-/*!********************************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer.ts ***!
-  \********************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer.js"
+/*!*********************************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/SingleBuffer/DVEBRSectionMeshesSingleBuffer.js ***!
+  \*********************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -6743,8 +10327,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Maths___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Maths/ */ "../../node_modules/@babylonjs/core/Maths/index.js");
 /* harmony import */ var _babylonjs_core_Culling_boundingInfo_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Culling/boundingInfo.js */ "../../node_modules/@babylonjs/core/Culling/boundingInfo.js");
-/* harmony import */ var _divinevoxel_vlox_Renderer__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer */ "../../packages/vlox/src/Renderer/index.ts");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/src/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.ts");
+/* harmony import */ var _divinevoxel_vlox_Renderer__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer */ "../../packages/vlox/dist/Renderer/index.js");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.js");
 
 
 
@@ -6752,6 +10336,7 @@ __webpack_require__.r(__webpack_exports__);
 const meshData = new _divinevoxel_vlox_Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_3__.CompactedMeshData();
 const location = [0, 0, 0, 0];
 const found = new Set();
+const LIQUID_MESH_BOUND_PADDING = 6;
 class DVEBRSectionMeshesSingleBuffer extends _divinevoxel_vlox_Renderer__WEBPACK_IMPORTED_MODULE_2__.DVESectionMeshes {
     scene;
     engine;
@@ -6775,32 +10360,38 @@ class DVEBRSectionMeshesSingleBuffer extends _divinevoxel_vlox_Renderer__WEBPACK
     }
     updateVertexData(section, data) {
         data.getLocation(location);
+        // Clear at the start to avoid stale state from a previous failed call.
+        found.clear();
         const totalMeshes = data.getTotalMeshes();
-        for (let i = 0; i < totalMeshes; i++) {
-            data.getMeshData(i, meshData);
-            const subMeshMaterial = meshData.materialId;
-            found.add(subMeshMaterial);
-            let mesh;
-            let needNew = true;
-            if (section.meshes.has(subMeshMaterial)) {
-                needNew = false;
-                mesh = this.voxelScene.updateMesh(section.meshes.get(subMeshMaterial), meshData);
-                if (!mesh) {
-                    needNew = true;
+        try {
+            for (let i = 0; i < totalMeshes; i++) {
+                data.getMeshData(i, meshData);
+                const subMeshMaterial = meshData.materialId;
+                found.add(subMeshMaterial);
+                let mesh;
+                let needNew = true;
+                if (section.meshes.has(subMeshMaterial)) {
+                    needNew = false;
+                    mesh = this.voxelScene.updateMesh(section.meshes.get(subMeshMaterial), meshData);
+                    if (!mesh) {
+                        needNew = true;
+                    }
+                }
+                if (needNew) {
+                    mesh = this.voxelScene.addMesh(meshData, location[1], location[2], location[3]);
+                }
+                section.meshes.set(subMeshMaterial, mesh);
+            }
+            for (const [key, mesh] of section.meshes) {
+                if (!found.has(key)) {
+                    this.returnMesh(mesh);
+                    section.meshes.delete(key);
                 }
             }
-            if (needNew) {
-                mesh = this.voxelScene.addMesh(meshData, location[1], location[2], location[3]);
-            }
-            section.meshes.set(subMeshMaterial, mesh);
         }
-        for (const [key, mesh] of section.meshes) {
-            if (!found.has(key)) {
-                this.returnMesh(mesh);
-                section.meshes.delete(key);
-            }
+        finally {
+            found.clear();
         }
-        found.clear();
         return section;
     }
 }
@@ -6808,11 +10399,11 @@ class DVEBRSectionMeshesSingleBuffer extends _divinevoxel_vlox_Renderer__WEBPACK
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/BufferAllocator.ts"
-/*!************************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/BufferAllocator.ts ***!
-  \************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/BufferAllocator.js"
+/*!*************************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/BufferAllocator.js ***!
+  \*************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -6969,11 +10560,11 @@ class BufferAllocator {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/BufferMesh.ts"
-/*!*******************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/BufferMesh.ts ***!
-  \*******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/BufferMesh.js"
+/*!********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/BufferMesh.js ***!
+  \********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -6986,9 +10577,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
 /* harmony import */ var _babylonjs_core_Buffers_buffer__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Buffers/buffer */ "../../node_modules/@babylonjs/core/Buffers/buffer.js");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.ts");
-/* harmony import */ var _BufferAllocator__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./BufferAllocator */ "../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/BufferAllocator.ts");
-/* harmony import */ var _divinevoxel_vlox_Util_Binary_BinaryFunctions__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Util/Binary/BinaryFunctions */ "../../packages/vlox/src/Util/Binary/BinaryFunctions.ts");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.js");
+/* harmony import */ var _BufferAllocator__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./BufferAllocator */ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/BufferAllocator.js");
+/* harmony import */ var _divinevoxel_vlox_Util_Binary_BinaryFunctions__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @divinevoxel/vlox/Util/Binary/BinaryFunctions */ "../../packages/vlox/dist/Util/Binary/BinaryFunctions.js");
 
 
 
@@ -7116,11 +10707,11 @@ class BufferMesh extends _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3_
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/SubBufferMesh.ts"
-/*!**********************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/SubBufferMesh.ts ***!
-  \**********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/SubBufferMesh.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/SubBufferMesh.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -7157,11 +10748,11 @@ class SubBufferMesh {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/SingleBuffer/SingleBufferVoxelScene.ts"
-/*!************************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/SingleBuffer/SingleBufferVoxelScene.ts ***!
-  \************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/SingleBufferVoxelScene.js"
+/*!*************************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/SingleBuffer/SingleBufferVoxelScene.js ***!
+  \*************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -7173,15 +10764,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
 /* harmony import */ var _babylonjs_core_Meshes_subMesh__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Meshes/subMesh */ "../../node_modules/@babylonjs/core/Meshes/subMesh.js");
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _Meshes_BufferMesh__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Meshes/BufferMesh */ "../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/BufferMesh.ts");
-/* harmony import */ var _Meshes_SubBufferMesh__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Meshes/SubBufferMesh */ "../../packages/vlox-babylon/src/Scene/SingleBuffer/Meshes/SubBufferMesh.ts");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshRegister */ "../../packages/vlox/src/Renderer/MeshRegister.ts");
-/* harmony import */ var _VoxelScene_interface__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../VoxelScene.interface */ "../../packages/vlox-babylon/src/Scene/VoxelScene.interface.ts");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Models/TransitionMaterialIds */ "../../packages/vlox/src/Mesher/Voxels/Models/TransitionMaterialIds.ts");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _Meshes_BufferMesh__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Meshes/BufferMesh */ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/BufferMesh.js");
+/* harmony import */ var _Meshes_SubBufferMesh__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Meshes/SubBufferMesh */ "../../packages/vlox-babylon/dist/Scene/SingleBuffer/Meshes/SubBufferMesh.js");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox/World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @divinevoxel/vlox/Renderer/MeshRegister */ "../../packages/vlox/dist/Renderer/MeshRegister.js");
+/* harmony import */ var _VoxelScene_interface__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../VoxelScene.interface */ "../../packages/vlox-babylon/dist/Scene/VoxelScene.interface.js");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Models/TransitionMaterialIds */ "../../packages/vlox/dist/Mesher/Voxels/Models/TransitionMaterialIds.js");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+
 
 
 
@@ -7200,6 +10793,29 @@ __webpack_require__.r(__webpack_exports__);
 const min = _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3.Zero();
 const max = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(16, 16, 16);
 const boundingBox = new _babylonjs_core_Culling_boundingBox__WEBPACK_IMPORTED_MODULE_0__.BoundingBox(min, max);
+const SECTOR_FRUSTUM_PADDING = 2;
+const MESH_BOUND_PADDING = 2;
+const LIQUID_SECTOR_FRUSTUM_PADDING = 8;
+const LIQUID_MESH_BOUND_PADDING = 6;
+function isLiquidMaterialId(materialId) {
+    return (0,_Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_15__.classifyTerrainMaterial)((0,_divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_14__.getBaseMaterialId)(materialId)).isLiquid;
+}
+function getBoundsPadding(data) {
+    return isLiquidMaterialId(data.materialId)
+        ? LIQUID_MESH_BOUND_PADDING
+        : MESH_BOUND_PADDING;
+}
+function sectorHasLiquidMeshes(sector) {
+    for (const section of sector.sections) {
+        if (!section)
+            continue;
+        for (const [, mesh] of section.meshes) {
+            if (isLiquidMaterialId(mesh.baseMaterialId))
+                return true;
+        }
+    }
+    return false;
+}
 class SingleBufferVoxelScene extends _VoxelScene_interface__WEBPACK_IMPORTED_MODULE_13__.VoxelSceneInterface {
     _material;
     _meshBuffers = [];
@@ -7239,12 +10855,13 @@ class SingleBufferVoxelScene extends _VoxelScene_interface__WEBPACK_IMPORTED_MOD
         }
         const minBounds = data.minBounds;
         const maxBounds = data.maxBounds;
-        min.x = minBounds[0] + subBufferMesh.transform.position.x;
-        min.y = minBounds[1] + subBufferMesh.transform.position.y;
-        min.z = minBounds[2] + subBufferMesh.transform.position.z;
-        max.x = maxBounds[0] + subBufferMesh.transform.position.x;
-        max.y = maxBounds[1] + subBufferMesh.transform.position.y;
-        max.z = maxBounds[2] + subBufferMesh.transform.position.z;
+        const boundsPadding = getBoundsPadding(data);
+        min.x = minBounds[0] + subBufferMesh.transform.position.x - boundsPadding;
+        min.y = minBounds[1] + subBufferMesh.transform.position.y - boundsPadding;
+        min.z = minBounds[2] + subBufferMesh.transform.position.z - boundsPadding;
+        max.x = maxBounds[0] + subBufferMesh.transform.position.x + boundsPadding;
+        max.y = maxBounds[1] + subBufferMesh.transform.position.y + boundsPadding;
+        max.z = maxBounds[2] + subBufferMesh.transform.position.z + boundsPadding;
         subBufferMesh.mesh.indexCount = data.indexCount;
         subBufferMesh.mesh.verticesCount = data.vertexCount;
         subBufferMesh.mesh.getBoundingInfo().reConstruct(min, max);
@@ -7296,12 +10913,13 @@ class SingleBufferVoxelScene extends _VoxelScene_interface__WEBPACK_IMPORTED_MOD
         }
         const minBounds = data.minBounds;
         const maxBounds = data.maxBounds;
-        min.x = minBounds[0] + x;
-        min.y = minBounds[1] + y;
-        min.z = minBounds[2] + z;
-        max.x = maxBounds[0] + x;
-        max.y = maxBounds[1] + y;
-        max.z = maxBounds[2] + z;
+        const boundsPadding = getBoundsPadding(data);
+        min.x = minBounds[0] + x - boundsPadding;
+        min.y = minBounds[1] + y - boundsPadding;
+        min.z = minBounds[2] + z - boundsPadding;
+        max.x = maxBounds[0] + x + boundsPadding;
+        max.y = maxBounds[1] + y + boundsPadding;
+        max.z = maxBounds[2] + z + boundsPadding;
         subBufferMesh.mesh.setBoundingInfo(new _babylonjs_core_Culling_boundingInfo__WEBPACK_IMPORTED_MODULE_1__.BoundingInfo(min, max));
         bufferMesh.writeBuffers(subBufferMesh.allocation, data.verticies, data.indices);
         return subBufferMesh;
@@ -7314,8 +10932,11 @@ class SingleBufferVoxelScene extends _VoxelScene_interface__WEBPACK_IMPORTED_MOD
         const maxTransitionDistance = _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_10__.EngineSettings.settings.terrain.transitionMeshMaxDistance;
         for (const [, dimension] of _divinevoxel_vlox_Renderer_MeshRegister__WEBPACK_IMPORTED_MODULE_12__.MeshRegister._dimensions) {
             for (const [, sector] of dimension) {
-                min.set(sector.position[0], sector.position[1], sector.position[2]);
-                max.set(sector.position[0] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__.WorldSpaces.sector.bounds.x, sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__.WorldSpaces.sector.bounds.y, sector.position[2] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__.WorldSpaces.sector.bounds.z);
+                const sectorPadding = sectorHasLiquidMeshes(sector)
+                    ? LIQUID_SECTOR_FRUSTUM_PADDING
+                    : SECTOR_FRUSTUM_PADDING;
+                min.set(sector.position[0] - sectorPadding, sector.position[1] - sectorPadding, sector.position[2] - sectorPadding);
+                max.set(sector.position[0] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__.WorldSpaces.sector.bounds.x + sectorPadding, sector.position[1] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__.WorldSpaces.sector.bounds.y + sectorPadding, sector.position[2] + _divinevoxel_vlox_World_WorldSpaces__WEBPACK_IMPORTED_MODULE_11__.WorldSpaces.sector.bounds.z + sectorPadding);
                 boundingBox.reConstruct(min, max);
                 const sectorVisible = camera.isInFrustum(boundingBox);
                 for (const section of sector.sections) {
@@ -7375,11 +10996,11 @@ class SingleBufferVoxelScene extends _VoxelScene_interface__WEBPACK_IMPORTED_MOD
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Scene/VoxelScene.interface.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Scene/VoxelScene.interface.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Scene/VoxelScene.interface.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Scene/VoxelScene.interface.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -7397,20 +11018,20 @@ class VoxelSceneInterface {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Shaders/Code/ItemShader.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/Code/ItemShader.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Shaders/Code/ItemShader.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Shaders/Code/ItemShader.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   ItemShader: () => (/* binding */ ItemShader)
 /* harmony export */ });
-/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts");
-/* harmony import */ var _Shared_FogShader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Shared/FogShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/FogShader.ts");
-/* harmony import */ var _Shared_NoiseShader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Shared/NoiseShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/NoiseShader.ts");
-/* harmony import */ var _Shared_SkyShader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Shared/SkyShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/SkyShader.ts");
+/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/dist/Scene/SceneUBO.js");
+/* harmony import */ var _Shared_FogShader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Shared/FogShader */ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/FogShader.js");
+/* harmony import */ var _Shared_NoiseShader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Shared/NoiseShader */ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/NoiseShader.js");
+/* harmony import */ var _Shared_SkyShader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Shared/SkyShader */ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/SkyShader.js");
 
 
 
@@ -7557,11 +11178,11 @@ void main(void) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Shaders/Code/Shared/FogShader.ts"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/Code/Shared/FogShader.ts ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/FogShader.js"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Shaders/Code/Shared/FogShader.js ***!
+  \*************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -7652,11 +11273,11 @@ vec4 blendFog(vec3 sceneFogColor, vec4 base) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Shaders/Code/Shared/NoiseShader.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/Code/Shared/NoiseShader.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/NoiseShader.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Shaders/Code/Shared/NoiseShader.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -7781,11 +11402,11 @@ float fbm3(vec3 p) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Shaders/Code/Shared/SkyShader.ts"
-/*!************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/Code/Shared/SkyShader.ts ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/SkyShader.js"
+/*!*************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Shaders/Code/Shared/SkyShader.js ***!
+  \*************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -7847,140 +11468,20 @@ vec4 blendSkyColor(vec3 skyColor, vec4 baseColor) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Shaders/Code/SkyboxShader.ts"
-/*!********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/Code/SkyboxShader.ts ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   SkyboxShader: () => (/* binding */ SkyboxShader)
-/* harmony export */ });
-/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts");
-/* harmony import */ var _Shared_FogShader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Shared/FogShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/FogShader.ts");
-/* harmony import */ var _Shared_NoiseShader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Shared/NoiseShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/NoiseShader.ts");
-/* harmony import */ var _Shared_SkyShader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Shared/SkyShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/SkyShader.ts");
-
-
-
-
-class SkyboxShader {
-    static GetVertex() {
-        return /* glsl */ `#version 300 es
-precision highp float;
-
-${_Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.UniformBufferSuppourted ? _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.Define : _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.BaseDefine}     
-
-//uniforms
-uniform vec3 cameraPosition;
-uniform mat4 world;
-uniform mat4 viewProjection;
-
-//attributes
-in vec3 position;
-in float indices;
-in vec3 normal;
-
-
-//varying
-out vec3 worldPOS;
-out float vDistance;
-
-void main(void) {
-
-
-    vec4 worldPOSTemp =  world * vec4(position, 1.0);
-    worldPOS = vec3(worldPOSTemp.x,worldPOSTemp.y,worldPOSTemp.z);
-    vDistance = distance(cameraPosition , worldPOS );
-
-    vec4 worldPosition = world * vec4(position, 1.0);
-     gl_Position = viewProjection * world * vec4(position, 1.0); 
-
-
-} 
-    `;
-    }
-    static GetCustomFragment(main, top) {
-        return /* glsl */ `#version 300 es
-precision highp float;
-precision highp sampler2DArray;
-
-
-${_Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.UniformBufferSuppourted ? _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.Define : _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.BaseDefine}     
-
-//uniforms
-uniform vec3 cameraPosition;
-
-//varying
-in vec3 worldPOS;
-in float vDistance;
-
-
-//functions
-
-${_Shared_SkyShader__WEBPACK_IMPORTED_MODULE_3__.SkyShaders.Functions}
-${_Shared_NoiseShader__WEBPACK_IMPORTED_MODULE_2__.NoiseShaders.FBMNoiseFunctions}
-${_Shared_FogShader__WEBPACK_IMPORTED_MODULE_1__.FogShaders.Functions}
-
-${top || ""}
-out vec4 FragColor;  
-void main(void) {
-
-${main || ""}
-} 
-`;
-    }
-    static GetFragment() {
-        return /* glsl */ `#version 300 es
-precision highp float;
-precision highp sampler2DArray;
-
-
-${_Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.UniformBufferSuppourted ? _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.Define : _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__.SceneUBO.BaseDefine}     
-
-//uniforms
-uniform vec3 cameraPosition;
-
-//varying
-in vec3 worldPOS;
-in float vDistance;
-
-
-//functions
-
-${_Shared_SkyShader__WEBPACK_IMPORTED_MODULE_3__.SkyShaders.Functions}
-${_Shared_NoiseShader__WEBPACK_IMPORTED_MODULE_2__.NoiseShaders.FBMNoiseFunctions}
-${_Shared_FogShader__WEBPACK_IMPORTED_MODULE_1__.FogShaders.Functions}
-
-out vec4 FragColor;  
-void main(void) {
-  vec3 fogColor = getFogColor();
-  vec4 skyColor = vec4(getSkyColor(fogColor),1.);
-  FragColor = blendFog(fogColor,skyColor);
-
-} 
-    `;
-    }
-}
-
-
-/***/ },
-
-/***/ "../../packages/vlox-babylon/src/Shaders/Code/VoxelBaseShader.ts"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/Code/VoxelBaseShader.ts ***!
-  \***********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Shaders/Code/VoxelBaseShader.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Shaders/Code/VoxelBaseShader.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelBaseShader: () => (/* binding */ VoxelBaseShader)
 /* harmony export */ });
-/* harmony import */ var _Shared_FogShader__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Shared/FogShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/FogShader.ts");
-/* harmony import */ var _Shared_NoiseShader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Shared/NoiseShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/NoiseShader.ts");
-/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts");
-/* harmony import */ var _Shared_SkyShader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Shared/SkyShader */ "../../packages/vlox-babylon/src/Shaders/Code/Shared/SkyShader.ts");
+/* harmony import */ var _Shared_FogShader__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Shared/FogShader */ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/FogShader.js");
+/* harmony import */ var _Shared_NoiseShader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Shared/NoiseShader */ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/NoiseShader.js");
+/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/dist/Scene/SceneUBO.js");
+/* harmony import */ var _Shared_SkyShader__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Shared/SkyShader */ "../../packages/vlox-babylon/dist/Shaders/Code/Shared/SkyShader.js");
 
 
 
@@ -8342,17 +11843,17 @@ ${props.inMainBefore || ""}
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Shaders/Code/VoxelParticleShader.ts"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/Code/VoxelParticleShader.ts ***!
-  \***************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Shaders/Code/VoxelParticleShader.js"
+/*!****************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Shaders/Code/VoxelParticleShader.js ***!
+  \****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelParticleShader: () => (/* binding */ VoxelParticleShader)
 /* harmony export */ });
-/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/src/Scene/SceneUBO.ts");
+/* harmony import */ var _Scene_SceneUBO__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Scene/SceneUBO */ "../../packages/vlox-babylon/dist/Scene/SceneUBO.js");
 
 class VoxelParticleShader {
     static GetVertex() {
@@ -8472,11 +11973,11 @@ FragColor = vec4(rgb.rgb * vLight, rgb.a * alpha );
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Shaders/DVEBRShaderStore.ts"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Shaders/DVEBRShaderStore.ts ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Shaders/DVEBRShaderStore.js"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Shaders/DVEBRShaderStore.js ***!
+  \********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -8515,17 +12016,17 @@ class DVEBRShaderStore {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Splats/AtmosphericSplatEmitter.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Splats/AtmosphericSplatEmitter.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Splats/AtmosphericSplatEmitter.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Splats/AtmosphericSplatEmitter.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   emitAtmosphericSplats: () => (/* binding */ emitAtmosphericSplats)
 /* harmony export */ });
-/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
 /**
  * AtmosphericSplatEmitter — Stretch Goal S1
  *
@@ -8758,11 +12259,11 @@ function emitAtmosphericSplats(vertices, options) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Splats/DVEGaussianSplatRenderer.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Splats/DVEGaussianSplatRenderer.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Splats/DVEGaussianSplatRenderer.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Splats/DVEGaussianSplatRenderer.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -9235,11 +12736,11 @@ class DVEGaussianSplatRenderer {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Splats/DissolutionSplatEmitter.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Splats/DissolutionSplatEmitter.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Splats/DissolutionSplatEmitter.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Splats/DissolutionSplatEmitter.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -9247,7 +12748,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   getHighErosionPositions: () => (/* binding */ getHighErosionPositions),
 /* harmony export */   setAtlasSource: () => (/* binding */ setAtlasSource)
 /* harmony export */ });
-/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
 /**
  * DissolutionSplatEmitter — Fase 3 Entregable 3.1, 3.2, 3.5, 3.8
  *
@@ -9498,11 +12999,11 @@ function getHighErosionPositions(vertices, sectionOrigin, maxCount = 30) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Splats/DynamicSplatPool.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Splats/DynamicSplatPool.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Splats/DynamicSplatPool.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Splats/DynamicSplatPool.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -9655,17 +13156,17 @@ class DynamicSplatPool {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Splats/FractureSplatEmitter.ts"
-/*!**********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Splats/FractureSplatEmitter.ts ***!
-  \**********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Splats/FractureSplatEmitter.js"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Splats/FractureSplatEmitter.js ***!
+  \***********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   emitFractureSplats: () => (/* binding */ emitFractureSplats)
 /* harmony export */ });
-/* harmony import */ var _FractureSplatProfile__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FractureSplatProfile */ "../../packages/vlox-babylon/src/Splats/FractureSplatProfile.ts");
+/* harmony import */ var _FractureSplatProfile__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FractureSplatProfile */ "../../packages/vlox-babylon/dist/Splats/FractureSplatProfile.js");
 /**
  * FractureSplatEmitter — Fase 5 Entregable 5.2, 5.8
  *
@@ -9750,18 +13251,18 @@ function emitFractureSplats(x, y, z, family, shearStrength, color) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Splats/FractureSplatProfile.ts"
-/*!**********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Splats/FractureSplatProfile.ts ***!
-  \**********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Splats/FractureSplatProfile.js"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Splats/FractureSplatProfile.js ***!
+  \***********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   adjustProfileByShear: () => (/* binding */ adjustProfileByShear),
 /* harmony export */   getFractureProfile: () => (/* binding */ getFractureProfile)
 /* harmony export */ });
-/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
 /**
  * FractureSplatProfile — Fase 5 Entregable 5.1
  *
@@ -9874,24 +13375,24 @@ function adjustProfileByShear(base, shearStrength) {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Splats/SplatManager.ts"
-/*!**************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Splats/SplatManager.ts ***!
-  \**************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Splats/SplatManager.js"
+/*!***************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Splats/SplatManager.js ***!
+  \***************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SplatManager: () => (/* binding */ SplatManager)
 /* harmony export */ });
-/* harmony import */ var _DVEGaussianSplatRenderer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DVEGaussianSplatRenderer */ "../../packages/vlox-babylon/src/Splats/DVEGaussianSplatRenderer.ts");
-/* harmony import */ var _DissolutionSplatEmitter__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DissolutionSplatEmitter */ "../../packages/vlox-babylon/src/Splats/DissolutionSplatEmitter.ts");
-/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/src/Matereials/PBR/MaterialFamilyProfiles.ts");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Models/TransitionMaterialIds */ "../../packages/vlox/src/Mesher/Voxels/Models/TransitionMaterialIds.ts");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _DynamicSplatPool__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./DynamicSplatPool */ "../../packages/vlox-babylon/src/Splats/DynamicSplatPool.ts");
-/* harmony import */ var _FractureSplatEmitter__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./FractureSplatEmitter */ "../../packages/vlox-babylon/src/Splats/FractureSplatEmitter.ts");
-/* harmony import */ var _AtmosphericSplatEmitter__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./AtmosphericSplatEmitter */ "../../packages/vlox-babylon/src/Splats/AtmosphericSplatEmitter.ts");
+/* harmony import */ var _DVEGaussianSplatRenderer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DVEGaussianSplatRenderer */ "../../packages/vlox-babylon/dist/Splats/DVEGaussianSplatRenderer.js");
+/* harmony import */ var _DissolutionSplatEmitter__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DissolutionSplatEmitter */ "../../packages/vlox-babylon/dist/Splats/DissolutionSplatEmitter.js");
+/* harmony import */ var _Matereials_PBR_MaterialFamilyProfiles__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Matereials/PBR/MaterialFamilyProfiles */ "../../packages/vlox-babylon/dist/Matereials/PBR/MaterialFamilyProfiles.js");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_Models_TransitionMaterialIds__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/Models/TransitionMaterialIds */ "../../packages/vlox/dist/Mesher/Voxels/Models/TransitionMaterialIds.js");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _DynamicSplatPool__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./DynamicSplatPool */ "../../packages/vlox-babylon/dist/Splats/DynamicSplatPool.js");
+/* harmony import */ var _FractureSplatEmitter__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./FractureSplatEmitter */ "../../packages/vlox-babylon/dist/Splats/FractureSplatEmitter.js");
+/* harmony import */ var _AtmosphericSplatEmitter__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./AtmosphericSplatEmitter */ "../../packages/vlox-babylon/dist/Splats/AtmosphericSplatEmitter.js");
 /**
  * SplatManager — Fase 3 Entregable 3.4, 3.6 + Fase 5 Entregable 5.4, 5.5, 5.7
  *
@@ -10096,11 +13597,11 @@ class SplatManager {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Textures/ImageArrayTexture.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Textures/ImageArrayTexture.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Textures/ImageArrayTexture.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Textures/ImageArrayTexture.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -10109,7 +13610,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Engines_engine__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Engines/engine */ "../../node_modules/@babylonjs/core/Engines/engine.js");
 /* harmony import */ var _babylonjs_core_Materials_Textures_internalTexture__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/internalTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/internalTexture.js");
 /* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 
 
 
@@ -10305,11 +13806,11 @@ class ImageArrayTexture extends _babylonjs_core_Materials_Textures_texture__WEBP
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Voxels/VoxelImager.ts"
-/*!*************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Voxels/VoxelImager.ts ***!
-  \*************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Voxels/VoxelImager.js"
+/*!**************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Voxels/VoxelImager.js ***!
+  \**************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -10320,7 +13821,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
 /* harmony import */ var _babylonjs_core_Materials_Textures_renderTargetTexture__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/renderTargetTexture */ "../../node_modules/@babylonjs/core/Materials/Textures/renderTargetTexture.js");
 /* harmony import */ var _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Maths/math.color */ "../../node_modules/@babylonjs/core/Maths/math.color.js");
-/* harmony import */ var _VoxelMesher__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./VoxelMesher */ "../../packages/vlox-babylon/src/Voxels/VoxelMesher.ts");
+/* harmony import */ var _VoxelMesher__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./VoxelMesher */ "../../packages/vlox-babylon/dist/Voxels/VoxelMesher.js");
 
 
 
@@ -10412,22 +13913,22 @@ class VoxelImager {
 
 /***/ },
 
-/***/ "../../packages/vlox-babylon/src/Voxels/VoxelMesher.ts"
-/*!*************************************************************!*\
-  !*** ../../packages/vlox-babylon/src/Voxels/VoxelMesher.ts ***!
-  \*************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox-babylon/dist/Voxels/VoxelMesher.js"
+/*!**************************************************************!*\
+  !*** ../../packages/vlox-babylon/dist/Voxels/VoxelMesher.js ***!
+  \**************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelMesher: () => (/* binding */ VoxelMesher)
 /* harmony export */ });
 /* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
-/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_MeshVoxel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/MeshVoxel */ "../../packages/vlox/src/Mesher/Voxels/MeshVoxel.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/src/Voxels/index.ts");
-/* harmony import */ var _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Meshes/DVEBRVoxelMesh */ "../../packages/vlox-babylon/src/Meshes/DVEBRVoxelMesh.ts");
-/* harmony import */ var _divinevoxel_vlox_Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Cursor/VoxelCursor */ "../../packages/vlox/src/Voxels/Cursor/VoxelCursor.ts");
-/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/src/Renderer/DVEBabylonRenderer.ts");
+/* harmony import */ var _divinevoxel_vlox_Mesher_Voxels_MeshVoxel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox/Mesher/Voxels/MeshVoxel */ "../../packages/vlox/dist/Mesher/Voxels/MeshVoxel.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels */ "../../packages/vlox/dist/Voxels/index.js");
+/* harmony import */ var _Meshes_DVEBRVoxelMesh__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Meshes/DVEBRVoxelMesh */ "../../packages/vlox-babylon/dist/Meshes/DVEBRVoxelMesh.js");
+/* harmony import */ var _divinevoxel_vlox_Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @divinevoxel/vlox/Voxels/Cursor/VoxelCursor */ "../../packages/vlox/dist/Voxels/Cursor/VoxelCursor.js");
+/* harmony import */ var _Renderer_DVEBabylonRenderer__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Renderer/DVEBabylonRenderer */ "../../packages/vlox-babylon/dist/Renderer/DVEBabylonRenderer.js");
 
 
 
@@ -10461,11 +13962,277 @@ class VoxelMesher {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Cache/CacheManager.ts"
-/*!*****************************************************!*\
-  !*** ../../packages/vlox/src/Cache/CacheManager.ts ***!
-  \*****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Builder/VoxelBuildSpace.js"
+/*!***********************************************************!*\
+  !*** ../../packages/vlox/dist/Builder/VoxelBuildSpace.js ***!
+  \***********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VoxelBuildSpace: () => (/* binding */ VoxelBuildSpace)
+/* harmony export */ });
+/* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
+/* harmony import */ var _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/math/Geometry/Bounds/BoundingBox */ "../../libs/amodx/math/dist/Geometry/Bounds/BoundingBox.js");
+/* harmony import */ var _Voxels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Voxels */ "../../packages/vlox/dist/Voxels/index.js");
+/* harmony import */ var _Voxels_Interaction_Placing_VoxelPlacingStrategyRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Voxels/Interaction/Placing/VoxelPlacingStrategyRegister */ "../../packages/vlox/dist/Voxels/Interaction/Placing/VoxelPlacingStrategyRegister.js");
+/* harmony import */ var _Voxels_Interaction_VoxelPickResult__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Voxels/Interaction/VoxelPickResult */ "../../packages/vlox/dist/Voxels/Interaction/VoxelPickResult.js");
+/* harmony import */ var _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Voxels/State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
+/* harmony import */ var _Templates_Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Templates/Full/FullVoxelTemplate */ "../../packages/vlox/dist/Templates/Full/FullVoxelTemplate.js");
+/* harmony import */ var _Templates_Shapes_VoxelShapeTemplate__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Templates/Shapes/VoxelShapeTemplate */ "../../packages/vlox/dist/Templates/Shapes/VoxelShapeTemplate.js");
+/* harmony import */ var _Templates_Shapes_Selections_BoxVoxelShapeSelection__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../Templates/Shapes/Selections/BoxVoxelShapeSelection */ "../../packages/vlox/dist/Templates/Shapes/Selections/BoxVoxelShapeSelection.js");
+/* harmony import */ var _Templates_VoxelTemplateRegister__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Templates/VoxelTemplateRegister */ "../../packages/vlox/dist/Templates/VoxelTemplateRegister.js");
+/* harmony import */ var _Renderer_MeshManager_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../Renderer/MeshManager.js */ "../../packages/vlox/dist/Renderer/MeshManager.js");
+
+
+
+
+
+
+
+
+
+
+
+class VoxelBuildSpace {
+    DVER;
+    /**Callback that is called before the update is ran. */
+    beforeUpdate = null;
+    /**Callback that is called durning the update call using Promise.all. */
+    duringUpdate = null;
+    /**Callback that is called after the update is ran. */
+    afterUpdate = null;
+    bounds;
+    _rayProviders = [];
+    get rayProvider() {
+        return this.getRayProvider(0);
+    }
+    constructor(DVER, rayProvider, min = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(-Infinity, -Infinity, -Infinity), max = _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.Create(Infinity, Infinity, Infinity)) {
+        this.DVER = DVER;
+        this.bounds = new _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_1__.BoundingBox(min, max);
+        this.addRayProvider(0, rayProvider);
+    }
+    addRayProvider(index, provider) {
+        this._rayProviders[index] = provider;
+    }
+    getRayProvider(index) {
+        return this._rayProviders[index];
+    }
+    removeRayProvider(index) {
+        this._rayProviders[index] = null;
+    }
+    /**Pick the current voxel space. Defaults to the rayProvider values. */
+    async pick(rayOrigin = this.rayProvider.origin, rayDirection = this.rayProvider.direction, length = this.rayProvider.length) {
+        const pickedVoxel = await this.DVER.threads.world.runTaskAsync("pick-voxel", [
+            [rayOrigin.x, rayOrigin.y, rayOrigin.z],
+            [rayDirection.x, rayDirection.y, rayDirection.z],
+            length,
+        ]);
+        if (pickedVoxel === null) {
+            return null;
+        }
+        return _Voxels_Interaction_VoxelPickResult__WEBPACK_IMPORTED_MODULE_4__.VoxelPickResult.FromJSON(pickedVoxel);
+    }
+    async pickWithProvider(index) {
+        const provider = this.getRayProvider(index);
+        if (!provider) {
+            throw new Error(`Ray Provider at index ${index} is not set`);
+        }
+        return await this.pick(provider.origin, provider.direction, provider.length);
+    }
+    async createTemplate(bounds) {
+        const templateData = await this.DVER.threads.world.runTaskAsync("create-voxel-template", [
+            [0, ..._amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(bounds.min)],
+            bounds,
+        ]);
+        return new _Templates_Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_6__.FullVoxelTemplate(templateData);
+    }
+    async getSurfaceSelection(position, normal, extrusion, maxSize) {
+        return await this.DVER.threads.world.runTaskAsync("get-voxel-surface-selection", [position, normal, extrusion, maxSize]);
+    }
+    async getBFSSelection(position, maxSize) {
+        return await this.DVER.threads.world.runTaskAsync("get-voxel-bfs-selection", [position, maxSize]);
+    }
+    async getExtrudedSelectionTemplate(selection, normal) {
+        const templateData = await this.DVER.threads.world.runTaskAsync("get-extruded-voxel-selection-template", [selection, normal]);
+        return new _Templates_Full_FullVoxelTemplate__WEBPACK_IMPORTED_MODULE_6__.FullVoxelTemplate(templateData);
+    }
+    getPlaceState(data, picked, alt = null) {
+        const strategy = _Voxels_Interaction_Placing_VoxelPlacingStrategyRegister__WEBPACK_IMPORTED_MODULE_3__.VoxelPlacingStrategyRegister.get(data.id);
+        if (!strategy)
+            return data;
+        const state = strategy.getState(picked, alt);
+        if (!state) {
+            data.state = 0;
+            return data;
+        }
+        const schema = _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_5__.VoxelSchemas.getStateSchema(data.id);
+        data.state = schema.readString(state);
+        return data;
+    }
+    async clear() {
+        const size = this.bounds.size;
+        if (!isFinite(size.x) || !isFinite(size.y) || !isFinite(size.z))
+            return false;
+        const min = this.bounds.min;
+        await this.DVER.threads.world.runTaskAsync("erase-voxel-template", [
+            [0, min.x, min.y, min.z],
+            _Templates_Shapes_VoxelShapeTemplate__WEBPACK_IMPORTED_MODULE_7__.VoxelShapeTemplate.CreateNew({
+                shapeSelection: _Templates_Shapes_Selections_BoxVoxelShapeSelection__WEBPACK_IMPORTED_MODULE_8__.BoxVoxelShapeSelection.CreateNew({
+                    width: this.bounds.size.x + 1,
+                    height: this.bounds.size.y + 1,
+                    depth: this.bounds.size.z + 1,
+                }),
+            }),
+        ]);
+        return true;
+    }
+    _updateFunctions = {
+        "paint-voxel": async (update) => {
+            await this.DVER.threads.world.runTaskAsync("paint-voxel", [
+                [0, ...update.position],
+                _Voxels__WEBPACK_IMPORTED_MODULE_2__.PaintVoxelData.ToRaw(update.voxel),
+            ]);
+        },
+        "erase-voxel": async (update) => {
+            const erasedVoxelId = (await this.DVER.threads.world.runTaskAsync("erase-voxel", [0, ...update.position]));
+            if (_Renderer_MeshManager_js__WEBPACK_IMPORTED_MODULE_10__.MeshManager.onVoxelErased && erasedVoxelId && erasedVoxelId > 0) {
+                _Renderer_MeshManager_js__WEBPACK_IMPORTED_MODULE_10__.MeshManager.onVoxelErased(0, update.position[0], update.position[1], update.position[2], erasedVoxelId);
+            }
+        },
+        "paint-voxel-template": async (update) => {
+            await this.DVER.threads.world.runTaskAsync("paint-voxel-template", [
+                [0, ...update.position],
+                update.template,
+            ]);
+        },
+        "erase-voxel-template": async (update) => {
+            await this.DVER.threads.world.runTaskAsync("erase-voxel-template", [
+                [0, ...update.position],
+                update.template,
+            ]);
+        },
+        "replace-voxel-template": async (update) => {
+            await this.DVER.threads.world.runTaskAsync("replace-voxel-template", [
+                [0, ...update.position],
+                update.template,
+            ]);
+        },
+        "erase-voxel-selection": async (update) => {
+            await this.DVER.threads.world.runTaskAsync("erase-voxel-selection", [
+                [
+                    0,
+                    update.selection.origin.x,
+                    update.selection.origin.y,
+                    update.selection.origin.z,
+                ],
+                update.selection,
+            ]);
+        },
+        "paint-voxel-path": async (update) => {
+            await this.DVER.threads.world.runTaskAsync("paint-voxel-path", [
+                [0, ...update.position],
+                update.path,
+            ]);
+        },
+        "erase-voxel-path": async (update) => {
+            await this.DVER.threads.world.runTaskAsync("erase-voxel-path", [
+                [0, ...update.position],
+                update.path,
+            ]);
+        },
+    };
+    async update(data) {
+        if (this.beforeUpdate)
+            await this.beforeUpdate(data);
+        const run = this._updateFunctions[data.type];
+        if (this.duringUpdate) {
+            await Promise.all([run(data), this.duringUpdate(data)]);
+        }
+        else {
+            await run(data);
+        }
+        if (this.afterUpdate)
+            await this.afterUpdate(data);
+    }
+    async paintVoxel(position, voxel) {
+        await this.update({
+            type: "paint-voxel",
+            position: Array.isArray(position)
+                ? position
+                : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(position),
+            voxel,
+        });
+    }
+    async eraseVoxel(position) {
+        await this.update({
+            type: "erase-voxel",
+            position: Array.isArray(position)
+                ? position
+                : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(position),
+        });
+    }
+    async paintTemplate(position, template) {
+        await this.update({
+            type: "paint-voxel-template",
+            position: Array.isArray(position)
+                ? position
+                : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(position),
+            template,
+        });
+    }
+    async eraseTemplate(position, template) {
+        await this.update({
+            type: "erase-voxel-template",
+            position: Array.isArray(position)
+                ? position
+                : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(position),
+            template,
+        });
+    }
+    async replaceTemplate(position, template) {
+        await this.update({
+            type: "replace-voxel-template",
+            position: Array.isArray(position)
+                ? position
+                : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(position),
+            template,
+        });
+    }
+    async eraseSelection(selection) {
+        await this.update({
+            type: "erase-voxel-selection",
+            selection,
+        });
+    }
+    async paintPath(position, path) {
+        await this.update({
+            type: "paint-voxel-path",
+            position: Array.isArray(position)
+                ? position
+                : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(position),
+            path,
+        });
+    }
+    async erasePath(position, path) {
+        await this.update({
+            type: "erase-voxel-path",
+            position: Array.isArray(position)
+                ? position
+                : _amodx_math__WEBPACK_IMPORTED_MODULE_0__.Vector3Like.ToArray(position),
+            path,
+        });
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Cache/CacheManager.js"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/dist/Cache/CacheManager.js ***!
+  \******************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -10490,21 +14257,21 @@ class CacheManager {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/Base/Main/InitDataGenerator.ts"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/Base/Main/InitDataGenerator.ts ***!
-  \***********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Contexts/Base/Main/InitDataGenerator.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/Base/Main/InitDataGenerator.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ InitDataGenerator)
 /* harmony export */ });
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Voxels_InitVoxelData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Voxels/InitVoxelData */ "../../packages/vlox/src/Voxels/InitVoxelData.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Voxels/Data/GeometryLUT */ "../../packages/vlox/src/Voxels/Data/GeometryLUT.ts");
-/* harmony import */ var _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Voxels/State/VoxelSchemas */ "../../packages/vlox/src/Voxels/State/VoxelSchemas.ts");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Voxels_InitVoxelData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Voxels/InitVoxelData */ "../../packages/vlox/dist/Voxels/InitVoxelData.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _Voxels_Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Voxels/Data/GeometryLUT */ "../../packages/vlox/dist/Voxels/Data/GeometryLUT.js");
+/* harmony import */ var _Voxels_State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Voxels/State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
 
 
 
@@ -10527,18 +14294,18 @@ function InitDataGenerator(data) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/Render/DVERenderThreads.ts"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/Render/DVERenderThreads.ts ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Contexts/Render/DVERenderThreads.js"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/Render/DVERenderThreads.js ***!
+  \********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DVERenderThreads: () => (/* binding */ DVERenderThreads)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager */ "../../packages/vlox/src/Contexts/Base/ThreadManager.ts");
+/* harmony import */ var _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Base/ThreadManager */ "../../packages/vlox/dist/Contexts/Base/ThreadManager.js");
 
 
 class DVERenderThreads extends _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__.ThreadManager {
@@ -10559,21 +14326,21 @@ class DVERenderThreads extends _Base_ThreadManager__WEBPACK_IMPORTED_MODULE_1__.
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/Render/DivineVoxelEngineRender.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/Render/DivineVoxelEngineRender.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Contexts/Render/DivineVoxelEngineRender.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/Render/DivineVoxelEngineRender.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DivineVoxelEngineRender: () => (/* binding */ DivineVoxelEngineRender)
 /* harmony export */ });
-/* harmony import */ var _Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Settings/EngineSettings.js */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _Settings_EngineSettings_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Settings/EngineSettings.js */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Renderer_MeshManager_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Renderer/MeshManager.js */ "../../packages/vlox/src/Renderer/MeshManager.ts");
-/* harmony import */ var _Renderer_MeshRegister_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Renderer/MeshRegister.js */ "../../packages/vlox/src/Renderer/MeshRegister.ts");
-/* harmony import */ var _DVERenderThreads_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./DVERenderThreads.js */ "../../packages/vlox/src/Contexts/Render/DVERenderThreads.ts");
+/* harmony import */ var _Renderer_MeshManager_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Renderer/MeshManager.js */ "../../packages/vlox/dist/Renderer/MeshManager.js");
+/* harmony import */ var _Renderer_MeshRegister_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Renderer/MeshRegister.js */ "../../packages/vlox/dist/Renderer/MeshRegister.js");
+/* harmony import */ var _DVERenderThreads_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./DVERenderThreads.js */ "../../packages/vlox/dist/Contexts/Render/DVERenderThreads.js");
 //objects
 
 
@@ -10615,41 +14382,41 @@ class DivineVoxelEngineRender {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Contexts/Render/index.ts"
-/*!********************************************************!*\
-  !*** ../../packages/vlox/src/Contexts/Render/index.ts ***!
-  \********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Contexts/Render/index.js"
+/*!*********************************************************!*\
+  !*** ../../packages/vlox/dist/Contexts/Render/index.js ***!
+  \*********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   DivineVoxelEngineRender: () => (/* reexport safe */ _DivineVoxelEngineRender_js__WEBPACK_IMPORTED_MODULE_0__.DivineVoxelEngineRender)
 /* harmony export */ });
-/* harmony import */ var _DivineVoxelEngineRender_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DivineVoxelEngineRender.js */ "../../packages/vlox/src/Contexts/Render/DivineVoxelEngineRender.ts");
+/* harmony import */ var _DivineVoxelEngineRender_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DivineVoxelEngineRender.js */ "../../packages/vlox/dist/Contexts/Render/DivineVoxelEngineRender.js");
 
 
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Init/StartRenderer.ts"
-/*!*****************************************************!*\
-  !*** ../../packages/vlox/src/Init/StartRenderer.ts ***!
-  \*****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Init/StartRenderer.js"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/dist/Init/StartRenderer.js ***!
+  \******************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   StartRenderer: () => (/* binding */ StartRenderer)
 /* harmony export */ });
-/* harmony import */ var _Contexts_Render__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Render */ "../../packages/vlox/src/Contexts/Render/index.ts");
-/* harmony import */ var _Contexts_Base_Main_InitDataGenerator__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Contexts/Base/Main/InitDataGenerator */ "../../packages/vlox/src/Contexts/Base/Main/InitDataGenerator.ts");
+/* harmony import */ var _Contexts_Render__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Contexts/Render */ "../../packages/vlox/dist/Contexts/Render/index.js");
+/* harmony import */ var _Contexts_Base_Main_InitDataGenerator__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Contexts/Base/Main/InitDataGenerator */ "../../packages/vlox/dist/Contexts/Base/Main/InitDataGenerator.js");
 /* harmony import */ var _amodx_threads__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @amodx/threads */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitWorldDataSync */ "../../packages/vlox/src/Contexts/Base/Remote/InitWorldDataSync.ts");
-/* harmony import */ var _Renderer_InitTasks__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Renderer/InitTasks */ "../../packages/vlox/src/Renderer/InitTasks.ts");
-/* harmony import */ var _Mesher_InitMesher__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Mesher/InitMesher */ "../../packages/vlox/src/Mesher/InitMesher.ts");
-/* harmony import */ var _Renderer_MeshManager__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Renderer/MeshManager */ "../../packages/vlox/src/Renderer/MeshManager.ts");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
-/* harmony import */ var _Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../Util/WorkItemProgress */ "../../packages/vlox/src/Util/WorkItemProgress.ts");
+/* harmony import */ var _Contexts_Base_Remote_InitWorldDataSync__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Contexts/Base/Remote/InitWorldDataSync */ "../../packages/vlox/dist/Contexts/Base/Remote/InitWorldDataSync.js");
+/* harmony import */ var _Renderer_InitTasks__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Renderer/InitTasks */ "../../packages/vlox/dist/Renderer/InitTasks.js");
+/* harmony import */ var _Mesher_InitMesher__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Mesher/InitMesher */ "../../packages/vlox/dist/Mesher/InitMesher.js");
+/* harmony import */ var _Renderer_MeshManager__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../Renderer/MeshManager */ "../../packages/vlox/dist/Renderer/MeshManager.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
+/* harmony import */ var _Util_WorkItemProgress__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../Util/WorkItemProgress */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
 
 
 
@@ -10761,11 +14528,11 @@ async function StartRenderer(initData) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Geometry/Geometry.types.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Geometry/Geometry.types.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Geometry/Geometry.types.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Geometry/Geometry.types.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -10787,18 +14554,18 @@ const TriangleVerticiesArray = [
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Geometry/Transform/TransformBox.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Geometry/Transform/TransformBox.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Geometry/Transform/TransformBox.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Geometry/Transform/TransformBox.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TransformBox: () => (/* binding */ TransformBox)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Math */ "../../packages/vlox/src/Math/index.ts");
+/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Math */ "../../packages/vlox/dist/Math/index.js");
 
 
 function TransformBox(box, transform) {
@@ -10949,17 +14716,17 @@ function TransformBox(box, transform) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Geometry/Transform/TransformQuad.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Geometry/Transform/TransformQuad.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Geometry/Transform/TransformQuad.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Geometry/Transform/TransformQuad.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TransformQuad: () => (/* binding */ TransformQuad)
 /* harmony export */ });
-/* harmony import */ var _Primitives__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Primitives */ "../../packages/vlox/src/Mesher/Geometry/Primitives/index.ts");
+/* harmony import */ var _Primitives__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Primitives */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/index.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
 
 
@@ -11077,18 +14844,18 @@ function TransformQuad(quad, transform) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Geometry/Transform/TransformTriangle.ts"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Geometry/Transform/TransformTriangle.ts ***!
-  \******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Geometry/Transform/TransformTriangle.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Geometry/Transform/TransformTriangle.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TransformTriangle: () => (/* binding */ TransformTriangle)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Primitives_Triangle__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Primitives/Triangle */ "../../packages/vlox/src/Mesher/Geometry/Primitives/Triangle.ts");
+/* harmony import */ var _Primitives_Triangle__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Primitives/Triangle */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Triangle.js");
 
 
 function TransformTriangle(quad, transform) {
@@ -11204,17 +14971,17 @@ function TransformTriangle(quad, transform) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/Base/CompactTemplateMesh.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/Base/CompactTemplateMesh.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/Base/CompactTemplateMesh.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/Base/CompactTemplateMesh.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CompactTemplateMesh: () => (/* binding */ CompactTemplateMesh)
 /* harmony export */ });
-/* harmony import */ var _Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/src/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.ts");
+/* harmony import */ var _Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Geometry/VoxelMeshVertexStructCursor */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/VoxelMeshVertexStructCursor.js");
 
 const structCursor = new _Geometry_VoxelMeshVertexStructCursor__WEBPACK_IMPORTED_MODULE_0__.VoxelMeshVertexStructCursor();
 /*
@@ -11301,23 +15068,23 @@ function CompactTemplateMesh(tools, transfers = []) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Mesher/Voxels/MeshVoxel.ts"
-/*!**********************************************************!*\
-  !*** ../../packages/vlox/src/Mesher/Voxels/MeshVoxel.ts ***!
-  \**********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Mesher/Voxels/MeshVoxel.js"
+/*!***********************************************************!*\
+  !*** ../../packages/vlox/dist/Mesher/Voxels/MeshVoxel.js ***!
+  \***********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshVoxel: () => (/* binding */ MeshVoxel)
 /* harmony export */ });
-/* harmony import */ var _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Models/VoxelGeometryBuilderCacheSpace.js */ "../../packages/vlox/src/Mesher/Voxels/Models/VoxelGeometryBuilderCacheSpace.ts");
-/* harmony import */ var _Templates_Cursor_TemplateCursor_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Templates/Cursor/TemplateCursor.js */ "../../packages/vlox/src/Templates/Cursor/TemplateCursor.ts");
-/* harmony import */ var _Templates_Full_FullVoxelTemplate_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Templates/Full/FullVoxelTemplate.js */ "../../packages/vlox/src/Templates/Full/FullVoxelTemplate.ts");
-/* harmony import */ var _Base_CompactTemplateMesh_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Base/CompactTemplateMesh.js */ "../../packages/vlox/src/Mesher/Voxels/Base/CompactTemplateMesh.ts");
-/* harmony import */ var _Models_RenderedMaterials_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Models/RenderedMaterials.js */ "../../packages/vlox/src/Mesher/Voxels/Models/RenderedMaterials.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT.js */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _Base_BuildVoxel_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Base/BuildVoxel.js */ "../../packages/vlox/src/Mesher/Voxels/Base/BuildVoxel.ts");
+/* harmony import */ var _Models_VoxelGeometryBuilderCacheSpace_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Models/VoxelGeometryBuilderCacheSpace.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/VoxelGeometryBuilderCacheSpace.js");
+/* harmony import */ var _Templates_Cursor_TemplateCursor_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Templates/Cursor/TemplateCursor.js */ "../../packages/vlox/dist/Templates/Cursor/TemplateCursor.js");
+/* harmony import */ var _Templates_Full_FullVoxelTemplate_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Templates/Full/FullVoxelTemplate.js */ "../../packages/vlox/dist/Templates/Full/FullVoxelTemplate.js");
+/* harmony import */ var _Base_CompactTemplateMesh_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Base/CompactTemplateMesh.js */ "../../packages/vlox/dist/Mesher/Voxels/Base/CompactTemplateMesh.js");
+/* harmony import */ var _Models_RenderedMaterials_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Models/RenderedMaterials.js */ "../../packages/vlox/dist/Mesher/Voxels/Models/RenderedMaterials.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT.js */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _Base_BuildVoxel_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Base/BuildVoxel.js */ "../../packages/vlox/dist/Mesher/Voxels/Base/BuildVoxel.js");
 
 
 
@@ -11383,11 +15150,11 @@ function MeshVoxel(rawVoxelData) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/Classes/DVESectionMeshes.ts"
-/*!********************************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/Classes/DVESectionMeshes.ts ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/Classes/DVESectionMeshes.js"
+/*!*********************************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/Classes/DVESectionMeshes.js ***!
+  \*********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -11399,18 +15166,18 @@ class DVESectionMeshes {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/Classes/SectionMesh.ts"
-/*!***************************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/Classes/SectionMesh.ts ***!
-  \***************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/Classes/SectionMesh.js"
+/*!****************************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/Classes/SectionMesh.js ***!
+  \****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SectionMesh: () => (/* binding */ SectionMesh)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _MeshManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../MeshManager */ "../../packages/vlox/src/Renderer/MeshManager.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _MeshManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../MeshManager */ "../../packages/vlox/dist/Renderer/MeshManager.js");
 
 
 class SectionMesh {
@@ -11441,19 +15208,19 @@ class SectionMesh {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/Classes/SectorMesh.ts"
-/*!**************************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/Classes/SectorMesh.ts ***!
-  \**************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/Classes/SectorMesh.js"
+/*!***************************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/Classes/SectorMesh.js ***!
+  \***************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SectorMesh: () => (/* binding */ SectorMesh)
 /* harmony export */ });
-/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _SectionMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./SectionMesh */ "../../packages/vlox/src/Renderer/Classes/SectionMesh.ts");
-/* harmony import */ var _MeshManager__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../MeshManager */ "../../packages/vlox/src/Renderer/MeshManager.ts");
+/* harmony import */ var _World_WorldSpaces__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../World/WorldSpaces */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _SectionMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./SectionMesh */ "../../packages/vlox/dist/Renderer/Classes/SectionMesh.js");
+/* harmony import */ var _MeshManager__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../MeshManager */ "../../packages/vlox/dist/Renderer/MeshManager.js");
 
 
 
@@ -11497,11 +15264,11 @@ class SectorMesh {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/DVERenderer.ts"
-/*!*******************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/DVERenderer.ts ***!
-  \*******************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/DVERenderer.js"
+/*!********************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/DVERenderer.js ***!
+  \********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -11513,22 +15280,22 @@ class DVERenderer {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/InitTasks.ts"
-/*!*****************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/InitTasks.ts ***!
-  \*****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/InitTasks.js"
+/*!******************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/InitTasks.js ***!
+  \******************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ RendererTasks)
 /* harmony export */ });
 /* harmony import */ var _amodx_threads___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/threads/ */ "../../libs/amodx/threads/dist/index.js");
-/* harmony import */ var _MeshManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MeshManager */ "../../packages/vlox/src/Renderer/MeshManager.ts");
-/* harmony import */ var _MeshRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./MeshRegister */ "../../packages/vlox/src/Renderer/MeshRegister.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Util/LocationData */ "../../packages/vlox/src/Util/LocationData.ts");
-/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/src/World/WorldRegister.ts");
+/* harmony import */ var _MeshManager__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MeshManager */ "../../packages/vlox/dist/Renderer/MeshManager.js");
+/* harmony import */ var _MeshRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./MeshRegister */ "../../packages/vlox/dist/Renderer/MeshRegister.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Util_LocationData__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Util/LocationData */ "../../packages/vlox/dist/Util/LocationData.js");
+/* harmony import */ var _World_WorldRegister__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../World/WorldRegister */ "../../packages/vlox/dist/World/WorldRegister.js");
 
 
 
@@ -11554,18 +15321,18 @@ function RendererTasks() {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/MeshManager.ts"
-/*!*******************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/MeshManager.ts ***!
-  \*******************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/MeshManager.js"
+/*!********************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/MeshManager.js ***!
+  \********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshManager: () => (/* binding */ MeshManager)
 /* harmony export */ });
-/* harmony import */ var _MeshRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MeshRegister.js */ "../../packages/vlox/src/Renderer/MeshRegister.ts");
-/* harmony import */ var _Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Mesher/Voxels/Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/src/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.ts");
+/* harmony import */ var _MeshRegister_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MeshRegister.js */ "../../packages/vlox/dist/Renderer/MeshRegister.js");
+/* harmony import */ var _Mesher_Voxels_Geometry_CompactedSectionVoxelMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Mesher/Voxels/Geometry/CompactedSectionVoxelMesh */ "../../packages/vlox/dist/Mesher/Voxels/Geometry/CompactedSectionVoxelMesh.js");
 
 
 
@@ -11650,20 +15417,20 @@ class MeshManager {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/MeshRegister.ts"
-/*!********************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/MeshRegister.ts ***!
-  \********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/MeshRegister.js"
+/*!*********************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/MeshRegister.js ***!
+  \*********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MeshRegister: () => (/* binding */ MeshRegister)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../World/WorldSpaces.js */ "../../packages/vlox/src/World/WorldSpaces.ts");
-/* harmony import */ var _Classes_SectorMesh_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Classes/SectorMesh.js */ "../../packages/vlox/src/Renderer/Classes/SectorMesh.ts");
-/* harmony import */ var _MeshManager_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./MeshManager.js */ "../../packages/vlox/src/Renderer/MeshManager.ts");
+/* harmony import */ var _World_WorldSpaces_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../World/WorldSpaces.js */ "../../packages/vlox/dist/World/WorldSpaces.js");
+/* harmony import */ var _Classes_SectorMesh_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Classes/SectorMesh.js */ "../../packages/vlox/dist/Renderer/Classes/SectorMesh.js");
+/* harmony import */ var _MeshManager_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./MeshManager.js */ "../../packages/vlox/dist/Renderer/MeshManager.js");
 
 
 
@@ -11752,11 +15519,11 @@ window.MeshRegister = MeshRegister;
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Renderer/index.ts"
-/*!*************************************************!*\
-  !*** ../../packages/vlox/src/Renderer/index.ts ***!
-  \*************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Renderer/index.js"
+/*!**************************************************!*\
+  !*** ../../packages/vlox/dist/Renderer/index.js ***!
+  \**************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -11764,9 +15531,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   SectionMesh: () => (/* reexport safe */ _Classes_SectionMesh__WEBPACK_IMPORTED_MODULE_1__.SectionMesh),
 /* harmony export */   SectorMesh: () => (/* reexport safe */ _Classes_SectorMesh__WEBPACK_IMPORTED_MODULE_2__.SectorMesh)
 /* harmony export */ });
-/* harmony import */ var _Classes_DVESectionMeshes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Classes/DVESectionMeshes */ "../../packages/vlox/src/Renderer/Classes/DVESectionMeshes.ts");
-/* harmony import */ var _Classes_SectionMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Classes/SectionMesh */ "../../packages/vlox/src/Renderer/Classes/SectionMesh.ts");
-/* harmony import */ var _Classes_SectorMesh__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Classes/SectorMesh */ "../../packages/vlox/src/Renderer/Classes/SectorMesh.ts");
+/* harmony import */ var _Classes_DVESectionMeshes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Classes/DVESectionMeshes */ "../../packages/vlox/dist/Renderer/Classes/DVESectionMeshes.js");
+/* harmony import */ var _Classes_SectionMesh__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Classes/SectionMesh */ "../../packages/vlox/dist/Renderer/Classes/SectionMesh.js");
+/* harmony import */ var _Classes_SectorMesh__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Classes/SectorMesh */ "../../packages/vlox/dist/Renderer/Classes/SectorMesh.js");
 
 
 
@@ -11774,11 +15541,11 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Stats/EngineStats.ts"
-/*!****************************************************!*\
-  !*** ../../packages/vlox/src/Stats/EngineStats.ts ***!
-  \****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Stats/EngineStats.js"
+/*!*****************************************************!*\
+  !*** ../../packages/vlox/dist/Stats/EngineStats.js ***!
+  \*****************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -11817,19 +15584,19 @@ class EngineStats {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Templates/Cursor/TemplateCursor.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox/src/Templates/Cursor/TemplateCursor.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Templates/Cursor/TemplateCursor.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox/dist/Templates/Cursor/TemplateCursor.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TemplateCursor: () => (/* binding */ TemplateCursor)
 /* harmony export */ });
-/* harmony import */ var _TemplateVoxelCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TemplateVoxelCursor */ "../../packages/vlox/src/Templates/Cursor/TemplateVoxelCursor.ts");
-/* harmony import */ var _TemplateProxy__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TemplateProxy */ "../../packages/vlox/src/Templates/Cursor/TemplateProxy.ts");
-/* harmony import */ var _Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelCursor */ "../../packages/vlox/src/Voxels/Cursor/VoxelCursor.ts");
+/* harmony import */ var _TemplateVoxelCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TemplateVoxelCursor */ "../../packages/vlox/dist/Templates/Cursor/TemplateVoxelCursor.js");
+/* harmony import */ var _TemplateProxy__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TemplateProxy */ "../../packages/vlox/dist/Templates/Cursor/TemplateProxy.js");
+/* harmony import */ var _Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelCursor */ "../../packages/vlox/dist/Voxels/Cursor/VoxelCursor.js");
 /* harmony import */ var _amodx_math_Geometry_Bounds_BoundingBox__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @amodx/math/Geometry/Bounds/BoundingBox */ "../../libs/amodx/math/dist/Geometry/Bounds/BoundingBox.js");
 
 
@@ -11871,11 +15638,11 @@ class TemplateCursor {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Templates/Cursor/TemplateProxy.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox/src/Templates/Cursor/TemplateProxy.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Templates/Cursor/TemplateProxy.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/dist/Templates/Cursor/TemplateProxy.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -11920,17 +15687,17 @@ class TemplateProxy {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Templates/Cursor/TemplateVoxelCursor.ts"
-/*!***********************************************************************!*\
-  !*** ../../packages/vlox/src/Templates/Cursor/TemplateVoxelCursor.ts ***!
-  \***********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Templates/Cursor/TemplateVoxelCursor.js"
+/*!************************************************************************!*\
+  !*** ../../packages/vlox/dist/Templates/Cursor/TemplateVoxelCursor.js ***!
+  \************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TemplateVoxelCursor: () => (/* binding */ TemplateVoxelCursor)
 /* harmony export */ });
-/* harmony import */ var _Voxels_Cursor_VoxelCursor_interface__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelCursor.interface */ "../../packages/vlox/src/Voxels/Cursor/VoxelCursor.interface.ts");
+/* harmony import */ var _Voxels_Cursor_VoxelCursor_interface__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelCursor.interface */ "../../packages/vlox/dist/Voxels/Cursor/VoxelCursor.interface.js");
 
 class TemplateVoxelCursor extends _Voxels_Cursor_VoxelCursor_interface__WEBPACK_IMPORTED_MODULE_0__.VoxelCursorInterface {
     dataCursor;
@@ -11973,17 +15740,17 @@ class TemplateVoxelCursor extends _Voxels_Cursor_VoxelCursor_interface__WEBPACK_
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Classes/CompactedTextureReader.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Classes/CompactedTextureReader.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Classes/CompactedTextureReader.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Classes/CompactedTextureReader.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CompactedTextureReader: () => (/* binding */ CompactedTextureReader)
 /* harmony export */ });
-/* harmony import */ var _TextureAtlasIndex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TextureAtlasIndex */ "../../packages/vlox/src/Textures/Classes/TextureAtlasIndex.ts");
+/* harmony import */ var _TextureAtlasIndex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TextureAtlasIndex */ "../../packages/vlox/dist/Textures/Classes/TextureAtlasIndex.js");
 
 class CompactedTextureReader {
     canvas;
@@ -12078,17 +15845,17 @@ class CompactedTextureReader {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Classes/CompiledTexture.ts"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Classes/CompiledTexture.ts ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Classes/CompiledTexture.js"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Classes/CompiledTexture.js ***!
+  \********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CompiledTexture: () => (/* binding */ CompiledTexture)
 /* harmony export */ });
-/* harmony import */ var _TextureAnimationTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TextureAnimationTexture */ "../../packages/vlox/src/Textures/Classes/TextureAnimationTexture.ts");
+/* harmony import */ var _TextureAnimationTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TextureAnimationTexture */ "../../packages/vlox/dist/Textures/Classes/TextureAnimationTexture.js");
 
 class CompiledTexture {
     id;
@@ -12165,11 +15932,11 @@ class CompiledTexture {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Classes/CompiledTextureAnimation.ts"
-/*!****************************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Classes/CompiledTextureAnimation.ts ***!
-  \****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Classes/CompiledTextureAnimation.js"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Classes/CompiledTextureAnimation.js ***!
+  \*****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -12212,17 +15979,17 @@ class CompiledTextureAnimation {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Classes/TextureAnimationTexture.ts"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Classes/TextureAnimationTexture.ts ***!
-  \***************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Classes/TextureAnimationTexture.js"
+/*!****************************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Classes/TextureAnimationTexture.js ***!
+  \****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TextureAnimationTexture: () => (/* binding */ TextureAnimationTexture)
 /* harmony export */ });
-/* harmony import */ var _CompiledTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CompiledTexture */ "../../packages/vlox/src/Textures/Classes/CompiledTexture.ts");
+/* harmony import */ var _CompiledTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CompiledTexture */ "../../packages/vlox/dist/Textures/Classes/CompiledTexture.js");
 
 class TextureAnimationTexture {
     _texture;
@@ -12259,11 +16026,11 @@ class TextureAnimationTexture {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Classes/TextureAtlasIndex.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Classes/TextureAtlasIndex.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Classes/TextureAtlasIndex.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Classes/TextureAtlasIndex.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -12287,17 +16054,17 @@ class TextureAtlasIndex {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Classes/TextureLoader.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Classes/TextureLoader.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Classes/TextureLoader.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Classes/TextureLoader.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TextureLoader: () => (/* binding */ TextureLoader)
 /* harmony export */ });
-/* harmony import */ var _TextureAtlasIndex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TextureAtlasIndex */ "../../packages/vlox/src/Textures/Classes/TextureAtlasIndex.ts");
+/* harmony import */ var _TextureAtlasIndex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TextureAtlasIndex */ "../../packages/vlox/dist/Textures/Classes/TextureAtlasIndex.js");
 
 class TextureLoader {
     baseURL = "assets/textures";
@@ -12397,19 +16164,19 @@ class TextureLoader {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Functions/BuildTextureData.ts"
-/*!**********************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Functions/BuildTextureData.ts ***!
-  \**********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Functions/BuildTextureData.js"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Functions/BuildTextureData.js ***!
+  \***********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildTextureData: () => (/* binding */ BuildTextureData)
 /* harmony export */ });
-/* harmony import */ var _Classes_CompiledTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Classes/CompiledTexture */ "../../packages/vlox/src/Textures/Classes/CompiledTexture.ts");
-/* harmony import */ var _Textures_Classes_CompiledTextureAnimation__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Textures/Classes/CompiledTextureAnimation */ "../../packages/vlox/src/Textures/Classes/CompiledTextureAnimation.ts");
-/* harmony import */ var _Classes_TextureLoader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Classes/TextureLoader */ "../../packages/vlox/src/Textures/Classes/TextureLoader.ts");
+/* harmony import */ var _Classes_CompiledTexture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Classes/CompiledTexture */ "../../packages/vlox/dist/Textures/Classes/CompiledTexture.js");
+/* harmony import */ var _Textures_Classes_CompiledTextureAnimation__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Textures/Classes/CompiledTextureAnimation */ "../../packages/vlox/dist/Textures/Classes/CompiledTextureAnimation.js");
+/* harmony import */ var _Classes_TextureLoader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Classes/TextureLoader */ "../../packages/vlox/dist/Textures/Classes/TextureLoader.js");
 
 
 
@@ -12550,18 +16317,18 @@ async function BuildTextureData({ type, baseURL, textures, finalSize, createCach
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Functions/CreateCompactedTexture.ts"
-/*!****************************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Functions/CreateCompactedTexture.ts ***!
-  \****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Functions/CreateCompactedTexture.js"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Functions/CreateCompactedTexture.js ***!
+  \*****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CreateCompactedTexture: () => (/* binding */ CreateCompactedTexture)
 /* harmony export */ });
-/* harmony import */ var _Classes_TextureLoader__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Classes/TextureLoader */ "../../packages/vlox/src/Textures/Classes/TextureLoader.ts");
-/* harmony import */ var _Classes_CompactedTextureReader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Classes/CompactedTextureReader */ "../../packages/vlox/src/Textures/Classes/CompactedTextureReader.ts");
+/* harmony import */ var _Classes_TextureLoader__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Classes/TextureLoader */ "../../packages/vlox/dist/Textures/Classes/TextureLoader.js");
+/* harmony import */ var _Classes_CompactedTextureReader__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Classes/CompactedTextureReader */ "../../packages/vlox/dist/Textures/Classes/CompactedTextureReader.js");
 
 
 async function process(loader, reader, node, data, textureIndex, parent) {
@@ -12671,17 +16438,17 @@ async function CreateCompactedTexture(type, baseURL, size, textures) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/Functions/ReadCompactedTexture.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Textures/Functions/ReadCompactedTexture.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/Functions/ReadCompactedTexture.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/Functions/ReadCompactedTexture.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   ReadCompactedTexture: () => (/* binding */ ReadCompactedTexture)
 /* harmony export */ });
-/* harmony import */ var _Classes_CompactedTextureReader__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Classes/CompactedTextureReader */ "../../packages/vlox/src/Textures/Classes/CompactedTextureReader.ts");
+/* harmony import */ var _Classes_CompactedTextureReader__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Classes/CompactedTextureReader */ "../../packages/vlox/dist/Textures/Classes/CompactedTextureReader.js");
 
 function findVarationTextureData(id, textureData) {
     if (!textureData.variations)
@@ -12728,20 +16495,20 @@ async function ReadCompactedTexture(data, textures, path) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Textures/TextureManager.ts"
-/*!**********************************************************!*\
-  !*** ../../packages/vlox/src/Textures/TextureManager.ts ***!
-  \**********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Textures/TextureManager.js"
+/*!***********************************************************!*\
+  !*** ../../packages/vlox/dist/Textures/TextureManager.js ***!
+  \***********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   TextureManager: () => (/* binding */ TextureManager)
 /* harmony export */ });
-/* harmony import */ var _Util_WorkItemProgress_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Util/WorkItemProgress.js */ "../../packages/vlox/src/Util/WorkItemProgress.ts");
-/* harmony import */ var _Functions_BuildTextureData_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Functions/BuildTextureData.js */ "../../packages/vlox/src/Textures/Functions/BuildTextureData.ts");
-/* harmony import */ var _Functions_CreateCompactedTexture_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Functions/CreateCompactedTexture.js */ "../../packages/vlox/src/Textures/Functions/CreateCompactedTexture.ts");
-/* harmony import */ var _Functions_ReadCompactedTexture_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Functions/ReadCompactedTexture.js */ "../../packages/vlox/src/Textures/Functions/ReadCompactedTexture.ts");
+/* harmony import */ var _Util_WorkItemProgress_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Util/WorkItemProgress.js */ "../../packages/vlox/dist/Util/WorkItemProgress.js");
+/* harmony import */ var _Functions_BuildTextureData_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Functions/BuildTextureData.js */ "../../packages/vlox/dist/Textures/Functions/BuildTextureData.js");
+/* harmony import */ var _Functions_CreateCompactedTexture_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Functions/CreateCompactedTexture.js */ "../../packages/vlox/dist/Textures/Functions/CreateCompactedTexture.js");
+/* harmony import */ var _Functions_ReadCompactedTexture_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Functions/ReadCompactedTexture.js */ "../../packages/vlox/dist/Textures/Functions/ReadCompactedTexture.js");
 
 
 
@@ -12804,11 +16571,11 @@ TextureManager.addTextureType("dve_voxel");
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Util/TickInterval.ts"
-/*!****************************************************!*\
-  !*** ../../packages/vlox/src/Util/TickInterval.ts ***!
-  \****************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Util/TickInterval.js"
+/*!*****************************************************!*\
+  !*** ../../packages/vlox/dist/Util/TickInterval.js ***!
+  \*****************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -12867,11 +16634,11 @@ class TickInterval {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Util/WorkItemProgress.ts"
-/*!********************************************************!*\
-  !*** ../../packages/vlox/src/Util/WorkItemProgress.ts ***!
-  \********************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Util/WorkItemProgress.js"
+/*!*********************************************************!*\
+  !*** ../../packages/vlox/dist/Util/WorkItemProgress.js ***!
+  \*********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -12933,11 +16700,11 @@ class WorkItemProgress {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Data/VoxelPropertiesRegister.ts"
-/*!**********************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Data/VoxelPropertiesRegister.ts ***!
-  \**********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Data/VoxelPropertiesRegister.js"
+/*!***********************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Data/VoxelPropertiesRegister.js ***!
+  \***********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -12950,11 +16717,11 @@ class VoxelPropertiesRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Effects/VoxelEffect.ts"
-/*!*************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Effects/VoxelEffect.ts ***!
-  \*************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Effects/VoxelEffect.js"
+/*!**************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Effects/VoxelEffect.js ***!
+  \**************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -12970,11 +16737,11 @@ class VoxelEffect {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Effects/VoxelEffectRegister.ts"
-/*!*********************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Effects/VoxelEffectRegister.ts ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Effects/VoxelEffectRegister.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Effects/VoxelEffectRegister.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -12999,23 +16766,23 @@ class VoxelEffectRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/BuildLUTs.ts"
-/*!*************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/BuildLUTs.ts ***!
-  \*************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/BuildLUTs.js"
+/*!**************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/BuildLUTs.js ***!
+  \**************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildLUTs: () => (/* binding */ BuildLUTs)
 /* harmony export */ });
-/* harmony import */ var _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
-/* harmony import */ var _State_Schema_BinarySchema__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../State/Schema/BinarySchema */ "../../packages/vlox/src/Voxels/State/Schema/BinarySchema.ts");
-/* harmony import */ var _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../State/VoxelSchemas */ "../../packages/vlox/src/Voxels/State/VoxelSchemas.ts");
-/* harmony import */ var _Stats_EngineStats__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Stats/EngineStats */ "../../packages/vlox/src/Stats/EngineStats.ts");
-/* harmony import */ var _Geometry_BuildGeometryLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Geometry/BuildGeometryLUT */ "../../packages/vlox/src/Voxels/Functions/Geometry/BuildGeometryLUT.ts");
-/* harmony import */ var _State_Reltional_ReltionalStateBuilder__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../State/Reltional/ReltionalStateBuilder */ "../../packages/vlox/src/Voxels/State/Reltional/ReltionalStateBuilder.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
+/* harmony import */ var _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
+/* harmony import */ var _State_Schema_BinarySchema__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../State/Schema/BinarySchema */ "../../packages/vlox/dist/Voxels/State/Schema/BinarySchema.js");
+/* harmony import */ var _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
+/* harmony import */ var _Stats_EngineStats__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Stats/EngineStats */ "../../packages/vlox/dist/Stats/EngineStats.js");
+/* harmony import */ var _Geometry_BuildGeometryLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Geometry/BuildGeometryLUT */ "../../packages/vlox/dist/Voxels/Functions/Geometry/BuildGeometryLUT.js");
+/* harmony import */ var _State_Reltional_ReltionalStateBuilder__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../State/Reltional/ReltionalStateBuilder */ "../../packages/vlox/dist/Voxels/State/Reltional/ReltionalStateBuilder.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
 
 
 
@@ -13040,7 +16807,7 @@ function getAllCombinations(valuePairs) {
     recurse(0, [], result, valuePairs);
     return result;
 }
-function buildScehmas(voxels, models) {
+function buildSchemas(voxels, models) {
     const totalModelStates = new Map();
     const totalModelRelationalStates = new Map();
     _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_0__.VoxelLUT.models.register("dve_air");
@@ -13321,7 +17088,7 @@ function BuildLUTs(materials, substances, voxels, geometry, models) {
     for (const substance of substances) {
         _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_0__.VoxelLUT.substance.register(substance.id);
     }
-    buildScehmas(voxels, models);
+    buildSchemas(voxels, models);
     buildStatePalette(voxels, models);
     buildReltionalStatePalette(voxels, models);
     _Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_0__.VoxelLUT.totalCombinedIds =
@@ -13436,21 +17203,21 @@ function BuildLUTs(materials, substances, voxels, geometry, models) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/BuildTagData.ts"
-/*!****************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/BuildTagData.ts ***!
-  \****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/BuildTagData.js"
+/*!*****************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/BuildTagData.js ***!
+  \*****************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildTagAndPaletteData: () => (/* binding */ BuildTagAndPaletteData)
 /* harmony export */ });
-/* harmony import */ var _Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Data/VoxelTagsRegister */ "../../packages/vlox/src/Voxels/Data/VoxelTagsRegister.ts");
-/* harmony import */ var _Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Data/VoxelTag.types */ "../../packages/vlox/src/Voxels/Data/VoxelTag.types.ts");
-/* harmony import */ var _Data_VoxelPropertiesRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Data/VoxelPropertiesRegister */ "../../packages/vlox/src/Voxels/Data/VoxelPropertiesRegister.ts");
-/* harmony import */ var _Voxels_Interaction_Placing_VoxelPlacingStrategyRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Voxels/Interaction/Placing/VoxelPlacingStrategyRegister */ "../../packages/vlox/src/Voxels/Interaction/Placing/VoxelPlacingStrategyRegister.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
+/* harmony import */ var _Data_VoxelTagsRegister__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Data/VoxelTagsRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelTagsRegister.js");
+/* harmony import */ var _Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Data/VoxelTag.types */ "../../packages/vlox/dist/Voxels/Data/VoxelTag.types.js");
+/* harmony import */ var _Data_VoxelPropertiesRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Data/VoxelPropertiesRegister */ "../../packages/vlox/dist/Voxels/Data/VoxelPropertiesRegister.js");
+/* harmony import */ var _Voxels_Interaction_Placing_VoxelPlacingStrategyRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Voxels/Interaction/Placing/VoxelPlacingStrategyRegister */ "../../packages/vlox/dist/Voxels/Interaction/Placing/VoxelPlacingStrategyRegister.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
 
 
 
@@ -13523,22 +17290,22 @@ function BuildTagAndPaletteData(props) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/BuildGeometryLUT.ts"
-/*!*****************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/BuildGeometryLUT.ts ***!
-  \*****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/BuildGeometryLUT.js"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/BuildGeometryLUT.js ***!
+  \******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildGeomeetryLUT: () => (/* binding */ BuildGeomeetryLUT)
 /* harmony export */ });
-/* harmony import */ var _Util_StringPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/StringPalette */ "../../packages/vlox/src/Util/StringPalette.ts");
-/* harmony import */ var _Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Data/GeometryLUT */ "../../packages/vlox/src/Voxels/Data/GeometryLUT.ts");
-/* harmony import */ var _Inputs_BuldInputs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Inputs/BuldInputs */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuldInputs.ts");
-/* harmony import */ var _Compile_BuildCompiled__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Compile/BuildCompiled */ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiled.ts");
-/* harmony import */ var _Rules_BuildRules__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Rules/BuildRules */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/BuildRules.ts");
-/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../Math */ "../../packages/vlox/src/Math/index.ts");
+/* harmony import */ var _Util_StringPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Util/StringPalette */ "../../packages/vlox/dist/Util/StringPalette.js");
+/* harmony import */ var _Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Data/GeometryLUT */ "../../packages/vlox/dist/Voxels/Data/GeometryLUT.js");
+/* harmony import */ var _Inputs_BuldInputs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Inputs/BuldInputs */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuldInputs.js");
+/* harmony import */ var _Compile_BuildCompiled__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Compile/BuildCompiled */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiled.js");
+/* harmony import */ var _Rules_BuildRules__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Rules/BuildRules */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/BuildRules.js");
+/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../Math */ "../../packages/vlox/dist/Math/index.js");
 
 
 
@@ -13938,11 +17705,11 @@ function BuildGeomeetryLUT(voxels, geomtries, models) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/CalcFunctions.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/CalcFunctions.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/CalcFunctions.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/CalcFunctions.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -13950,7 +17717,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   getVertexWeights: () => (/* binding */ getVertexWeights),
 /* harmony export */   mapQuadUvs: () => (/* binding */ mapQuadUvs)
 /* harmony export */ });
-/* harmony import */ var _Mesher_Geometry_Geometry_types__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Mesher/Geometry/Geometry.types */ "../../packages/vlox/src/Mesher/Geometry/Geometry.types.ts");
+/* harmony import */ var _Mesher_Geometry_Geometry_types__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Mesher/Geometry/Geometry.types */ "../../packages/vlox/dist/Mesher/Geometry/Geometry.types.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
 
 
@@ -14061,19 +17828,19 @@ const mapQuadUvs = (uvs, rotation = 0, transform) => {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiled.ts"
-/*!**********************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiled.ts ***!
-  \**********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiled.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiled.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildCompiled: () => (/* binding */ BuildCompiled)
 /* harmony export */ });
-/* harmony import */ var _BuildCompiledBox__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BuildCompiledBox */ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledBox.ts");
-/* harmony import */ var _BuildCompiledQuad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildCompiledQuad */ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.ts");
-/* harmony import */ var _BuildCompiledTri__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BuildCompiledTri */ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledTri.ts");
+/* harmony import */ var _BuildCompiledBox__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BuildCompiledBox */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledBox.js");
+/* harmony import */ var _BuildCompiledQuad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildCompiledQuad */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.js");
+/* harmony import */ var _BuildCompiledTri__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BuildCompiledTri */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledTri.js");
 
 
 
@@ -14103,19 +17870,19 @@ function BuildCompiled(geoLink, geometry) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledBox.ts"
-/*!*************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledBox.ts ***!
-  \*************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledBox.js"
+/*!**************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledBox.js ***!
+  \**************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildCompiledBox: () => (/* binding */ BuildCompiledBox)
 /* harmony export */ });
-/* harmony import */ var _Mesher_Geometry_Transform_TransformBox__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Transform/TransformBox */ "../../packages/vlox/src/Mesher/Geometry/Transform/TransformBox.ts");
-/* harmony import */ var _BuildCompiledQuad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildCompiledQuad */ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.ts");
-/* harmony import */ var _Mesher_Geometry_Shapes_Box__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Shapes/Box */ "../../packages/vlox/src/Mesher/Geometry/Shapes/Box.ts");
+/* harmony import */ var _Mesher_Geometry_Transform_TransformBox__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Transform/TransformBox */ "../../packages/vlox/dist/Mesher/Geometry/Transform/TransformBox.js");
+/* harmony import */ var _BuildCompiledQuad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildCompiledQuad */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.js");
+/* harmony import */ var _Mesher_Geometry_Shapes_Box__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Shapes/Box */ "../../packages/vlox/dist/Mesher/Geometry/Shapes/Box.js");
 
 
 
@@ -14133,21 +17900,21 @@ function BuildCompiledBox(buildRules, data, transform) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.ts"
-/*!**************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.ts ***!
-  \**************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.js"
+/*!***************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledQuad.js ***!
+  \***************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildCompiledQuad: () => (/* binding */ BuildCompiledQuad)
 /* harmony export */ });
-/* harmony import */ var _Mesher_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Quad */ "../../packages/vlox/src/Mesher/Geometry/Primitives/Quad.ts");
-/* harmony import */ var _CalcFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../CalcFunctions */ "../../packages/vlox/src/Voxels/Functions/Geometry/CalcFunctions.ts");
-/* harmony import */ var _Mesher_Geometry_Transform_TransformQuad__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Transform/TransformQuad */ "../../packages/vlox/src/Mesher/Geometry/Transform/TransformQuad.ts");
-/* harmony import */ var _Rules_OcclusionFaceRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Rules/OcclusionFaceRegister */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.ts");
-/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../Math/UtilFunctions */ "../../packages/vlox/src/Math/UtilFunctions.ts");
+/* harmony import */ var _Mesher_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Quad */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Quad.js");
+/* harmony import */ var _CalcFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../CalcFunctions */ "../../packages/vlox/dist/Voxels/Functions/Geometry/CalcFunctions.js");
+/* harmony import */ var _Mesher_Geometry_Transform_TransformQuad__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Transform/TransformQuad */ "../../packages/vlox/dist/Mesher/Geometry/Transform/TransformQuad.js");
+/* harmony import */ var _Rules_OcclusionFaceRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Rules/OcclusionFaceRegister */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.js");
+/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../Math/UtilFunctions */ "../../packages/vlox/dist/Math/UtilFunctions.js");
 
 
 
@@ -14193,21 +17960,21 @@ function BuildCompiledQuad(buildRules, points, transform = {}) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledTri.ts"
-/*!*************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Compile/BuildCompiledTri.ts ***!
-  \*************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledTri.js"
+/*!**************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Compile/BuildCompiledTri.js ***!
+  \**************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildCompiledTri: () => (/* binding */ BuildCompiledTri)
 /* harmony export */ });
-/* harmony import */ var _Mesher_Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Triangle */ "../../packages/vlox/src/Mesher/Geometry/Primitives/Triangle.ts");
-/* harmony import */ var _CalcFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../CalcFunctions */ "../../packages/vlox/src/Voxels/Functions/Geometry/CalcFunctions.ts");
-/* harmony import */ var _Mesher_Geometry_Transform_TransformTriangle__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Transform/TransformTriangle */ "../../packages/vlox/src/Mesher/Geometry/Transform/TransformTriangle.ts");
-/* harmony import */ var _Rules_OcclusionFaceRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Rules/OcclusionFaceRegister */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.ts");
-/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../Math/UtilFunctions */ "../../packages/vlox/src/Math/UtilFunctions.ts");
+/* harmony import */ var _Mesher_Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Triangle */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Triangle.js");
+/* harmony import */ var _CalcFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../CalcFunctions */ "../../packages/vlox/dist/Voxels/Functions/Geometry/CalcFunctions.js");
+/* harmony import */ var _Mesher_Geometry_Transform_TransformTriangle__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Transform/TransformTriangle */ "../../packages/vlox/dist/Mesher/Geometry/Transform/TransformTriangle.js");
+/* harmony import */ var _Rules_OcclusionFaceRegister__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Rules/OcclusionFaceRegister */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.js");
+/* harmony import */ var _Math_UtilFunctions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../../Math/UtilFunctions */ "../../packages/vlox/dist/Math/UtilFunctions.js");
 
 
 
@@ -14256,11 +18023,11 @@ function BuildCompiledTri(buildRules, points, transform) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BaseFunctions.ts"
-/*!*********************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BaseFunctions.ts ***!
-  \*********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BaseFunctions.js"
+/*!**********************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BaseFunctions.js ***!
+  \**********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -14268,7 +18035,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   isArgString: () => (/* binding */ isArgString),
 /* harmony export */   processTexture: () => (/* binding */ processTexture)
 /* harmony export */ });
-/* harmony import */ var _Textures_TextureManager__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Textures/TextureManager */ "../../packages/vlox/src/Textures/TextureManager.ts");
+/* harmony import */ var _Textures_TextureManager__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Textures/TextureManager */ "../../packages/vlox/dist/Textures/TextureManager.js");
 
 function isArgString(data) {
     if (typeof data !== "string")
@@ -14301,18 +18068,18 @@ function processTexture(data) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildBoxInputs.ts"
-/*!**********************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildBoxInputs.ts ***!
-  \**********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildBoxInputs.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildBoxInputs.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildBoxInputs: () => (/* binding */ BuildBoxInputs)
 /* harmony export */ });
-/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Math */ "../../packages/vlox/src/Math/index.ts");
-/* harmony import */ var _BuildQuadInputs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildQuadInputs */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.ts");
+/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Math */ "../../packages/vlox/dist/Math/index.js");
+/* harmony import */ var _BuildQuadInputs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildQuadInputs */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.js");
 
 
 function BuildBoxInputs(args, transform, data, box, model, geometry) {
@@ -14325,17 +18092,17 @@ function BuildBoxInputs(args, transform, data, box, model, geometry) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildCustomInputs.ts"
-/*!*************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildCustomInputs.ts ***!
-  \*************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildCustomInputs.js"
+/*!**************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildCustomInputs.js ***!
+  \**************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildCustomInputs: () => (/* binding */ BuildCustomInputs)
 /* harmony export */ });
-/* harmony import */ var _BaseFunctions__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BaseFunctions */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BaseFunctions.ts");
+/* harmony import */ var _BaseFunctions__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BaseFunctions */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BaseFunctions.js");
 
 function BuildCustomInputs(args, transform, data, custom, model, geometry) {
     const customArgs = {};
@@ -14381,19 +18148,19 @@ function BuildCustomInputs(args, transform, data, custom, model, geometry) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.ts"
-/*!***********************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.ts ***!
-  \***********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.js"
+/*!************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.js ***!
+  \************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildQuadInputs: () => (/* binding */ BuildQuadInputs)
 /* harmony export */ });
-/* harmony import */ var _Mesher_Voxels_Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes */ "../../packages/vlox/src/Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes.ts");
-/* harmony import */ var _BaseFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BaseFunctions */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BaseFunctions.ts");
-/* harmony import */ var _CalcFunctions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../CalcFunctions */ "../../packages/vlox/src/Voxels/Functions/Geometry/CalcFunctions.ts");
+/* harmony import */ var _Mesher_Voxels_Models_Nodes_Types_QuadVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Types/QuadVoxelGometryNodeTypes.js");
+/* harmony import */ var _BaseFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BaseFunctions */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BaseFunctions.js");
+/* harmony import */ var _CalcFunctions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../CalcFunctions */ "../../packages/vlox/dist/Voxels/Functions/Geometry/CalcFunctions.js");
 
 
 
@@ -14501,18 +18268,18 @@ function BuildQuadInputs(args, transform, data, quad, model, geometry) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildTriangleInputs.ts"
-/*!***************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildTriangleInputs.ts ***!
-  \***************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildTriangleInputs.js"
+/*!****************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildTriangleInputs.js ***!
+  \****************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildTriangleInputs: () => (/* binding */ BuildTriangleInputs)
 /* harmony export */ });
-/* harmony import */ var _Mesher_Voxels_Models_Nodes_Types_TriangleVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Voxels/Models/Nodes/Types/TriangleVoxelGometryNodeTypes */ "../../packages/vlox/src/Mesher/Voxels/Models/Nodes/Types/TriangleVoxelGometryNodeTypes.ts");
-/* harmony import */ var _BaseFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BaseFunctions */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BaseFunctions.ts");
+/* harmony import */ var _Mesher_Voxels_Models_Nodes_Types_TriangleVoxelGometryNodeTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Mesher/Voxels/Models/Nodes/Types/TriangleVoxelGometryNodeTypes */ "../../packages/vlox/dist/Mesher/Voxels/Models/Nodes/Types/TriangleVoxelGometryNodeTypes.js");
+/* harmony import */ var _BaseFunctions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BaseFunctions */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BaseFunctions.js");
 
 
 function BuildTriangleInputs(args, transform, data, tri, model, geometry) {
@@ -14621,20 +18388,20 @@ function BuildTriangleInputs(args, transform, data, tri, model, geometry) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuldInputs.ts"
-/*!******************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuldInputs.ts ***!
-  \******************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuldInputs.js"
+/*!*******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuldInputs.js ***!
+  \*******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildInputs: () => (/* binding */ BuildInputs)
 /* harmony export */ });
-/* harmony import */ var _BuildQuadInputs__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BuildQuadInputs */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.ts");
-/* harmony import */ var _BuildBoxInputs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildBoxInputs */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildBoxInputs.ts");
-/* harmony import */ var _BuildTriangleInputs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BuildTriangleInputs */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildTriangleInputs.ts");
-/* harmony import */ var _BuildCustomInputs__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./BuildCustomInputs */ "../../packages/vlox/src/Voxels/Functions/Geometry/Inputs/BuildCustomInputs.ts");
+/* harmony import */ var _BuildQuadInputs__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BuildQuadInputs */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildQuadInputs.js");
+/* harmony import */ var _BuildBoxInputs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BuildBoxInputs */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildBoxInputs.js");
+/* harmony import */ var _BuildTriangleInputs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BuildTriangleInputs */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildTriangleInputs.js");
+/* harmony import */ var _BuildCustomInputs__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./BuildCustomInputs */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Inputs/BuildCustomInputs.js");
 
 
 
@@ -14661,26 +18428,26 @@ function BuildInputs(link, data, model, geometry) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/BuildRules.ts"
-/*!*****************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Rules/BuildRules.ts ***!
-  \*****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/BuildRules.js"
+/*!******************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/BuildRules.js ***!
+  \******************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BuildRules: () => (/* binding */ BuildRules)
 /* harmony export */ });
-/* harmony import */ var _Geometry_VoxelRelativeCubeIndex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Geometry/VoxelRelativeCubeIndex */ "../../packages/vlox/src/Voxels/Geometry/VoxelRelativeCubeIndex.ts");
+/* harmony import */ var _Geometry_VoxelRelativeCubeIndex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Geometry/VoxelRelativeCubeIndex */ "../../packages/vlox/dist/Voxels/Geometry/VoxelRelativeCubeIndex.js");
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _OcclusionFaceRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OcclusionFaceRegister */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.ts");
-/* harmony import */ var _Geometry_AOOcclusionFaceIndex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Geometry/AOOcclusionFaceIndex */ "../../packages/vlox/src/Voxels/Geometry/AOOcclusionFaceIndex.ts");
-/* harmony import */ var _Geometry_CulledOcclusionFaceIndex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Geometry/CulledOcclusionFaceIndex */ "../../packages/vlox/src/Voxels/Geometry/CulledOcclusionFaceIndex.ts");
-/* harmony import */ var _OcclusionQuadFace__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./OcclusionQuadFace */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionQuadFace.ts");
-/* harmony import */ var _OcclusionTriangleFace__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./OcclusionTriangleFace */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionTriangleFace.ts");
-/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _Stats_EngineStats__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../../Stats/EngineStats */ "../../packages/vlox/src/Stats/EngineStats.ts");
-/* harmony import */ var _Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../../Data/GeometryLUT */ "../../packages/vlox/src/Voxels/Data/GeometryLUT.ts");
+/* harmony import */ var _OcclusionFaceRegister__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OcclusionFaceRegister */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.js");
+/* harmony import */ var _Geometry_AOOcclusionFaceIndex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Geometry/AOOcclusionFaceIndex */ "../../packages/vlox/dist/Voxels/Geometry/AOOcclusionFaceIndex.js");
+/* harmony import */ var _Geometry_CulledOcclusionFaceIndex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Geometry/CulledOcclusionFaceIndex */ "../../packages/vlox/dist/Voxels/Geometry/CulledOcclusionFaceIndex.js");
+/* harmony import */ var _OcclusionQuadFace__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./OcclusionQuadFace */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionQuadFace.js");
+/* harmony import */ var _OcclusionTriangleFace__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./OcclusionTriangleFace */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionTriangleFace.js");
+/* harmony import */ var _Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../../Settings/EngineSettings */ "../../packages/vlox/dist/Settings/EngineSettings.js");
+/* harmony import */ var _Stats_EngineStats__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../../Stats/EngineStats */ "../../packages/vlox/dist/Stats/EngineStats.js");
+/* harmony import */ var _Data_GeometryLUT__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../../Data/GeometryLUT */ "../../packages/vlox/dist/Voxels/Data/GeometryLUT.js");
 
 
 
@@ -14902,11 +18669,11 @@ function BuildRules() {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFace.ts"
-/*!********************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFace.ts ***!
-  \********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFace.js"
+/*!*********************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFace.js ***!
+  \*********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -14921,17 +18688,17 @@ class IOcclusionFace {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.ts"
-/*!****************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.ts ***!
-  \****************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.js"
+/*!*****************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFaceRegister.js ***!
+  \*****************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   OcclusionFaceRegister: () => (/* binding */ OcclusionFaceRegister)
 /* harmony export */ });
-/* harmony import */ var _Util_StringPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/StringPalette */ "../../packages/vlox/src/Util/StringPalette.ts");
+/* harmony import */ var _Util_StringPalette__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../Util/StringPalette */ "../../packages/vlox/dist/Util/StringPalette.js");
 
 class OcclusionFaceRegister {
     static faces = new _Util_StringPalette__WEBPACK_IMPORTED_MODULE_0__.StringPalette();
@@ -14969,19 +18736,19 @@ class OcclusionFaceRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionQuadFace.ts"
-/*!************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionQuadFace.ts ***!
-  \************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionQuadFace.js"
+/*!*************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionQuadFace.js ***!
+  \*************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   OcclusionQuadFace: () => (/* binding */ OcclusionQuadFace)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Mesher_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Quad */ "../../packages/vlox/src/Mesher/Geometry/Primitives/Quad.ts");
-/* harmony import */ var _OcclusionFace__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OcclusionFace */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFace.ts");
+/* harmony import */ var _Mesher_Geometry_Primitives_Quad__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Quad */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Quad.js");
+/* harmony import */ var _OcclusionFace__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OcclusionFace */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFace.js");
 
 
 
@@ -15104,19 +18871,19 @@ class OcclusionQuadFace extends _OcclusionFace__WEBPACK_IMPORTED_MODULE_2__.IOcc
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionTriangleFace.ts"
-/*!****************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionTriangleFace.ts ***!
-  \****************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionTriangleFace.js"
+/*!*****************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionTriangleFace.js ***!
+  \*****************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   OcclusionTriangleFace: () => (/* binding */ OcclusionTriangleFace)
 /* harmony export */ });
 /* harmony import */ var _amodx_math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @amodx/math */ "../../libs/amodx/math/dist/index.js");
-/* harmony import */ var _Mesher_Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Triangle */ "../../packages/vlox/src/Mesher/Geometry/Primitives/Triangle.ts");
-/* harmony import */ var _OcclusionFace__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OcclusionFace */ "../../packages/vlox/src/Voxels/Functions/Geometry/Rules/OcclusionFace.ts");
+/* harmony import */ var _Mesher_Geometry_Primitives_Triangle__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../Mesher/Geometry/Primitives/Triangle */ "../../packages/vlox/dist/Mesher/Geometry/Primitives/Triangle.js");
+/* harmony import */ var _OcclusionFace__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OcclusionFace */ "../../packages/vlox/dist/Voxels/Functions/Geometry/Rules/OcclusionFace.js");
 
 
 
@@ -15235,11 +19002,11 @@ class OcclusionTriangleFace extends _OcclusionFace__WEBPACK_IMPORTED_MODULE_2__.
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Indexes/VoxelIndex.ts"
-/*!************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Indexes/VoxelIndex.ts ***!
-  \************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Indexes/VoxelIndex.js"
+/*!*************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Indexes/VoxelIndex.js ***!
+  \*************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -15247,9 +19014,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   VoxelNamedState: () => (/* binding */ VoxelNamedState),
 /* harmony export */   VoxelNamedStateContainer: () => (/* binding */ VoxelNamedStateContainer)
 /* harmony export */ });
-/* harmony import */ var _Types_PaintVoxelData__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Types/PaintVoxelData */ "../../packages/vlox/src/Voxels/Types/PaintVoxelData.ts");
-/* harmony import */ var _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../State/VoxelSchemas */ "../../packages/vlox/src/Voxels/State/VoxelSchemas.ts");
-/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/src/Voxels/Data/VoxelLUT.ts");
+/* harmony import */ var _Types_PaintVoxelData__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Types/PaintVoxelData */ "../../packages/vlox/dist/Voxels/Types/PaintVoxelData.js");
+/* harmony import */ var _State_VoxelSchemas__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../State/VoxelSchemas */ "../../packages/vlox/dist/Voxels/State/VoxelSchemas.js");
+/* harmony import */ var _Voxels_Data_VoxelLUT__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Voxels/Data/VoxelLUT */ "../../packages/vlox/dist/Voxels/Data/VoxelLUT.js");
 
 
 
@@ -15380,11 +19147,11 @@ class VoxelIndex {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Indexes/VoxelModelIndex.ts"
-/*!*****************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Indexes/VoxelModelIndex.ts ***!
-  \*****************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Indexes/VoxelModelIndex.js"
+/*!******************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Indexes/VoxelModelIndex.js ***!
+  \******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -15453,11 +19220,11 @@ class VoxelModelIndex {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Indexes/VoxelTextureIndex.ts"
-/*!*******************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Indexes/VoxelTextureIndex.ts ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Indexes/VoxelTextureIndex.js"
+/*!********************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Indexes/VoxelTextureIndex.js ***!
+  \********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -15507,30 +19274,30 @@ class VoxelTextureIndex {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/InitVoxelData.ts"
-/*!*******************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/InitVoxelData.ts ***!
-  \*******************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/InitVoxelData.js"
+/*!********************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/InitVoxelData.js ***!
+  \********************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   InitVoxelData: () => (/* binding */ InitVoxelData)
 /* harmony export */ });
-/* harmony import */ var _Models_Defaults_Examples__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Models/Defaults/Examples */ "../../packages/vlox/src/Voxels/Models/Defaults/Examples.ts");
-/* harmony import */ var _Models_Defaults_CubeVoxelGeometry__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Models/Defaults/CubeVoxelGeometry */ "../../packages/vlox/src/Voxels/Models/Defaults/CubeVoxelGeometry.ts");
-/* harmony import */ var _Models_Defaults_CubeVoxelModels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Models/Defaults/CubeVoxelModels */ "../../packages/vlox/src/Voxels/Models/Defaults/CubeVoxelModels.ts");
-/* harmony import */ var _Models_Defaults_PanelVoxelGeometry__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Models/Defaults/PanelVoxelGeometry */ "../../packages/vlox/src/Voxels/Models/Defaults/PanelVoxelGeometry.ts");
-/* harmony import */ var _Models_Defaults_StairVoxelModel__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Models/Defaults/StairVoxelModel */ "../../packages/vlox/src/Voxels/Models/Defaults/StairVoxelModel.ts");
-/* harmony import */ var _Models_Defaults_LiquidVoxelModel__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Models/Defaults/LiquidVoxelModel */ "../../packages/vlox/src/Voxels/Models/Defaults/LiquidVoxelModel.ts");
-/* harmony import */ var _Models_Defaults_PanelVoxelModels__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Models/Defaults/PanelVoxelModels */ "../../packages/vlox/src/Voxels/Models/Defaults/PanelVoxelModels.ts");
-/* harmony import */ var _Voxels_Indexes_VoxelIndex__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Voxels/Indexes/VoxelIndex */ "../../packages/vlox/src/Voxels/Indexes/VoxelIndex.ts");
-/* harmony import */ var _Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Cursor/VoxelLightData */ "../../packages/vlox/src/Voxels/Cursor/VoxelLightData.ts");
-/* harmony import */ var _Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Data/VoxelTag.types */ "../../packages/vlox/src/Voxels/Data/VoxelTag.types.ts");
-/* harmony import */ var _Functions_BuildTagData__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./Functions/BuildTagData */ "../../packages/vlox/src/Voxels/Functions/BuildTagData.ts");
-/* harmony import */ var _Logic_VoxelLogicRegister__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./Logic/VoxelLogicRegister */ "../../packages/vlox/src/Voxels/Logic/VoxelLogicRegister.ts");
-/* harmony import */ var _Models_Defaults_FarmVoxelModels__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ./Models/Defaults/FarmVoxelModels */ "../../packages/vlox/src/Voxels/Models/Defaults/FarmVoxelModels.ts");
-/* harmony import */ var _Functions_BuildLUTs__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ./Functions/BuildLUTs */ "../../packages/vlox/src/Voxels/Functions/BuildLUTs.ts");
+/* harmony import */ var _Models_Defaults_Examples__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Models/Defaults/Examples */ "../../packages/vlox/dist/Voxels/Models/Defaults/Examples.js");
+/* harmony import */ var _Models_Defaults_CubeVoxelGeometry__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Models/Defaults/CubeVoxelGeometry */ "../../packages/vlox/dist/Voxels/Models/Defaults/CubeVoxelGeometry.js");
+/* harmony import */ var _Models_Defaults_CubeVoxelModels__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Models/Defaults/CubeVoxelModels */ "../../packages/vlox/dist/Voxels/Models/Defaults/CubeVoxelModels.js");
+/* harmony import */ var _Models_Defaults_PanelVoxelGeometry__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Models/Defaults/PanelVoxelGeometry */ "../../packages/vlox/dist/Voxels/Models/Defaults/PanelVoxelGeometry.js");
+/* harmony import */ var _Models_Defaults_StairVoxelModel__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Models/Defaults/StairVoxelModel */ "../../packages/vlox/dist/Voxels/Models/Defaults/StairVoxelModel.js");
+/* harmony import */ var _Models_Defaults_LiquidVoxelModel__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Models/Defaults/LiquidVoxelModel */ "../../packages/vlox/dist/Voxels/Models/Defaults/LiquidVoxelModel.js");
+/* harmony import */ var _Models_Defaults_PanelVoxelModels__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Models/Defaults/PanelVoxelModels */ "../../packages/vlox/dist/Voxels/Models/Defaults/PanelVoxelModels.js");
+/* harmony import */ var _Voxels_Indexes_VoxelIndex__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../Voxels/Indexes/VoxelIndex */ "../../packages/vlox/dist/Voxels/Indexes/VoxelIndex.js");
+/* harmony import */ var _Cursor_VoxelLightData__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Cursor/VoxelLightData */ "../../packages/vlox/dist/Voxels/Cursor/VoxelLightData.js");
+/* harmony import */ var _Data_VoxelTag_types__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Data/VoxelTag.types */ "../../packages/vlox/dist/Voxels/Data/VoxelTag.types.js");
+/* harmony import */ var _Functions_BuildTagData__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./Functions/BuildTagData */ "../../packages/vlox/dist/Voxels/Functions/BuildTagData.js");
+/* harmony import */ var _Logic_VoxelLogicRegister__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./Logic/VoxelLogicRegister */ "../../packages/vlox/dist/Voxels/Logic/VoxelLogicRegister.js");
+/* harmony import */ var _Models_Defaults_FarmVoxelModels__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ./Models/Defaults/FarmVoxelModels */ "../../packages/vlox/dist/Voxels/Models/Defaults/FarmVoxelModels.js");
+/* harmony import */ var _Functions_BuildLUTs__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ./Functions/BuildLUTs */ "../../packages/vlox/dist/Voxels/Functions/BuildLUTs.js");
 
 
 
@@ -15725,17 +19492,17 @@ function InitVoxelData(data) {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Interaction/Placing/VoxelPlacingStrategy.ts"
-/*!**********************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Interaction/Placing/VoxelPlacingStrategy.ts ***!
-  \**********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Interaction/Placing/VoxelPlacingStrategy.js"
+/*!***********************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Interaction/Placing/VoxelPlacingStrategy.js ***!
+  \***********************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelModelPlacingStrategy: () => (/* binding */ VoxelModelPlacingStrategy)
 /* harmony export */ });
-/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Math */ "../../packages/vlox/src/Math/index.ts");
+/* harmony import */ var _Math__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../Math */ "../../packages/vlox/dist/Math/index.js");
 
 class VoxelModelPlacingStrategy {
     _faceMap = new Map();
@@ -15766,6 +19533,7 @@ class VoxelModelPlacingStrategy {
             return null;
         let match = true;
         for (const strat of stragetegies) {
+            match = true;
             if (alt !== null) {
                 if (strat.alt == undefined) {
                     match = false;
@@ -15798,17 +19566,17 @@ class VoxelModelPlacingStrategy {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Interaction/Placing/VoxelPlacingStrategyRegister.ts"
-/*!******************************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Interaction/Placing/VoxelPlacingStrategyRegister.ts ***!
-  \******************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Interaction/Placing/VoxelPlacingStrategyRegister.js"
+/*!*******************************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Interaction/Placing/VoxelPlacingStrategyRegister.js ***!
+  \*******************************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VoxelPlacingStrategyRegister: () => (/* binding */ VoxelPlacingStrategyRegister)
 /* harmony export */ });
-/* harmony import */ var _VoxelPlacingStrategy__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./VoxelPlacingStrategy */ "../../packages/vlox/src/Voxels/Interaction/Placing/VoxelPlacingStrategy.ts");
+/* harmony import */ var _VoxelPlacingStrategy__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./VoxelPlacingStrategy */ "../../packages/vlox/dist/Voxels/Interaction/Placing/VoxelPlacingStrategy.js");
 
 class VoxelPlacingStrategyRegister {
     static _stragies = new Map();
@@ -15826,11 +19594,84 @@ class VoxelPlacingStrategyRegister {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/CubeVoxelGeometry.ts"
-/*!***************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/CubeVoxelGeometry.ts ***!
-  \***************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Interaction/VoxelPickResult.js"
+/*!**********************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Interaction/VoxelPickResult.js ***!
+  \**********************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VoxelPickResult: () => (/* binding */ VoxelPickResult)
+/* harmony export */ });
+/* harmony import */ var _Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Voxels/Cursor/VoxelCursor */ "../../packages/vlox/dist/Voxels/Cursor/VoxelCursor.js");
+
+class VoxelPickResult {
+    rayOrigin;
+    rayDirection;
+    rayLength;
+    voxelData;
+    position;
+    normal;
+    distance;
+    normalPosition;
+    unitRayDirection;
+    unitRayVoxelFace;
+    unitNormal;
+    unitNormalFace;
+    delta;
+    voxel;
+    static FromJSON(data) {
+        return new VoxelPickResult(data.rayOrigin, data.rayDirection, data.rayLength, data.voxelData, data.position, data.normal, data.distance, data.normalPosition, data.unitRayDirection, data.unitRayVoxelFace, data.unitNormal, data.unitNormalFace, data.delta);
+    }
+    constructor(rayOrigin, rayDirection, rayLength, voxelData, position, normal, distance, normalPosition, unitRayDirection, unitRayVoxelFace, unitNormal, unitNormalFace, delta) {
+        this.rayOrigin = rayOrigin;
+        this.rayDirection = rayDirection;
+        this.rayLength = rayLength;
+        this.voxelData = voxelData;
+        this.position = position;
+        this.normal = normal;
+        this.distance = distance;
+        this.normalPosition = normalPosition;
+        this.unitRayDirection = unitRayDirection;
+        this.unitRayVoxelFace = unitRayVoxelFace;
+        this.unitNormal = unitNormal;
+        this.unitNormalFace = unitNormalFace;
+        this.delta = delta;
+        this.voxel = new _Voxels_Cursor_VoxelCursor__WEBPACK_IMPORTED_MODULE_0__.VoxelCursor();
+        this.voxel.setRaw(voxelData);
+        this.voxel.loadIn();
+    }
+    clone() {
+        return VoxelPickResult.FromJSON(this.toJSON());
+    }
+    toJSON() {
+        return {
+            rayOrigin: { ...this.rayOrigin },
+            rayDirection: { ...this.rayDirection },
+            rayLength: this.rayLength,
+            position: { ...this.position },
+            normal: { ...this.normal },
+            distance: this.distance,
+            normalPosition: { ...this.normalPosition },
+            unitRayDirection: { ...this.unitRayDirection },
+            unitRayVoxelFace: this.unitRayVoxelFace,
+            unitNormal: { ...this.unitNormal },
+            unitNormalFace: this.unitNormalFace,
+            voxelData: [...this.voxelData],
+            delta: this.delta,
+        };
+    }
+}
+
+
+/***/ },
+
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/CubeVoxelGeometry.js"
+/*!****************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/CubeVoxelGeometry.js ***!
+  \****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -16754,11 +20595,11 @@ const eighthCube = {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/CubeVoxelModels.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/CubeVoxelModels.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/CubeVoxelModels.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/CubeVoxelModels.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -17682,11 +21523,11 @@ const pillarCube = {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/Examples.ts"
-/*!******************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/Examples.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/Examples.js"
+/*!*******************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/Examples.js ***!
+  \*******************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -19990,11 +23831,11 @@ const beachShadeModel = {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/FarmVoxelModels.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/FarmVoxelModels.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/FarmVoxelModels.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/FarmVoxelModels.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -20354,11 +24195,11 @@ const farmModels = [farmlandModel, cropModel];
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/LiquidVoxelModel.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/LiquidVoxelModel.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/LiquidVoxelModel.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/LiquidVoxelModel.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -20418,11 +24259,11 @@ const liquidModel = {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/PanelVoxelGeometry.ts"
-/*!****************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/PanelVoxelGeometry.ts ***!
-  \****************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/PanelVoxelGeometry.js"
+/*!*****************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/PanelVoxelGeometry.js ***!
+  \*****************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -20620,11 +24461,11 @@ const thinPanel = {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/PanelVoxelModels.ts"
-/*!**************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/PanelVoxelModels.ts ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/PanelVoxelModels.js"
+/*!***************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/PanelVoxelModels.js ***!
+  \***************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -21386,11 +25227,11 @@ const orientedCrossedPannel = {
 
 /***/ },
 
-/***/ "../../packages/vlox/src/Voxels/Models/Defaults/StairVoxelModel.ts"
-/*!*************************************************************************!*\
-  !*** ../../packages/vlox/src/Voxels/Models/Defaults/StairVoxelModel.ts ***!
-  \*************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "../../packages/vlox/dist/Voxels/Models/Defaults/StairVoxelModel.js"
+/*!**************************************************************************!*\
+  !*** ../../packages/vlox/dist/Voxels/Models/Defaults/StairVoxelModel.js ***!
+  \**************************************************************************/
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -22649,2069 +26490,6 @@ const stair = {
         ],
     },
 };
-
-
-/***/ },
-
-/***/ "./src/DecorativeFoliageOverlay.ts"
-/*!*****************************************!*\
-  !*** ./src/DecorativeFoliageOverlay.ts ***!
-  \*****************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   DecorativeFoliageOverlay: () => (/* binding */ DecorativeFoliageOverlay)
-/* harmony export */ });
-/* harmony import */ var _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Materials/Textures/texture */ "../../node_modules/@babylonjs/core/Materials/Textures/texture.js");
-/* harmony import */ var _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babylonjs/core/Materials/standardMaterial */ "../../node_modules/@babylonjs/core/Materials/standardMaterial.js");
-/* harmony import */ var _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babylonjs/core/Maths/math.color */ "../../node_modules/@babylonjs/core/Maths/math.color.js");
-/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
-/* harmony import */ var _babylonjs_core_Meshes_Builders_planeBuilder__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/Meshes/Builders/planeBuilder */ "../../node_modules/@babylonjs/core/Meshes/Builders/planeBuilder.js");
-/* harmony import */ var _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Meshes/mesh */ "../../node_modules/@babylonjs/core/Meshes/mesh.js");
-/* harmony import */ var _babylonjs_core_Meshes_instancedMesh__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Meshes/instancedMesh */ "../../node_modules/@babylonjs/core/Meshes/instancedMesh.js");
-
-
-
-
-
-
-
-function hashNoise(x, z, seed) {
-    const value = Math.sin(x * 12.9898 + z * 78.233 + seed * 37.719) * 43758.5453;
-    return value - Math.floor(value);
-}
-function buildCrossMesh(scene, name, width, height, material) {
-    const planes = [];
-    const rotations = [0, Math.PI / 3, (Math.PI * 2) / 3];
-    for (let index = 0; index < rotations.length; index++) {
-        const plane = (0,_babylonjs_core_Meshes_Builders_planeBuilder__WEBPACK_IMPORTED_MODULE_4__.CreatePlane)(`${name}-${index}`, { width, height }, scene);
-        plane.position.y = height * 0.5;
-        plane.rotation.y = rotations[index];
-        planes.push(plane);
-    }
-    const mesh = _babylonjs_core_Meshes_mesh__WEBPACK_IMPORTED_MODULE_5__.Mesh.MergeMeshes(planes, true, true, undefined, false, true);
-    mesh.name = name;
-    mesh.material = material;
-    mesh.isVisible = false;
-    mesh.isPickable = false;
-    mesh.doNotSyncBoundingInfo = true;
-    mesh.renderingGroupId = 1;
-    return mesh;
-}
-function createOverlayMaterial(scene, id, texturePath, emissive, diffuse) {
-    const material = new _babylonjs_core_Materials_standardMaterial__WEBPACK_IMPORTED_MODULE_1__.StandardMaterial(id, scene);
-    const texture = new _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_0__.Texture(texturePath, scene, false, false, _babylonjs_core_Materials_Textures_texture__WEBPACK_IMPORTED_MODULE_0__.Texture.TRILINEAR_SAMPLINGMODE);
-    texture.hasAlpha = true;
-    material.diffuseTexture = texture;
-    material.opacityTexture = texture;
-    material.useAlphaFromDiffuseTexture = true;
-    material.backFaceCulling = false;
-    material.specularColor.set(0, 0, 0);
-    material.emissiveColor = emissive;
-    material.diffuseColor = diffuse;
-    material.ambientColor = diffuse.scale(0.6);
-    material.alphaCutOff = 0.28;
-    return material;
-}
-function getTextureAssetPath(relativePath) {
-    const textureAssetRoot = window.__DVE_TEXTURE_ASSET_ROOT__;
-    if (typeof textureAssetRoot === "string" && textureAssetRoot.length > 0) {
-        return `${textureAssetRoot}/${relativePath}`;
-    }
-    return `assets/textures/${relativePath}`;
-}
-class DecorativeFoliageOverlay {
-    scene;
-    benchmarkScene;
-    static async init(scene, benchmarkScene, enabled = true) {
-        if (!enabled)
-            return null;
-        const overlay = new DecorativeFoliageOverlay(scene, benchmarkScene);
-        await overlay.initialize();
-        return overlay;
-    }
-    pools = new Map();
-    sourceMeshes = new Map();
-    disposed = false;
-    constructor(scene, benchmarkScene) {
-        this.scene = scene;
-        this.benchmarkScene = benchmarkScene;
-    }
-    async initialize() {
-        const dreamGrassMaterial = createOverlayMaterial(this.scene, "dream-grass-overlay", getTextureAssetPath("dve_dream_grass.png"), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.26, 0.34, 0.16), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.82, 0.94, 0.62));
-        const dreadGrassMaterial = createOverlayMaterial(this.scene, "dread-grass-overlay", getTextureAssetPath("dve_dread_grass.png"), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.24, 0.18, 0.15), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.72, 0.66, 0.5));
-        const leavesMaterial = createOverlayMaterial(this.scene, "dream-leaves-overlay", getTextureAssetPath("dve_dream_leaves.png"), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.24, 0.32, 0.2), new _babylonjs_core_Maths_math_color__WEBPACK_IMPORTED_MODULE_2__.Color3(0.72, 0.86, 0.64));
-        this.sourceMeshes.set("dream-grass", buildCrossMesh(this.scene, "dream-grass-overlay-source", 1.45, 1.8, dreamGrassMaterial));
-        this.sourceMeshes.set("dread-grass", buildCrossMesh(this.scene, "dread-grass-overlay-source", 1.35, 1.65, dreadGrassMaterial));
-        this.sourceMeshes.set("dream-leaves", buildCrossMesh(this.scene, "dream-leaves-overlay-source", 2.8, 2.4, leavesMaterial));
-        this.createPool("dream-grass", 120);
-        this.createPool("dread-grass", 80);
-        this.createPool("dream-leaves", 64);
-        this.applySamples(this.seedSamples());
-    }
-    createPool(kind, count) {
-        const source = this.sourceMeshes.get(kind);
-        const pool = [];
-        for (let index = 0; index < count; index++) {
-            const instance = source.createInstance(`${kind}-${index}`);
-            instance.isVisible = false;
-            instance.isPickable = false;
-            pool.push(instance);
-        }
-        this.pools.set(kind, pool);
-    }
-    seedSamples() {
-        const center = new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__.Vector3(this.benchmarkScene.cameraTarget[0], this.benchmarkScene.cameraTarget[1], this.benchmarkScene.cameraTarget[2]);
-        if (this.benchmarkScene.id === "sunlit-beach") {
-            center.x += 18;
-            center.y += 3;
-            center.z -= 4;
-        }
-        const results = [];
-        const configs = this.benchmarkScene.id === "forest-canopy"
-            ? [
-                { kind: "dream-grass", count: 120, radius: 24, height: 1.3 },
-                { kind: "dream-leaves", count: 42, radius: 22, height: 12 },
-            ]
-            : this.benchmarkScene.id === "ether-valley"
-                ? [
-                    { kind: "dread-grass", count: 80, radius: 26, height: 1.2 },
-                    { kind: "dream-leaves", count: 28, radius: 20, height: 10 },
-                ]
-                : this.benchmarkScene.id === "sunlit-beach"
-                    ? [{ kind: "dream-grass", count: 18, radius: 15, height: 0.75 }]
-                    : [{ kind: "dream-grass", count: 28, radius: 12, height: 0.9 }];
-        for (const config of configs) {
-            for (let index = 0; index < config.count; index++) {
-                const seed = index + config.radius * 7;
-                const angle = hashNoise(seed, config.count, 1) * Math.PI * 2;
-                const distance = Math.sqrt(hashNoise(seed, config.count, 2)) * config.radius;
-                const jitterY = (hashNoise(seed, config.count, 3) - 0.5) * (config.kind === "dream-leaves" ? 5 : 0.6);
-                const scaleBase = config.kind === "dream-leaves" ? 0.95 : 0.72;
-                const scaleVariance = config.kind === "dream-leaves" ? 0.5 : 0.42;
-                const scale = scaleBase + hashNoise(seed, config.count, 4) * scaleVariance;
-                results.push({
-                    kind: config.kind,
-                    position: new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__.Vector3(center.x + Math.cos(angle) * distance, center.y + config.height + jitterY, center.z + Math.sin(angle) * distance),
-                    rotationY: hashNoise(seed, config.count, 5) * Math.PI * 2,
-                    scale: new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_3__.Vector3(scale, scale * (config.kind === "dream-leaves" ? 0.95 : 1), scale),
-                });
-            }
-        }
-        return results;
-    }
-    applySamples(samples) {
-        const grouped = new Map([
-            ["dream-grass", []],
-            ["dread-grass", []],
-            ["dream-leaves", []],
-        ]);
-        for (const sample of samples) {
-            grouped.get(sample.kind).push(sample);
-        }
-        for (const [kind, pool] of this.pools) {
-            const items = grouped.get(kind);
-            for (let index = 0; index < pool.length; index++) {
-                const instance = pool[index];
-                const sample = items[index];
-                if (!sample) {
-                    instance.isVisible = false;
-                    continue;
-                }
-                instance.isVisible = true;
-                instance.position.copyFrom(sample.position);
-                instance.rotation.set(0, sample.rotationY, 0);
-                instance.scaling.copyFrom(sample.scale);
-            }
-        }
-    }
-    dispose() {
-        this.disposed = true;
-        for (const pool of this.pools.values()) {
-            for (const instance of pool) {
-                instance.dispose();
-            }
-        }
-        for (const mesh of this.sourceMeshes.values()) {
-            mesh.dispose(false, true);
-        }
-    }
-}
-
-
-/***/ },
-
-/***/ "./src/Demo.ts"
-/*!*********************!*\
-  !*** ./src/Demo.ts ***!
-  \*********************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   Demo: () => (/* binding */ Demo)
-/* harmony export */ });
-/* harmony import */ var _divinevoxel_vlox_babylon_Init_Classic_InitDVEBRClassic__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/Classic/InitDVEBRClassic */ "../../packages/vlox-babylon/src/Init/Classic/InitDVEBRClassic.ts");
-/* harmony import */ var _divinevoxel_vlox_babylon_Init_PBR_InitDVEBRPBR__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/PBR/InitDVEBRPBR */ "../../packages/vlox-babylon/src/Init/PBR/InitDVEBRPBR.ts");
-/* harmony import */ var _divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/CreateDisplayIndex */ "../../packages/vlox-babylon/src/Init/CreateDisplayIndex.ts");
-/* harmony import */ var _babylonjs_core_Engines_engine__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babylonjs/core/Engines/engine */ "../../node_modules/@babylonjs/core/Engines/engine.js");
-/* harmony import */ var _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babylonjs/core/scene */ "../../node_modules/@babylonjs/core/scene.js");
-/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
-/* harmony import */ var _babylonjs_core_Cameras_freeCamera__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @babylonjs/core/Cameras/freeCamera */ "../../node_modules/@babylonjs/core/Cameras/freeCamera.js");
-/* harmony import */ var _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @babylonjs/core/Lights/hemisphericLight */ "../../node_modules/@babylonjs/core/Lights/hemisphericLight.js");
-/* harmony import */ var _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @babylonjs/core/Lights/pointLight */ "../../node_modules/@babylonjs/core/Lights/pointLight.js");
-/* harmony import */ var _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @dvetesting/vlox/Data/VoxelData */ "../../testing/VloxShared/dist/Data/VoxelData.js");
-/* harmony import */ var _divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @divinevoxel/vlox/Init/StartRenderer */ "../../packages/vlox/src/Init/StartRenderer.ts");
-/* harmony import */ var _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Debug/GenMap/DebugGenMap */ "../../packages/vlox-babylon/src/Debug/GenMap/DebugGenMap.ts");
-/* harmony import */ var _divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @divinevoxel/vlox-babylon/Init/Skybox/InitSkybox */ "../../packages/vlox-babylon/src/Init/Skybox/InitSkybox.ts");
-/* harmony import */ var _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @babylonjs/core/Misc/tools */ "../../node_modules/@babylonjs/core/Misc/tools.js");
-/* harmony import */ var _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @divinevoxel/vlox/Settings/EngineSettings */ "../../packages/vlox/src/Settings/EngineSettings.ts");
-/* harmony import */ var _TerrainPhase0__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./TerrainPhase0 */ "./src/TerrainPhase0.ts");
-/* harmony import */ var _TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./TerrainBenchmarkScenes */ "./src/TerrainBenchmarkScenes.ts");
-/* harmony import */ var _TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./TerrainBenchmarkHUD */ "./src/TerrainBenchmarkHUD.ts");
-/* harmony import */ var _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./DecorativeFoliageOverlay */ "./src/DecorativeFoliageOverlay.ts");
-/* harmony import */ var _ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./ImportedMaterialBenchmark */ "./src/ImportedMaterialBenchmark.ts");
-/* harmony import */ var _ImportedMaterialsPanel__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./ImportedMaterialsPanel */ "./src/ImportedMaterialsPanel.ts");
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function getNumericParam(params, key, fallback) {
-    const value = params.get(key);
-    if (value == null)
-        return fallback;
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
-}
-function clampNumber(value, min, max) {
-    return Math.min(max, Math.max(min, value));
-}
-function getBooleanParam(params, key, fallback) {
-    const value = params.get(key);
-    if (value == null)
-        return fallback;
-    if (value === "1" || value === "true")
-        return true;
-    if (value === "0" || value === "false")
-        return false;
-    return fallback;
-}
-function remapTextureAssetRoot(textures, textureAssetRoot) {
-    return textures.map((texture) => {
-        const next = {
-            ...texture,
-            ...(texture.base64 || texture.path ? {} : { basePath: textureAssetRoot }),
-        };
-        if (!texture.variations?.length) {
-            return next;
-        }
-        next.variations = texture.variations.map((variation) => {
-            if (typeof variation === "string") {
-                return variation;
-            }
-            return {
-                ...variation,
-                ...(variation.base64 || variation.path
-                    ? {}
-                    : { basePath: textureAssetRoot }),
-            };
-        });
-        return next;
-    });
-}
-async function Demo() {
-    window.__DVE_BOOT_STAGE__ = "demo:start";
-    const appContainer = document.createElement("div");
-    appContainer.id = "render-canvas-container";
-    const canvas = document.createElement("canvas");
-    canvas.id = "render-canvas";
-    appContainer.append(canvas);
-    const halfThreads = Math.ceil((navigator.hardwareConcurrency - 3) / 2);
-    const worldWorker = new Worker(new URL(/* worker import */ __webpack_require__.p + __webpack_require__.u("src_Contexts_World_index_ts"), __webpack_require__.b), {
-        type: undefined,
-    });
-    const mesherWorkers = [];
-    for (let i = 0; i < halfThreads; i++) {
-        mesherWorkers.push(new Worker(new URL(/* worker import */ __webpack_require__.p + __webpack_require__.u("src_Contexts_Mesher_index_ts"), __webpack_require__.b), {
-            type: undefined,
-        }));
-    }
-    const generatorWorkers = [];
-    for (let i = 0; i < halfThreads; i++) {
-        generatorWorkers.push(new Worker(new URL(/* worker import */ __webpack_require__.p + __webpack_require__.u("src_Contexts_Generator_index_ts"), __webpack_require__.b), {
-            type: undefined,
-        }));
-    }
-    let antialias = false;
-    const engine = new _babylonjs_core_Engines_engine__WEBPACK_IMPORTED_MODULE_3__.Engine(canvas, antialias, {
-        alpha: true,
-        premultipliedAlpha: false,
-    });
-    engine.doNotHandleContextLost = true;
-    engine.enableOfflineSupport = false;
-    engine.setSize(window.innerWidth, window.innerHeight);
-    let dirty = false;
-    window.addEventListener("resize", function () {
-        engine.resize();
-        dirty = true;
-    });
-    const canvasResized = new ResizeObserver(() => {
-        engine.resize();
-        dirty = true;
-    });
-    canvasResized.observe(canvas);
-    const params = new URLSearchParams(new URL(window.location.href).searchParams);
-    const scene = new _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_4__.Scene(engine);
-    scene.clearColor.set(1, 1, 1, 0);
-    // direction=(0,1,0): sky hemisphere points up (BabylonJS convention).
-    // (0,0,0) is invalid and produces undefined lighting behaviour.
-    // groundColor provides ambient fill for downward-facing surfaces.
-    const light = new _babylonjs_core_Lights_hemisphericLight__WEBPACK_IMPORTED_MODULE_7__.HemisphericLight("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(0, 1, 0), scene);
-    light.specular.set(0, 0, 0);
-    light.groundColor.set(0.3, 0.32, 0.36);
-    const camera = new _babylonjs_core_Cameras_freeCamera__WEBPACK_IMPORTED_MODULE_6__.FreeCamera("", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(-1, 64, -1), scene);
-    camera.setTarget(new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(8, 0, 8));
-    camera.speed = 2;
-    camera.maxZ = 500;
-    camera.minZ = 0.01;
-    camera.attachControl(canvas, true);
-    camera.inertia = 0.2;
-    scene.activeCamera = camera;
-    const terrainPhase0Settings = (0,_TerrainPhase0__WEBPACK_IMPORTED_MODULE_15__.getTerrainPhase0SettingsFromURL)(new URL(window.location.href).searchParams);
-    const isOptimumInspired = terrainPhase0Settings.benchmarkPreset === "optimum-inspired";
-    const isUniversalisInspired = terrainPhase0Settings.benchmarkPreset === "universalis-inspired";
-    const isDefinitivo = terrainPhase0Settings.benchmarkPreset === "definitivo";
-    const isPBRBenchmarkPreset = terrainPhase0Settings.benchmarkPreset === "material-import" ||
-        isOptimumInspired ||
-        isUniversalisInspired ||
-        isDefinitivo ||
-        terrainPhase0Settings.benchmarkPreset === "pbr-premium" ||
-        terrainPhase0Settings.benchmarkPreset === "pbr-premium-v2" ||
-        terrainPhase0Settings.benchmarkPreset === "pbr-surface-lod";
-    const textureUpscale = clampNumber(Math.round(getNumericParam(params, "terrain-texture-upscale", terrainPhase0Settings.defaultTextureUpscale)), 1, 5);
-    const textureResolution = [
-        16 * textureUpscale,
-        16 * textureUpscale,
-    ];
-    const textureAssetRoot = textureUpscale > 1
-        ? `assets/textures-upscaled/x${textureUpscale}`
-        : "assets/textures";
-    const sharpTextureSampling = getBooleanParam(params, "terrain-sharp-textures", terrainPhase0Settings.defaultSharpTextureSampling && textureUpscale > 1);
-    const cameraFovDegrees = clampNumber(getNumericParam(params, "terrain-camera-fov", terrainPhase0Settings.defaultCameraFov), 42, 90);
-    const benchmarkAssets = await (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_19__.getBenchmarkAssets)(terrainPhase0Settings.benchmarkPreset, textureUpscale);
-    const benchmarkTextures = remapTextureAssetRoot(benchmarkAssets.textures, textureAssetRoot);
-    terrainPhase0Settings.seaLevel = 30;
-    _divinevoxel_vlox_Settings_EngineSettings__WEBPACK_IMPORTED_MODULE_14__.EngineSettings.syncSettings({
-        rendererSettings: {
-            textureSize: textureResolution,
-            sharpTextureSampling,
-        },
-        propagation: {
-            flowEnabled: false,
-        },
-        terrain: terrainPhase0Settings,
-    });
-    camera.fov = _babylonjs_core_Misc_tools__WEBPACK_IMPORTED_MODULE_13__.Tools.ToRadians(cameraFovDegrees);
-    const requestedRendererMode = params.get("renderer") === "pbr" ||
-        isPBRBenchmarkPreset
-        ? "pbr"
-        : "classic";
-    const allowExperimentalPBR = params.get("renderer-experimental") === "1" ||
-        params.get("renderer-experimental") === "true" ||
-        isPBRBenchmarkPreset;
-    const rendererMode = requestedRendererMode === "pbr" && allowExperimentalPBR ? "pbr" : "classic";
-    if (requestedRendererMode === "pbr" && rendererMode !== "pbr") {
-        console.warn("DVE renderer mode: requested PBR, but falling back to classic. Add renderer-experimental=1 to force the current experimental PBR path.");
-    }
-    const renderer = await (rendererMode === "pbr"
-        ? (0,_divinevoxel_vlox_babylon_Init_PBR_InitDVEBRPBR__WEBPACK_IMPORTED_MODULE_1__["default"])({
-            textureTypes: [],
-            substances: [],
-            scene: scene,
-            textureData: benchmarkTextures,
-        })
-        : (0,_divinevoxel_vlox_babylon_Init_Classic_InitDVEBRClassic__WEBPACK_IMPORTED_MODULE_0__["default"])({
-            textureTypes: [],
-            substances: [],
-            scene: scene,
-            textureData: benchmarkTextures,
-        }));
-    window.__DVE_BOOT_STAGE__ = "demo:renderer-ready";
-    window.__DVE_SCENE__ = scene;
-    window.__DVE_BABYLON_RENDERER__ = renderer;
-    /* const renderer = await InitDVErenderer({
-      textureTypes: [],
-      substances: [],
-      scene: scene,
-      textureData: Textures,
-    }); */
-    renderer.sceneOptions.levels.sunLevel = 1;
-    const DVER = await (0,_divinevoxel_vlox_Init_StartRenderer__WEBPACK_IMPORTED_MODULE_10__.StartRenderer)({
-        renderer,
-        worldWorker,
-        mesherWorkers,
-        generatorWorkers,
-        voxels: benchmarkAssets.voxels,
-        memoryAndCPU: {
-            useSharedMemory: false,
-        },
-        terrain: terrainPhase0Settings,
-        getProgress: (progress) => {
-            progress.onStartTask((task) => {
-                window.__DVE_START_RENDERER_PROGRESS__ = {
-                    ...window.__DVE_START_RENDERER_PROGRESS__,
-                    task,
-                };
-            });
-            progress.onUpdate((ratio, status) => {
-                window.__DVE_START_RENDERER_PROGRESS__ = {
-                    ...window.__DVE_START_RENDERER_PROGRESS__,
-                    ratio,
-                    completedWorkItems: progress.compltedWorkItems,
-                    status,
-                };
-            });
-        },
-    });
-    window.__DVE_BOOT_STAGE__ = "demo:start-renderer-ready";
-    window.__DVE_TERRAIN_PHASE0__ = terrainPhase0Settings;
-    window.__DVE_TEXTURE_UPSCALE__ = textureUpscale;
-    window.__DVE_TEXTURE_ASSET_ROOT__ = textureAssetRoot;
-    window.__DVE_SHARP_TEXTURE_SAMPLING__ = sharpTextureSampling;
-    window.__DVE_CAMERA_FOV_DEGREES__ = cameraFovDegrees;
-    window.__DVE_RENDERER_MODE__ = rendererMode;
-    window.__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
-    console.table(terrainPhase0Settings);
-    console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
-    const benchmarkScene = (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__.applyTerrainBenchmarkSceneFromURL)(params, camera);
-    if (benchmarkScene.id !== "material-showcase") {
-        (0,_divinevoxel_vlox_babylon_Init_Skybox_InitSkybox__WEBPACK_IMPORTED_MODULE_12__.InitSkybox)({
-            renderer,
-        });
-    }
-    if (benchmarkScene.id === "material-showcase") {
-        scene.metadata = {
-            ...(scene.metadata || {}),
-            disableMeshCulling: true,
-        };
-        scene.fogEnabled = false;
-        scene.fogMode = _babylonjs_core_scene__WEBPACK_IMPORTED_MODULE_4__.Scene.FOGMODE_NONE;
-        scene.clearColor.set(0.1, 0.11, 0.13, 1);
-        scene.ambientColor.set(0.42, 0.44, 0.48);
-        light.direction.set(0.25, 1, -0.2);
-        light.intensity = 1.35;
-        for (const mesh of scene.meshes) {
-            if (mesh.name === "skyBox") {
-                mesh.setEnabled(false);
-                mesh.isVisible = false;
-            }
-        }
-        for (const particleSystem of [...scene.particleSystems]) {
-            particleSystem.stop();
-            particleSystem.dispose(false);
-        }
-        const showcaseLight = new _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__.PointLight("material-showcase-key", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(benchmarkScene.cameraTarget[0] + 10, benchmarkScene.cameraTarget[1] + 18, benchmarkScene.cameraTarget[2] - 14), scene);
-        showcaseLight.intensity = 3.2;
-        showcaseLight.range = 120;
-        const fillLight = new _babylonjs_core_Lights_pointLight__WEBPACK_IMPORTED_MODULE_8__.PointLight("material-showcase-fill", new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3(benchmarkScene.cameraTarget[0] - 16, benchmarkScene.cameraTarget[1] + 10, benchmarkScene.cameraTarget[2] + 18), scene);
-        fillLight.intensity = 1.45;
-        fillLight.range = 96;
-    }
-    const enableDisplayIndex = params.get("display-index") === "1" ||
-        params.get("display-index") === "true";
-    const enableDecorativeOverlay = rendererMode === "pbr" &&
-        benchmarkScene.id !== "material-showcase" &&
-        terrainPhase0Settings.benchmarkPreset !== "material-import" &&
-        terrainPhase0Settings.benchmarkPreset !== "optimum-inspired" &&
-        terrainPhase0Settings.benchmarkPreset !== "universalis-inspired" &&
-        terrainPhase0Settings.benchmarkPreset !== "pbr-premium" &&
-        terrainPhase0Settings.benchmarkPreset !== "pbr-premium-v2" &&
-        terrainPhase0Settings.benchmarkPreset !== "pbr-surface-lod" &&
-        terrainPhase0Settings.benchmarkPreset !== "definitivo";
-    await _DecorativeFoliageOverlay__WEBPACK_IMPORTED_MODULE_18__.DecorativeFoliageOverlay.init(scene, benchmarkScene, enableDecorativeOverlay);
-    scene.collisionsEnabled = false;
-    const benchmarkHUD = (0,_TerrainBenchmarkHUD__WEBPACK_IMPORTED_MODULE_17__.mountTerrainBenchmarkHUD)(appContainer, engine, scene, {
-        terrainSettings: terrainPhase0Settings,
-        benchmarkScene,
-        rendererMode,
-    });
-    (0,_TerrainBenchmarkScenes__WEBPACK_IMPORTED_MODULE_16__.applyTerrainBenchmarkSceneFromURL)(params, camera);
-    if (isPBRBenchmarkPreset) {
-        const presetsWithImportedMaps = [
-            "material-import",
-            "optimum-inspired",
-            "universalis-inspired",
-            "pbr-premium-v2",
-            "definitivo",
-        ];
-        (0,_ImportedMaterialsPanel__WEBPACK_IMPORTED_MODULE_20__.mountImportedMaterialsPanel)(appContainer, {
-            preset: String(terrainPhase0Settings.benchmarkPreset || "off"),
-            hasImportedMaps: presetsWithImportedMaps.includes(String(terrainPhase0Settings.benchmarkPreset)),
-            textures: benchmarkAssets.textures,
-            voxels: benchmarkAssets.voxels,
-            sourceRoot: (0,_ImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_19__.getImportedMaterialSourceRoot)(textureUpscale),
-        });
-    }
-    window.__DVE_BOOT_STAGE__ = "demo:hud-mounted";
-    const demo = benchmarkScene.demo;
-    if (params.get("debug-map")) {
-        DVER.threads.world.runTask("enable-debug-map", []);
-        const map = new _divinevoxel_vlox_babylon_Debug_GenMap_DebugGenMap__WEBPACK_IMPORTED_MODULE_11__.DebugGenMap(DVER);
-        map.init(camera.globalPosition, _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_5__.Vector3.Zero(), 0);
-    }
-    engine.runRenderLoop(() => {
-        scene.render();
-        benchmarkHUD.onFrame();
-    });
-    DVER.threads.generators.runTaskForAll("set-gen-type", demo);
-    DVER.threads.world.runTask("start-world", []);
-    window.__DVE_BOOT_STAGE__ = "demo:world-started";
-    if (enableDisplayIndex) {
-        void (0,_divinevoxel_vlox_babylon_Init_CreateDisplayIndex__WEBPACK_IMPORTED_MODULE_2__["default"])(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_9__.DVEVoxelData, (progress) => {
-            progress.onStartTask((task) => {
-                window.__DVE_DISPLAY_INDEX_PROGRESS__ = {
-                    ...window.__DVE_DISPLAY_INDEX_PROGRESS__,
-                    task,
-                };
-            });
-            progress.onUpdate((ratio, status) => {
-                window.__DVE_DISPLAY_INDEX_PROGRESS__ = {
-                    ...window.__DVE_DISPLAY_INDEX_PROGRESS__,
-                    ratio,
-                    completedWorkItems: progress.compltedWorkItems,
-                    status,
-                };
-            });
-        })
-            .then(() => {
-            window.__DVE_BOOT_STAGE__ = "demo:display-index-ready";
-        })
-            .catch((error) => {
-            window.__DVE_DISPLAY_INDEX_ERROR__ = error;
-            console.error("DVE display index failed", error);
-        });
-    }
-    return appContainer;
-}
-
-
-/***/ },
-
-/***/ "./src/ImportedMaterialBenchmark.ts"
-/*!******************************************!*\
-  !*** ./src/ImportedMaterialBenchmark.ts ***!
-  \******************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   getBenchmarkAssets: () => (/* binding */ getBenchmarkAssets),
-/* harmony export */   getImportedMaterialSourceRoot: () => (/* binding */ getImportedMaterialSourceRoot)
-/* harmony export */ });
-/* harmony import */ var _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ImportedMaterialManifest */ "./src/ImportedMaterialManifest.ts");
-/* harmony import */ var _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @dvetesting/vlox/Data/TextureData */ "../../testing/VloxShared/dist/Data/TextureData.js");
-/* harmony import */ var _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @dvetesting/vlox/Data/VoxelData */ "../../testing/VloxShared/dist/Data/VoxelData.js");
-/* harmony import */ var _ValidateImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./ValidateImportedMaterialBenchmark */ "./src/ValidateImportedMaterialBenchmark.ts");
-
-
-
-
-const channelTextureTypes = {
-    normal: "dve_voxel_normal",
-    material: "dve_voxel_material",
-};
-const placeholderCache = new Map();
-const atlasCache = new Map();
-const placeholderColors = {
-    albedo: [128, 128, 128, 255],
-    normal: [128, 128, 255, 255],
-    material: [96, 110, 128, 255],
-};
-function getImportedMaterialSourceRoot(textureUpscale = 1) {
-    if (textureUpscale > 1) {
-        return `assets/textures-upscaled/x${textureUpscale}/imported-materials/optimum-realism`;
-    }
-    return _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.sourceRoot;
-}
-function cloneTextureBase(texture) {
-    return {
-        ...texture,
-        atlas: texture.atlas
-            ? {
-                tiles: [...texture.atlas.tiles],
-                namedTiles: texture.atlas.namedTiles?.map((tile) => ({
-                    id: tile.id,
-                    index: Array.isArray(tile.index) ? [...tile.index] : tile.index,
-                })),
-            }
-            : undefined,
-        animated: texture.animated
-            ? {
-                ...texture.animated,
-                frames: texture.animated.frames?.map((frame) => typeof frame === "number" ? frame : { ...frame }),
-            }
-            : undefined,
-    };
-}
-function stripSourceFields(texture) {
-    const next = cloneTextureBase(texture);
-    delete next.base64;
-    delete next.basePath;
-    delete next.path;
-    return next;
-}
-function getTextureTypeForChannel(channel, texture) {
-    return channelTextureTypes[channel] || texture.type;
-}
-function getPlaceholderKey(channel, tilesX, tilesY) {
-    return `${channel}:${tilesX}x${tilesY}`;
-}
-function createCanvas(width, height) {
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) {
-        throw new Error("Could not create 2D canvas context for imported material benchmark.");
-    }
-    context.imageSmoothingEnabled = false;
-    return { canvas, context };
-}
-function paintSolidTile(context, color, x, y, width, height) {
-    context.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})`;
-    context.fillRect(x, y, width, height);
-}
-function createPlaceholderDataUrl(channel, tilesX = 1, tilesY = 1, tileWidth = 16, tileHeight = 16) {
-    const cacheKey = getPlaceholderKey(channel, tilesX, tilesY);
-    const cached = placeholderCache.get(cacheKey);
-    if (cached)
-        return cached;
-    const { canvas, context } = createCanvas(tileWidth * tilesX, tileHeight * tilesY);
-    const color = placeholderColors[channel];
-    for (let y = 0; y < tilesY; y++) {
-        for (let x = 0; x < tilesX; x++) {
-            paintSolidTile(context, color, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
-        }
-    }
-    const dataUrl = canvas.toDataURL("image/png");
-    placeholderCache.set(cacheKey, dataUrl);
-    return dataUrl;
-}
-function loadImage(source) {
-    return new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error(`Could not load imported benchmark texture: ${source}`));
-        image.src = source;
-    });
-}
-function getTileCoordinates(base, tileId) {
-    const atlas = base.atlas;
-    if (!atlas)
-        return [0, 0];
-    if (tileId === "default")
-        return [0, 0];
-    const tile = atlas.namedTiles?.find((namedTile) => namedTile.id === tileId);
-    if (!tile)
-        return [0, 0];
-    if (Array.isArray(tile.index)) {
-        return tile.index;
-    }
-    return [tile.index % atlas.tiles[0], Math.floor(tile.index / atlas.tiles[0])];
-}
-async function createAtlasDataUrl(base, channel, sourceRoot) {
-    const atlas = base.atlas;
-    if (!atlas) {
-        return createPlaceholderDataUrl(channel);
-    }
-    const manifestEntry = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.get(base.id);
-    const cacheKey = `${sourceRoot}:${base.id}:${channel}:${atlas.tiles[0]}x${atlas.tiles[1]}`;
-    const cached = atlasCache.get(cacheKey);
-    if (cached)
-        return cached;
-    const pending = (async () => {
-        const atlasSources = manifestEntry?.atlas;
-        const tilesX = atlas.tiles[0];
-        const tilesY = atlas.tiles[1];
-        const tileEntries = atlasSources ? Object.entries(atlasSources) : [];
-        const results = await Promise.allSettled(tileEntries.map(async ([tileId, source]) => {
-            const path = source[channel];
-            return [tileId, await loadImage(`${sourceRoot}/${path}`)];
-        }));
-        const loadedImages = results
-            .filter((r) => r.status === "fulfilled")
-            .map((r) => r.value);
-        const failedTiles = results
-            .filter((r) => r.status === "rejected")
-            .map((r) => r.reason?.message || String(r.reason));
-        if (failedTiles.length > 0) {
-            console.warn(`[material-import] Atlas ${base.id}/${channel}: ${failedTiles.length}/${tileEntries.length} tiles failed to load.`, failedTiles);
-        }
-        if (loadedImages.length === 0 && tileEntries.length > 0) {
-            console.error(`[material-import] Atlas ${base.id}/${channel}: ALL ${tileEntries.length} tiles failed. Using placeholder.`);
-        }
-        const tileWidth = loadedImages[0]?.[1].width || 16;
-        const tileHeight = loadedImages[0]?.[1].height || 16;
-        const { canvas, context } = createCanvas(tileWidth * tilesX, tileHeight * tilesY);
-        const placeholder = placeholderColors[channel];
-        for (let y = 0; y < tilesY; y++) {
-            for (let x = 0; x < tilesX; x++) {
-                paintSolidTile(context, placeholder, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
-            }
-        }
-        const paintedPositions = new Set();
-        for (const [tileId, image] of loadedImages) {
-            const [tileX, tileY] = getTileCoordinates(base, tileId);
-            context.drawImage(image, tileX * tileWidth, tileY * tileHeight, tileWidth, tileHeight);
-            paintedPositions.add(`${tileX},${tileY}`);
-        }
-        if (loadedImages.length > 0) {
-            const fallbackImage = loadedImages[0][1];
-            for (let y = 0; y < tilesY; y++) {
-                for (let x = 0; x < tilesX; x++) {
-                    if (!paintedPositions.has(`${x},${y}`)) {
-                        context.drawImage(fallbackImage, x * tileWidth, y * tileHeight, tileWidth, tileHeight);
-                    }
-                }
-            }
-        }
-        return canvas.toDataURL("image/png");
-    })();
-    atlasCache.set(cacheKey, pending);
-    return pending;
-}
-function createBaseTextureSource(base, channel, sourceRoot, type) {
-    const clonedBase = stripSourceFields(base);
-    const manifestEntry = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.get(base.id);
-    if (channel === "albedo" && !manifestEntry) {
-        return {
-            ...cloneTextureBase(base),
-            ...(type ? { type } : {}),
-        };
-    }
-    if (base.atlas) {
-        return createAtlasDataUrl(base, channel, sourceRoot).then((base64) => ({
-            ...clonedBase,
-            ...(type ? { type } : {}),
-            base64,
-        }));
-    }
-    if (manifestEntry?.source) {
-        const channelPath = manifestEntry.source[channel];
-        if (channelPath) {
-            return {
-                ...clonedBase,
-                ...(type ? { type } : {}),
-                path: `${sourceRoot}/${channelPath}`,
-            };
-        }
-        console.warn(`[material-import] ${base.id}/${channel}: manifest source entry missing channel path. Using placeholder.`);
-    }
-    if (channel === "albedo" && !manifestEntry?.atlas) {
-        console.warn(`[material-import] ${base.id}: albedo placeholder triggered (no source/atlas). Falling back to original texture.`);
-        return {
-            ...cloneTextureBase(base),
-            ...(type ? { type } : {}),
-        };
-    }
-    return {
-        ...clonedBase,
-        ...(type ? { type } : {}),
-        base64: createPlaceholderDataUrl(channel),
-    };
-}
-async function buildTextureVariant(texture, channel, sourceRoot) {
-    const type = getTextureTypeForChannel(channel, texture);
-    if (!texture.variations?.length) {
-        return await createBaseTextureSource(texture, channel, sourceRoot, type);
-    }
-    const clonedTexture = stripSourceFields(texture);
-    const variations = await Promise.all(texture.variations.map(async (variation) => {
-        if (typeof variation === "string") {
-            const placeholderBase = {
-                id: variation,
-            };
-            return await createBaseTextureSource(placeholderBase, channel, sourceRoot);
-        }
-        return await createBaseTextureSource(variation, channel, sourceRoot);
-    }));
-    if (channel === "albedo" && !_ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.has(texture.id)) {
-        return {
-            ...cloneTextureBase(texture),
-            ...(type ? { type } : {}),
-        };
-    }
-    return {
-        ...clonedTexture,
-        ...(type ? { type } : {}),
-        variations,
-    };
-}
-function getBenchmarkTextureBases(textures) {
-    const benchmarkTextures = [...textures];
-    const existingIds = new Set(textures.map((texture) => texture.id));
-    for (const entry of _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials) {
-        if (existingIds.has(entry.textureId))
-            continue;
-        benchmarkTextures.push({ id: entry.textureId });
-    }
-    return benchmarkTextures;
-}
-function validateManifestEntries() {
-    for (const entry of _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials) {
-        if (!entry.atlas && !entry.source) {
-            console.error(`[material-import] Manifest entry "${entry.textureId}" has neither atlas nor source. This will produce placeholder textures.`);
-        }
-        if (entry.source) {
-            for (const ch of ["albedo", "normal", "material"]) {
-                if (!entry.source[ch]) {
-                    console.warn(`[material-import] Manifest entry "${entry.textureId}" source missing "${ch}" channel.`);
-                }
-            }
-        }
-        if (entry.atlas) {
-            for (const [tileId, tileSources] of Object.entries(entry.atlas)) {
-                for (const ch of ["albedo", "normal", "material"]) {
-                    if (!tileSources[ch]) {
-                        console.warn(`[material-import] Manifest entry "${entry.textureId}" atlas tile "${tileId}" missing "${ch}" channel.`);
-                    }
-                }
-            }
-        }
-    }
-}
-async function createImportedBenchmarkTextures(textures, textureUpscale = 1) {
-    validateManifestEntries();
-    const benchmarkTextures = getBenchmarkTextureBases(textures);
-    const sourceRoot = getImportedMaterialSourceRoot(textureUpscale);
-    const albedo = await Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "albedo", sourceRoot)));
-    const normal = await Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "normal", sourceRoot)));
-    const material = await Promise.all(benchmarkTextures.map((texture) => buildTextureVariant(texture, "material", sourceRoot)));
-    return { albedo, normal, material };
-}
-function createImportedBenchmarkVoxels(voxels) {
-    const clonedVoxels = structuredClone(voxels);
-    const sand = clonedVoxels.find((voxel) => voxel.id === "dve_sand");
-    const sandTextureInputs = sand?.properties?.dve_model_data?.inputs?.["*"];
-    if (sandTextureInputs && typeof sandTextureInputs === "object" && "texture" in sandTextureInputs) {
-        sandTextureInputs.texture = "dve_sand";
-    }
-    return clonedVoxels;
-}
-const presetsWithImportedMaps = [
-    "material-import",
-    "optimum-inspired",
-    "universalis-inspired",
-    "pbr-premium-v2",
-    "definitivo",
-];
-function shouldLoadImportedMaps(preset) {
-    return presetsWithImportedMaps.includes(preset);
-}
-async function getBenchmarkAssets(benchmarkPreset, textureUpscale = 1) {
-    if (!shouldLoadImportedMaps(benchmarkPreset)) {
-        return {
-            textures: _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures,
-            voxels: _dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__.DVEVoxelData,
-        };
-    }
-    const voxels = createImportedBenchmarkVoxels(_dvetesting_vlox_Data_VoxelData__WEBPACK_IMPORTED_MODULE_2__.DVEVoxelData);
-    const channelTextures = await createImportedBenchmarkTextures(_dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures, textureUpscale);
-    const manifestEntries = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials.map((entry) => ({
-        textureId: entry.textureId,
-        voxelIds: entry.voxelIds,
-        atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
-    }));
-    (0,_ValidateImportedMaterialBenchmark__WEBPACK_IMPORTED_MODULE_3__.assertValidImportedMaterialBenchmarkAssets)({
-        baseTextures: _dvetesting_vlox_Data_TextureData__WEBPACK_IMPORTED_MODULE_1__.Textures,
-        voxels,
-        manifestEntries,
-        channelTextures,
-    });
-    const importedCount = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest.materials.length;
-    const totalLayers = channelTextures.albedo.length;
-    const placeholderCount = totalLayers - importedCount;
-    console.info(`[material-import] ${benchmarkPreset}: loaded ${importedCount} imported materials (${totalLayers} layers, ${placeholderCount} placeholders).`);
-    return {
-        textures: [
-            ...channelTextures.albedo,
-            ...channelTextures.normal,
-            ...channelTextures.material,
-        ],
-        voxels,
-    };
-}
-
-
-/***/ },
-
-/***/ "./src/ImportedMaterialManifest.ts"
-/*!*****************************************!*\
-  !*** ./src/ImportedMaterialManifest.ts ***!
-  \*****************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   importedMaterialManifest: () => (/* binding */ importedMaterialManifest),
-/* harmony export */   importedMaterialManifestByTextureId: () => (/* binding */ importedMaterialManifestByTextureId)
-/* harmony export */ });
-/* harmony import */ var _static_assets_imported_materials_manifest_json__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../static/assets/imported-materials-manifest.json */ "../../static/assets/imported-materials-manifest.json");
-
-const importedMaterialManifest = _static_assets_imported_materials_manifest_json__WEBPACK_IMPORTED_MODULE_0__;
-const importedMaterialManifestByTextureId = new Map(importedMaterialManifest.materials.map((entry) => [entry.textureId, entry]));
-
-
-/***/ },
-
-/***/ "./src/ImportedMaterialsPanel.ts"
-/*!***************************************!*\
-  !*** ./src/ImportedMaterialsPanel.ts ***!
-  \***************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   mountImportedMaterialsPanel: () => (/* binding */ mountImportedMaterialsPanel)
-/* harmony export */ });
-/* harmony import */ var _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ImportedMaterialManifest */ "./src/ImportedMaterialManifest.ts");
-/* harmony import */ var _MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./MaterialFamilyCatalog */ "./src/MaterialFamilyCatalog.ts");
-
-
-const familyLabels = {
-    soil: "Soil",
-    rock: "Rock",
-    flora: "Flora",
-    liquid: "Liquid",
-    wood: "Wood",
-    cultivated: "Cultivated",
-    exotic: "Exotic",
-    default: "Default",
-};
-const familyColors = {
-    soil: "#8B6914",
-    rock: "#708090",
-    flora: "#2E8B57",
-    liquid: "#1E90FF",
-    wood: "#A0522D",
-    cultivated: "#DAA520",
-    exotic: "#9370DB",
-    default: "#607080",
-};
-function channelIcon(has) {
-    return has
-        ? '<span class="imp-channel-ok">&#10003;</span>'
-        : '<span class="imp-channel-miss">&#10007;</span>';
-}
-function familyBadge(family) {
-    const label = familyLabels[family] || family;
-    const color = familyColors[family] || "#607080";
-    return `<span class="imp-family-badge" style="background:${color}">${label}</span>`;
-}
-function materialCardHTML(entry, manifest, sourceRoot) {
-    const isAtlas = !!manifest?.atlas;
-    const hasAlbedo = !!manifest;
-    const hasNormal = !!(manifest?.source?.normal || manifest?.atlas);
-    const hasMaterial = !!(manifest?.source?.material || manifest?.atlas);
-    const tileCount = isAtlas ? Object.keys(manifest.atlas).length : 0;
-    let thumbSrc = "";
-    if (manifest?.source?.albedo) {
-        thumbSrc = `${sourceRoot}/${manifest.source.albedo}`;
-    }
-    else if (manifest?.atlas) {
-        const firstTile = Object.values(manifest.atlas)[0];
-        if (firstTile?.albedo) {
-            thumbSrc = `${sourceRoot}/${firstTile.albedo}`;
-        }
-    }
-    const thumbHTML = thumbSrc
-        ? `<img class="imp-thumb" src="${thumbSrc}" alt="${entry.textureId}" width="32" height="32" />`
-        : `<div class="imp-thumb imp-thumb-placeholder"></div>`;
-    const atlasTag = isAtlas
-        ? `<span class="imp-atlas-tag">${tileCount} tiles</span>`
-        : "";
-    return `
-    <div class="imp-card${manifest ? "" : " imp-card-placeholder"}">
-      ${thumbHTML}
-      <div class="imp-card-info">
-        <div class="imp-card-id">${entry.textureId}</div>
-        <div class="imp-card-meta">
-          ${familyBadge(entry.family)}
-          ${atlasTag}
-        </div>
-        <div class="imp-card-channels">
-          ${channelIcon(hasAlbedo)} alb
-          ${channelIcon(hasNormal)} nrm
-          ${channelIcon(hasMaterial)} mtl
-        </div>
-      </div>
-    </div>`;
-}
-function familySummaryHTML(catalog) {
-    const counts = new Map();
-    for (const entry of catalog.entries) {
-        counts.set(entry.family, (counts.get(entry.family) || 0) + 1);
-    }
-    const items = [...counts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(([family, count]) => `<span class="imp-family-stat">${familyBadge(family)} ${count}</span>`)
-        .join("");
-    return `<div class="imp-family-summary">${items}</div>`;
-}
-function downloadJSON(data, filename) {
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-}
-function mountImportedMaterialsPanel(container, options) {
-    const { preset, hasImportedMaps, textures, voxels, sourceRoot } = options;
-    const manifest = _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifest;
-    const manifestEntries = manifest.materials.map((entry) => ({
-        textureId: entry.textureId,
-        voxelIds: entry.voxelIds,
-        atlasTileIds: entry.atlas ? Object.keys(entry.atlas) : [],
-    }));
-    const catalog = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__.createMaterialFamilyCatalog)(textures, voxels, manifestEntries);
-    const importedEntries = catalog.entries.filter((e) => e.hasManifestEntry);
-    const placeholderEntries = catalog.entries.filter((e) => !e.hasManifestEntry);
-    const panel = document.createElement("aside");
-    panel.className = "imported-materials-panel";
-    let collapsed = true;
-    function render() {
-        if (collapsed) {
-            panel.innerHTML = `
-        <div class="imp-header imp-header-collapsed">
-          <span class="imp-toggle">&#9654;</span>
-          <span>Imported Materials</span>
-          <span class="imp-count">${manifest.materials.length}</span>
-          <span class="imp-status ${hasImportedMaps ? "imp-status-active" : "imp-status-inactive"}">
-            ${hasImportedMaps ? "Active" : "Inactive"}
-          </span>
-        </div>`;
-            panel.querySelector(".imp-header")?.addEventListener("click", () => {
-                collapsed = false;
-                render();
-            });
-            return;
-        }
-        const materialCards = importedEntries
-            .map((entry) => materialCardHTML(entry, _ImportedMaterialManifest__WEBPACK_IMPORTED_MODULE_0__.importedMaterialManifestByTextureId.get(entry.textureId), sourceRoot))
-            .join("");
-        panel.innerHTML = `
-      <div class="imp-header">
-        <span class="imp-toggle">&#9660;</span>
-        <span>Imported Materials</span>
-        <span class="imp-count">${manifest.materials.length}</span>
-        <span class="imp-status ${hasImportedMaps ? "imp-status-active" : "imp-status-inactive"}">
-          ${hasImportedMaps ? "Active" : "Inactive"}
-        </span>
-      </div>
-
-      <div class="imp-section">
-        <div class="imp-pack-info">
-          <strong>Pack:</strong> ${manifest.source}<br/>
-          <strong>Root:</strong> ${manifest.sourceRoot}<br/>
-          <strong>Preset:</strong> ${preset}
-        </div>
-      </div>
-
-      <div class="imp-section">
-        <div class="imp-section-title">Catalog (${catalog.entries.length} families)</div>
-        ${familySummaryHTML(catalog)}
-      </div>
-
-      <div class="imp-section">
-        <div class="imp-section-title">Imported (${importedEntries.length})</div>
-        <div class="imp-grid">${materialCards}</div>
-      </div>
-
-      <div class="imp-section">
-        <div class="imp-section-title">Coverage</div>
-        <div class="imp-coverage">
-          <span>Imported: <strong>${importedEntries.length}</strong></span>
-          <span>Placeholder: <strong>${placeholderEntries.length}</strong></span>
-          <span>Total: <strong>${catalog.entries.length}</strong></span>
-        </div>
-        <div class="imp-coverage-bar">
-          <div class="imp-coverage-fill" style="width:${((importedEntries.length / Math.max(catalog.entries.length, 1)) * 100).toFixed(1)}%"></div>
-        </div>
-      </div>
-
-      <div class="imp-section imp-actions">
-        <button class="imp-btn" id="imp-export-catalog">Export Catalog JSON</button>
-        <button class="imp-btn" id="imp-export-manifest">Export Manifest JSON</button>
-      </div>`;
-        panel.querySelector(".imp-header")?.addEventListener("click", () => {
-            collapsed = true;
-            render();
-        });
-        panel.querySelector("#imp-export-catalog")?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const json = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_1__.exportCatalogToJSON)(catalog);
-            downloadJSON(json, "material-family-catalog.json");
-        });
-        panel.querySelector("#imp-export-manifest")?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            downloadJSON(manifest, "imported-materials-manifest.json");
-        });
-    }
-    render();
-    container.append(panel);
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "m" && !e.ctrlKey && !e.altKey && !e.metaKey) {
-            const active = document.activeElement;
-            if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))
-                return;
-            collapsed = !collapsed;
-            render();
-        }
-    });
-}
-
-
-/***/ },
-
-/***/ "./src/MaterialFamilyCatalog.ts"
-/*!**************************************!*\
-  !*** ./src/MaterialFamilyCatalog.ts ***!
-  \**************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   TerrainMaterialFamily: () => (/* binding */ TerrainMaterialFamily),
-/* harmony export */   collectVoxelTextureIds: () => (/* binding */ collectVoxelTextureIds),
-/* harmony export */   createMaterialFamilyCatalog: () => (/* binding */ createMaterialFamilyCatalog),
-/* harmony export */   exportCatalogToJSON: () => (/* binding */ exportCatalogToJSON),
-/* harmony export */   importCatalogFromJSON: () => (/* binding */ importCatalogFromJSON)
-/* harmony export */ });
-const TerrainMaterialFamily = {
-    Default: "default",
-    Soil: "soil",
-    Rock: "rock",
-    Flora: "flora",
-    Liquid: "liquid",
-    Wood: "wood",
-    Cultivated: "cultivated",
-    Exotic: "exotic",
-};
-const textureFieldPattern = /(texture|tex)$/i;
-function classifyTerrainMaterial(id) {
-    const lowerId = id.toLowerCase();
-    const isLiquid = lowerId.includes("liquid") ||
-        lowerId.includes("foam") ||
-        lowerId.includes("ether");
-    const isTransparent = lowerId.includes("transparent");
-    const isGlow = lowerId.includes("glow");
-    const isFlora = lowerId.includes("flora") ||
-        lowerId.includes("grass") ||
-        lowerId.includes("leaves") ||
-        lowerId.includes("vine") ||
-        lowerId.includes("wheat");
-    const isCultivated = lowerId.includes("farmland");
-    const isSoil = lowerId.includes("dirt") ||
-        lowerId.includes("mud") ||
-        lowerId.includes("sand");
-    const isWood = lowerId.includes("log") || lowerId.includes("wood");
-    const isExotic = lowerId.includes("dream") || lowerId.includes("dread");
-    const isRock = lowerId.includes("rock") ||
-        lowerId.includes("stone") ||
-        lowerId.includes("gravel") ||
-        lowerId.includes("pillar");
-    let family = TerrainMaterialFamily.Default;
-    if (isLiquid)
-        family = TerrainMaterialFamily.Liquid;
-    else if (isFlora)
-        family = TerrainMaterialFamily.Flora;
-    else if (isCultivated)
-        family = TerrainMaterialFamily.Cultivated;
-    else if (isSoil)
-        family = TerrainMaterialFamily.Soil;
-    else if (isWood)
-        family = TerrainMaterialFamily.Wood;
-    else if (isExotic)
-        family = TerrainMaterialFamily.Exotic;
-    else if (isRock)
-        family = TerrainMaterialFamily.Rock;
-    return {
-        id,
-        family,
-        isLiquid,
-        isTransparent,
-        isGlow,
-        isFlora,
-        isRock,
-        isWood,
-        isSoil,
-        isCultivated,
-        isExotic,
-    };
-}
-function normalizeTextureId(value) {
-    return value.split(":")[0];
-}
-function sortUnique(values) {
-    return [...new Set(values)].sort();
-}
-function collectTextureIdsFromValue(value, keyName = "", refs = new Set()) {
-    if (typeof value === "string") {
-        if (textureFieldPattern.test(keyName) && value.startsWith("dve_")) {
-            refs.add(normalizeTextureId(value));
-        }
-        return refs;
-    }
-    if (Array.isArray(value)) {
-        for (const item of value) {
-            collectTextureIdsFromValue(item, keyName, refs);
-        }
-        return refs;
-    }
-    if (!value || typeof value !== "object") {
-        return refs;
-    }
-    for (const [childKey, childValue] of Object.entries(value)) {
-        collectTextureIdsFromValue(childValue, childKey, refs);
-    }
-    return refs;
-}
-function getVoxelMaterialId(voxel) {
-    const materialId = voxel.properties?.dve_voxel_material;
-    return typeof materialId === "string" ? materialId : null;
-}
-function getTextureAtlasTileIds(texture) {
-    if (!texture?.atlas) {
-        return [];
-    }
-    const tileIds = new Set(["default"]);
-    for (const tile of texture.atlas.namedTiles ?? []) {
-        tileIds.add(tile.id);
-    }
-    return sortUnique(tileIds);
-}
-function collectVoxelTextureIds(voxel) {
-    const inputs = voxel.properties?.dve_model_data?.inputs;
-    return sortUnique(collectTextureIdsFromValue(inputs));
-}
-function createMaterialFamilyCatalog(textures, voxels, manifestEntries = []) {
-    const orderedTextureIds = [];
-    const knownTextureIds = new Set();
-    const textureMap = new Map();
-    const discoveredVoxelIds = new Map();
-    const manifestVoxelIds = new Map();
-    const voxelMaterials = new Map();
-    const manifestTileIds = new Map();
-    const ensureTextureId = (textureId) => {
-        if (knownTextureIds.has(textureId)) {
-            return;
-        }
-        knownTextureIds.add(textureId);
-        orderedTextureIds.push(textureId);
-    };
-    for (const texture of textures) {
-        textureMap.set(texture.id, texture);
-        ensureTextureId(texture.id);
-    }
-    for (const voxel of voxels) {
-        const refs = collectVoxelTextureIds(voxel);
-        const voxelMaterial = getVoxelMaterialId(voxel);
-        for (const textureId of refs) {
-            ensureTextureId(textureId);
-            let ids = discoveredVoxelIds.get(textureId);
-            if (!ids) {
-                ids = new Set();
-                discoveredVoxelIds.set(textureId, ids);
-            }
-            ids.add(voxel.id);
-            if (voxelMaterial) {
-                let materials = voxelMaterials.get(textureId);
-                if (!materials) {
-                    materials = new Set();
-                    voxelMaterials.set(textureId, materials);
-                }
-                materials.add(voxelMaterial);
-            }
-        }
-    }
-    for (const entry of manifestEntries) {
-        ensureTextureId(entry.textureId);
-        let ids = manifestVoxelIds.get(entry.textureId);
-        if (!ids) {
-            ids = new Set();
-            manifestVoxelIds.set(entry.textureId, ids);
-        }
-        for (const voxelId of entry.voxelIds) {
-            ids.add(voxelId);
-        }
-        if (entry.atlasTileIds?.length) {
-            let tiles = manifestTileIds.get(entry.textureId);
-            if (!tiles) {
-                tiles = new Set();
-                manifestTileIds.set(entry.textureId, tiles);
-            }
-            for (const tileId of entry.atlasTileIds) {
-                tiles.add(tileId);
-            }
-        }
-    }
-    const entries = orderedTextureIds.map((textureId) => {
-        const texture = textureMap.get(textureId);
-        const textureTileIds = getTextureAtlasTileIds(texture);
-        const mergedTileIds = sortUnique([
-            ...textureTileIds,
-            ...(manifestTileIds.get(textureId) ?? []),
-        ]);
-        const classification = classifyTerrainMaterial(textureId);
-        const entry = {
-            textureId,
-            family: classification.family,
-            classification,
-            hasTextureData: textureMap.has(textureId),
-            hasManifestEntry: manifestVoxelIds.has(textureId),
-            voxelIds: sortUnique([
-                ...(discoveredVoxelIds.get(textureId) ?? []),
-                ...(manifestVoxelIds.get(textureId) ?? []),
-            ]),
-            discoveredVoxelIds: sortUnique(discoveredVoxelIds.get(textureId) ?? []),
-            manifestVoxelIds: sortUnique(manifestVoxelIds.get(textureId) ?? []),
-            voxelMaterials: sortUnique(voxelMaterials.get(textureId) ?? []),
-            atlasTileIds: mergedTileIds,
-        };
-        return entry;
-    });
-    return {
-        entries,
-        byTextureId: new Map(entries.map((entry) => [entry.textureId, entry])),
-    };
-}
-function exportCatalogToJSON(catalog) {
-    return {
-        version: 1,
-        generatedAt: new Date().toISOString(),
-        entries: catalog.entries.map(({ classification: _classification, ...rest }) => rest),
-    };
-}
-function importCatalogFromJSON(json) {
-    const entries = json.entries.map((entry) => ({
-        ...entry,
-        classification: classifyTerrainMaterial(entry.textureId),
-    }));
-    return {
-        entries,
-        byTextureId: new Map(entries.map((e) => [e.textureId, e])),
-    };
-}
-
-
-/***/ },
-
-/***/ "./src/TerrainBenchmarkHUD.ts"
-/*!************************************!*\
-  !*** ./src/TerrainBenchmarkHUD.ts ***!
-  \************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   mountTerrainBenchmarkHUD: () => (/* binding */ mountTerrainBenchmarkHUD)
-/* harmony export */ });
-function formatNumber(value) {
-    return Number.isFinite(value) ? value.toFixed(2) : "n/a";
-}
-function getEffectiveTerrainFlagNames(terrainSettings, rendererMode) {
-    return Object.entries(terrainSettings)
-        .filter(([, value]) => value === true)
-        .map(([key]) => key);
-}
-function mountTerrainBenchmarkHUD(container, engine, scene, options) {
-    const panel = document.createElement("aside");
-    panel.className = "terrain-benchmark-panel";
-    container.append(panel);
-    const frameTimes = [];
-    let lastFrame = performance.now();
-    let lastHUDUpdate = 0;
-    let stableFrameCount = 0;
-    // Per-frame draw call tracking: compute delta between HUD updates rather than
-    // reading the cumulative PerfCounter total (which grows to millions over a session).
-    let _dcTotalFrames = 0;
-    let _dcTotalAtLastHUD = 0;
-    let _dcFramesAtLastHUD = 0;
-    let _dcPerFrame = "n/a";
-    function getP95(values) {
-        if (!values.length)
-            return 0;
-        const ordered = [...values].sort((a, b) => a - b);
-        const index = Math.min(ordered.length - 1, Math.floor(ordered.length * 0.95));
-        return ordered[index];
-    }
-    function getSnapshot() {
-        const fps = engine.getFps();
-        const averageFrameTime = frameTimes.reduce((total, current) => total + current, 0) /
-            Math.max(frameTimes.length, 1);
-        const p95 = getP95(frameTimes);
-        // Compute per-frame draw calls from the cumulative PerfCounter delta.
-        const rawDCTotal = engine._drawCalls?.current;
-        if (Number.isFinite(rawDCTotal)) {
-            const dcDelta = rawDCTotal - _dcTotalAtLastHUD;
-            const frameDelta = _dcTotalFrames - _dcFramesAtLastHUD;
-            if (frameDelta > 0 && dcDelta >= 0) {
-                _dcPerFrame = Math.round(dcDelta / frameDelta);
-            }
-            _dcTotalAtLastHUD = rawDCTotal;
-            _dcFramesAtLastHUD = _dcTotalFrames;
-        }
-        const drawCalls = _dcPerFrame;
-        const activeMeshes = scene.getActiveMeshes().length;
-        const meshBudget = Number(options.terrainSettings.maxSceneMeshes ?? 800);
-        const sampleCount = frameTimes.length;
-        const warmupRemaining = Math.max(0, 180 - sampleCount);
-        const hasStableMetrics = activeMeshes > 0 &&
-            Number.isFinite(Number(drawCalls)) &&
-            Number(drawCalls) > 0 &&
-            sampleCount >= 120;
-        stableFrameCount = hasStableMetrics ? stableFrameCount + 1 : 0;
-        return {
-            scene: options.benchmarkScene.title,
-            sceneId: options.benchmarkScene.id,
-            demo: options.benchmarkScene.demo,
-            renderer: options.rendererMode || "classic",
-            label: String(options.terrainSettings.benchmarkLabel || "default"),
-            preset: String(options.terrainSettings.benchmarkPreset || "off"),
-            fps,
-            frameAvg: averageFrameTime,
-            frameP95: p95,
-            drawCalls,
-            activeMeshes,
-            meshBudget,
-            flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
-            notes: options.benchmarkScene.notes,
-            sampleCount,
-            warmupRemaining,
-            stable: stableFrameCount >= 12,
-        };
-    }
-    function renderHUD() {
-        const snapshot = getSnapshot();
-        const textureAssetRoot = window.__DVE_TEXTURE_ASSET_ROOT__ || "assets/textures";
-        const materialSwatches = snapshot.sceneId === "material-showcase"
-            ? `
-      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-        ${[
-                ["Grass", "dve_dream_grass"],
-                ["Dirt", "dve_dirt"],
-                ["Sand", "dve_sand"],
-                ["Rock", "dve_dream_stone"],
-            ]
-                .map(([label, id]) => `
-          <div style="display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.14);padding:6px;background:rgba(255,255,255,0.03);">
-            <img src="${textureAssetRoot}/${id}.png" alt="${label}" width="28" height="28" style="image-rendering:pixelated;border:1px solid rgba(255,255,255,0.1);background:#111;" />
-            <span>${label}</span>
-          </div>`)
-                .join("")}
-      </div>`
-            : "";
-        window.__DVE_TERRAIN_BENCHMARK__ = snapshot;
-        panel.innerHTML = `
-      <h2>Terrain Benchmark</h2>
-      <p><strong>Scene:</strong> ${snapshot.scene}</p>
-      <p><strong>Demo:</strong> ${snapshot.demo}</p>
-      <p><strong>Renderer:</strong> ${snapshot.renderer}</p>
-      <p><strong>Label:</strong> ${snapshot.label}</p>
-      <p><strong>FPS:</strong> ${formatNumber(snapshot.fps)}</p>
-      <p><strong>Frame Avg:</strong> ${formatNumber(snapshot.frameAvg)} ms</p>
-      <p><strong>Frame P95:</strong> ${formatNumber(snapshot.frameP95)} ms</p>
-      <p><strong>Draw Calls:</strong> ${snapshot.drawCalls}</p>
-      <p><strong>Active Meshes:</strong> ${snapshot.activeMeshes} / ${snapshot.meshBudget}${snapshot.activeMeshes > snapshot.meshBudget ? ' ⚠️ OVER BUDGET' : ''}</p>
-      <p><strong>Samples:</strong> ${snapshot.sampleCount}</p>
-      <p><strong>Warmup:</strong> ${snapshot.warmupRemaining > 0 ? `warming (${snapshot.warmupRemaining})` : "ready"}</p>
-      <p><strong>Stable:</strong> ${snapshot.stable ? "yes" : "no"}</p>
-      <p><strong>Preset:</strong> ${snapshot.preset}</p>
-      <p><strong>Flags:</strong> ${snapshot.flags.join(", ") || "none"}</p>
-      <p class="terrain-benchmark-note">${snapshot.notes}</p>
-      ${materialSwatches}
-    `;
-    }
-    return {
-        onFrame() {
-            const now = performance.now();
-            const delta = now - lastFrame;
-            lastFrame = now;
-            frameTimes.push(delta);
-            if (frameTimes.length > 240) {
-                frameTimes.shift();
-            }
-            _dcTotalFrames++;
-            if (now - lastHUDUpdate > 300) {
-                lastHUDUpdate = now;
-                renderHUD();
-            }
-        },
-    };
-}
-
-
-/***/ },
-
-/***/ "./src/TerrainBenchmarkScenes.ts"
-/*!***************************************!*\
-  !*** ./src/TerrainBenchmarkScenes.ts ***!
-  \***************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   applyTerrainBenchmarkSceneFromURL: () => (/* binding */ applyTerrainBenchmarkSceneFromURL),
-/* harmony export */   getTerrainBenchmarkScenes: () => (/* binding */ getTerrainBenchmarkScenes)
-/* harmony export */ });
-/* harmony import */ var _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babylonjs/core/Maths/math.vector */ "../../node_modules/@babylonjs/core/Maths/math.vector.js");
-
-const benchmarkScenes = {
-    "rocky-overview": {
-        id: "rocky-overview",
-        title: "Rocky Overview",
-        demo: "classic",
-        cameraPosition: [-30, 96, -30],
-        cameraTarget: [32, 38, 32],
-        notes: "Exterior baseline para relieve general, horizonte y materiales de roca/suelo.",
-    },
-    "forest-canopy": {
-        id: "forest-canopy",
-        title: "Forest Canopy",
-        demo: "forest",
-        cameraPosition: [14, 104, 8],
-        cameraTarget: [52, 34, 52],
-        notes: "Encuadre mas abierto para leer hombros, transiciones y culling sin perder densidad del bosque.",
-    },
-    "ether-valley": {
-        id: "ether-valley",
-        title: "Ether Valley",
-        demo: "dream-ether",
-        cameraPosition: [-32, 98, 18],
-        cameraTarget: [40, 35, 100],
-        notes: "Vista cinematica para amplitud, atmosfera y contraste exotico con lectura comercial del prototipo.",
-    },
-    "sunlit-beach": {
-        id: "sunlit-beach",
-        title: "Sunlit Beach",
-        demo: "beach",
-        cameraPosition: [30, 34, 54],
-        cameraTarget: [-34, 24, 62],
-        notes: "Costa abierta para validar agua, horizonte, reflejos rasantes y lectura de materiales cerca del shoreline.",
-    },
-    "material-showcase": {
-        id: "material-showcase",
-        title: "Material Showcase",
-        demo: "classic",
-        cameraPosition: [24, 88, -28],
-        cameraTarget: [24, 85, 18],
-        notes: "Encuadre de inspeccion cercano y diagonal para leer grass, dirt, sand y rock sobre el showcase elevado sin depender del framing atmosferico del benchmark.",
-    },
-    "organic-hollow": {
-        id: "organic-hollow",
-        title: "Organic Hollow",
-        demo: "forest",
-        cameraPosition: [36, 36, 24],
-        cameraTarget: [52, 28, 44],
-        notes: "Encuadre rasante a nivel de suelo sobre bloque organico deformado para validar: pillow displacement de SubdivisionBuilder, dveMicroAO en transiciones dirt/rock/grass, dissolution LOD morph y ausencia de seams en bordes expuestos.",
-    },
-    "island": {
-        id: "island",
-        title: "Island",
-        demo: "island",
-        cameraPosition: [70, 65, 70],
-        cameraTarget: [0, 30, 0],
-        notes: "Isla central circular rodeada de agua. Valida Surface Nets en geometria organica, transiciones sand/dirt/grassy-stone, arboles y shoreline.",
-    },
-};
-function applyCameraPose(camera, position, target) {
-    camera.position.set(position[0], position[1], position[2]);
-    camera.setTarget(new _babylonjs_core_Maths_math_vector__WEBPACK_IMPORTED_MODULE_0__.Vector3(target[0], target[1], target[2]));
-}
-function applyTerrainBenchmarkSceneFromURL(params, camera) {
-    const hasRequestedScene = params.has("terrain-scene");
-    const requested = params.get("terrain-scene") ||
-        "rocky-overview";
-    const scene = benchmarkScenes[requested] || benchmarkScenes["rocky-overview"];
-    if (hasRequestedScene) {
-        params.set("demo", scene.demo);
-    }
-    else if (!params.has("demo")) {
-        params.set("demo", scene.demo);
-    }
-    applyCameraPose(camera, scene.cameraPosition, scene.cameraTarget);
-    return scene;
-}
-function getTerrainBenchmarkScenes() {
-    return Object.values(benchmarkScenes);
-}
-
-
-/***/ },
-
-/***/ "./src/TerrainPhase0.ts"
-/*!******************************!*\
-  !*** ./src/TerrainPhase0.ts ***!
-  \******************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   getTerrainPhase0SettingsFromURL: () => (/* binding */ getTerrainPhase0SettingsFromURL)
-/* harmony export */ });
-const terrainPhase0Presets = {
-    off: { surfaceNets: true },
-    baseline: {
-        benchmarkLabel: "baseline",
-        defaultTextureUpscale: 1,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 70,
-        surfaceNets: true,
-    },
-    "material-preview": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        benchmarkLabel: "material-preview",
-        defaultTextureUpscale: 1,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 70,
-        surfaceNets: true,
-    },
-    "material-import": {
-        visualV2: false,
-        macroVariation: false,
-        materialTriplanar: false,
-        materialWetness: false,
-        surfaceMetadata: false,
-        surfaceOverlays: false,
-        nearCameraHighDetail: false,
-        microVariation: false,
-        benchmarkLabel: "material-import",
-        defaultTextureUpscale: 5,
-        defaultSharpTextureSampling: true,
-        defaultCameraFov: 62,
-        surfaceNets: true,
-    },
-    "optimum-inspired": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: false,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        benchmarkLabel: "optimum-inspired",
-        defaultTextureUpscale: 3,
-        defaultSharpTextureSampling: true,
-        defaultCameraFov: 60,
-        dissolution: true,
-        dissolutionIntensity: 1.0,
-        surfaceNets: true,
-    },
-    "universalis-inspired": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        transitionMeshes: true,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        benchmarkLabel: "universalis-inspired",
-        defaultTextureUpscale: 3,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 58,
-        dissolution: true,
-        dissolutionIntensity: 1.0,
-        dissolutionSplats: true,
-        dissolutionTemporal: true,
-        atmosphericSplats: true,
-        lodMorph: true,
-        surfaceNets: true,
-    },
-    "phase-3-preview": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        transitionMeshes: true,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        benchmarkLabel: "phase-3-preview",
-        defaultTextureUpscale: 1,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 70,
-        surfaceNets: true,
-    },
-    "pbr-premium": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        transitionMeshes: true,
-        transitionMeshMinDistance: 20,
-        transitionMeshMaxDistance: 44,
-        viewConeCulling: true,
-        viewConeThreshold: 0.12,
-        horizonCulling: true,
-        horizonExtraHeight: 48,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        benchmarkLabel: "pbr-premium",
-        defaultTextureUpscale: 3,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 62,
-        surfaceNets: true,
-    },
-    "pbr-premium-v2": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        transitionMeshes: true,
-        transitionMeshMinDistance: 20,
-        transitionMeshMaxDistance: 44,
-        viewConeCulling: true,
-        viewConeThreshold: 0.12,
-        horizonCulling: true,
-        horizonExtraHeight: 48,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        benchmarkLabel: "pbr-premium-v2",
-        defaultTextureUpscale: 3,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 58,
-        dissolution: true,
-        dissolutionIntensity: 1.0,
-        dissolutionSplats: true,
-        dissolutionTemporal: true,
-        atmosphericSplats: true,
-        lodMorph: true,
-        surfaceNets: true,
-    },
-    "pbr-surface-lod": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        transitionMeshes: true,
-        transitionMeshMinDistance: 18,
-        transitionMeshMaxDistance: 36,
-        viewConeCulling: true,
-        viewConeThreshold: 0.12,
-        horizonCulling: true,
-        horizonExtraHeight: 42,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        benchmarkLabel: "pbr-surface-lod",
-        defaultTextureUpscale: 3,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 58,
-        surfaceNets: true,
-    },
-    "phase-4-geometry": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        transitionMeshes: true,
-        transitionMeshMinDistance: 24,
-        transitionMeshMaxDistance: 48,
-        viewConeCulling: true,
-        viewConeThreshold: 0.12,
-        horizonCulling: true,
-        horizonExtraHeight: 48,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        benchmarkLabel: "phase-4-geometry",
-        defaultTextureUpscale: 3,
-        defaultSharpTextureSampling: false,
-        defaultCameraFov: 62,
-        surfaceNets: true,
-    },
-    "definitivo": {
-        visualV2: true,
-        macroVariation: true,
-        materialTriplanar: true,
-        materialWetness: true,
-        surfaceMetadata: true,
-        surfaceHeightGradient: true,
-        surfaceOverlays: true,
-        transitionMeshes: true,
-        transitionMeshMinDistance: 18,
-        transitionMeshMaxDistance: 40,
-        viewConeCulling: true,
-        viewConeThreshold: 0.12,
-        horizonCulling: false,
-        horizonExtraHeight: 48,
-        nearCameraHighDetail: true,
-        microVariation: true,
-        dissolution: true,
-        dissolutionIntensity: 1.0,
-        dissolutionSplats: true,
-        dissolutionTemporal: true,
-        atmosphericSplats: true,
-        lodMorph: true,
-        benchmarkLabel: "definitivo",
-        defaultTextureUpscale: 5,
-        defaultSharpTextureSampling: true,
-        defaultCameraFov: 60,
-        surfaceNets: true,
-    },
-};
-const defaultTerrainPhase0Settings = {
-    visualV2: false,
-    macroVariation: false,
-    materialTriplanar: false,
-    materialWetness: false,
-    surfaceMetadata: false,
-    surfaceHeightGradient: false,
-    surfaceOverlays: false,
-    transitionMeshes: false,
-    transitionMeshMinDistance: 16,
-    transitionMeshMaxDistance: 96,
-    viewConeCulling: false,
-    viewConeThreshold: 0.18,
-    horizonCulling: false,
-    horizonExtraHeight: 32,
-    nearCameraHighDetail: false,
-    microVariation: false,
-    benchmarkPreset: "off",
-    benchmarkLabel: "default",
-    defaultTextureUpscale: 1,
-    defaultSharpTextureSampling: false,
-    defaultCameraFov: 70,
-    dissolution: false,
-    dissolutionIntensity: 1.0,
-    dissolutionSplats: false,
-    dissolutionTemporal: false,
-    atmosphericSplats: false,
-    lodMorph: false,
-    surfaceNets: false,
-};
-function getNumberParam(params, key, fallback) {
-    const value = params.get(key);
-    if (value == null)
-        return fallback;
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
-}
-function getBooleanParam(params, key, fallback) {
-    const value = params.get(key);
-    if (value == null)
-        return fallback;
-    return value === "1" || value === "true" || value === "on";
-}
-function getTerrainPhase0SettingsFromURL(params) {
-    const preset = params.get("terrain-benchmark") || "off";
-    const presetSettings = terrainPhase0Presets[preset] || terrainPhase0Presets.off;
-    const visualV2 = getBooleanParam(params, "terrain-v2", presetSettings.visualV2 ?? defaultTerrainPhase0Settings.visualV2);
-    const nearCameraHighDetail = getBooleanParam(params, "terrain-near-detail", presetSettings.nearCameraHighDetail ?? defaultTerrainPhase0Settings.nearCameraHighDetail);
-    return {
-        ...defaultTerrainPhase0Settings,
-        ...presetSettings,
-        benchmarkPreset: preset,
-        benchmarkLabel: params.get("terrain-label") || presetSettings.benchmarkLabel || defaultTerrainPhase0Settings.benchmarkLabel,
-        visualV2,
-        macroVariation: getBooleanParam(params, "terrain-macro-variation", presetSettings.macroVariation ?? visualV2),
-        materialTriplanar: getBooleanParam(params, "terrain-triplanar", presetSettings.materialTriplanar ?? defaultTerrainPhase0Settings.materialTriplanar),
-        materialWetness: getBooleanParam(params, "terrain-wetness", presetSettings.materialWetness ?? defaultTerrainPhase0Settings.materialWetness),
-        surfaceMetadata: getBooleanParam(params, "terrain-surface-metadata", presetSettings.surfaceMetadata ?? defaultTerrainPhase0Settings.surfaceMetadata),
-        surfaceOverlays: getBooleanParam(params, "terrain-overlays", presetSettings.surfaceOverlays ?? defaultTerrainPhase0Settings.surfaceOverlays),
-        transitionMeshes: getBooleanParam(params, "terrain-transition-meshes", presetSettings.transitionMeshes ?? defaultTerrainPhase0Settings.transitionMeshes),
-        transitionMeshMinDistance: getNumberParam(params, "terrain-transition-min-distance", presetSettings.transitionMeshMinDistance ??
-            defaultTerrainPhase0Settings.transitionMeshMinDistance),
-        transitionMeshMaxDistance: getNumberParam(params, "terrain-transition-max-distance", presetSettings.transitionMeshMaxDistance ??
-            defaultTerrainPhase0Settings.transitionMeshMaxDistance),
-        viewConeCulling: getBooleanParam(params, "terrain-view-cone-culling", presetSettings.viewConeCulling ?? defaultTerrainPhase0Settings.viewConeCulling),
-        viewConeThreshold: getNumberParam(params, "terrain-view-cone-threshold", presetSettings.viewConeThreshold ?? defaultTerrainPhase0Settings.viewConeThreshold),
-        horizonCulling: getBooleanParam(params, "terrain-horizon-culling", presetSettings.horizonCulling ?? defaultTerrainPhase0Settings.horizonCulling),
-        horizonExtraHeight: getNumberParam(params, "terrain-horizon-extra-height", presetSettings.horizonExtraHeight ?? defaultTerrainPhase0Settings.horizonExtraHeight),
-        nearCameraHighDetail,
-        microVariation: getBooleanParam(params, "terrain-micro-variation", presetSettings.microVariation ?? nearCameraHighDetail),
-        dissolution: getBooleanParam(params, "dissolution", presetSettings.dissolution ?? defaultTerrainPhase0Settings.dissolution),
-        dissolutionIntensity: getNumberParam(params, "dissolution-intensity", presetSettings.dissolutionIntensity ?? defaultTerrainPhase0Settings.dissolutionIntensity),
-        dissolutionSplats: getBooleanParam(params, "dissolution-splats", presetSettings.dissolutionSplats ?? defaultTerrainPhase0Settings.dissolutionSplats),
-        dissolutionTemporal: getBooleanParam(params, "dissolution-temporal", presetSettings.dissolutionTemporal ?? defaultTerrainPhase0Settings.dissolutionTemporal),
-        atmosphericSplats: getBooleanParam(params, "atmospheric-splats", presetSettings.atmosphericSplats ?? defaultTerrainPhase0Settings.atmosphericSplats),
-        lodMorph: getBooleanParam(params, "lod-morph", presetSettings.lodMorph ?? defaultTerrainPhase0Settings.lodMorph),
-    };
-}
-
-
-/***/ },
-
-/***/ "./src/ValidateImportedMaterialBenchmark.ts"
-/*!**************************************************!*\
-  !*** ./src/ValidateImportedMaterialBenchmark.ts ***!
-  \**************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   assertValidImportedMaterialBenchmarkAssets: () => (/* binding */ assertValidImportedMaterialBenchmarkAssets)
-/* harmony export */ });
-/* harmony import */ var _MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MaterialFamilyCatalog */ "./src/MaterialFamilyCatalog.ts");
-
-const expectedChannelTypes = {
-    normal: "dve_voxel_normal",
-    material: "dve_voxel_material",
-};
-function compareIndices(a, b) {
-    if (Array.isArray(a) && Array.isArray(b)) {
-        return a[0] - b[0] || a[1] - b[1];
-    }
-    if (Array.isArray(a))
-        return 1;
-    if (Array.isArray(b))
-        return -1;
-    return a - b;
-}
-function toComparableTextureBaseShape(texture) {
-    if (typeof texture === "string") {
-        return {
-            id: texture,
-            atlas: null,
-            animated: null,
-        };
-    }
-    return {
-        id: texture.id,
-        atlas: texture.atlas
-            ? {
-                tiles: [...texture.atlas.tiles],
-                namedTiles: [...(texture.atlas.namedTiles ?? [])].sort((left, right) => {
-                    return left.id.localeCompare(right.id) || compareIndices(left.index, right.index);
-                }),
-            }
-            : null,
-        animated: texture.animated
-            ? {
-                frameTime: texture.animated.frameTime,
-                pingPong: Boolean(texture.animated.pingPong),
-                interpolate: Boolean(texture.animated.interpolate),
-                frames: [...(texture.animated.frames ?? [])],
-            }
-            : null,
-    };
-}
-function toComparableTextureShape(texture) {
-    return {
-        ...toComparableTextureBaseShape(texture),
-        variations: (texture.variations ?? []).map((variation) => toComparableTextureBaseShape(variation)),
-    };
-}
-function getManifestTileIds(entry) {
-    return [...new Set(entry.atlasTileIds ?? [])].sort();
-}
-function assertChannelTextureAlignment(channelTextures, errors) {
-    const { albedo, normal, material } = channelTextures;
-    if (albedo.length !== normal.length || albedo.length !== material.length) {
-        errors.push(`Imported material arrays are misaligned: albedo=${albedo.length}, normal=${normal.length}, material=${material.length}.`);
-        return;
-    }
-    for (let index = 0; index < albedo.length; index++) {
-        const reference = albedo[index];
-        const expectedShape = JSON.stringify(toComparableTextureShape(reference));
-        for (const channel of ["normal", "material"]) {
-            const candidate = channelTextures[channel][index];
-            const expectedType = expectedChannelTypes[channel];
-            if (candidate.id !== reference.id) {
-                errors.push(`Imported material arrays diverged at index ${index}: expected ${reference.id} in ${channel}, received ${candidate.id}.`);
-            }
-            if (expectedType && candidate.type !== expectedType) {
-                errors.push(`Imported material array ${channel} expected type ${expectedType} for ${candidate.id}, received ${candidate.type ?? "dve_voxel"}.`);
-            }
-            const candidateShape = JSON.stringify(toComparableTextureShape(candidate));
-            if (candidateShape !== expectedShape) {
-                errors.push(`Imported material array ${channel} does not mirror the albedo layout for ${reference.id}.`);
-            }
-        }
-    }
-}
-function assertManifestCoverage(catalog, baseTextures, voxels, manifestEntries, errors) {
-    const baseTextureIds = new Set(baseTextures.map((texture) => texture.id));
-    const voxelIds = new Set(voxels.map((voxel) => voxel.id));
-    for (const entry of manifestEntries) {
-        const catalogEntry = catalog.byTextureId.get(entry.textureId);
-        if (!catalogEntry) {
-            errors.push(`Manifest texture ${entry.textureId} is missing from the material family catalog.`);
-            continue;
-        }
-        const missingVoxelIds = entry.voxelIds.filter((voxelId) => !voxelIds.has(voxelId));
-        if (missingVoxelIds.length) {
-            errors.push(`Manifest texture ${entry.textureId} references missing voxels: ${missingVoxelIds.join(", ")}.`);
-        }
-        const missingCatalogVoxelIds = entry.voxelIds.filter((voxelId) => !catalogEntry.voxelIds.includes(voxelId));
-        if (missingCatalogVoxelIds.length) {
-            errors.push(`Material family catalog did not retain manifest voxel mappings for ${entry.textureId}: ${missingCatalogVoxelIds.join(", ")}.`);
-        }
-        const manifestTileIds = getManifestTileIds(entry);
-        const missingTileIds = manifestTileIds.filter((tileId) => !catalogEntry.atlasTileIds.includes(tileId));
-        if (missingTileIds.length) {
-            errors.push(`Manifest atlas tiles for ${entry.textureId} are missing from the benchmark texture layout: ${missingTileIds.join(", ")}.`);
-        }
-        if (!baseTextureIds.has(entry.textureId) && !catalogEntry.hasManifestEntry) {
-            errors.push(`Synthetic imported texture ${entry.textureId} was not preserved in the material family catalog.`);
-        }
-    }
-}
-function assertValidImportedMaterialBenchmarkAssets({ baseTextures, voxels, manifestEntries, channelTextures, }) {
-    const errors = [];
-    assertChannelTextureAlignment(channelTextures, errors);
-    const catalog = (0,_MaterialFamilyCatalog__WEBPACK_IMPORTED_MODULE_0__.createMaterialFamilyCatalog)(baseTextures, voxels, manifestEntries);
-    assertManifestCoverage(catalog, baseTextures, voxels, manifestEntries, errors);
-    if (errors.length) {
-        throw new Error(`Imported material benchmark validation failed.\n- ${errors.join("\n- ")}`);
-    }
-    console.info(`[material-import] validated ${catalog.entries.length} material families across ${channelTextures.albedo.length} texture layers.`);
-    return catalog;
-}
 
 
 /***/ },

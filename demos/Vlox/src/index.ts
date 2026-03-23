@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       new URL(window.location.href).searchParams
     );
 
-    if (!params.has("demo")) {
+    if (!params.has("demo") && !params.has("terrain-scene")) {
       const { DemoSelect } = await import("./DemoSelect");
       document.body.append(DemoSelect());
       return;

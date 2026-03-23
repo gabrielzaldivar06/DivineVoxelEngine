@@ -18,7 +18,7 @@ const screenshotsRoot = path.join(
   "Foundation",
   "Classic"
 );
-const benchmarksRoot = path.join(repoRoot, "Docs", "benchmarks");
+const benchmarksRoot = path.join(repoRoot, "docs", "benchmarks");
 const runDate = new Date().toISOString().slice(0, 10);
 const runLabel = process.argv.includes("--label")
   ? process.argv[process.argv.indexOf("--label") + 1] || "baseline"
@@ -27,43 +27,94 @@ const outputMarkdown = path.join(benchmarksRoot, `${runLabel}-${runDate}.md`);
 const serverPort = Number(process.env.DVE_BENCHMARK_PORT || 9011);
 const sampleDelayMs = Number(process.env.DVE_BENCHMARK_DELAY_MS || 5000);
 
-const scenes = [
-  {
-    id: "rocky-overview",
-    title: "Rocky Overview",
-    demo: "classic",
-    notes:
-      "Exterior baseline para relieve general, horizonte y materiales de roca/suelo.",
-  },
-  {
-    id: "forest-canopy",
-    title: "Forest Canopy",
-    demo: "forest",
-    notes:
-      "Escena para densidad visual, lectura de vegetacion y variacion de superficie.",
-  },
-  {
-    id: "ether-valley",
-    title: "Ether Valley",
-    demo: "dream-ether",
-    notes:
-      "Escena de contraste fuerte para profundidad, atmosfera y lectura de materiales exoticos.",
-  },
-];
+function getRunPreset() {
+  if (runLabel === "hydrology-phase0") return "baseline";
+  return runLabel;
+}
+
+function getScenesForRunLabel() {
+  if (runLabel === "hydrology-phase0") {
+    return [
+      {
+        id: "sunlit-beach",
+        title: "Sunlit Beach",
+        demo: "beach",
+        notes:
+          "Costa abierta para validar shoreline, agua visible, reflejos rasantes y estabilidad cerca de superficie.",
+      },
+      {
+        id: "island",
+        title: "Island",
+        demo: "island",
+        notes:
+          "Isla rodeada de agua para validar continuidad de costa, mallas liquidas visibles y lectura costera general.",
+      },
+      {
+        id: "hydrology-well-fill",
+        title: "Hydrology Well Fill",
+        demo: "hydrology-well-fill",
+        notes:
+          "Reservorio conectado a pozo seco por canal. Valida llenado, actividad de liquido y tiempo hasta equilibrio.",
+      },
+      {
+        id: "hydrology-dam-break",
+        title: "Hydrology Dam Break",
+        demo: "hydrology-dam-break",
+        notes:
+          "Represa rota con descarga aguas abajo. Valida propagacion y actividad sostenida de flujo.",
+      },
+      {
+        id: "hydrology-cave-flood",
+        title: "Hydrology Cave Flood",
+        demo: "hydrology-cave-flood",
+        notes:
+          "Camara inundable conectada al mar por tunel. Valida llenado de cavidad y continuidad visual del agua.",
+      },
+    ];
+  }
+
+  return [
+    {
+      id: "rocky-overview",
+      title: "Rocky Overview",
+      demo: "classic",
+      notes:
+        "Exterior baseline para relieve general, horizonte y materiales de roca/suelo.",
+    },
+    {
+      id: "forest-canopy",
+      title: "Forest Canopy",
+      demo: "forest",
+      notes:
+        "Escena para densidad visual, lectura de vegetacion y variacion de superficie.",
+    },
+    {
+      id: "ether-valley",
+      title: "Ether Valley",
+      demo: "dream-ether",
+      notes:
+        "Escena de contraste fuerte para profundidad, atmosfera y lectura de materiales exoticos.",
+    },
+  ];
+}
+
+const scenes = getScenesForRunLabel();
 
 function getRunQueryParams() {
+  const runPreset = getRunPreset();
   const params = new URLSearchParams({
-    "terrain-benchmark": runLabel,
-    renderer: runLabel === "pbr-premium" || runLabel === "pbr-premium-v2" ? "pbr" : "classic",
+    "terrain-benchmark": runPreset,
+    "terrain-label": runLabel,
+    renderer: runPreset === "pbr-premium" || runPreset === "pbr-premium-v2" ? "pbr" : "classic",
   });
 
-  if (runLabel === "material-preview") {
+  if (runPreset === "material-preview") {
     params.set("terrain-v2", "1");
     params.set("terrain-triplanar", "1");
     params.set("terrain-wetness", "1");
   }
 
-  if (runLabel === "pbr-premium" || runLabel === "pbr-premium-v2") {
+  if (runPreset === "pbr-premium" || runPreset === "pbr-premium-v2") {
     params.set("renderer-experimental", "1");
   }
 
@@ -220,6 +271,28 @@ async function extractBenchmarkData(page) {
           : "n/a",
         drawCalls: benchmark.drawCalls ?? "n/a",
         activeMeshes: benchmark.activeMeshes ?? "n/a",
+        liquidMeshes: benchmark.liquidMeshes ?? "n/a",
+        liquidVisibleMeshes: benchmark.liquidVisibleMeshes ?? "n/a",
+        liquidVertices: benchmark.liquidVertices ?? "n/a",
+        hydrologyFlowEnabled: benchmark.hydrologyFlowEnabled ?? false,
+        hydrologyPendingUpdates: benchmark.hydrologyPendingUpdates ?? "n/a",
+        hydrologyLiquidRuns: benchmark.hydrologyLiquidRuns ?? "n/a",
+        hydrologyLiquidSchedules: benchmark.hydrologyLiquidSchedules ?? "n/a",
+        hydrologyWorldFlows: benchmark.hydrologyWorldFlows ?? "n/a",
+        hydrologyLastTickMs: Number.isFinite(benchmark.hydrologyLastTickMs)
+          ? `${benchmark.hydrologyLastTickMs.toFixed(2)} ms`
+          : "n/a",
+        hydrologyAvgTickMs: Number.isFinite(benchmark.hydrologyAvgTickMs)
+          ? `${benchmark.hydrologyAvgTickMs.toFixed(2)} ms`
+          : "n/a",
+        hydrologyWorldAgeMs: Number.isFinite(benchmark.hydrologyWorldAgeMs)
+          ? `${benchmark.hydrologyWorldAgeMs.toFixed(2)} ms`
+          : "n/a",
+        hydrologySettled: benchmark.hydrologySettled ?? false,
+        hydrologyEquilibriumMs:
+          benchmark.hydrologyEquilibriumMs == null
+            ? "n/a"
+            : `${benchmark.hydrologyEquilibriumMs.toFixed(2)} ms`,
         preset: benchmark.preset || "n/a",
         flags: Array.isArray(benchmark.flags) ? benchmark.flags.join(", ") : "n/a",
         note: benchmark.notes || "",
@@ -322,6 +395,17 @@ function renderMarkdown(results) {
 - Frame P95: ${result.metrics.frameP95}
 - Draw Calls: ${result.metrics.drawCalls}
 - Active Meshes: ${result.metrics.activeMeshes}
+- Liquid Meshes: ${result.metrics.liquidVisibleMeshes} visible / ${result.metrics.liquidMeshes} total
+- Liquid Vertices: ${result.metrics.liquidVertices}
+- Hydrology Flow: ${result.metrics.hydrologyFlowEnabled ? "on" : "off"}
+- Hydrology Pending: ${result.metrics.hydrologyPendingUpdates}
+- Hydrology Liquid Runs: ${result.metrics.hydrologyLiquidRuns}
+- Hydrology Liquid Schedules: ${result.metrics.hydrologyLiquidSchedules}
+- Hydrology World Flows: ${result.metrics.hydrologyWorldFlows}
+- Hydrology Tick: ${result.metrics.hydrologyLastTickMs} / avg ${result.metrics.hydrologyAvgTickMs}
+- Hydrology Age: ${result.metrics.hydrologyWorldAgeMs}
+- Hydrology Settled: ${result.metrics.hydrologySettled ? "yes" : "no"}
+- Hydrology Equilibrium: ${result.metrics.hydrologyEquilibriumMs}
 - Notas: ${result.notes}
 - Screenshot: \`${path.relative(repoRoot, result.screenshotPath).replaceAll("\\", "/")}\`
 `;
@@ -352,12 +436,13 @@ function renderMarkdown(results) {
 - Servidor HTTP temporal sobre \`demos/Vlox/debug\` y \`static/\` con headers \`COEP/COOP\`.
 - Captura automatizada del HUD con Playwright.
 - Renderer validado: \`classic\`.
-- Preset validado: \`${runLabel}\`.
+- Preset validado: \`${getRunPreset()}\`.
+- Label de corrida: \`${runLabel}\`.
 
 ${sections}
 ## Observaciones Globales
 
-- Corrida automatizada completada correctamente para las 3 escenas canonicas.
+- Corrida automatizada completada correctamente para ${results.length} escenas.
 - Peor caso de frame time en esta corrida: \`${worstByFrame.id}\` con ${worstByFrame.metrics.frameAvg}.
 - Los screenshots quedaron guardados en \`assets/Screenshots/Foundation/Classic\`.
 `;

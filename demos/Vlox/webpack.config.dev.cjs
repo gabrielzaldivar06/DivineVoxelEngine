@@ -79,7 +79,7 @@ module.exports = {
   devtool: "source-map",
   devServer: {
     historyApiFallback: true,
-    port: 9002,
+    port: 9007,
 
     server: "http",
     static: {
