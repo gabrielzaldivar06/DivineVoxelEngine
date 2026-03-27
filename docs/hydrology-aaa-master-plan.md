@@ -2,8 +2,23 @@
 
 ## Status
 
-- Proposed
-- Date: 2026-03-18
+- Superseded
+- Original Date: 2026-03-18
+- Superseded By: `docs/water-visible-hybrid-aaa-architecture-2026-03-25.md`
+- Superseded By: `docs/water-visible-hybrid-sprint-plan-2026-03-25.md`
+
+## Superseded Notice
+
+This document remains as historical context only.
+
+Do not use this file as the active roadmap for visible water.
+
+The active AAA direction is now:
+
+1. continuous patch mesh for large visible water masses
+2. local GPU fluid simulation for interaction energy
+3. PBF-first plus SSFR as the new visible surface base, with MLS-MPM kept only as an escalation path if PBF proves insufficient
+4. explicit rejection of any plan that returns the visible water base to a column-grid or repair-seam driven look
 
 ## Objective
 

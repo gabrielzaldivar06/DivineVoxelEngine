@@ -13,7 +13,8 @@ export type TerrainBenchmarkSceneId =
   | "hydrology-well-fill"
   | "hydrology-dam-break"
   | "hydrology-cave-flood"
-  | "hydrology-waterfall-containment";
+  | "hydrology-waterfall-containment"
+  | "hydrology-mls-mpm-showcase";
 
 export type TerrainBenchmarkScene = {
   id: TerrainBenchmarkSceneId;
@@ -53,9 +54,9 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     id: "sunlit-beach",
     title: "Sunlit Beach",
     demo: "beach",
-    cameraPosition: [30, 34, 54],
-    cameraTarget: [-34, 24, 62],
-    notes: "Costa abierta para validar agua, horizonte, reflejos rasantes y lectura de materiales cerca del shoreline.",
+    cameraPosition: [72, 62, 92],
+    cameraTarget: [18, 20, 54],
+    notes: "Costa abierta con encuadre alto sobre shoreline y lamina extensa para validar lectura real del agua, continuidad de masas grandes y exposicion de cuadriculado residual.",
   },
   "material-showcase": {
     id: "material-showcase",
@@ -120,6 +121,14 @@ const benchmarkScenes: Record<TerrainBenchmarkSceneId, TerrainBenchmarkScene> = 
     cameraPosition: [22, 20, -20],
     cameraTarget: [4, 12, 0],
     notes: "Cascada desde acantilado cae en cubo abierto de roca. Agujero de fuga a 3 voxeles de altura. El agua debe llenar el contenedor y escapar por el punto de fuga al alcanzar ese nivel.",
+  },
+  "hydrology-mls-mpm-showcase": {
+    id: "hydrology-mls-mpm-showcase",
+    title: "Hydrology MLS-MPM Showcase",
+    demo: "hydrology-mls-mpm-showcase",
+    cameraPosition: [-58, 34, -34],
+    cameraTarget: [0, 16, 0],
+    notes: "Arena de validacion para el solver local GPU: varias descargas elevadas impactan una poza abierta amplia con salida lateral. Debe verse energia local, foam y perturbacion sostenida sobre el cuerpo de agua.",
   },
 };
 

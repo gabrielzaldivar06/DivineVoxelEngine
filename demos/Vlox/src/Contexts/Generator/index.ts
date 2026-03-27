@@ -54,6 +54,9 @@ Threads.registerTask("set-gen-type", (type) => {
     case "hydrology-waterfall-containment":
       genType = new HydrologyScenario("waterfall-containment");
       break;
+    case "hydrology-mls-mpm-showcase":
+      genType = new HydrologyScenario("mls-mpm-showcase");
+      break;
     default:
       console.error(`Unkown gen type ${type}`);
       return;

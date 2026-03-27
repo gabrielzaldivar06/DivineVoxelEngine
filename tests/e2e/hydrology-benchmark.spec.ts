@@ -13,18 +13,18 @@ import {
   collectConsoleErrors,
 } from "./helpers";
 
-test.setTimeout(180_000);
+test.setTimeout(300_000);
 
 const HYDROLOGY_SCENES = [
   {
     scene: "sunlit-beach",
     minLiquidMeshes: 1,
-    expectsFlow: false,
+    expectsFlow: true,
   },
   {
     scene: "island",
     minLiquidMeshes: 1,
-    expectsFlow: false,
+    expectsFlow: true,
   },
   {
     scene: "hydrology-well-fill",

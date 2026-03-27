@@ -1,0 +1,92 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary:
+      - heading "Terrain Benchmark" [level=2]
+      - paragraph:
+        - strong: "Scene:"
+        - text: Editor Sandbox
+      - paragraph:
+        - strong: "Demo:"
+        - text: editor
+      - paragraph:
+        - strong: "Renderer:"
+        - text: pbr
+      - paragraph:
+        - strong: "Label:"
+        - text: gravity-water-visual
+      - paragraph:
+        - strong: "FPS:"
+        - text: "1.38"
+      - paragraph:
+        - strong: "Frame Avg:"
+        - text: 680.37 ms
+      - paragraph:
+        - strong: "Frame P95:"
+        - text: 823.76 ms
+      - paragraph:
+        - strong: "Draw Calls:"
+        - text: "796"
+      - paragraph:
+        - strong: "Active Meshes:"
+        - text: 195 / 800
+      - paragraph:
+        - strong: "Liquid Meshes:"
+        - text: 88 visible / 88 total
+      - paragraph:
+        - strong: "Liquid Vertices:"
+        - text: "79512"
+      - paragraph:
+        - strong: "Hydrology Flow:"
+        - text: "on"
+      - paragraph:
+        - strong: "Hydrology Simulation:"
+        - text: play
+      - paragraph:
+        - strong: "Hydrology Pending:"
+        - text: "85"
+      - paragraph:
+        - strong: "Hydrology Liquid Runs:"
+        - text: "4"
+      - paragraph:
+        - strong: "Hydrology Liquid Schedules:"
+        - text: "0"
+      - paragraph:
+        - strong: "Hydrology World Flows:"
+        - text: "0"
+      - paragraph:
+        - strong: "Hydrology Tick:"
+        - text: 17.12 ms / avg 34.36 ms
+      - paragraph:
+        - strong: "Hydrology Age:"
+        - text: 10382.35 ms
+      - paragraph:
+        - strong: "Hydrology Settled:"
+        - text: no @ 723.73 ms
+      - paragraph:
+        - strong: "Samples:"
+        - text: "153"
+      - paragraph:
+        - strong: "Warmup:"
+        - text: warming (27)
+      - paragraph:
+        - strong: "Stable:"
+        - text: "yes"
+      - paragraph:
+        - strong: "Preset:"
+        - text: baseline
+      - paragraph:
+        - strong: "Flags:"
+        - text: surfaceNets
+      - paragraph: "Isla circular compacta (r=30) con features hidrologicos: reservorio elevado, canal con pendiente, poza de retencion y dren al oceano. PBR+definitivo. Flujo de agua activo. Valida edicion, flujo y rendering sin forzar classic."
+    - generic: "Voxel Edit OFF E toggle editor Q paint | R erase | Shift+Click temporary erase P toggle simulation pause/play Left click / drag replace | Alt+Click force free place Right drag camera [ / ] brush size | - / = distance Mode: Paint Simulation: Play Brush: 1x1x1 Free Distance: 12 Selected: Rock > 1 Rock 2 Grass Surface 3 Dirt 4 Sand 5 Water"
+  - iframe [ref=e4]:
+    - generic [ref=f1e2]:
+      - generic [ref=f1e3]: "Uncaught runtime errors:"
+      - button "Dismiss" [ref=f1e4] [cursor=pointer]: ×
+      - generic [ref=f1e6]:
+        - generic [ref=f1e7]: ERROR
+        - generic [ref=f1e8]: "Uncaught TypeError: Cannot read properties of undefined (reading 'dve_is_radiation_source') at handleError (http://localhost:9002/bundle.js:3803:58) at http://localhost:9002/bundle.js:3829:7"
+```

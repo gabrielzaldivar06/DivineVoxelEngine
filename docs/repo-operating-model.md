@@ -13,7 +13,7 @@ No reemplaza la documentacion de features concretas (ver `docs/material-layering
 
 ## Resumen Ejecutivo
 
-- Monorepo TypeScript con separacion fuerte entre motor (`vlox`), renderers (`vlox-babylon`, `vlox-three`, `vlox-quantum`), demos y librerias base (`amodx`).
+- Monorepo TypeScript con separacion fuerte entre motor (`vlox`), renderer (`vlox-babylon`), demos y librerias base (`amodx`).
 - **Stack**: Babylon.js v7.54.3 · GLSL ES 3.00 · Webpack 5 · TypeScript 5.8+
 - Build order: `vlox` → `vlox-babylon` (emite a `dist/`) → demo (webpack consume `dist/`, NO `src/`).
 - **5 presets PBR activos** con 0 errores shader, 82-120 FPS, todos validados estables.
@@ -26,18 +26,16 @@ No reemplaza la documentacion de features concretas (ver `docs/material-layering
 
 ```
 raíz/
-├─ libs/amodx/          → Librerías base (binary, threads, math, ncs, schemas, elm, flow, etc.)
-├─ libs/amodx-elms/     → Elementos UI (flow)
+├─ libs/amodx/          → Librerías base (binary, threads, math, ncs, schemas, elm, audio, controls, etc.)
 ├─ packages/
 │  ├─ vlox/             → Core engine (textures, voxels, mesher, workers, renderer contract)
 │  ├─ vlox-babylon/     → Renderer Babylon.js + materiales PBR + shaders
-│  ├─ vlox-three/       → Renderer Three.js
-│  ├─ vlox-quantum/     → Renderer Quantum
-│  ├─ magic/            → Parser de efectos
-│  └─ magic-quantum/    → Efectos post-procesado Quantum
+│  ├─ vlox-quantum/     → [ARCHIVED] Renderer WebGPU
+│  ├─ magic/            → Parser MagicVoxel .vox + dual contouring
+│  └─ magic-quantum/    → [ARCHIVED] WebGPU ray-marcher para .vox
 ├─ demos/Vlox/          → Demo principal (entry point, benchmarks, presets, imported materials)
 ├─ demos/VloxMinimal/   → Demo mínimo
-├─ testing/             → Vlox, VloxBuilder, VloxFlow, VloxShared (datos compartidos)
+├─ testing/             → Vlox, VloxBuilder, VloxShared (datos compartidos)
 ├─ games/vlox*/         → Juegos experimentales
 ├─ scripts/             → Generador manifest, validador assets, build helpers
 ├─ static/assets/       → Texturas, JSON compactados, skybox, audio, imported materials

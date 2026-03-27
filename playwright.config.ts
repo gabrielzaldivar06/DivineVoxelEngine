@@ -35,5 +35,6 @@ export default defineConfig({
     port: 9002,
     reuseExistingServer: true,
     timeout: 120_000,
+    env: { PORT: "9002" },
   },
 });

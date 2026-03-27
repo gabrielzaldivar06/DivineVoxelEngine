@@ -72,15 +72,14 @@ To checkout the demos for vlox visit the github pages site for this repo here: [
 - [Docs Folder](docs/) - Roadmaps, ADRs, and technical plans for terrain rendering, material systems, and related architecture.
 
 <details>
-  <summary>In Dev Packages</summary>
-These packages have not been worked on in a while and may be worked on in future if there is demand for them.
-
-- **@divinevoxel/vlox-three**  
-  - Renderer for DVE Vlox using Three.js, including Classic and PBR shaders
+  <summary>Archived Packages</summary>
+These packages are archived and not actively developed.
 
 - **@divinevoxel/vlox-quantum**  
-  - Custom renderer for DVE Vlox using WebGPU
+  - Custom renderer for DVE Vlox using WebGPU (archived, preserved for future WebGPU transition)
 
+- **@divinevoxel/magic-quantum**  
+  - WebGPU ray-marcher for MagicVoxel .vox files (archived, superseded by vlox-quantum)
 
 </details>
 <details>

@@ -25,6 +25,9 @@ type HydrologyDebugSnapshot = {
   pendingVoxelUpdates: number;
   liquidRuns: number;
   liquidSchedules: number;
+  diagonalSpills: number;
+  lateralEqualizations: number;
+  terraceHoldCandidates: number;
   worldFlowActivations: number;
   settledTickStreak: number;
   settled: boolean;
@@ -58,12 +61,17 @@ type TerrainBenchmarkSnapshot = {
   hydrologyPendingUpdates: number;
   hydrologyLiquidRuns: number;
   hydrologyLiquidSchedules: number;
+  hydrologyDiagonalSpills: number;
+  hydrologyLateralEqualizations: number;
+  hydrologyTerraceHolds: number;
   hydrologyWorldFlows: number;
   hydrologyLastTickMs: number;
   hydrologyAvgTickMs: number;
   hydrologyWorldAgeMs: number;
   hydrologySettled: boolean;
   hydrologyEquilibriumMs: number | null;
+  waterDebugMode: string;
+  waterDebugOpacity: number;
   flags: string[];
   notes: string;
   sampleCount: number;
@@ -250,12 +258,17 @@ export function mountTerrainBenchmarkHUD(
       hydrologyPendingUpdates: hydrology?.pendingVoxelUpdates ?? 0,
       hydrologyLiquidRuns: hydrology?.liquidRuns ?? 0,
       hydrologyLiquidSchedules: hydrology?.liquidSchedules ?? 0,
+      hydrologyDiagonalSpills: hydrology?.diagonalSpills ?? 0,
+      hydrologyLateralEqualizations: hydrology?.lateralEqualizations ?? 0,
+      hydrologyTerraceHolds: hydrology?.terraceHoldCandidates ?? 0,
       hydrologyWorldFlows: hydrology?.worldFlowActivations ?? 0,
       hydrologyLastTickMs: hydrology?.lastTickMs ?? 0,
       hydrologyAvgTickMs: hydrology?.avgTickMs ?? 0,
       hydrologyWorldAgeMs: hydrology?.worldAgeMs ?? 0,
       hydrologySettled: hydrology?.settled ?? false,
       hydrologyEquilibriumMs: hydrology?.equilibriumTimeMs ?? null,
+      waterDebugMode: String((window as any).__DVE_WATER_DEBUG_MODE__ || "off"),
+      waterDebugOpacity: Number((window as any).__DVE_WATER_DEBUG_OPACITY__ ?? 0),
       flags: getEffectiveTerrainFlagNames(options.terrainSettings, options.rendererMode),
       notes: options.benchmarkScene.notes,
       sampleCount,
@@ -308,10 +321,14 @@ export function mountTerrainBenchmarkHUD(
       <p><strong>Hydrology Pending:</strong> ${snapshot.hydrologyPendingUpdates}</p>
       <p><strong>Hydrology Liquid Runs:</strong> ${snapshot.hydrologyLiquidRuns}</p>
       <p><strong>Hydrology Liquid Schedules:</strong> ${snapshot.hydrologyLiquidSchedules}</p>
+      <p><strong>Hydrology Diagonal Spills:</strong> ${snapshot.hydrologyDiagonalSpills}</p>
+      <p><strong>Hydrology Lateral Equalizations:</strong> ${snapshot.hydrologyLateralEqualizations}</p>
+      <p><strong>Hydrology Terrace Holds:</strong> ${snapshot.hydrologyTerraceHolds}</p>
       <p><strong>Hydrology World Flows:</strong> ${snapshot.hydrologyWorldFlows}</p>
       <p><strong>Hydrology Tick:</strong> ${formatNumber(snapshot.hydrologyLastTickMs)} ms / avg ${formatNumber(snapshot.hydrologyAvgTickMs)} ms</p>
       <p><strong>Hydrology Age:</strong> ${formatNumber(snapshot.hydrologyWorldAgeMs)} ms</p>
       <p><strong>Hydrology Settled:</strong> ${snapshot.hydrologySettled ? "yes" : "no"}${snapshot.hydrologyEquilibriumMs != null ? ` @ ${formatNumber(snapshot.hydrologyEquilibriumMs)} ms` : ""}</p>
+      <p><strong>Water Debug:</strong> ${snapshot.waterDebugMode}${snapshot.waterDebugMode !== "off" ? ` @ ${formatNumber(snapshot.waterDebugOpacity)}` : ""}</p>
       <p><strong>Samples:</strong> ${snapshot.sampleCount}</p>
       <p><strong>Warmup:</strong> ${snapshot.warmupRemaining > 0 ? `warming (${snapshot.warmupRemaining})` : "ready"}</p>
       <p><strong>Stable:</strong> ${snapshot.stable ? "yes" : "no"}</p>
@@ -332,10 +349,11 @@ export function mountTerrainBenchmarkHUD(
         frameTimes.shift();
       }
       _dcTotalFrames++;
+      const hydrologyPollInterval = hydrologySnapshot?.settled ? 2500 : 500;
       if (
         options.worldThread &&
         !hydrologyPollPending &&
-        now - hydrologyPollAt > 500
+        now - hydrologyPollAt > hydrologyPollInterval
       ) {
         hydrologyPollPending = true;
         hydrologyPollAt = now;

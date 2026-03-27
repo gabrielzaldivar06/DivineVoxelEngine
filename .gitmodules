@@ -55,11 +55,3 @@
 	path = libs/amodx/rng
 	url = https://github.com/Amodx/rng.git
 	branch = main
-[submodule "libs/amodx-elms/flow"]
-	path = libs/amodx-elms/flow
-	url = https://github.com/Amodx/flow-elements.git
-	branch = main
-[submodule "libs/amodx/flow"]
-	path = libs/amodx/flow
-	url = https://github.com/Amodx/flow.git
-	branch = main

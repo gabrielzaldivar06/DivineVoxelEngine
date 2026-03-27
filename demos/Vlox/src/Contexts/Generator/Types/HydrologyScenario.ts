@@ -3,7 +3,12 @@ import { WorldGenBrush } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGenB
 import { WorldSpaces } from "@divinevoxel/vlox/World/WorldSpaces";
 import { GenType } from "./GenType.interface";
 
-type ScenarioId = "well-fill" | "dam-break" | "cave-flood" | "waterfall-containment";
+type ScenarioId =
+  | "well-fill"
+  | "dam-break"
+  | "cave-flood"
+  | "waterfall-containment"
+  | "mls-mpm-showcase";
 
 type Box = {
   minX: number;
@@ -45,6 +50,9 @@ export class HydrologyScenario implements GenType {
         break;
       case "waterfall-containment":
         this.generateWaterfallContainment(sx, sy, sz, brush);
+        break;
+      case "mls-mpm-showcase":
+        this.generateMlsMpmShowcase(sx, sy, sz, brush);
         break;
     }
   }
@@ -152,6 +160,41 @@ export class HydrologyScenario implements GenType {
         sz,
         { minX: -42, maxX: -12, minY: 5, maxY: 5, minZ: -12, maxZ: 12 },
         "sand",
+      );
+    }
+
+    if (this.scenario === "mls-mpm-showcase") {
+      this.paintSurfaceCap(
+        brush,
+        sx,
+        sy,
+        sz,
+        { minX: -68, maxX: 68, minY: 7, maxY: 7, minZ: -52, maxZ: 52 },
+        "sand",
+      );
+      this.paintSurfaceCap(
+        brush,
+        sx,
+        sy,
+        sz,
+        { minX: -62, maxX: -32, minY: 29, maxY: 29, minZ: -14, maxZ: 14 },
+        "grass",
+      );
+      this.paintSurfaceCap(
+        brush,
+        sx,
+        sy,
+        sz,
+        { minX: 32, maxX: 62, minY: 27, maxY: 27, minZ: -14, maxZ: 14 },
+        "grass",
+      );
+      this.paintSurfaceCap(
+        brush,
+        sx,
+        sy,
+        sz,
+        { minX: -12, maxX: 12, minY: 25, maxY: 25, minZ: -46, maxZ: -24 },
+        "grass",
       );
     }
   }
@@ -575,5 +618,92 @@ export class HydrologyScenario implements GenType {
     this.paintSolidBox(brush, sx, sy, sz, {
       minX: 14, maxX: 26, minY: 10, maxY: 12, minZ: 3, maxZ: 4,
     }, this.stone);
+  }
+
+  /**
+   * MLS-MPM showcase arena:
+   * - three elevated source basins discharge continuously into one broad bowl
+   * - impacts happen from multiple directions so the GPU local-fluid layer gets
+   *   persistent injection, foam and velocity structure over a readable area
+   * - the main bowl has an outlet so the flow never fully settles
+   */
+  private generateMlsMpmShowcase(
+    sx: number,
+    sy: number,
+    sz: number,
+    brush: WorldGenBrush,
+  ) {
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: -72, maxX: 72, minY: 0, maxY: 5, minZ: -56, maxZ: 56,
+    }, this.stone);
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: -72, maxX: 72, minY: 6, maxY: 7, minZ: -56, maxZ: 56,
+    }, this.dirt);
+
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: -30, maxX: 30, minY: 8, maxY: 18, minZ: -24, maxZ: 24,
+    }, this.stone);
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: -26, maxX: 26, minY: 9, maxY: 18, minZ: -20, maxZ: 20,
+    });
+
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: 26, maxX: 30, minY: 12, maxY: 13, minZ: -3, maxZ: 3,
+    });
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: 30, maxX: 58, minY: 8, maxY: 11, minZ: -7, maxZ: 7,
+    }, this.stone);
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: 30, maxX: 58, minY: 11, maxY: 13, minZ: -7, maxZ: -6,
+    }, this.stone);
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: 30, maxX: 58, minY: 11, maxY: 13, minZ: 6, maxZ: 7,
+    }, this.stone);
+
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: -64, maxX: -28, minY: 8, maxY: 30, minZ: -16, maxZ: 16,
+    }, this.stone);
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: -60, maxX: -34, minY: 24, maxY: 29, minZ: -12, maxZ: 12,
+    });
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: -34, maxX: -28, minY: 22, maxY: 24, minZ: -4, maxZ: 4,
+    });
+    this.fillLiquidBox(brush, sx, sy, sz, {
+      minX: -59, maxX: -35, minY: 24, maxY: 28, minZ: -11, maxZ: 11,
+    }, true);
+
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: 28, maxX: 64, minY: 8, maxY: 28, minZ: -16, maxZ: 16,
+    }, this.stone);
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: 34, maxX: 60, minY: 22, maxY: 27, minZ: -12, maxZ: 12,
+    });
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: 28, maxX: 34, minY: 20, maxY: 22, minZ: -3, maxZ: 3,
+    });
+    this.fillLiquidBox(brush, sx, sy, sz, {
+      minX: 35, maxX: 59, minY: 22, maxY: 26, minZ: -11, maxZ: 11,
+    }, true);
+
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: -16, maxX: 16, minY: 8, maxY: 26, minZ: -52, maxZ: -20,
+    }, this.stone);
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: -12, maxX: 12, minY: 20, maxY: 25, minZ: -46, maxZ: -24,
+    });
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: -3, maxX: 3, minY: 18, maxY: 20, minZ: -24, maxZ: -20,
+    });
+    this.fillLiquidBox(brush, sx, sy, sz, {
+      minX: -11, maxX: 11, minY: 20, maxY: 24, minZ: -45, maxZ: -25,
+    }, true);
+
+    this.paintSolidBox(brush, sx, sy, sz, {
+      minX: -5, maxX: 5, minY: 8, maxY: 12, minZ: -5, maxZ: 5,
+    }, this.stone);
+    this.eraseBox(brush, sx, sy, sz, {
+      minX: -2, maxX: 2, minY: 8, maxY: 12, minZ: -2, maxZ: 2,
+    });
   }
 }

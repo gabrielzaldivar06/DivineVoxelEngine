@@ -129,6 +129,11 @@ const benchmarkScenes: BenchmarkSceneData[] = [
     title: "Hydrology: Waterfall Containment",
     demo: "hydrology-waterfall-containment",
   },
+  {
+    id: "hydrology-mls-mpm-showcase",
+    title: "Hydrology: MLS-MPM Showcase",
+    demo: "hydrology-mls-mpm-showcase",
+  },
 ];
 
 function DemoOption(data: DemoData, params: URLSearchParams) {

@@ -28,6 +28,9 @@ import { getBenchmarkAssets, getImportedMaterialSourceRoot } from "./ImportedMat
 import { mountImportedMaterialsPanel } from "./ImportedMaterialsPanel";
 import { mountVoxelGameplayEditor } from "./VoxelGameplayEditor";
 
+// Touch this file so the demo webpack watcher picks up rebuilt package output.
+// Latest touch after coastline mesher damping update.
+
 function getNumericParam(
   params: URLSearchParams,
   key: string,
@@ -53,6 +56,23 @@ function getBooleanParam(
   if (value === "1" || value === "true") return true;
   if (value === "0" || value === "false") return false;
   return fallback;
+}
+
+const WATER_DEBUG_MODES = new Set([
+  "off",
+  "ownership",
+  "composition",
+  "hybrid-base",
+  "hybrid-dynamic",
+  "hybrid-flow",
+  "bridge-raw",
+  "context",
+  "conflict",
+]);
+
+function getWaterDebugMode(params: URLSearchParams) {
+  const requested = (params.get("water-debug") || "off").trim().toLowerCase();
+  return WATER_DEBUG_MODES.has(requested) ? requested : "off";
 }
 
 function remapTextureAssetRoot(
@@ -133,7 +153,8 @@ function getStartupWorldConfig(
   if (
     benchmarkSceneId === "hydrology-well-fill" ||
     benchmarkSceneId === "hydrology-dam-break" ||
-    benchmarkSceneId === "hydrology-cave-flood"
+    benchmarkSceneId === "hydrology-cave-flood" ||
+    benchmarkSceneId === "hydrology-mls-mpm-showcase"
   ) {
     return {
       initialLoad: {
@@ -224,14 +245,20 @@ export async function Demo() {
     "hydrology-dam-break",
     "hydrology-cave-flood",
     "hydrology-waterfall-containment",
+    "hydrology-mls-mpm-showcase",
   ]);
   const hydrologySceneIds = new Set([
     "hydrology-well-fill",
     "hydrology-dam-break",
     "hydrology-cave-flood",
     "hydrology-waterfall-containment",
+    "hydrology-mls-mpm-showcase",
   ]);
+  const terrainPhase0Settings = getTerrainPhase0SettingsFromURL(
+    new URL(window.location.href).searchParams
+  );
   const enableHydrologyFlow =
+    terrainPhase0Settings.benchmarkPreset !== "off" ||
     hydrologySceneIds.has(requestedBenchmarkSceneId) ||
     requestedBenchmarkSceneId === "editor-sandbox" ||
     getBooleanParam(params, "flow", false);
@@ -257,9 +284,6 @@ export async function Demo() {
   canvas.focus();
   camera.inertia = 0.2;
   scene.activeCamera = camera;
-  const terrainPhase0Settings = getTerrainPhase0SettingsFromURL(
-    new URL(window.location.href).searchParams
-  );
   const isOptimumInspired =
     terrainPhase0Settings.benchmarkPreset === "optimum-inspired";
   const isUniversalisInspired =
@@ -357,6 +381,23 @@ export async function Demo() {
     !shouldForceStableEditableRenderer
       ? "pbr"
       : "classic";
+  const waterDebugMode = getWaterDebugMode(params);
+  const waterDebugOpacity = clampNumber(
+    getNumericParam(params, "water-debug-opacity", 0.92),
+    0,
+    1,
+  );
+
+  scene.metadata = {
+    ...(scene.metadata || {}),
+    dveWaterDebugMode: waterDebugMode,
+    dveWaterDebugOpacity: waterDebugOpacity,
+  };
+  (window as any).__DVE_WATER_DEBUG__ = {
+    mode: waterDebugMode,
+    opacity: waterDebugOpacity,
+    availableModes: [...WATER_DEBUG_MODES],
+  };
 
   if (requestedRendererMode === "pbr" && rendererMode !== "pbr") {
     console.warn(
@@ -435,8 +476,18 @@ export async function Demo() {
   (window as any).__DVE_RENDERER_REQUESTED__ = requestedRendererMode;
   (window as any).__DVE_RENDERER_FALLBACK_REASON__ =
     shouldForceStableEditableRenderer ? "editable-scene-stable-renderer" : null;
+  (window as any).__DVE_WATER_DEBUG_MODE__ = waterDebugMode;
+  (window as any).__DVE_WATER_DEBUG_OPACITY__ = waterDebugOpacity;
   console.table(terrainPhase0Settings);
   console.info("DVE renderer mode:", rendererMode, "requested:", requestedRendererMode);
+  if (waterDebugMode !== "off") {
+    console.info(
+      "DVE water debug mode:",
+      waterDebugMode,
+      "opacity:",
+      waterDebugOpacity,
+    );
+  }
 
   const benchmarkScene = applyTerrainBenchmarkSceneFromURL(params, camera);
   const startupWorldConfig = getStartupWorldConfig(

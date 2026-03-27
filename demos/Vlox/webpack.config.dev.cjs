@@ -79,7 +79,7 @@ module.exports = {
   devtool: "source-map",
   devServer: {
     historyApiFallback: true,
-    port: 9007,
+    port: process.env.PORT ? parseInt(process.env.PORT, 10) : 9007,
 
     server: "http",
     static: {
@@ -89,7 +89,11 @@ module.exports = {
     liveReload: true,
     open: false,
     hot: true,
-    watchFiles: [path.join(__dirname, "src/**/*")],
+    watchFiles: [
+      path.join(__dirname, "src/**/*"),
+      path.join(__dirname, "../../packages/vlox/dist/**/*"),
+      path.join(__dirname, "../../packages/vlox-babylon/dist/**/*"),
+    ],
     headers: {
       "Cross-Origin-Embedder-Policy": "require-corp",
       "Cross-Origin-Opener-Policy": "same-origin",
